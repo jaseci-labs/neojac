@@ -385,8 +385,14 @@ of it.
 
 - **What a program names** is every name its Jac writes: a class, a function, a method or a
   field, an operator by its `op_` name, a constructor by `make` or `init`, an overload by its
-  name with its parameters' types (`push_back_move` names `push_back`). A C++ source that
-  [`neojac port`](../toolchain/port.md) reads names what its own code names.
+  name with its parameters' types (`push_back_move` names `push_back`). Of those, only the
+  names some declaration of the library has count: the library's **index** of every name a
+  program may name its classes, members and functions by, made once from its headers' parse and
+  kept in the build cache, so a name that none of it has (a local's) asks for nothing.
+- **A C++ source that [`neojac port`](../toolchain/port.md) reads** names what its own code
+  names, as Clang resolved it: a class by its qualified name, and a member by its own class's
+  qualified name and its name (`clang::Decl::getKind`), so a member of that name of another
+  class is not bound.
 - **Of the module's classes and C++ functions** the interface binds those the program names, by
   their name or by their qualified name with `::` as `_` (`tally_Pair`). **Of each class it
   binds** it binds the members the program names, its constructors that take no argument, its
@@ -398,8 +404,9 @@ of it.
   where one does.
 - **Clang parses a library's headers once** for a target: the parse is kept in the build cache,
   keyed by the library (its headers and its flags), and every reading of the library starts from
-  it. What a reading binds is kept keyed by the library and what the program named and asked
-  for, so a program that names other things binds its own, from the same parse.
+  it. What a reading binds is kept keyed by the library and what the program named of its
+  index and asked for, so a program that names other things binds its own, from the same
+  parse, and an edit that names nothing new of the library reads it no more.
 
 ### What Jac uses of C++
 
