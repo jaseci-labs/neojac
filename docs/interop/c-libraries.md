@@ -193,8 +193,10 @@ with entry {
 
 A string literal is C's static text where a pointer is wanted: `ptr[i8]("text")` is C's
 `"text"`, its UTF-8 bytes NUL-ended, and `ptr[u16]("text")` and `ptr[u32]("text")` are C's
-`u"text"` and `U"text"`, UTF-16 and UTF-32, NUL-ended. Each is data of the program, made where it
-is compiled and never freed. Wide text is made of a literal alone (E1619):
+`u"text"` and `U"text"`, UTF-16 and UTF-32, NUL-ended. `ptr[i8](b"caf\xe9")` (and `ptr[u8]`, `ptr`)
+of a bytes literal is its bytes as they are, NUL-ended: C's string of bytes that are not UTF-8
+text. Each is data of the program, made where it is compiled and never freed, and static data in
+a `glob`'s value. Wide text is made of a literal alone (E1619):
 
 ```jac
 import from c {
