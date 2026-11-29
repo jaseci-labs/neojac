@@ -62,6 +62,10 @@ A decorator is `@` and a name, optionally called with arguments
   the type `jaclang.comptime` gives a glob as a compile-time value), then the
   decorator's own arguments. Those arguments are compile-time values (see
   [Compile-time evaluation](compile-time.md)), positional only.
+- **Its first parameter says what it decorates.** A `comptime` function whose
+  first parameter is a `Global` takes a glob, one whose first is a `Callable` a
+  function: `@per_thread` (of `g: Global`) on a `def` is E1053, as an argument of
+  the wrong type is.
 - **A declaration's decorators run top to bottom**, before any body is
   checked. A nested `def`'s decorators run when the function it is in is
   checked.
@@ -261,6 +265,11 @@ with entry {
   `extern _Thread_local int64_t count;` as `@thread_local glob count: i64;`, and with a value
   it defines one under the C name, as a `glob` there defines C data
   ([C libraries](../interop/c-libraries.md#globals)).
+- **On a glob a wire gives C** (a [C module](../interop/c-modules.md#c-data-a-jac-module-gives-c)
+  reads it), the header neojac writes for C says it, `extern _Thread_local int64_t count;`. That
+  header is written before the program is checked, from the declaration as written, so the fact
+  stands there as itself: a decorator of the program's own that makes it thread-local
+  (`@per_thread`) is E2347 on a declaration a wire gives C.
 - **Native and wasm.** WebAssembly without threads has one thread, whose glob it is. A JS
   host's module state is already one thread's: there the glob is a plain one. On a `cpython`
   host it is refused (E5090).

@@ -1680,7 +1680,10 @@ double scale(double);
 
 and `calc.c`'s `return scale(x) + bias;` gives `2.25` for `1.0`. C data a wire gives C is of
 `int`, `i8` to `u64`, `float`, `f32`, `ptr[...]` or a C record or union with a tag, which the
-header declares by its tag (E1237).
+header declares by its tag (E1237). One that is `@thread_local` is `extern _Thread_local` there.
+The header is written before the program is checked, from the declarations as written, so the
+facts of `jaclang.comptime` that a header states stand on a declaration a wire gives C as
+themselves: a decorator of the program's own there is E2347.
 
 A `glob` of C plain data whose value is made of constants, of `addressof` of other globs and of
 named functions given to a C record's function pointer fields is **static data**: it has its
@@ -1802,6 +1805,7 @@ with entry {
 | E5158 | A key of a C module's table in `jac.toml` of the wrong kind |
 | E1001 | A C record given where another module's record of its tag, with other fields, is expected |
 | E1237 | C data a Jac module gives C of a type C cannot read |
+| E2347 | A decorator of the program's own on a declaration a wire gives C, where the header needs the facts as themselves |
 | E1637 | A C++ value whose destructor runs code, taken from a managed place into an `own` binding |
 | E1639 | What is given for a C++ pointer to a function is no def of exactly its signature, given by its name: a lambda, a bound method, another signature |
 | E5090 | A C module in a build for `wasm32-wasi` |
