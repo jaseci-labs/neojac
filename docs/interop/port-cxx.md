@@ -128,8 +128,22 @@ A member that has both a form taking a class by `const T&` (or by value) and one
 `T&&` gives the second as `<name>_move`: `a = b` is `a.op_assign(b)` (or the copy's name among
 `operator=`'s overloads, such as `op_assign_std_string`), `a = std::move(b)` is
 `a.op_assign_move(b)`, which leaves `b` as the class's move leaves it, and `v.push_back(p)` of
-a temporary is `v.push_back_move(p)`. `std::move(x)` and `std::forward<T>(x)` are `x` where a
-library class's parameter of type `T&&` takes them, and refused anywhere else.
+a temporary is `v.push_back_move(p)`. A class's move constructor is its `make_move`:
+`tally::Pocket q = std::move(p);` is `q: Pocket = Pocket.make_move(p);`, and `p` stays its owner,
+dropped where its scope ends, as C++ destroys what it moved from. `std::move(x)` and
+`std::forward<T>(x)` are nothing by themselves: they are `x`, and where C++ then calls a move
+constructor or a move assignment, port calls it.
+
+A pointer to a library object converted to one of its class's bases is the object where the base
+is its class's first, as its interface derives it (`tally::Named *nm = &item;` is
+`nm: Named = item;`), and otherwise the object's address moved by where that base lies in it, as
+Clang lays the class out: `tally::Sized *sz = &item;` is
+`sz: Sized = Sized.__neojac_wrap(ptr(int(item.__neojac_part()) + 8), False);`. A conversion to
+a virtual base is refused.
+
+An instance of a template of the C++ standard library over a library's type, a class, an enum
+or a typedef alike, is made in that library's reading, which the reader names by the headers
+that declare each type the instance names (`std::optional<llvm::Reloc::Model>` in LLVM's).
 
 A record a system header declares that C could declare too (`struct stat`,
 `napi_property_descriptor`, `sqlite3_module`) is C's, as in a C file: the file's import block
@@ -224,14 +238,12 @@ parameter, a header library's function template whose instance the call names by
 no class or number type, a
 standard library class the library keeps to itself (`std::__wrap_iter`) named but through a
 local a call gives it to, operators of the file's own classes but those the table maps,
-a non-member operator, `std::move` but as a
-library class's `T&&` argument, the destructor of a class
+a non-member operator, the destructor of a class
 port does not write as an `obj`, an rvalue reference to what is no class object, a reference
 to a number a field of an `obj` holds, a reference to a temporary made where C++ evaluates it
 only sometimes, a member operator that takes a reference to what is no class object, lambdas,
 a range `for` over an array whose variable is a reference to
-its item, a conversion to a virtual base or to a base at another address than a library
-object's own, exceptions, a placement `new` (into storage the
+its item, a conversion to a virtual base, exceptions, a placement `new` (into storage the
 program gives) and an explicit destructor call (no Jac form keeps an object in raw memory), `new[]` and
 `delete[]` of anything but numbers and pointers, a static data member another file defines, a member
 of a library class its interface does not bind (a member template's instance whose arguments
