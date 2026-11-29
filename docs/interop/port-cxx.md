@@ -176,10 +176,11 @@ A class of the file with a destructor, a copy constructor or a move constructor 
 no virtual function and never made by `new`, is an `obj` each of whose objects has one owner
 (`own`): a local of it, a member of it and a parameter it takes by value are owners, and the
 object ends where its owner's scope ends, the last made first, as C++ ends it. Its destructor is
-`def __del__`, its copy constructor `static def make_copy(o: &C) -> C`, its move constructor
-`static def make_move(o: &mut C) -> C`, and its `operator=` `def op_assign(o: &C) -> C` (or
-`op_assign_move`), the names a library class's have in its interface; each is called where Clang's
-tree says C++ calls it (`copier_taken(Copier.make_copy(a))`, `return Copier.make_copy(t);`,
+`def __del__`, its copy constructor `def __copy__ -> C`, Jac's copy, whose `self` is the object
+copied, its move constructor `static def make_move(o: &mut C) -> C`, and its `operator=`
+`def op_assign(o: &C) -> C` (or `op_assign_move`), the names a library class's have in its
+interface; each is called where Clang's tree says C++ calls it (`copier_taken(a.__copy__())`,
+`return t.__copy__();`,
 `c.op_assign(a);`), and none is where C++ makes the object in its place (a local returned, a
 temporary that initializes). Its other constructors are its `make`, as a struct's are. A nested
 block that holds owners of it is a `do` block, which ends them where the block ends. A pointer or a
