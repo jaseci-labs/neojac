@@ -444,9 +444,15 @@ with entry {
   of its own holds, and a variable of a small float type (`f16`, `bf16`, the 8- and 4-bit ones),
   which Jac holds widened to a float.
 
+Of a variable or a field that holds an object of a C++ library's class it is that class's
+handle, the object a library's function gives for a `C *`: `addressof(m)` of `m: own Module` is a
+`Module`, which does not own the C++ object. It takes nothing from `m`, which stays its owner and
+ends it where its scope ends, and nothing checks that the object outlives the handle, as nothing
+checks C++'s pointer ([C modules](c-modules.md#c-values-whose-destructor-runs-code)). Native only.
+
 It takes nothing else (E1154): a value no variable, field or item holds (`addressof(f())`), an
-item of a `list` or a field of an `obj` of a type Jac lays out, a bit-field, a `str`, an object, a
-function, a variable of a `Callable` type.
+item of a `list` or a field of an `obj` of a type Jac lays out, a bit-field, a `str`, any other
+object, a function, a variable of a `Callable` type.
 [C libraries](c-libraries.md) shows it with a C global.
 
 ## Accesses that say more: `load`, `store`, `vector`

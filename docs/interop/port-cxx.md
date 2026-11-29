@@ -93,8 +93,21 @@ interface binds for that very declaration, by the name the interface gives it, o
 `op_to_` and its type (`int n = c;` is `n: i32 = c.op_to_i32();`). A member the interface binds
 under another's name stands for it where their parameters are the same to Jac
 (`push_back(const int&)` and `push_back(int&&)`); a member the interface does not bind is
-refused, with the interface's reason. A parameter that is a reference to such a class
-(`const C&`, `C&`) is a borrow of it, `c: &C`. A store through the reference a member gives
+refused, with the interface's reason. A pointer or a reference to an object of such a class
+(`C *`, `const C&`, `C&`, `C&&`) is the class's handle, the Jac object a library's function gives
+for a `C *`, which does not own the object: a parameter (`const tally::Counter &c` is
+`c: Counter`), a local, a field (`ASTContext &ctx;` is `has ctx: ASTContext`, with no default,
+which the constructor sets) and a result alike. `&x` of an owner the file holds (a local or a
+field written `own`) is [`addressof(x)`](pointers-and-native-memory.md#addressof), its handle,
+which takes nothing from the owner, so the object ends where the owner's scope ends; `&x` of any
+other place is `x`, which already shares it, and `&*p` is `p`. An argument for a reference
+parameter of the file's function, a member initializer and a `return` of a reference are the
+handle of what C++ binds. A reference bound to a temporary of a class whose destructor runs code is
+the handle of an owner that holds the temporary, `was_1: own C = ...; r: C = addressof(was_1);`,
+which ends where the reference's scope ends, as C++ extends the temporary's life. A copy C++ makes
+of an object (`std::string t = s;`, a result copied from a reference) is the interface's copy,
+`s.__copy__()`, an object of its own; the copy a library's function or constructor takes by value
+is given as its source, which the interface's shim copies. A store through the reference a member gives
 (`v[i] = x`, `v.at(i) = x`) is the store the interface binds beside it, `v.op_index_set(i, x)`,
 `v.at_set(i, x)`. A construction by a constructor template is the instance the library's
 reading makes for it, named by its parameters as any constructor: `std::string s(p)` is
@@ -232,7 +245,7 @@ is `k: ptr[Counts] = c.tally();`, `Counts &tally() { return counts; }` is
 `def tally -> ptr[Counts] { return addressof(self.counts); }`, `tally_at(1) = 20;` of a
 function giving `int &` is `tally_at(1)[0] = 20;`, and a member `int &at;` is
 `has at: ptr[i32]`, which the constructor sets to the place it is given. A reference to an object
-of a library class is the borrow above.
+of a library class is its handle (above).
 
 ## What is refused
 

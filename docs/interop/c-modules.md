@@ -1056,6 +1056,9 @@ class is one too.
 
 - **A C++ function's class parameters are borrows** (`def described(f: &Figure)` in the
   interface): an owner is lent for the call, and C++ copies a by-value parameter itself.
+- **`addressof(o)` of an owner is the class's handle**, as a library's function gives for a
+  `C *`: an object of the class that does not own the C++ object, so `o` stays its owner and ends
+  it where its scope ends ([`addressof`](pointers-and-native-memory.md#addressof)).
 - **A pointer a member gives is a loan of its receiver where C++ declares it so**
   ([below](#a-pointer-into-an-object)).
 - **The C++ standard library's classes are `libcxx`'s** (below): a local holding the string
