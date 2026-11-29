@@ -513,8 +513,8 @@ with entry {
 ### Builtin types
 
 `int`, `float`, `str`, `bool`, `bytes` and the sized numbers (`i32`, `u8`,
-`f32`, ...) conform by an impl that stands in the interface's module, the
-value the methods' `self` and `Self` the type.
+`u128`, `f32`, ...) conform by an impl that stands in the interface's module,
+the value the methods' `self` and `Self` the type.
 
 ```jac
 obj Shown {

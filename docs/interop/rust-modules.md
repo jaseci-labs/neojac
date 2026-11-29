@@ -208,6 +208,20 @@ each call goes through a shim it compiles.
   (`RustPanic`): a crate built with stable Rust cannot name it.
 - **A trait** is an interface a Jac struct conforms to: listed as a base, its methods written in
   Jac (`cmp`, `eq`), which Rust calls. `BinaryHeap[Job]` orders the program's `Job`s by its `cmp`.
+  The import gives a trait so where every type parameter it has defaults to `Self`, and each
+  method it requires takes `self` by value or by shared reference, has no type parameters of its
+  own and names only `Self`, `&Self`, `()`, numbers, `bool` and other types the import gives: one
+  fact, which rustc's reading of the program states and which `neojac port` reads too. Any other
+  trait is left out with its reason (E5138).
+- **Parts neojac ships.** The import of a Rust module path may have a part neojac ships in Jac,
+  in its runtime: `rt/rust/std/clone.jac` for `std::clone`. Where the program imports an item of
+  that path, the part is merged into the module the import makes for the program (one module for
+  all of a program's Rust items, made from rustc's reading of them), so what the part declares
+  stands in the trait's own module. The part of `std::clone` gives the conformances `std` gives
+  the types Jac holds as its own: `bool`, `bytes`, `float`, `f32`, `int`, the sized integers of 8
+  to 128 bits and `str` conform to `Clone`, so `[T: Clone]` takes them, and `x.clone()` of one is
+  the value. A part names the items it takes of its path by an import (`import from std.clone {
+  Clone }`), which the merge asks rustc's reading for; one it does not give is E5275.
 - **A closure** Rust calls before it returns (`then_with`, `map`) is a Jac lambda, and an exception
   it raises passes out through Rust to the Jac that called it.
 - **A closure Rust keeps** (`pub fn new(f: impl Fn(i64) -> i64 + 'static) -> Hook`, which the
@@ -291,6 +305,33 @@ Ordering.Greater Ordering.Less
 ErrorKind.NotFound False
 1 (4, 8)
 panic: called `Option::unwrap()` on a `None` value
+```
+
+`Clone` is the interface the import gives of `std`'s trait, to which a Jac struct conforms and,
+by the part neojac ships, `int`, `str` and the sized numbers do:
+
+```jac
+import from std.clone { Clone }
+
+struct Pt(Clone) {
+    has x: int = 0;
+
+    def clone -> Pt {
+        return Pt(x=self.x + 1);
+    }
+}
+
+def twin[T: Clone](a: T) -> T {
+    return a.clone();
+}
+
+with entry {
+    print(twin(Pt(x=1)).x, twin(3), twin("ab"), u8(7).clone());
+}
+```
+
+```output
+2 3 ab 7
 ```
 
 ### Keys, references to numbers and ranges

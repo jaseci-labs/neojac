@@ -139,6 +139,8 @@ comptime_global ::= "comptime" access_tag global_var ("," global_var)* ";"
 conformed_builtin ::=
     "f64"
     | "f32"
+    | "u128"
+    | "i128"
     | "u64"
     | "i64"
     | "u32"
