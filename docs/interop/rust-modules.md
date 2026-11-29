@@ -189,8 +189,10 @@ each call goes through a shim it compiles.
   versions of one package) give two types.
 - **A generic is instantiated by its arguments**: `Vec[u32].new()`, `Stack[u32]`,
   `Option[Ordering].Some(o)`. An argument is a Rust type, a number type, a tuple of numbers
-  (`Vec[tuple[u64, u32]]`, which crosses as a Jac tuple), or a struct of the program whose fields
-  are all numbers, which Rust sees as a `#[repr(C)]` copy of it.
+  (`Vec[tuple[u64, u32]]`, which crosses as a Jac tuple), a struct of the program whose fields
+  are all numbers, which Rust sees as a `#[repr(C)]` copy of it, or `None`, Rust's `()`:
+  `HashMap[u32, None]` is a set of `u32`, whose `insert(u32(4), None)` gives an `Option[None]`,
+  and a `()` crosses as nothing.
 - **What crosses**: numbers and `bool` as they are; a `char` as a `str` of one code point (a
   surrogate given where Rust takes one is a panic, `RustPanic`), `Option<char>` as `str | None`;
   a tuple result may hold chars and `Option`s of numbers and chars (`(Option<char>, usize)` is
