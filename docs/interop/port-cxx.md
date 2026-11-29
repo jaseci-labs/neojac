@@ -222,7 +222,12 @@ a C++ reference is an alias nothing checks, as a pointer is. `void bump_by(int &
 is `def bump_by(n: ptr[i32], step: ptr[i32])`, its body's `n += step` is `n[0] += step[0]`, and its
 caller gives places, `bump_by(addressof(k), addressof(step))`; a constant one given a value is
 given the address of a local that holds it (`bump_by(addressof(k), addressof(was_1))` after
-`was_1: i32 = 2;`). `int &r = k;` is `r: ptr[i32] = addressof(k);`, `Counts &k = c->tally();`
+`was_1: i32 = 2;`), which lives as long as the call's full expression, as C++'s temporary does:
+made before the statement the call heads, and in a `do` block around the call where it heads
+none (`int both = doubled(k + 1) + doubled(3);` is `was_4: i32 = k + 1;` and
+`both: i32 = doubled(addressof(was_4)) + do { was_5: i32 = 3; doubled(addressof(was_5)) };`),
+so a call C++ makes only sometimes, an operand of `?:`, makes it only then. Where the call's
+object or callee has an effect, which C++ sequences before the arguments, it is refused. `int &r = k;` is `r: ptr[i32] = addressof(k);`, `Counts &k = c->tally();`
 is `k: ptr[Counts] = c.tally();`, `Counts &tally() { return counts; }` is
 `def tally -> ptr[Counts] { return addressof(self.counts); }`, `tally_at(1) = 20;` of a
 function giving `int &` is `tally_at(1)[0] = 20;`, and a member `int &at;` is
@@ -241,7 +246,8 @@ local a call gives it to, operators of the file's own classes but those the tabl
 a non-member operator, the destructor of a class
 port does not write as an `obj`, an rvalue reference to what is no class object, a reference
 to a number a field of an `obj` holds, a reference to a temporary made where C++ evaluates it
-only sometimes, a member operator that takes a reference to what is no class object, lambdas,
+only sometimes but one a parameter binds, a reference to a temporary a parameter binds where the
+call's object or callee has an effect, a member operator that takes a reference to what is no class object, lambdas,
 a range `for` over an array whose variable is a reference to
 its item, a conversion to a virtual base, exceptions, a placement `new` (into storage the
 program gives) and an explicit destructor call (no Jac form keeps an object in raw memory), `new[]` and
