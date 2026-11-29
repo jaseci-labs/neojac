@@ -94,6 +94,8 @@ the module `geom`.
 | `struct ifreq` of the kernel's `<linux/if.h>` in `kernel.c` and of the C library's `<net/if.h>` in `libc.c` | Each file's import block declares the record as its header does (`ifru_data: ptr` and `ifru_settings: if_settings` for `kernel.c`, `ifru_data: ptr[i8]` for `libc.c`): declarations of one tag that agree are one type across the program, and ones that differ are each their module's own, as C's two files hold two types |
 | `struct __attribute__((aligned(4), packed)) buf { uint32_t size; uint64_t used; };`, `#pragma pack(2)` | `@packed @align(4) struct buf { has size: u32 = u32(0), used: u64 = u64(0); }` (`@packed(2)`), with `import from jaclang.comptime { align, packed }`: C's offsets, size and alignment; another attribute of a record, or one of a field, is refused |
 | `struct { ... } buf;` in a function `f` | `struct f_buf { ... }` of the module, named for the function and the variable |
+| `static const struct { const char *name; long value; } codes[] = {...};` at file scope | `struct struct_codes { ... }` and `glob codes: array[struct_codes, 4] = ...`: a record of no name is named for the variable whose type it is, `struct_` before it since the global holds the name |
+| `struct notes { struct { int line; const char *text; } *items; };`: a record of no name a field holds through a pointer | `struct notes_items { ... }` and `has items: ptr[notes_items]`: named for its record and the field, as by value or as an array's item; a C module's interface names it so too |
 | `struct sysinfo info; sysinfo(&info);` (a system record whose tag is also a function's or a global's name) | `obj sysinfo as struct_sysinfo { ... }` beside `def sysinfo(a0: ptr[struct_sysinfo]) -> i32;` in `import from c` |
 | `_Generic(x, int: abs, double: fabs, default: labs)(x)`, the tgmath macros | The association Clang chooses for the operand's type, on each target: `fabs(x)` of a `double` |
 | `__builtin_choose_expr(sizeof(long) == 8, a, b)` | The operand its constant chooses, on each target: `a` |
@@ -104,7 +106,7 @@ the module `geom`.
 ## What is refused
 
 Anything not in the table is refused with E4001, and nothing is written for the file: a record
-with no name that no field names, a copy of a union a system header
+with no name that no declaration names (one only a cast or `sizeof` spells), a copy of a union a system header
 declares, a `va_list` that is read from a record or a global or copied into what a pointer points at, a record
 or a field with an attribute other than packed or aligned, a thread-local array other files of
 the module reach, an `extern` thread-local declared in a function. So is a
