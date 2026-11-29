@@ -801,6 +801,17 @@ with entry {
 first 3.0 m 3.0 m
 ```
 
+A parameter may borrow a type member, `def weight(n: &Self.Node) -> int abst;`,
+as it borrows a type parameter's value: where a conformer gives the member a
+class, the parameter borrows the object, and where it gives a number, a
+`bool` or another value that is no object, the parameter is that value itself,
+since a borrow of a value that is no object is nothing but the value. A
+conformer writes its own type in the member's place (`def weight(n: int)`, or
+`def weight(n: &Bead)`), and the interface's default and a function bounded by
+it (`def one[W: Weighed](w: W, n: &W.Node)`) take the value as the conformer
+does. A `&mut` of a type member a conformer gives a number is E1159, as any
+`&mut` of a number is: writing it would not reach the caller.
+
 
 ## `dyn` references
 
