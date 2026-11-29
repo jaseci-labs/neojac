@@ -78,6 +78,10 @@ moves.
 - **A borrow of a struct is its place**: a local declared `&mut P` and a
   function declared `-> &mut P` reach the struct they lend, and change it,
   rather than a copy ([Places](structs.md#places)).
+  A closure does not hold such a borrow: where a lambda or a nested `def`
+  captures a struct the function borrows (a struct's `self`, a `&` or
+  `&mut` parameter), writing that struct, in the closure or in the function,
+  is E1331. A closure that reads it is accepted.
 - **A type parameter's value may be borrowed**: `def larger[T: Measure](a:
   &T, b: &T)` lends what each call gives, and `def grow[T: Measure](a: &mut
   T)` reaches it: a class's object, or the struct a variable holds. A borrowed
