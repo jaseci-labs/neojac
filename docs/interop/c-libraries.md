@@ -977,21 +977,22 @@ The program reads and assigns it in place: after `glob opterr: i32;` in `import 
 `opterr` reads getopt's flag.
 
 `glob name: T = value;` in an import block **defines** C data in the program itself, under that
-symbol name. A scalar is read and assigned as a variable is. A list literal defines a C array,
-which the program reaches through `addressof(name)`, a `ptr[T]` to its first element. The array
-is C's storage and not a list, so its name is a value nowhere else (E1153):
+symbol name. A scalar is read and assigned as a variable is. A C array is an `array[T, N]`, made
+with `array[T, N](...)`, its items indexed and assigned in place as a variable's are, as an
+array the library defines is (`glob doc: array[i8];` for C's `extern const char doc[];`);
+`addressof(name)` is a `ptr[T]` to its first item. A `list` there is no C data (E1648):
 
 ```jac
 import from c {
     glob limit: i32 = 9;
-    glob weights: list[f32] = [1.0, 3.0, 3.0, 5.0, 9.0];
+    glob weights: array[f32, 5] = array[f32, 5](f32(1.0), f32(3.0), f32(3.0), f32(5.0), f32(9.0));
 }
 
 with entry {
     limit += 1;
+    weights[2] = f32(3.5);
     w = addressof(weights);
-    w[2] = 3.5;
-    print(limit, addressof(limit)[0], w[2], w[4]);
+    print(limit, addressof(limit)[0], weights[2], w[4]);
 }
 ```
 
@@ -1027,7 +1028,7 @@ how a program links the libraries it binds, is in
 Errors in the declarations:
 
 ```jac
-# expect: E5090 x2, E1152, E1158, E1155, E1150
+# expect: E5090 x2, E1152, E1158, E1648, E1150
 import from c {
     obj Link {
         has next: Link,
@@ -1051,11 +1052,10 @@ with entry {
 Errors in the uses:
 
 ```jac
-# expect: E1053, E1195, E1157, E1154, E1151, E1153 x2
+# expect: E1053, E1195, E1157, E1154, E1151
 import from c {
     obj FILE;
 
-    glob table: list[i32] = [1, 2, 3];
     def abs(x: i32) -> i32;
     def printf(fmt: str, *args: VaList) -> i32;
     def qsort(base: ptr[i32], n: int, size: int, cmp: Callable[[ptr[i32], ptr[i32]], i32]) -> None;
@@ -1068,8 +1068,6 @@ with entry {
     printf("%d\n", [1, 2]);
     print(addressof([n]));
     f = FILE();
-    print(table[2]);
-    table = [4, 5, 6];
 }
 ```
 
@@ -1083,9 +1081,8 @@ with entry {
 | E2263 | A bit-field wider than its integer type, or of a type that is no integer |
 | E1152 | A borrow parameter, or `pin()`, of something that is not C plain data |
 | E1053 | An argument of another type than the parameter's, an `i64` where an `i32` is declared among them |
-| E1153 | A C array's name used as a list: indexed, assigned or passed, where only `addressof()` of it is a value |
 | E1154 | `addressof()` of what is no place of C plain data: a value no variable, field or item holds |
-| E1155 | A C array defined by anything but a list literal |
+| E1648 | A C array in an import block declared a `list`, where it is an `array[T, N]` |
 | E1157 | A variadic argument that is no C scalar, pointer, `str`, `bytes` or `bytearray` |
 | E1158 | A C function declared with `**kwargs` |
 | E1195 | A lambda or bound method passed as a callback, or assigned to a `Callable` field of a C record |
