@@ -236,9 +236,10 @@ refused (E5090), so there are no flag enums.
 
 A function for an enum's members is written inside the enum, in a `with
 entry` block after the members. It takes the member as an explicit first
-parameter, `self`, typed as the enum, and is called on a member. In its body
-`Self` is the enum. A `static def` there takes no member and is called
-through the enum, `Level.parsed("high")`.
+parameter, `self`, typed as the enum (`self: Self`, or the enum's name), and
+is called on a member. In its signature and its body `Self` is the enum, and
+`Self.HIGH` one of its members. A `static def` there takes no member and is
+called through the enum, `Level.parsed("high")`.
 
 ```jac
 enum Level {
@@ -250,15 +251,15 @@ enum Level {
             return self.value * 10;
         }
 
-        def next(self: Level) -> Level {
-            return Level.HIGH if self == Level.LOW else Level.LOW;
+        def next(self: Self) -> Self {
+            return Self.HIGH if self == Self.LOW else Self.LOW;
         }
 
         def label(self: Level, prefix: str = "level") -> str {
             return f"{prefix} {self.name.lower()}";
         }
 
-        static def parsed(text: str) -> Level {
+        static def parsed(text: str) -> Self {
             return Level.HIGH if text == "high" else Level.LOW;
         }
     }

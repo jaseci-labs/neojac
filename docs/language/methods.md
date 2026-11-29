@@ -70,9 +70,14 @@ Counter(n=6) Counter(n=12)
 
 - **Fields and other methods are reached through `self`**: `self.n`,
   `self.bump()`. A bare `n` in a method is not the field (W2001).
-- **`Self` as a type is the class the method belongs to**, and in a subclass
-  that inherits the method, the subclass. Use it for methods that return
-  `self`, or an object of the class they are called through (below).
+- **`Self` is the type everywhere inside a type's declaration**: in a
+  method's parameters and result, in a field's type (`has prior: Self | None`),
+  in a method's body, and in an [enum's](enums.md#methods) methods, whose
+  `self` is written `self: Self`. Outside a type's declaration it names
+  nothing (E2018).
+- **As a method's result, `Self` is the class the method belongs to**, and in
+  a subclass that inherits the method, the subclass. Use it for methods that
+  return `self`, or an object of the class they are called through (below).
   `Self | None` is `Self` or `None`, and counts as `Self` where a subclass
   inherits the method.
 - **In a method's body, `Self` is the type of its `self`**: the class, in a
@@ -80,7 +85,12 @@ Counter(n=6) Counter(n=12)
   methods); an enum in a method its body declares; the type an
   [`impl` conforms](interfaces.md#conforming-apart-from-the-type), a builtin
   type among them. `Self.Item` there is the type member the class gives.
-  Outside a method `Self` names nothing (E2018).
+- **Called, `Self` makes a value of that type**, as the type's name does:
+  `Self(n=2)` the class, in a generic class's method the instance (so
+  `Self()` in `Box[T]` is a `Box[T]` with nothing to infer), `Self(self * 2)`
+  in an impl of `int`; and `Self.LOW` and `Self.Circle(r=1.0)` are an enum's
+  members. In a method a subclass inherits it still makes the class whose
+  declaration it stands in, so a `Self` result made so is tested as below.
 - **A static method's `Self` is the class it is called through**:
   `Square.latest()` of a `static def latest -> Self | None` that `Shape`
   declares is a `Square | None`. Such a method returns an instance of the
@@ -108,12 +118,18 @@ obj Shape {
         }
         return Shape(sides=sides);
     }
+
+    def joined(other: Self) -> Self {
+        return Self(sides=self.sides + other.sides);
+    }
 }
 
 obj Square(Shape) {}
 
 with entry {
-    print(Shape(sides=3).copy().sides, Square.first(0));
+    print(
+        Shape(sides=3).copy().sides, Square.first(0), Shape(sides=3).joined(Shape(sides=4)).sides
+    );
     try {
         Square(sides=4).copy();
     } except TypeError as e {
@@ -123,7 +139,7 @@ with entry {
 ```
 
 ```output
-3 None
+3 None 7
 TypeError: the value given as Self is not a Square
 ```
 
