@@ -36,11 +36,13 @@ an ordinary name (`dyn = 3;` is an assignment).
 
 An `obj` is an interface when it has at least one required member:
 
-- an abstract method, `def area -> float abst;` (see [Methods](methods.md)), or
+- an abstract method, `def area -> float abst;` (see [Methods](methods.md)),
+- an abstract static function, `static def zero -> Self abst;`
+  ([below](#static-functions)), or
 - a compile-time member with no value, `comptime BYTES: int;`,
 
 and no fields, no bases but other interfaces, no `init` or `postinit`, no
-static method and no ability. Its other methods, those with a body, are its
+static method with a body and no ability. Its other methods, those with a body, are its
 [defaults](#defaults). Anything else is an ordinary class: an `obj` with
 abstract methods and a field, for example, which the compiler does not check
 its subclasses against.
@@ -204,6 +206,70 @@ with entry {
 ```
 
 A conformer that leaves out a method with no default is E1281, as before.
+
+### Static functions
+
+An interface may require a static function, `static def zero -> Self abst;`:
+one that takes no `self`, which each conformer gives, static too, in its
+body or in its [impl](#conforming-apart-from-the-type). It is called through
+a type, as a [compile-time member](#compile-time-members) is read through
+one: `T.zero()` where `T` is bounded by the interface, `Self.zero()` in the
+interface's default, `Weight.zero()` through the conformer's name, and
+`int.zero()` for a builtin type that conforms. A `dyn` holds a value and no
+type to call it through, so `d.zero()` of a `dyn Zeroed` is E1188, as is
+`Zeroed.zero()` through the interface itself; and a `dyn` of an interface
+that requires static functions alone has nothing to call (E1189).
+
+```jac
+obj Zeroed {
+    static def zero -> Self abst;
+    def plus(o: Self) -> Self abst;
+
+    def plus_zero -> Self {
+        return self.plus(Self.zero());
+    }
+}
+
+struct Weight(Zeroed) {
+    has g: float = 0.0;
+
+    static def zero -> Self {
+        return Weight(g=0.5);
+    }
+
+    def plus(o: Self) -> Self {
+        return Weight(g=self.g + o.g);
+    }
+}
+
+impl str(Zeroed) {
+    static def zero -> Self {
+        return "0";
+    }
+
+    def plus(o: Self) -> Self {
+        return self + o;
+    }
+}
+
+def total[T: Zeroed](xs: list[T]) -> T {
+    out = T.zero();
+    for x in xs {
+        out = out.plus(x);
+    }
+    return out;
+}
+
+with entry {
+    print(total([Weight(g=1.0), Weight(g=2.0)]).g, total(["a", "b"]));
+    print(Weight(g=1.0).plus_zero().g, "x".plus_zero(), Weight.zero().g, str.zero());
+}
+```
+
+```output
+3.5 0ab
+1.5 x0 0.5 0
+```
 
 ## Conforming apart from the type
 
@@ -845,7 +911,9 @@ and WebAssembly, and refused in a `cpython` or `node` space (E5090). In a
 `cpython` or `node` [space](../apps/archwire.md), an interface is emitted as an
 ordinary class with its abstract methods, a conforming class as its
 subclass, and the checks are the compiler's: nothing of them runs in the
-program.
+program. A default there is compiled once for every conformer, so its call of
+a static function the interface requires, `Self.zero()`, is refused (E5090);
+`T.zero()` under a bound is compiled for each type, as natively.
 
 ## What is rejected
 
@@ -863,6 +931,8 @@ program.
 | E1185 | An impl names a class that is not an interface |
 | E1186 | `x.m()` that several conformances of `x`'s type give, and the type does not |
 | E1187 | An impl gives a method or compile-time member its interface does not declare |
+| E1188 | A static function an interface requires, called through a `dyn` or through the interface itself |
+| E1189 | `dyn` of an interface that requires static functions alone |
 | E2108 | An impl conforming a type stands in neither the type's module nor the interface's |
 | E2109 | A second conformance of a type to an interface |
 | E2110 | An impl that names several interfaces |
