@@ -130,7 +130,11 @@ instance made with `signed char` is refused; a pointer is `ptr[T]` (`std::vector
 is `std_vector[ptr[napi_value__]]`). A free function of
 the library is named as its interface names it (an overload set's member by its parameters,
 `twice_i32`), wherever in the library's directory it is defined, and the wire names the set by
-its C++ name (`tally.tally ++> app.use { twice }`).
+its C++ name (`tally.tally ++> app.use { twice }`). An operator that is no member is the
+function the interface binds for it, `op_` and the operator's name, called with its operands:
+`c - 2` of `tally::operator-(const Counter &, int)` is `op_sub(c, 2)`, and `"<" + s` of the
+standard library's `operator+(const char *, const std::string &)` is its instance,
+`op_add_ptr_T0_std_basic_string[i8, std_char_traits[i8], std_allocator[i8]](ptr[i8]("<"), s)`.
 
 A call of an instance of the library's function template is named by its template arguments,
 as a member template's is: `tally::kept(c)` is `kept_[Counter](c)`, the template named as an
@@ -274,7 +278,7 @@ parameter, a header library's function template whose instance the call names by
 no class or number type, a
 standard library class the library keeps to itself (`std::__wrap_iter`) named but through a
 local a call gives it to, operators of the file's own classes but those the table maps,
-a non-member operator, the destructor of a class
+a non-member operator the library's interface does not bind, the destructor of a class
 port does not write as an `obj`, an rvalue reference to what is no class object, a reference
 to a number a field of an `obj` holds, a reference to a temporary made where C++ evaluates it
 only sometimes but one a parameter binds, a reference to a temporary a parameter binds where the
