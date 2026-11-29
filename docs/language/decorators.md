@@ -58,9 +58,9 @@ A decorator is `@` and a name, optionally called with arguments
 
 - **It is a call of a `comptime` function.** `@d(a, b)` before a declaration
   calls `d(decl, a, b)` as the program compiles: first the declaration (a
-  function as a `Callable`, an archetype as a type, a glob as a value a
-  `comptime def` takes as `any` and gives on to a fact), then the decorator's
-  own arguments. Those arguments are compile-time values (see
+  function as a `Callable`, an archetype as a type, a glob as a `Global`,
+  the type `jaclang.comptime` gives a glob as a compile-time value), then the
+  decorator's own arguments. Those arguments are compile-time values (see
   [Compile-time evaluation](compile-time.md)), positional only.
 - **A declaration's decorators run top to bottom**, before any body is
   checked. A nested `def`'s decorators run when the function it is in is
@@ -232,6 +232,30 @@ with entry {
 ```
 
 The thread counted its own `depth` from 0, and the main thread's stayed 3.
+
+`thread_local` takes the glob as a `Global` (`def thread_local(g: Global);`),
+as `packed` takes a struct as a `type`, so a decorator of the program's own
+that makes a glob thread-local takes a `Global` and gives it on:
+
+```jac
+import from jaclang.comptime { thread_local, Global }
+
+comptime def per_thread(g: Global) {
+    thread_local(g);
+}
+
+@per_thread
+glob calls: i32 = i32(0);
+
+with entry {
+    calls += i32(2);
+    print(calls);
+}
+```
+
+```output
+2
+```
 
 - **In an `import from c` block** it binds a thread-local the library defines, C's
   `extern _Thread_local int64_t count;` as `@thread_local glob count: i64;`, and with a value
