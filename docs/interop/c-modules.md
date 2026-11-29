@@ -290,7 +290,11 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   directory: [`neojac port`](../toolchain/port.md#in-a-project) takes a source off `sources` and
   lists its Jac here. They are the module's code as its C was, never a space's: a program, an
   extension module or a Node addon built from the module links them with the sources that stay,
-  and no npm tree's space takes them, whatever the tree's `files` names. A module all of whose
+  and no npm tree's space takes them, whatever the tree's `files` names. A program built from
+  the module itself (`neojac build <dir>`, `neojac run <dir>`), whose `main` is its C, starts
+  the Jac runtime in the program's constructors, before `main` runs, and has no `main` of Jac's:
+  the Jac modules' state is made as a Jac program's is, and C calls them as it calls any
+  function. C modules are not built for wasm32 (E5090). A module all of whose
   C++ sources were ported keeps `language = "c++"`, which port writes, so that its headers are
   still read as C++ ([C++ sources](#c-sources)).
 - **A Jac module of `jac` binds what its source's translation unit declared**: its files table
