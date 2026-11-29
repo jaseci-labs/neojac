@@ -90,7 +90,9 @@ Counter(n=6) Counter(n=12)
   `Self()` in `Box[T]` is a `Box[T]` with nothing to infer), `Self(self * 2)`
   in an impl of `int`; and `Self.LOW` and `Self.Circle(r=1.0)` are an enum's
   members. In a method a subclass inherits it still makes the class whose
-  declaration it stands in, so a `Self` result made so is tested as below.
+  declaration it stands in, so a subclass that inherits a method whose `Self`
+  result is made by `Self(...)` is E1290: it gives a method of its own
+  (`Square` below). A `Self` result made any other way is tested as below.
 - **A static method's `Self` is the class it is called through**:
   `Square.latest()` of a `static def latest -> Self | None` that `Shape`
   declares is a `Square | None`. Such a method returns an instance of the
@@ -124,11 +126,18 @@ obj Shape {
     }
 }
 
-obj Square(Shape) {}
+obj Square(Shape) {
+    def joined(other: Shape) -> Self {
+        return Self(sides=self.sides + other.sides);
+    }
+}
 
 with entry {
     print(
-        Shape(sides=3).copy().sides, Square.first(0), Shape(sides=3).joined(Shape(sides=4)).sides
+        Shape(sides=3).copy().sides,
+        Square.first(0),
+        Shape(sides=3).joined(Shape(sides=4)).sides,
+        Square(sides=4).joined(Square(sides=4)).sides,
     );
     try {
         Square(sides=4).copy();
@@ -139,7 +148,7 @@ with entry {
 ```
 
 ```output
-3 None 7
+3 None 7 8
 TypeError: the value given as Self is not a Square
 ```
 
