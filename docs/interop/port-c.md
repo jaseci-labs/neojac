@@ -110,7 +110,10 @@ Anything not in the table is refused with E4001, and nothing is written for the 
 with no name that no declaration names (one only a cast or `sizeof` spells), a copy of a union a system header
 declares, a `va_list` that is read from a record or a global or copied into what a pointer points at, a record
 or a field with an attribute other than packed or aligned, a thread-local array other files of
-the module reach, an `extern` thread-local declared in a function. So is a
+the module reach, an `extern` thread-local declared in a function. GCC's vector types
+(`__attribute__((vector_size(32)))`) and an instruction set's builtins (`__builtin_ia32_*`) are
+one processor's registers and instructions, for which Jac has no form (E4048): the file is refused
+once, at its first use of one, and stays C for the targets that build it. So is a
 construct in the table whose Jac would mean something else (E4005):
 
 - **An assignment, `++` or `--` used for its value whose target has side effects** (`*p++ = v`
