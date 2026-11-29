@@ -217,7 +217,8 @@ each call goes through a shim it compiles.
 - **A trait** is an interface a Jac type conforms to: listed as a base or in an `impl`, its
   methods written in Jac (`cmp`, `eq`), which Rust calls. `BinaryHeap[Job]` orders the
   program's `Job`s by its `cmp`. The import gives a trait so where every type parameter it has
-  defaults to `Self`, and each method it requires takes `self` by value or by reference, has no
+  defaults to `Self`, and each method it requires takes `self` by value or by reference, or takes
+  no `self` (a static function the interface requires), has no
   type parameters of its own and names only `Self`, `&Self`, `()`, numbers, `bool`, `&str` (a
   `str`), `&[u8]` (`bytes`), `fmt::Arguments` (a `str`, below) and other types the import
   gives: one fact, which rustc's reading of the program states and which `neojac port` reads
@@ -235,6 +236,15 @@ each call goes through a shim it compiles.
   Jac passes `self` to any method. A struct conformer holds numbers alone, since its address
   is given to Rust as C plain data; a default taken by one that holds anything else, or by a
   generic conformer, is E5090.
+- **A function a trait requires that takes no `self`** is a static function the interface
+  requires (`static def label -> u32 abst;`), given static by a conformer and called through the
+  type: `std.default`'s `Default` requires `` static def `default -> Self ``, so `T.default()`
+  under `[T: Default]` makes a `Fresh` of the program as its own `` static def `default `` does,
+  and a `String` by Rust's `<String as Default>::default()`. Rust's provided methods call a Jac
+  conformer's static function back, with no `self`: a trait's `fn twice(&self) -> u32 {
+  Self::label() * 2 + self.weight() }` reaches the Jac `label`. One that gives or takes `Self`
+  is not called back yet (the conformer is not given to Rust for the trait's provided methods,
+  E5090 where one is called), and a provided function that takes no `self` is left out.
 - **A Rust type conforms to each interface the import gives that rustc says it implements**,
   where the program asks for both, by Rust's own impl: `Vec[u8]` is a `Write`
   (`v.write_all(b"ab")`, `v.write_fmt(f"<{n}>")`), and a `[W: Write]` takes it.
