@@ -146,6 +146,34 @@ function is not part of the compiled program.
 A `comptime def` is declared at module level. One written inside a
 function, or as a method, is not supported (E5090).
 
+A comptime function's parameter may take a declaration, as a
+[decorator](decorators.md)'s first parameter does: `Global` (of
+`jaclang.comptime`) a glob, `Callable` a function, and `type` a struct or a
+class. There `type` is the annotation of such a parameter, as `Global` and
+`Callable` are; anywhere else it means what it means outside compile time.
+
+```jac
+import from jaclang.comptime { packed, sizeof }
+
+comptime def packed_twice(t: type) {
+    packed(t);
+}
+
+@packed_twice
+struct Pair {
+    has tag: u8 = u8(0),
+        n: i32 = i32(0);
+}
+
+with entry {
+    print(sizeof(Pair));
+}
+```
+
+```output
+5
+```
+
 Its body is ordinary Jac restricted to what the compiler evaluates:
 assignments, `if`, `while`, `for`, `break`, `continue`, `return` and calls
 of other comptime functions, itself included. See

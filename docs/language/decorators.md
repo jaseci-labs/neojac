@@ -64,8 +64,9 @@ A decorator is `@` and a name, optionally called with arguments
   [Compile-time evaluation](compile-time.md)), positional only.
 - **Its first parameter says what it decorates.** A `comptime` function whose
   first parameter is a `Global` takes a glob, one whose first is a `Callable` a
-  function: `@per_thread` (of `g: Global`) on a `def` is E1053, as an argument of
-  the wrong type is.
+  function, and one whose first is a `type` a struct or a class:
+  `@per_thread` (of `g: Global`) on a `def`, and `@packed_twice` (of
+  `t: type`) on a `def`, are E1053, as an argument of the wrong type is.
 - **A declaration's decorators run top to bottom**, before any body is
   checked. A nested `def`'s decorators run when the function it is in is
   checked.
