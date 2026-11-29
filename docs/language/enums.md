@@ -280,6 +280,38 @@ Level.HIGH 10
 The block holds `def`s only. Any other statement in an enum's body is
 refused (E5090).
 
+A `__str__` declared in the block is what `str`, `print` and an f-string give
+of a member, and a `__repr__` what `repr` gives, and so what a list, a dict or
+an `any` holding the member shows, on every host. Each takes the member alone
+and returns a `str` (E1200 otherwise). As in Python, a `__repr__` alone leaves
+`str` as it was.
+
+```jac
+enum Light {
+    RED,
+    AMBER,
+
+    with entry {
+        def __str__(self: Light) -> str {
+            return "stop" if self == Light.RED else "wait";
+        }
+
+        def __repr__(self: Light) -> str {
+            return f"Light({self.value})";
+        }
+    }
+}
+
+with entry {
+    l = Light.AMBER;
+    print(l, f"[{l}]", repr(l), [Light.RED, l]);
+}
+```
+
+```output
+wait [wait] Light(2) [Light(1), Light(2)]
+```
+
 ## Sums: members that hold fields
 
 A member may hold fields, declared in parentheses after its name as a struct's
