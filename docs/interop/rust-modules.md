@@ -203,7 +203,9 @@ each call goes through a shim it compiles.
 - **A type that implements `Default`** has `default()`, its static: `String.default()`,
   `HashMap[K, V, S].default()` for a map with a hasher of its own, which has no `new`.
 - **An enum** is a class whose variants are its values: `Ordering.Less`, `o.reverse()`,
-  `o == Ordering.Less`; it prints as `Ordering.Less`.
+  `o == Ordering.Less`; it prints as `Ordering.Less`. A variant Rust has not made stable
+  (`ErrorKind.InProgress`) is among its values, as Rust gives it, and given to Rust it panics
+  (`RustPanic`): a crate built with stable Rust cannot name it.
 - **A trait** is an interface a Jac struct conforms to: listed as a base, its methods written in
   Jac (`cmp`, `eq`), which Rust calls. `BinaryHeap[Job]` orders the program's `Job`s by its `cmp`.
 - **A closure** Rust calls before it returns (`then_with`, `map`) is a Jac lambda, and an exception
@@ -228,6 +230,7 @@ each call goes through a shim it compiles.
 import from rust { RustPanic }
 import from std.cmp { Eq, Ord, Ordering, PartialEq, PartialOrd }
 import from std.collections { BinaryHeap }
+import from std.io { ErrorKind }
 import from std.option { Option }
 import from std.vec { Vec }
 
@@ -269,6 +272,7 @@ with entry {
     print(order);
     o = Ordering.Less;
     print(o.reverse(), Ordering.Equal.then_with(lambda -> Ordering { return o; }));
+    print(ErrorKind.NotFound, ErrorKind.NotFound == ErrorKind.Other);
     pairs: own Vec[tuple[u64, u32]] = Vec[tuple[u64, u32]].new();
     pairs.push((u64(3), u32(7)));
     pairs[0] = (u64(4), u32(8));
@@ -284,6 +288,7 @@ with entry {
 ```output
 ['1/1', '2/1', '0/3']
 Ordering.Greater Ordering.Less
+ErrorKind.NotFound False
 1 (4, 8)
 panic: called `Option::unwrap()` on a `None` value
 ```
