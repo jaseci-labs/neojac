@@ -193,6 +193,12 @@ each call goes through a shim it compiles.
   are all numbers, which Rust sees as a `#[repr(C)]` copy of it, or `None`, Rust's `()`:
   `HashMap[u32, None]` is a set of `u32`, whose `insert(u32(4), None)` gives an `Option[None]`,
   and a `()` crosses as nothing.
+- **Rust's `usize` and `isize` as a type argument are the names the import gives for them**,
+  `import from std.primitive { usize, isize }`, Rust's own path: `io::Result<usize>` is
+  `Result[usize, Error]`, another type than `Result[u64, Error]`, as in Rust, and `Vec<(usize,
+  u32)>` is `Vec[tuple[usize, u32]]`. A value that crosses for one is the target's word, `u64` or
+  `u32` (`Result[usize, Error].Ok(u64(3))`, `.unwrap()` a `u64`). The name stands only as a type
+  argument of a Rust type: anywhere else, `n: usize`, `list[usize]` or `usize(3)`, it is E1291.
 - **What crosses**: numbers and `bool` as they are; a `char` as a `str` of one code point (a
   surrogate given where Rust takes one is a panic, `RustPanic`), `Option<char>` as `str | None`;
   a tuple result may hold chars and `Option`s of numbers and chars (`(Option<char>, usize)` is
