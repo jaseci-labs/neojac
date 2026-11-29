@@ -1722,7 +1722,13 @@ graph import {
 - A name each platform defines in a file of its own, `heap_info` in `arch/linux/heap.c` and in
   `arch/osx/heap.c`, is wired from each: a use belongs to the file that defines the name for
   the platform the use was read for. Where a platform has no file that defines it, the use is
-  of the header that declares it.
+  of the header that declares it. A Jac module that replaces a source defines a name on the
+  platforms whose table lists it under `jac`, in the variant that platform builds
+  (`linux.linux.aarch64.jac` beside `linux.jac`), and nowhere else.
+- A Jac module that replaces a source is read as the translation unit its source was: its
+  `headers`, in their order, each macro where it stood, under its flags. What those headers
+  use of each other there is the module's still, so porting a source leaves the wires between
+  the files that stay as they were.
 - A platform's sources that this machine cannot read are not read: macOS's that use a framework
   the toolchain carries no headers of (IOKit), on a machine without the macOS SDK. What such a
   file gives is then not known there, so wires written on one system may not hold on another
