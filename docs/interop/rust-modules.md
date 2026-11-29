@@ -236,6 +236,17 @@ each call goes through a shim it compiles.
   type: `write!(w, "a {} b", x)` is `w.write_fmt(f"a {x} b")`. Rust formats the arguments
   between writes; Jac's are formatted before the first, which differs only where formatting
   one has an effect the writes see.
+- **An import that comes to declarations alone needs no Rust on the target.** The module the
+  import makes needs Rust's code where it holds a function, a class or a method of Rust's, each
+  a shim compiled into the program, or a Jac conformer's callback impl; where it holds none, it
+  is Jac alone: interfaces whose required methods are the program's, and the annexes neojac
+  ships, which conform Jac's own types. Such an import (`import from std.clone { Clone }`)
+  builds on every native target and on wasm32, rustc reading the traits on the machine that
+  builds, and links no Rust. On a target with no Rust (wasm32), an import that needs Rust's code
+  is E5090 where it is imported, and a provided method, whose body is Rust's, is E5090 where it
+  is called (`h.write_u8(u8(7))` of a `[H: Hasher]`), not where the interface is named. In a
+  node and a cpython space the import makes the same module, and a conformance written apart
+  from its type is not built there yet (E5090), the annex of `std.clone` among them.
 - **Annexes neojac ships.** The module the import gives for a Rust module path may have an
   impl annex neojac ships in its runtime, as any module may: `rt/rust/std/clone.impl.jac` is the
   annex of `std.clone`. It holds `impl` blocks alone, and no import: what it asks of rustc's
