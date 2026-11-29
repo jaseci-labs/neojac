@@ -208,13 +208,34 @@ each call goes through a shim it compiles.
   `o == Ordering.Less`; it prints as `Ordering.Less`. A variant Rust has not made stable
   (`ErrorKind.InProgress`) is among its values, as Rust gives it, and given to Rust it panics
   (`RustPanic`): a crate built with stable Rust cannot name it.
-- **A trait** is an interface a Jac struct conforms to: listed as a base, its methods written in
-  Jac (`cmp`, `eq`), which Rust calls. `BinaryHeap[Job]` orders the program's `Job`s by its `cmp`.
-  The import gives a trait so where every type parameter it has defaults to `Self`, and each
-  method it requires takes `self` by value or by shared reference, has no type parameters of its
-  own and names only `Self`, `&Self`, `()`, numbers, `bool` and other types the import gives: one
-  fact, which rustc's reading of the program states and which `neojac port` reads too. Any other
-  trait is left out with its reason (E5138).
+- **A trait** is an interface a Jac type conforms to: listed as a base or in an `impl`, its
+  methods written in Jac (`cmp`, `eq`), which Rust calls. `BinaryHeap[Job]` orders the
+  program's `Job`s by its `cmp`. The import gives a trait so where every type parameter it has
+  defaults to `Self`, and each method it requires takes `self` by value or by reference, has no
+  type parameters of its own and names only `Self`, `&Self`, `()`, numbers, `bool`, `&str` (a
+  `str`), `&[u8]` (`bytes`), `fmt::Arguments` (a `str`, below) and other types the import
+  gives: one fact, which rustc's reading of the program states and which `neojac port` reads
+  too. Any other trait is left out with its reason (E5138).
+- **A trait's provided methods** are the interface's defaults, and their bodies are Rust's
+  own: `std.io.Write` requires `write` and `flush`, and has `write_all` and `write_fmt` as
+  defaults. One that names `Self` but as its receiver, or that is unstable or hidden from the
+  trait's documentation, is left out. A Jac conformer that gives no method of a default's name
+  takes the default, which calls Rust's provided method on it: Rust is given the conformer,
+  an `obj` by its handle and a `struct` by its address, and calls back into its Jac methods,
+  each one the trait requires and each provided one the conformer gives itself, which then
+  overrides Rust's. So Rust's `write_all` loops on the Jac `write`, and `Hasher`'s
+  `write_i8` calls the conformer's own `write_u8` where it has one. The method is the
+  conformer's, called on it in place: a struct's fields are written where the struct is, as
+  Jac passes `self` to any method. A struct conformer holds numbers alone, since its address
+  is given to Rust as C plain data; a default taken by one that holds anything else, or by a
+  generic conformer, is E5090.
+- **A Rust type conforms to each interface the import gives that rustc says it implements**,
+  where the program asks for both, by Rust's own impl: `Vec[u8]` is a `Write`
+  (`v.write_all(b"ab")`, `v.write_fmt(f"<{n}>")`), and a `[W: Write]` takes it.
+- **`fmt::Arguments` crosses as a `str`**, the text it formats, for every parameter of that
+  type: `write!(w, "a {} b", x)` is `w.write_fmt(f"a {x} b")`. Rust formats the arguments
+  between writes; Jac's are formatted before the first, which differs only where formatting
+  one has an effect the writes see.
 - **Annexes neojac ships.** The module the import gives for a Rust module path may have an
   impl annex neojac ships in its runtime, as any module may: `rt/rust/std/clone.impl.jac` is the
   annex of `std.clone`. It holds `impl` blocks alone, and no import: what it asks of rustc's
@@ -336,6 +357,49 @@ with entry {
 
 ```output
 2 3 ab 7
+```
+
+`Write` and `Hasher` are interfaces the import gives of `std`'s traits. `Vec[u8]` conforms to
+`Write` by Rust's own impl, and a Jac `obj` conforms to `Hasher`: Rust's `write_u32` and
+`write_u8` call its `write`.
+
+```jac
+import from std.hash { Hasher }
+import from std.io { Write }
+import from std.vec { Vec }
+
+obj Tally(Hasher) {
+    has seen: list[int] = [];
+
+    def finish -> u64 {
+        return u64(sum(self.seen));
+    }
+
+    def write(`bytes: bytes) {
+        self.seen += list(`bytes);
+    }
+}
+
+def emit[W: Write](w: &mut W, n: int) {
+    w.write_all(b"ab");
+    w.write_fmt(f"<{n}>");
+    w.flush();
+}
+
+with entry {
+    v = Vec[u8].new();
+    emit(&mut v, 7);
+    print(bytes(v.as_slice()));
+    t = Tally();
+    t.write_u32(u32(258));
+    t.write_u8(u8(9));
+    print(t.seen, t.finish());
+}
+```
+
+```output
+b'ab<7>'
+[2, 1, 0, 0, 9] 12
 ```
 
 ### Keys, references to numbers and ranges
