@@ -215,15 +215,17 @@ each call goes through a shim it compiles.
   own and names only `Self`, `&Self`, `()`, numbers, `bool` and other types the import gives: one
   fact, which rustc's reading of the program states and which `neojac port` reads too. Any other
   trait is left out with its reason (E5138).
-- **Parts neojac ships.** The import of a Rust module path may have a part neojac ships in Jac,
-  in its runtime: `rt/rust/std/clone.jac` for `std::clone`. Where the program imports an item of
-  that path, the part is merged into the module the import makes for the program (one module for
-  all of a program's Rust items, made from rustc's reading of them), so what the part declares
-  stands in the trait's own module. The part of `std::clone` gives the conformances `std` gives
-  the types Jac holds as its own: `bool`, `bytes`, `float`, `f32`, `int`, the sized integers of 8
-  to 128 bits and `str` conform to `Clone`, so `[T: Clone]` takes them, and `x.clone()` of one is
-  the value. A part names the items it takes of its path by an import (`import from std.clone {
-  Clone }`), which the merge asks rustc's reading for; one it does not give is E5275.
+- **Annexes neojac ships.** The module the import gives for a Rust module path may have an
+  impl annex neojac ships in its runtime, as any module may: `rt/rust/std/clone.impl.jac` is the
+  annex of `std.clone`. It holds `impl` blocks alone, and no import: what it asks of rustc's
+  reading is what its `impl` heads name, the interface of each conformance (`impl int(Clone)`
+  asks for `std::clone::Clone`). Where the program imports an item of that path, the annex is a
+  file of the module the import makes for the program (one module for all of a program's Rust
+  items, made from rustc's reading of them), so what it declares stands in the trait's own
+  module. The annex of `std.clone` gives the conformances `std` gives the types Jac holds as its
+  own: `bool`, `bytes`, `float`, `f32`, `int`, the sized integers of 8 to 128 bits and `str`
+  conform to `Clone`, so `[T: Clone]` takes them, and `x.clone()` of one is the value. An
+  interface an annex names that the reading does not give under that name is E5275.
 - **A closure** Rust calls before it returns (`then_with`, `map`) is a Jac lambda, and an exception
   it raises passes out through Rust to the Jac that called it.
 - **A closure Rust keeps** (`pub fn new(f: impl Fn(i64) -> i64 + 'static) -> Hook`, which the
@@ -310,7 +312,7 @@ panic: called `Option::unwrap()` on a `None` value
 ```
 
 `Clone` is the interface the import gives of `std`'s trait, to which a Jac struct conforms and,
-by the part neojac ships, `int`, `str` and the sized numbers do:
+by the annex neojac ships, `int`, `str` and the sized numbers do:
 
 ```jac
 import from std.clone { Clone }

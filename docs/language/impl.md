@@ -18,6 +18,8 @@ impl_def ::= decorators "impl" (conformed_builtin | impl_target_name ("." impl_t
 conformed_builtin ::=
     "f64"
     | "f32"
+    | "u128"
+    | "i128"
     | "u64"
     | "i64"
     | "u32"
