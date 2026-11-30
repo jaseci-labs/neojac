@@ -624,8 +624,62 @@ with entry {
   and a method whose signature is not the interface's at the argument is
   E1282.
 - A class, a struct, an `obj`, an enum, a sum and a builtin type conform so.
-  Not built yet: a `dyn` of a generic interface holds a class conformer
-  alone, and a struct or an impl's conformer is refused there (E1505, E1001).
+- **A `dyn` of a generic interface at an argument holds any conformer at that
+  argument**, as a `dyn` of any interface does: a class, an `obj` or a struct
+  that conforms in its bases or apart from its type, and a sum. A struct or a
+  sum is held as a copy in a box. A call through it runs the conformer's
+  method, typed at the argument as the conformer has it, so `both` of a
+  `dyn Convert[float]` gives a `list[float]`. A conformer at another argument
+  is no such `dyn` (E1001).
+- A generic interface's static functions, type members and compile-time
+  members are reached as any interface's: through a bound (`S.made()`,
+  `S.SIZE` where `S: Supply[int]`) and through the conformer's name.
+
+```jac
+obj Convert[T] {
+    def convert -> T abst;
+
+    def both -> list[T] {
+        return [self.convert(), self.convert()];
+    }
+}
+
+obj Meter(Convert[float]) {
+    has m: float = 1.5;
+
+    def convert -> float {
+        return self.m * 100.0;
+    }
+}
+
+struct Gram(Convert[float]) {
+    has g: float = 0.0;
+
+    def convert -> float {
+        return self.g / 1000.0;
+    }
+}
+
+struct Label {
+    has s: str = "x";
+}
+
+impl Label(Convert[str]) {
+    def convert -> str {
+        return self.s + "!";
+    }
+}
+
+with entry {
+    held: list[dyn Convert[float]] = [Meter(), Gram(g=2.0)];
+    said: dyn Convert[str] = Label(s="a");
+    print([h.both() for h in held], said.both());
+}
+```
+
+```output
+[[150.0, 150.0], [0.002, 0.002]] ['a!', 'a!']
+```
 
 ## Interfaces as bounds
 
