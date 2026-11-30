@@ -240,6 +240,38 @@ def handed(m: &mut Meter) {
 }
 ```
 
+A builtin or a function of the standard library that calls what it is given
+only before it returns takes it as a `&Callable`, so a closure that carries a
+borrow is given to it: the `key` of `sorted`, `min`, `max` and `list.sort`;
+`functools.reduce`; the `key` of `bisect`'s functions and of `heapq.nlargest`
+and `heapq.nsmallest`; the replacement of `re.sub` and `re.subn` (a
+`Pattern`'s too); `threading.Condition.wait_for`; `textwrap.indent`;
+`locale.atof`; `contextvars.Context.run`; `difflib.IS_LINE_JUNK`; the
+functions `shutil.copytree`, `shutil.rmtree` and `shutil.move` call; the
+callback of `ftplib`'s transfers; `smtplib.SMTP.auth`; and the encoder of the
+`email.mime` classes. One that keeps what it is given (`map`, `filter`, an
+iterator such as `itertools`' and `heapq.merge`, a thread, a handler it
+registers) takes it by value. In a cpython space the standard library is
+CPython's, whose functions take a `Callable` by value.
+
+```jac
+struct Meter {
+    has n: int = 0;
+}
+
+def nearest(m: &Meter, xs: list[int]) -> list[int] {
+    return sorted(xs, key=lambda (x: int) -> int { return abs(x - m.n); });
+}
+
+with entry {
+    print(nearest(Meter(n=10), [3, 12, 8, 20]));
+}
+```
+
+```output
+[12, 8, 3, 20]
+```
+
 ### Reference loops
 
 `for x in &xs` lends each element shared and `for m in &mut xs` lends each
