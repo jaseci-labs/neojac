@@ -162,7 +162,13 @@ a virtual base is refused.
 
 An instance of a template of the C++ standard library over a library's type, a class, an enum
 or a typedef alike, is made in that library's reading, which the reader names by the headers
-that declare each type the instance names (`std::optional<llvm::Reloc::Model>` in LLVM's).
+that declare each type the instance names (`std::optional<llvm::Reloc::Model>` in LLVM's), and
+one over C's types alone in libcxx's. Port asks for the very instance the source names, each
+argument as Clang resolved it, so its members are the ones the source calls: `std::vector<const
+int *>` is `std_vector[ptr[i32]]`, its `push_back` the instance's own. A pointer to a library's
+class among the arguments is `ptr[T]`, an instance apart from the one over the class by value:
+`std::vector<tally::Guard *>` is `std_vector[ptr[Guard]]`, whose `op_index(0)` gives the
+object's handle.
 
 A record a system header declares that C could declare too (`struct stat`,
 `napi_property_descriptor`, `sqlite3_module`) is C's, as in a C file: the file's import block

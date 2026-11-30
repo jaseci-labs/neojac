@@ -414,6 +414,10 @@ of it.
   it. What a reading binds is kept keyed by the library and what the program named of its
   index and asked for, so a program that names other things binds its own, from the same
   parse, and an edit that names nothing new of the library reads it no more.
+- **An instance a reading cannot make is left out of it**, and the rest is read: an instance or a
+  call the program asks for that does not compile against the library's headers (a class no
+  header the library lists declares, a member the library keeps to itself) binds nothing, and
+  what was asked with it, before it or after it, binds as it would alone.
 
 ### What Jac uses of C++
 
