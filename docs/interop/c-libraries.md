@@ -297,9 +297,14 @@ out (same sizes, alignment and padding), and it passes to and from C functions b
 platform's C ABI. It is constructed and read as any object is: `div_t(quot=1, rem=2)`,
 `d.quot`. Fields left out are zero.
 
-A record's fields are of the types in the table above, other records included. A record has no
-bases, methods, static fields or properties (E5090), and cannot contain itself (E1150): link
-records through `ptr[T]` fields.
+A record's fields are of the types in the table above, other records included, and a
+[struct](../language/structs.md) or union the program declares that holds only C plain data
+(numbers, pointers, function pointers, and arrays, records and structs of those): a struct is laid
+out as C lays out a struct of its fields, so it is that C record wherever C data holds it, a
+record's field or a global of an import block ([Globals](#globals)), as the header `neojac port`
+keeps beside a ported module declares it. A struct that holds a reference is no C data (E5090). A
+record has no bases, methods, static fields or properties (E5090), and cannot contain itself
+(E1150): link records through `ptr[T]` fields.
 
 A field of an `obj` or a struct whose type is a C record keeps the record in the object's own
 memory, as a C member is, and has a record's value semantics there: reading the field as a value
@@ -998,6 +1003,41 @@ with entry {
 
 ```output
 10 10 3.5 9.0
+```
+
+A global's type may be a struct of C plain data, as a record's field may ([Records](#records)):
+C reads and writes the struct in place, under the global's name, as the record its header
+declares, and so does the program:
+
+```jac
+struct Span {
+    has lo: i32 = 0,
+        hi: i32 = 0;
+}
+
+import from c {
+    obj Log {
+        has span: Span,
+            n: i32;
+    }
+
+    glob window: Span = Span(lo=3, hi=9);
+    glob journal: Log = Log(span=Span(lo=1, hi=2), n=5);
+}
+
+with entry {
+    window.hi += 1;
+    journal.span.lo = window.lo * 2;
+    seen = journal.span;
+    seen.hi = 7;
+    print(window.lo, window.hi, journal.span.lo, journal.span.hi, journal.n, seen.hi);
+    print(addressof(window)[0].hi, addressof(journal)[0].span.lo);
+}
+```
+
+```output
+3 10 6 2 5 7
+10 6
 ```
 
 `addressof(x)` gives the address of a C global or of a C record value, as a `ptr[T]`, and of any
