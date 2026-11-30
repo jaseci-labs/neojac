@@ -302,10 +302,13 @@ each call goes through a shim it compiles.
   the module the import gives for its path, as a program that imports what its heads name gets
   it, and report what is wrong in it at its own lines.
 - **A closure** Rust calls before it returns (`then_with`, `map`) is a Jac lambda, and an exception
-  it raises passes out through Rust to the Jac that called it.
+  it raises passes out through Rust to the Jac that called it. Its parameter is a `&Callable`:
+  Rust borrows the closure for the call, so a closure that carries a borrow (one that names a
+  struct the function borrows) is given to it, as to any `&Callable`
+  ([borrows](../language/ownership-borrows.md)).
 - **A closure Rust keeps** (`pub fn new(f: impl Fn(i64) -> i64 + 'static) -> Hook`, which the
   `Hook` holds and calls whenever it is fired) is a Jac lambda too, given to a method or to a
-  function. It lives, with what it captured, until Rust drops what holds it, as a closure a Jac
+  function, by value: one that carries a borrow is E1306 there. It lives, with what it captured, until Rust drops what holds it, as a closure a Jac
   value keeps does. An exception it raises passes out through Rust to the Jac whose call into
   Rust was running it (`hook.fire(3)`). One that captured a borrow and is called once the
   borrow's owner is gone raises `RustPanic`.
