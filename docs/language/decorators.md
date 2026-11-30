@@ -143,10 +143,12 @@ with entry {
 
 An aligned struct is at its alignment wherever it is: a local, a field of a
 struct or of an object, an item of an `array`, the storage of a list of it,
-and a value of its own on the heap (held as `any`, or a C record). An object
-that holds one in place is allocated at that alignment, as a list's storage
-of it is; one aligned to no more than 16 bytes, which every allocation gives,
-costs nothing more.
+the storage of a [tensor](../accel/tensors.md) of it on the processor, and a
+value of its own on the heap (held as `any`, or a C record). An object that
+holds one in place is allocated at that alignment, as a list's storage of it
+is; one aligned to no more than 16 bytes, which every allocation gives, costs
+nothing more. An accelerator's memory is aligned at 256 bytes, and a tensor
+there of a struct aligned past that raises `ValueError`.
 
 ```jac
 import from jaclang.comptime { align }
