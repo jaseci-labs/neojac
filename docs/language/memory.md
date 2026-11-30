@@ -266,7 +266,8 @@ deleted b
 ## What del does
 
 `del x` unbinds the name `x` (see [Variables](variables.md)), giving up its
-reference: the value is freed if nothing else holds it. `del` of a node also
+reference: the value is freed if nothing else holds it. `del` of an owner
+(`x: own T`) ends its value there, as its scope's end would. `del` of a node also
 detaches the node's edges, as above. `del xs[i]` and `del d[k]` give up the
 container's reference to the item.
 
