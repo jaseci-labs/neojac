@@ -232,13 +232,61 @@ An archetype with value parameters:
 - is an `obj` or a `struct` (a `struct`'s instances are values, copied on
   assignment as `d = c` shows; see [Structs](structs.md)), not a `node`,
   `edge` or `walker`;
-- has no base, and is not a base by its name alone (`obj Sub(Vec)`);
+- has bases as any generic class has (below), and is not a base by its name
+  alone (`obj Sub(Vec)`);
 - has no static fields;
 - takes `int` and `bool` value parameters, not `str`;
 - is native code's: a `cpython`, `node`, `browser` or `hermes` space does
   not build one.
 
 Each of the rest is refused with E5090.
+
+Its base may be given its parameters: each `Stack[T, N]` below is a
+`Pair[T]`, and each `Wide[M]` a `Vec[M + 1]`, an instance of an archetype
+with value parameters itself. A method of the base takes the instance's
+arguments, and an override is dispatched to through the base.
+
+```jac
+obj Pair[T] {
+    has a: T,
+        b: T;
+
+    def name -> str {
+        return "pair";
+    }
+}
+
+obj Stack[T, comptime N: int](Pair[T]) {
+    def name -> str {
+        return f"stack of {N}";
+    }
+}
+
+obj Vec[comptime N: int] {
+    has data: list[int] = [];
+
+    def size -> int {
+        return N;
+    }
+}
+
+obj Wide[comptime M: int](Vec[M + 1]) {}
+
+def named(p: Pair[int]) -> str {
+    return p.name() + f" {p.a + p.b}";
+}
+
+with entry {
+    print(named(Stack[int, 4](a=1, b=2)), named(Pair[int](a=3, b=4)));
+    w = Wide[2]();
+    print(w.size(), isinstance(w, Vec[3]), isinstance(w, Vec[2]));
+}
+```
+
+```output
+stack of 4 3 pair 7
+3 True False
+```
 
 ## What is rejected
 
@@ -257,18 +305,10 @@ Each of the rest is refused with E5090.
 | E0109 | A `comptime assert` in a body does not hold for one call's or instance's arguments |
 | E1229 | The use that asked for an instance or a call whose body fails so |
 | E1040 | A subscript after a method that has no parameter in brackets (`Box().cell[3]()`): its value, a function, is not subscriptable |
-| E5090 | An archetype with value parameters that is not an `obj` or a `struct`, has a base or static fields, is a base by its name, has a `str` value parameter, or is built for a `cpython` or JavaScript space; an override of a method with value parameters |
+| E5090 | An archetype with value parameters that is not an `obj` or a `struct`, has static fields, is a base by its name, has a `str` value parameter, or is built for a `cpython` or JavaScript space; an override of a method with value parameters |
 
 ```jac
 # expect: E1479, E1480, E5090 x5
-obj Base {
-    has b: int = 0;
-}
-
-obj Sub[comptime N: int](Base) {
-    has c: int = 0;
-}
-
 obj Named[comptime S: str] {
     has x: int = 0;
 }
@@ -282,6 +322,8 @@ node Spot[comptime N: int] {
 }
 
 obj Plain(Counted) {}
+
+obj Bare[comptime N: int](Counted) {}
 
 def bad_type[comptime T](x: T) -> T {
     return x;
