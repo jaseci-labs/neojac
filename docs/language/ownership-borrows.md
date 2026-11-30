@@ -78,10 +78,14 @@ moves.
 - **A borrow of a struct is its place**: a local declared `&mut P` and a
   function declared `-> &mut P` reach the struct they lend, and change it,
   rather than a copy ([Places](structs.md#places)).
-  A closure does not hold such a borrow: where a lambda or a nested `def`
-  captures a struct the function borrows (a struct's `self`, a `&` or
-  `&mut` parameter), writing that struct, in the closure or in the function,
-  is E1331. A closure that reads it is accepted.
+  A closure that names a struct the function borrows (a struct's `self`, a
+  `&` or `&mut` parameter), a lambda or a nested `def`, has that struct, not
+  a copy: it carries the borrow, so what it writes, and what the function
+  writes, is the struct the caller lent. It may be called and lent on (given
+  to a `&Callable` parameter), and held in a local; it may not be returned,
+  stored in a field, a global or a container, or given to a parameter that
+  takes a `Callable` by value, which could keep it (E1306), and neither may
+  a closure that holds it.
 - **A type parameter's value may be borrowed**: `def larger[T: Measure](a:
   &T, b: &T)` lends what each call gives, and `def grow[T: Measure](a: &mut
   T)` reaches it: a class's object, or the struct a variable holds. A borrowed
@@ -162,6 +166,79 @@ ada 3 ada
 In `rebound`, `t` is bound in both loops; the second `bump` changes `p`
 while no borrow of it that reaches there is used later: `x` is not used
 after the first loop, and `y` is made after the `bump`.
+
+### Closures over a borrowed struct
+
+A lambda or a nested `def` that names a struct the function borrows carries
+the borrow: `self.n += 1` in `add` changes the struct `counted` was called
+on, and `step` changes the `Meter` the caller lent `stepped`.
+
+```jac
+struct Meter {
+    has n: int = 0;
+
+    def counted -> int {
+        add = lambda -> int {
+            self.n += 1;
+            return self.n;
+        };
+        add();
+        return add();
+    }
+}
+
+def twice(f: &Callable[[], None]) {
+    f();
+    f();
+}
+
+def stepped(m: &mut Meter) {
+    step = lambda { m.n += 10; };
+    twice(step);
+}
+
+with entry {
+    m = Meter();
+    print(m.counted(), m.n);
+    stepped(&mut m);
+    print(m.n);
+}
+```
+
+```output
+2 2
+22
+```
+
+The closure lives no longer than the borrow: returning it, storing it in a
+field, a global or a container, or giving it to a parameter that takes a
+`Callable` by value is E1306.
+
+```jac
+# expect: E1306 x3
+struct Meter {
+    has n: int = 0;
+}
+
+def keep(f: Callable[[], None]) {
+    f();
+}
+
+def given_back(m: &mut Meter) -> Callable[[], None] {
+    return lambda { m.n += 1; };
+}
+
+def listed(m: &mut Meter) -> int {
+    fs: list[Callable[[], None]] = [];
+    step = lambda { m.n += 1; };
+    fs.append(step);
+    return len(fs);
+}
+
+def handed(m: &mut Meter) {
+    keep(lambda { m.n += 1; });
+}
+```
 
 ### Reference loops
 
@@ -439,7 +516,7 @@ def cut_by_call(head: Link, other: Link) -> Link | None {
 | E1302 | A second mutable borrow while one is live (made on any path that reaches it), or a change to what a `&mut` loop lends. |
 | E1303 | The owner is changed while a shared borrow of it is live. |
 | E1304 | A borrow is used after its owner went out of scope or was moved. |
-| E1306 | A borrow of a local escapes its scope (returned). |
+| E1306 | A borrow of a local escapes its scope (returned); a closure that carries a borrow of a struct is returned, stored outside its function's locals, or given to a parameter that takes a `Callable` by value. |
 | E1315 | A view is bound `own`, stored outside its function's locals, or returned while it borrows a local. |
 | E1316 | An owned field is moved out without `take()`. |
 | E1317 | An owned container element is moved into another owner in place. |
