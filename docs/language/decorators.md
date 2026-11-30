@@ -139,6 +139,42 @@ with entry {
 `Vec3`'s fields are 12 bytes; aligned to 16, each element of the list takes
 16. `Tagged` puts its `Vec3` at offset 16, after the `u8` and its padding.
 
+An aligned struct is at its alignment wherever it is: a local, a field of a
+struct or of an object, an item of an `array`, the storage of a list of it,
+and a value of its own on the heap (held as `any`, or a C record). An object
+that holds one in place is allocated at that alignment, as a list's storage
+of it is; one aligned to no more than 16 bytes, which every allocation gives,
+costs nothing more.
+
+```jac
+import from jaclang.comptime { align }
+
+@align(64)
+struct Line {
+    has n: int = 0;
+}
+
+obj Counters {
+    has tag: u8 = u8(0),
+        line: Line = Line();
+}
+
+def main {
+    ls: list[Line] = [Line(n=i) for i in range(100)];
+    c = Counters();
+    held: any = Line(n=7);
+    print(int(__list_data_ptr(ls)) % 64, int(addressof(c.line)) % 64, held.n);
+}
+
+with entry {
+    main();
+}
+```
+
+```output
+0 0 7
+```
+
 ### packed
 
 `@packed` before a struct, or a C record of an `import from c` block, lays its fields out as C's `__attribute__((packed))` does: each right
