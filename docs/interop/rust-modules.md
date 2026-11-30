@@ -227,8 +227,9 @@ each call goes through a shim it compiles.
   own: `std.io.Write` requires `write` and `flush`, and has `write_all` and `write_fmt` as
   defaults. One that names `Self` but as its receiver, or that is unstable or hidden from the
   trait's documentation, is left out. A Jac conformer that gives no method of a default's name
-  takes the default, which calls Rust's provided method on it: Rust is given the conformer,
-  an `obj` by its handle and a `struct` by its address, and calls back into its Jac methods,
+  takes the default, which calls Rust's provided method on it: Rust's type for the conformer
+  is the conformer's value, a `struct` its `repr(C)` twin, lent by its address, and an `obj` a
+  handle Rust owns, whose `Drop` lets the object go, lent by reference; Rust calls back into its Jac methods,
   each one the trait requires and each provided one the conformer gives itself, which then
   overrides Rust's. So Rust's `write_all` loops on the Jac `write`, and `Hasher`'s
   `write_i8` calls the conformer's own `write_u8` where it has one. The method is the
@@ -242,9 +243,13 @@ each call goes through a shim it compiles.
   under `[T: Default]` makes a `Fresh` of the program as its own `` static def `default `` does,
   and a `String` by Rust's `<String as Default>::default()`. Rust's provided methods call a Jac
   conformer's static function back, with no `self`: a trait's `fn twice(&self) -> u32 {
-  Self::label() * 2 + self.weight() }` reaches the Jac `label`. One that gives or takes `Self`
-  is not called back yet (the conformer is not given to Rust for the trait's provided methods,
-  E5090 where one is called), and a provided function that takes no `self` is left out.
+  Self::label() * 2 + self.weight() }` reaches the Jac `label`. One that gives `Self` gives Rust
+  a value it owns: a struct's fields, written where Rust holds it, or an object's handle, which
+  Rust releases when it drops the value; one that takes `Self` is given Rust's value, a struct
+  as a copy and an object as the object. So a trait's `fn fresh_tag(&self) -> u32 { let mut m =
+  Self::made(); m.absorb(Self::made()); m.tag() * 100 + self.tag() }` makes two conformers of
+  the program through its `static def made -> Self`, and lets each go. A provided function that
+  takes no `self` is left out.
 - **A trait's associated type is the interface's type member**, bounded as the trait bounds
   it: `std.hash`'s `BuildHasher` has `comptime Hasher: Hasher;` and requires
   `def build_hasher -> Self.Hasher abst;`. A Jac conformer gives the member a type
