@@ -136,6 +136,10 @@ function the interface binds for it, `op_` and the operator's name, called with 
 `c - 2` of `tally::operator-(const Counter &, int)` is `op_sub(c, 2)`, and `"<" + s` of the
 standard library's `operator+(const char *, const std::string &)` is its instance,
 `op_add_ptr_T0_std_basic_string[i8, std_char_traits[i8], std_allocator[i8]](ptr[i8]("<"), s)`.
+An operator a class declares its friend and defines, which nothing else declares (a hidden
+friend, found only by argument lookup, as llvm's `decl_iterator`'s `operator!=` is), is one
+of these: a function of the class's library, which its reading finds through the class
+(`m2 != m3` of `tally::Mark`'s friend is `op_ne(m2, m3)`).
 
 A call of an instance of the library's function template is named by its template arguments,
 as a member template's is: `tally::kept(c)` is `kept_[Counter](c)`, the template named as an
