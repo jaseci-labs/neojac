@@ -44,10 +44,11 @@ A type parameter is one of:
 
 A type parameter is compile-time already, so the word `comptime` marks only
 value parameters: before a type parameter it is E1479 (see
-[Compile-time parameters](comptime-parameters.md)). A default for a type
-parameter (`[T = int]`) is a generic class's
-([Generic classes](generics-classes.md#defaults)); on a function or a method
-it is not built yet (E5090). A
+[Compile-time parameters](comptime-parameters.md)). A type parameter may
+have a default (`[T, U = list[T]]`), which may name the parameters before it:
+a class's is the argument a use leaves out
+([Generic classes](generics-classes.md#defaults)), a function's the type a
+call neither writes nor finds ([below](#generic-functions)). A
 [`where` clause](interfaces-where.md) after the signature states a condition
 the parameters must meet at each use.
 
@@ -98,6 +99,29 @@ with entry {
 - **Only the arguments are used.** A type parameter that no argument fixes
   must be written (`empty[str]()`); it is not found from the type the result
   is assigned to (E1194).
+- **Or it takes its default.** A type parameter with a default that a call
+  neither writes nor finds from its arguments is its default, made with the
+  types the call gives the parameters before it: `batches(2)` below is a
+  `list[list[int]]`. One that names itself or a parameter after it is E1254;
+  one with no default after one with a default is E1255.
+
+```jac
+def batches[T, B = list[T]](x: T) -> list[B] {
+    return [];
+}
+
+with entry {
+    held = batches(2);
+    held.append([2, 3]);
+    words = batches[str, set[str]]("a");
+    words.append({"b"});
+    print(held, words);
+}
+```
+
+```output
+[[2, 3]] [{'b'}]
+```
 - **The first argument that gives a parameter a type fixes it**, and the
   later ones must convert to that type. For `def both[T](a: T, b: T)`,
   `both(2.5, 1)` is a call with `T` as `float` (`[2.5, 1.0]`), while
@@ -403,7 +427,8 @@ you want.
 | E1164, E1040 | A call that writes more type arguments than the method has; one that writes them for a method with none |
 | E1615, E1616 | A type parameter pack where a pack cannot be, and a `*` parameter typed by no pack of its function |
 | E1617, E1618 | A call of a function with a pack that writes type arguments, or spreads a list into the pack |
-| E5090 | A generic function or method as a value; a default for a type parameter; an override among methods compiled for each call |
+| E1254, E1255 | A type parameter's default that names itself or a parameter after it; a parameter with no default after one with a default |
+| E5090 | A generic function or method as a value; an override among methods compiled for each call |
 
 ```jac
 # expect: E1110 x2, E1030, E1284, E1194, E1053 x2, E1283, E5090
@@ -453,9 +478,13 @@ with entry {
 ```
 
 ```jac
-# expect: E5090
-def c[T = int](x: T) -> T {
-    return x;
+# expect: E1254, E1255
+def later[T = list[U], U = int](x: U) -> T | None {
+    return None;
+}
+
+def gap[T = int, U](x: U) -> T | None {
+    return None;
 }
 ```
 
