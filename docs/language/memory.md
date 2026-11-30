@@ -180,7 +180,10 @@ counting alone never frees a cycle.
 - **Under `managed`, a cycle collector frees cycles** that nothing else
   reaches. It runs on its own once enough possible cycles wait, and
   `__rc_collect_cycles()` runs it at once. The order of `__del__` calls
-  within one cycle is unspecified.
+  within one cycle is unspecified. Every object of the cycle has its
+  `__del__` run before any of them ends its `own` fields, since a `__del__`
+  may keep the cycle alive; then each object's `own` fields end, in the
+  order the `__del__` calls ran, each object's the last declared first.
 - **Under `rc`, cycles leak**, unless the program breaks them, for example
   by setting a field to `None`.
 - **`JAC_GC=off`** in the environment of a `managed` program stops the
