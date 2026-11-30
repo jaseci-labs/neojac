@@ -18,7 +18,7 @@ moves.
   scope or being moved while a borrow of it is used later. A value that
   carries a borrow borrows as the borrow does: the result of a call that
   returns a borrow, a view (below), a container a borrow is put in, a
-  closure that captures one. A tuple with a `&` among its items borrows
+  closure that captures one, an iterator made from one. A tuple with a `&` among its items borrows
   too: `def pick(b: &Buffer) -> tuple[&Buffer, int]` lends its result
   what it was lent, and each item unpacked from it that the annotation
   marks `&` borrows (`(k, n) = pick(&a)`, then `finish(a)` while `k` is
@@ -85,7 +85,8 @@ moves.
   to a `&Callable` parameter), and held in a local; it may not be returned,
   stored in a field, a global or a container, or given to a parameter that
   takes a `Callable` by value, which could keep it (E1306), and neither may
-  a closure that holds it.
+  a closure that holds it. An iterator made from such a struct carries the
+  borrow the same way (below).
 - **A type parameter's value may be borrowed**: `def larger[T: Measure](a:
   &T, b: &T)` lends what each call gives, and `def grow[T: Measure](a: &mut
   T)` reaches it: a class's object, or the struct a variable holds. A borrowed
@@ -249,10 +250,12 @@ and `heapq.nsmallest`; the replacement of `re.sub` and `re.subn` (a
 `locale.atof`; `contextvars.Context.run`; `difflib.IS_LINE_JUNK`; the
 functions `shutil.copytree`, `shutil.rmtree` and `shutil.move` call; the
 callback of `ftplib`'s transfers; `smtplib.SMTP.auth`; and the encoder of the
-`email.mime` classes. One that keeps what it is given (`map`, `filter`, an
-iterator such as `itertools`' and `heapq.merge`, a thread, a handler it
-registers) takes it by value. In a cpython space the standard library is
-CPython's, whose functions take a `Callable` by value.
+`email.mime` classes. A lazy one (`map`, `filter`, `itertools`' functions,
+`heapq.merge`) takes its callable as a `&Callable` too, and its result carries
+the borrow on, as an iterator does (below). One that keeps what it is given
+(`itertools.repeat`, `itertools.groupby`, `itertools.tee`, a thread, a
+handler it registers) takes it by value. In a cpython space the standard
+library is CPython's, whose functions take a `Callable` by value.
 
 ```jac
 struct Meter {
@@ -270,6 +273,115 @@ with entry {
 
 ```output
 [12, 8, 3, 20]
+```
+
+### Iterators over a borrowed struct
+
+An iterator made from a borrowed struct carries the borrow, as a closure
+does: a generator expression that names it, the generator a `yield` function
+makes when it is lent the struct (a `&` or `&mut` parameter, or a struct's
+`self`), and the result of a lazy builtin over either. A generator lent a
+struct has the struct, not a copy: `counted` below changes the `Meter` the
+caller lent, and the struct's own generator `raised` changes the struct it is
+called on.
+
+The iterator is consumed where it stands: by a `for`, a comprehension, a
+builtin that takes its iterable only for the call (`list`, `tuple`, `set`,
+`dict`, `frozenset`, `sum`, `min`, `max`, `any`, `all`, `sorted`, `len`,
+`next`, `bytes`, `bytearray`, `str.join`, `bytes.join`, `list.extend`,
+`set.update` and `set`'s other operations, `dict.update`), unpacking
+(`f(*it)`), and a function that takes its iterable as `&`, as
+`summed_in` does. A lazy builtin (`map`, `filter`, `enumerate`, `zip`,
+`reversed`, `iter`) gives an iterator that carries what its arguments carry,
+and so does a function of the standard library that is lazy (`itertools`'
+functions, `heapq.merge`, `codecs.iterencode`), which takes its iterable and
+its callable as `&` and is a generator or declares its result `&Iterator[T]`.
+A function that consumes its iterable before it returns takes it as `&`:
+`statistics`' functions, `functools.reduce`, `heapq.nlargest`,
+`collections.Counter` and `deque`, `random.choice`, `fnmatch.filter`,
+`shlex.join`, a file's `writelines` and their like.
+
+```jac
+struct Meter {
+    has n: int = 0;
+
+    def raised(xs: list[int]) -> Generator[int, None, None] {
+        for x in xs {
+            self.n += x;
+            yield self.n;
+        }
+    }
+}
+
+def counted(m: &mut Meter, xs: list[int]) -> Generator[int, None, None] {
+    for x in xs {
+        m.n += 1;
+        yield x + m.n;
+    }
+}
+
+def summed_in(xs: &Iterable[int]) -> int {
+    t = 0;
+    for x in xs {
+        t += x;
+    }
+    return t;
+}
+
+def offsets(m: &Meter, xs: list[int]) -> str {
+    near = sorted(abs(x - m.n) for x in xs);
+    scaled = list(map(lambda (x: int) -> int { return x * m.n; }, xs));
+    return f"{near} {scaled} {summed_in(x + m.n for x in xs)}";
+}
+
+with entry {
+    m = Meter(n=10);
+    print(offsets(m, [3, 12, 8]));
+    print(list(counted(&mut m, [1, 2])), m.n);
+    print(list(m.raised([1, 2])), m.n);
+}
+```
+
+```output
+[2, 2, 7] [30, 120, 80] 53
+[12, 14] 12
+[13, 15] 15
+```
+
+The iterator lives no longer than the borrow: returned, stored in a field, a
+global or a container, given to a parameter that takes it by value, or
+yielded by another iterator, it is E1306. What an iterator yields is a value
+of its own: an iterator that would yield a closure carrying the borrow is
+refused where it yields it. A list, set or dict comprehension is consumed
+where it is written and carries nothing.
+
+```jac
+# expect: E1306 x4
+struct Meter {
+    has n: int = 0;
+}
+
+glob kept: list[Iterator[int]] = [];
+
+def keep(it: Iterator[int]) -> int {
+    return len(list(it));
+}
+
+def given_back(m: &Meter, xs: list[int]) -> Iterator[int] {
+    return (x + m.n for x in xs);
+}
+
+def stored(m: &Meter, xs: list[int]) {
+    kept.append(map(lambda (x: int) -> int { return x + m.n; }, xs));
+}
+
+def handed(m: &Meter, xs: list[int]) -> int {
+    return keep(x + m.n for x in xs);
+}
+
+def yielded(m: &mut Meter, xs: list[int]) -> int {
+    return len(list(lambda { m.n += 1; } for _ in xs));
+}
 ```
 
 ### Reference loops
@@ -548,7 +660,7 @@ def cut_by_call(head: Link, other: Link) -> Link | None {
 | E1302 | A second mutable borrow while one is live (made on any path that reaches it), or a change to what a `&mut` loop lends. |
 | E1303 | The owner is changed while a shared borrow of it is live. |
 | E1304 | A borrow is used after its owner went out of scope or was moved. |
-| E1306 | A borrow of a local escapes its scope (returned); a closure that carries a borrow of a struct is returned, stored outside its function's locals, or given to a parameter that takes a `Callable` by value. |
+| E1306 | A borrow of a local escapes its scope (returned); a closure or an iterator that carries a borrow of a struct is returned, stored outside its function's locals, given to a parameter that takes it by value, or yielded by an iterator. |
 | E1315 | A view is bound `own`, stored outside its function's locals, or returned while it borrows a local. |
 | E1316 | An owned field is moved out without `take()`. |
 | E1317 | An owned container element is moved into another owner in place. |

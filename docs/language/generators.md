@@ -493,6 +493,11 @@ with entry {
 no parentheses of its own as a call's only argument (`sum(x * x for x in xs)`). It is described with
 the comprehensions in [Collections](collections.md#generator-expressions).
 
+A generator that names a struct its function borrows, and one a `yield` function makes when it is
+lent a struct, carries that borrow: it reaches the struct the caller lent, and is consumed where it
+stands, never returned or stored past the borrow
+([Borrows](ownership-borrows.md#iterators-over-a-borrowed-struct)).
+
 Asynchronous generators, declared `async def ... -> AsyncIterator[T]`, are in [Async](async.md).
 
 ## What is rejected
