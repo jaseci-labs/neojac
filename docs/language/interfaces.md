@@ -361,7 +361,9 @@ with entry {
 - **Where it stands.** An impl that conforms a type stands in the module that
   declares the type or in the one that declares the interface, an annex of
   either included (see [Impl blocks](impl.md)), and nowhere else (E2108). A
-  type conforms to an interface once, by its bases or by one impl (E2109).
+  type conforms to an interface once, by its bases or by one impl (E2109); to
+  a generic interface at each of several arguments, by an impl for each
+  (below).
 - **Its methods belong to the conformance.** Through a bound (`[T: Shown]`)
   and through `dyn Shown` the conformance's methods run, and so they do when
   called by the interface's name, `Shown.show(x)`, which is never ambiguous.
@@ -617,9 +619,19 @@ with entry {
 ['b!', 'c'] ['#7', 'x'] [150.0, 2.5]
 ```
 
-- **A type conforms to a generic interface at one argument.** A second
-  conformance at another (`impl X(From[u8])` beside `impl X(From[u16])`)
-  would give it two methods of one name, and is E2109.
+- **A type conforms to a generic interface at several arguments, an impl for
+  each** (`impl Span(Plus[Span])` beside `impl Span(Plus[float])`). A call
+  takes the conformance its arguments decide: the one whose parameters they
+  match exactly, else the one they fit. Where they do not decide (the
+  interface's parameter stands in the result alone, `def toward -> T`), the
+  type the result is given to decides: an annotated binding, a `return` of a
+  function whose result type is written, an argument of a typed parameter.
+  Where nothing decides, the call is E1293, and the program writes it under a
+  bound, which names the instance (`def toward_of[C: Toward[float]](c: C)`).
+  The same conformance at the same argument twice is E2109. Not built yet: a
+  further argument's impl of a type that conforms in its bases (E5090), an
+  operator chosen so, `dyn` of each instance, a method read as a value, and a
+  JS or a cpython space, where a class has one attribute of a name (E5090).
 - **A conformer at another argument than a bound's does not meet it** (E1283),
   and a method whose signature is not the interface's at the argument is
   E1282.
@@ -679,6 +691,62 @@ with entry {
 
 ```output
 [[150.0, 150.0], [0.002, 0.002]] ['a!', 'a!']
+```
+
+At several arguments, each call takes the conformance its arguments or its
+written result decide, and a bound names one:
+
+```jac
+obj Plus[R] {
+    def plus(o: R) -> Self abst;
+}
+
+obj Toward[T] {
+    def toward -> T abst;
+}
+
+struct Span {
+    has v: float = 0.0;
+}
+
+impl Span(Plus[Span]) {
+    def plus(o: Span) -> Span {
+        return Span(v=self.v + o.v);
+    }
+}
+
+impl Span(Plus[float]) {
+    def plus(o: float) -> Span {
+        return Span(v=self.v + o);
+    }
+}
+
+impl Span(Toward[float]) {
+    def toward -> float {
+        return self.v;
+    }
+}
+
+impl Span(Toward[str]) {
+    def toward -> str {
+        return f"{self.v} m";
+    }
+}
+
+def toward_of[C: Toward[float]](c: C) -> float {
+    return c.toward();
+}
+
+with entry {
+    s = Span(v=1.5);
+    f: float = s.toward();
+    t: str = s.toward();
+    print(s.plus(Span(v=2.0)).v, s.plus(0.5).v, f, t, toward_of(s));
+}
+```
+
+```output
+3.5 2.0 1.5 1.5 m 1.5
 ```
 
 ## Interfaces as bounds
@@ -1077,8 +1145,9 @@ a static function the interface requires, `Self.zero()`, is refused (E5090);
 | E1187 | An impl gives a method or compile-time member its interface does not declare |
 | E1188 | A static function an interface requires, called through a `dyn` or through the interface itself |
 | E1189 | `dyn` of an interface that requires static functions alone |
+| E1293 | A call of a method that several conformances of one interface at different arguments give, which nothing decides |
 | E2108 | An impl conforming a type stands in neither the type's module nor the interface's |
-| E2109 | A second conformance of a type to an interface |
+| E2109 | A second conformance of a type to an interface at one argument |
 | E2110 | An impl that names several interfaces |
 | E2112 | An impl conforming a type holds what is neither a method nor a compile-time member |
 | W3010 | An impl conforming a generic type restates its type parameters other than in order by their own names, or with more than a bound |
