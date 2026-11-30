@@ -113,7 +113,11 @@ the handle of an owner that holds the temporary, `was_1: own C = ...; r: C = add
 which ends where the reference's scope ends, as C++ extends the temporary's life. A copy C++ makes
 of an object (`std::string t = s;`, a result copied from a reference) is the interface's copy,
 `s.__copy__()`, an object of its own; the copy a library's function or constructor takes by value
-is given as its source, which the interface's shim copies. A store through the reference a member gives
+is given as its source, which the interface's shim copies. A function of the file that takes one by
+value takes its handle, as a function the library calls back does, and its caller makes the copy
+and owns it to the end of the call, as C++'s caller does, in a `do` block around the call:
+`bump_copy(given, 2)` is `do { was_1: own Counter = given.__copy__(); bump_copy(addressof(was_1), 2) }`.
+A store through the reference a member gives
 (`v[i] = x`, `v.at(i) = x`) is the store the interface binds beside it, `v.op_index_set(i, x)`,
 `v.at_set(i, x)`. A construction by a constructor template is the instance the library's
 reading makes for it, named by its parameters as any constructor: `std::string s(p)` is
