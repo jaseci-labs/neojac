@@ -92,6 +92,38 @@ go False
   (E1110). Read `.value` for the value.
 - **Members cannot be assigned or added** when the program runs.
 
+## Two names of one value
+
+A member whose value is an earlier member's is another name of that member,
+as in Python: an alias.
+
+```jac
+enum Kind {
+    Function = 1,
+    Method = 2,
+    firstFunction = 1,
+}
+
+with entry {
+    k = Kind.firstFunction;
+    print(k is Kind.Function, k, k.name, Kind(1), Kind["firstFunction"]);
+    print([m.name for m in Kind], len(Kind));
+}
+```
+
+```output
+True Kind.Function Function Kind.Function Kind.Function
+['Function', 'Method'] 2
+```
+
+- **An alias is the member it names**: `Kind.firstFunction is
+  Kind.Function`, and it prints, hashes and matches as that member. Its
+  `name` is the first name.
+- **It is no member of its own**: iteration, `list(Kind)` and `len(Kind)`
+  leave it out. `Kind(1)` gives the first member of that value, and
+  `Kind["firstFunction"]` the member it names.
+- An auto value counts from the value written before it, an alias's too.
+
 ## Looking a member up, and iterating
 
 ```jac
@@ -339,7 +371,12 @@ def area(s: Shape) -> float {
 
 with entry {
     shapes = [Shape.Circle(r=1.0), Shape.Rect(2.0, 3.0), Shape.Empty];
-    print([area(s) for s in shapes], shapes[0], shapes[0] == Shape.Circle(1.0), shapes[2] == Shape.Empty);
+    print(
+        [area(s) for s in shapes],
+        shapes[0],
+        shapes[0] == Shape.Circle(1.0),
+        shapes[2] == Shape.Empty,
+    );
 }
 ```
 
@@ -453,7 +490,7 @@ A sum is built natively: in a `cpython` or JavaScript space it is refused
 | E1030 | `Color.PINK`, a member the enum does not have; assigning a member or its `value` |
 | E1001 | A value that is not a member where the enum is wanted: `c: Color = 1`, and `s: Severity = "low"` for a str-typed one; a member of a str-typed enum whose value is not a str literal, or that has none |
 | E1110 | A member of a plain enum compared or computed with an int, or ordered with `<` |
-| E5090 | A value that is not an int or str literal (`X = 1 + 1`, `X = 1.5`); two members with the same value; a value type other than `int` and `str`; a base list; a statement other than a `def` in the body; of a sum, what [Sums](#sums-members-that-hold-fields) lists as not built |
+| E5090 | A value that is not an int or str literal (`X = 1 + 1`, `X = 1.5`); a value type other than `int` and `str`; a base list; a statement other than a `def` in the body; of a sum, what [Sums](#sums-members-that-hold-fields) lists as not built |
 | W3005 | Empty parentheses after a member: `Empty(),` is `Empty,` |
 | E2107 | A sum gives a member a value (`A(x: int) = 1`) or has a value type (`enum S: int`) |
 | E1501 | A member's field holds the sum itself in place, directly or through a struct |
@@ -468,12 +505,11 @@ enum Color { RED, GREEN }
 ```
 
 ```jac
-# expect: E5090 x4, E0077
+# expect: E5090 x3, E0077
 enum Size {
     SMALL = 1 + 1,
     HALF = 0.5,
     LARGE = 4,
-    HUGE = 4,
     LARGE = 5,
 }
 
@@ -570,8 +606,6 @@ with entry {
 - **In Python a `StrEnum` member held in a `list[str]` is still the member;
   here a `str` slot holds the str it is**, as an `int` slot holds an
   int-typed member's int.
-- **In Python two members with one value are aliases; here that is
-  refused** (E5090).
 - **In Python a member's value is any expression; here it is an int or str
   literal.**
 - **In Python `Color.RED == 1` is `False`; here it is a compile-time
