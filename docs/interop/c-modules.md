@@ -157,6 +157,7 @@ headers (`<stdio.h>`, `<stdint.h>`) are not part of the module.
 | An enum constant, an integer `#define` | An `int` constant; a sign and a suffix (`(-17)`, `0xff00u`) are kept |
 | A header's `static const` variable of a number, or of a record or a union whose value is integers and floats (`static const int SHAPES_STEP = 4;`, `static const double SHAPES_HALF = 0.5;`, `static const union number SHAPES_ONE = { 1 };`) | A global of its value, which has no symbol in C either, each file that includes the header holding its own: `SHAPES_STEP` and `SHAPES_HALF`, of their types, and `SHAPES_ONE`, `number(i=1)`. A float that is no finite number has no literal and is left out |
 | A header's `static` array of numbers, or of strings for `char *` items (`static const char *SHAPES_NAMES[] = {"square", "circle"};`, `static const int16_t SHAPES_STEPS[4] = {3, -1};`) | A global of the array it is, made from its items, each interface holding its own as each file that includes the header does: `glob SHAPES_NAMES: array[ptr[i8], 2] = array[ptr[i8], 2](ptr[i8]("square"), ptr[i8]("circle"))`; the items the initializer leaves out are zero, as C's are |
+| A header's `static` array of records whose items' fields are numbers and pointers, each pointer NULL or the address of an item of a file-scope array (`static const struct shapes_run SHAPES_RUNS[3] = {{SHAPES_STEPS + 1, 2, 3, -0.5}, {0, 0, 0, 0}};`, CPython's codec tables) | A global of the array of the record, made from its items before any code runs, each interface holding its own: `glob SHAPES_RUNS: array[shapes_run, 3] = array[shapes_run, 3](shapes_run(first=addressof(SHAPES_STEPS[1]), lo=2, hi=3, scale=-0.5), ...)`; an item the initializer leaves out is zero |
 | A header's `static` array of `char` a string literal fills (`static const char doc[] = "scaled";`, CPython's `PyDoc_STRVAR`) | A global of the array, the literal's bytes, its terminating zero and the rest of its length zero: `glob doc: array[i8, 7] = array[i8, 7](i8(115), ...)` |
 | A `static inline` function of a header | A function of its C name, called through a C shim the module compiles |
 
@@ -174,7 +175,8 @@ A declaration the interface cannot express is left out, and a module that import
 - a record whose bound fields do not make C's size: an array of anything but numbers, pointers
   and records, a layout that differs from Clang's;
 - a header's `static` variable that is no constant of the kinds above: one that is not `const`
-  and no array, or an array of items other than numbers and strings.
+  and no array, or an array of items other than numbers, strings and records of numbers and
+  pointers (a record holding a string or a function's address, as a `PyMethodDef` table does).
 
 A name the headers do not declare at all is E1145.
 
