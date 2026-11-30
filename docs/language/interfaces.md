@@ -1044,13 +1044,18 @@ of several interfaces (`dyn Shape & Named`) is not built yet (E5090).
 
 ## On other hosts
 
-An interface is a class and conformance is inheritance on every host. A
-conformance written apart from its type, an `impl`, is built for native code
-and WebAssembly, and refused in a `cpython` or `node` space (E5090). In a
+An interface is a class and conformance is inheritance on every host. In a
 `cpython` or `node` [space](../apps/archwire.md), an interface is emitted as an
 ordinary class with its abstract methods, a conforming class as its
 subclass, and the checks are the compiler's: nothing of them runs in the
-program. A default there is compiled once for every conformer, so its call of
+program. A conformance written apart from its type, an `impl`, of a class, a
+struct or an enum, gives the type the conformance's methods, the
+interface's defaults among them, as the module that holds the `impl` loads,
+so a call on the value, through a bound, by the interface's name and
+through a `dyn` runs them there as natively. A builtin type's conformance
+is built in a `cpython` space, where each call the compiler binds to it
+calls its function, and refused in a JavaScript space, where a builtin value
+is JavaScript's own (E5090). A sum is native code's on every host. A default there is compiled once for every conformer, so its call of
 a static function the interface requires, `Self.zero()`, is refused (E5090);
 `T.zero()` under a bound is compiled for each type, as natively.
 
@@ -1078,7 +1083,7 @@ a static function the interface requires, `Self.zero()`, is refused (E5090);
 | E2112 | An impl conforming a type holds what is neither a method nor a compile-time member |
 | W3010 | An impl conforming a generic type restates its type parameters other than in order by their own names, or with more than a bound |
 | W3057 | An impl conforming a generic type restates its type parameters and bounds none of them |
-| E5090 | `dyn` of several interfaces, or of one with a compile-time member of type `type`; `dyn` of a plain enum or of a builtin value; a conformance of every type that meets a bound, of a type with compile-time value parameters, of a builtin type to an interface with compile-time members, or in a `cpython` or `node` space |
+| E5090 | `dyn` of several interfaces, or of one with a compile-time member of type `type`; `dyn` of a plain enum or of a builtin value; a conformance of every type that meets a bound, of a type with compile-time value parameters, of a builtin type to an interface with compile-time members, or of a builtin type in a JavaScript space |
 
 ```jac
 # expect: E1281, E1282, E1280, E1283
