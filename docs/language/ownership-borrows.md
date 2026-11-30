@@ -31,9 +31,17 @@ moves.
   an `if` whose branches each bind `r`, `r` borrows both owners, and a
   binding late in a loop's body is what a use earlier in the next turn
   holds.
-- **A borrow of a local is not returned** (E1306), an `own` value's or a
-  struct's (`return &mut p;` of a struct local `p`). A function may return a
-  borrow it was lent: `def lend_back(b: &Buffer) -> &Buffer`.
+- **A borrow of a local is not returned** (E1306), an `own` value's, a
+  struct's (`return &mut p;` of a struct local `p`) or a parameter's taken by
+  value (`p: own Buffer`, a struct `p: Spot`). A function may return a borrow
+  it was lent: `def lend_back(b: &Buffer) -> &Buffer`.
+- **A result that borrows from an argument is as long-lived as what was
+  lent.** `return lend_back(&p)` of an `own` local `p` returns a borrow of
+  `p`, and is E1306 as `return &p` is; so is a chain of such calls
+  (`lend_back(lend_back(&p))`), a method whose receiver is lent
+  (`return d.get()` with `def get(self: &mut Den) -> &mut Bag`), and the
+  result held in a local first. A function lent `x` may return
+  `lend_back(x)` or `x.get()`: what it lends on, it was lent.
 - **A borrow starts at a parameter, `self`, an `own` value, another
   borrow or a struct local** (E1323): a managed local may be released while
   it is used. A struct in a local is the frame's own, so a borrow of it is
@@ -525,7 +533,7 @@ optional field, `swap(&mut p.a, &mut p.b)` of two fields,
 ## What is rejected
 
 ```jac
-# expect: E1302 x4, E1304, E1306, E1316, E1318, E1319, E1320, E1321, E1322, E1323, E1328
+# expect: E1302 x4, E1304, E1306 x2, E1316, E1318, E1319, E1320, E1321, E1322, E1323, E1328
 obj Buffer {
     has n: int = 0;
 }
@@ -601,6 +609,11 @@ def borrow_returned -> Buffer {
     return v;
 }
 
+def returned_through_a_call -> Buffer {
+    a: own Buffer = Buffer();
+    return lend_back(&a);
+}
+
 def field_moved(p: own Pair) -> own Buffer {
     b: own Buffer = p.inner;
     return b;
@@ -660,7 +673,7 @@ def cut_by_call(head: Link, other: Link) -> Link | None {
 | E1302 | A second mutable borrow while one is live (made on any path that reaches it), or a change to what a `&mut` loop lends. |
 | E1303 | The owner is changed while a shared borrow of it is live. |
 | E1304 | A borrow is used after its owner went out of scope or was moved. |
-| E1306 | A borrow of a local escapes its scope (returned); a closure or an iterator that carries a borrow of a struct is returned, stored outside its function's locals, given to a parameter that takes it by value, or yielded by an iterator. |
+| E1306 | A borrow of a local, or of a parameter taken by value, escapes its scope (returned, written or through a call whose result borrows it); a closure or an iterator that carries a borrow of a struct is returned, stored outside its function's locals, given to a parameter that takes it by value, or yielded by an iterator. |
 | E1315 | A view is bound `own`, stored outside its function's locals, or returned while it borrows a local. |
 | E1316 | An owned field is moved out without `take()`. |
 | E1317 | An owned container element is moved into another owner in place. |
