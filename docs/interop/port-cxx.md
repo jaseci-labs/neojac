@@ -139,7 +139,10 @@ standard library's `operator+(const char *, const std::string &)` is its instanc
 An operator a class declares its friend and defines, which nothing else declares (a hidden
 friend, found only by argument lookup, as llvm's `decl_iterator`'s `operator!=` is), is one
 of these: a function of the class's library, which its reading finds through the class
-(`m2 != m3` of `tally::Mark`'s friend is `op_ne(m2, m3)`).
+(`m2 != m3` of `tally::Mark`'s friend is `op_ne(m2, m3)`). A function the library declares
+and defines out of line, in its archives, is bound as one its headers define. A function of
+C's linkage a library declares (`extern "C"`, llvm-c's `LLVMBuildAdd`) is a name of the
+library's module, with its classes, called as a C function is (`tally_sum(2, 3)`).
 
 A call of an instance of the library's function template is named by its template arguments,
 as a member template's is: `tally::kept(c)` is `kept_[Counter](c)`, the template named as an
