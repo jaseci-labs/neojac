@@ -82,8 +82,9 @@ member the library defines in its headers (inline, or a template's) is called th
 interface's shim, and one it defines out of line at its symbol in its archives. A class of
 the C++ standard library is libcxx's, by its template form: `std::vector<int>` is
 `std_vector[i32]`, `std::lock_guard<std::mutex>` is `std_lock_guard[std_mutex]`, `std::string`
-is `std_string`. A local or field of one whose destructor runs code is bound `own`, so it is
-dropped where its scope ends, as C++ destroys it. Port reads a library's interface for what
+is `std_string`. A local of one held by value, and a member of one in a class port writes as a
+struct, is bound `own`, whatever its destructor: the object ends where its owner's scope ends,
+as C++ ends it, and its address may be kept until then. Port reads a library's interface for what
 the source names, its classes and the members its calls name, from the library's headers
 parsed once ([C modules](c-modules.md#what-a-program-binds-of-a-c-module)); and the source
 for the platforms the library's archives are built for.
