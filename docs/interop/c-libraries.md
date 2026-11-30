@@ -612,7 +612,10 @@ with entry {
 
 A parameter declared `&T` or `&mut T` takes the address of a variable or field of the caller:
 the call site writes `&x` or `&mut x`. `T` is C plain data, that is a number, a bool, a pointer
-or a C record (E1152). The address is valid for the call only. `modff` and `strtol` above each
+or a C record (E1152). The address is valid for the call only. Whatever a C function is given, it is lent for
+the call: a function lent a list or a string may give it to C, and what C keeps after it returns
+is the declaration's to state (a parameter declared `own` takes the value over, so a borrow given
+to it is E1306) and C's to keep true. `modff` and `strtol` above each
 write a result through one.
 
 A `ptr[T]` parameter takes a pointer, or `&x` / `&mut x` of a `T` variable, which is its address

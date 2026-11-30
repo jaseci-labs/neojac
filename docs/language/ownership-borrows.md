@@ -77,6 +77,20 @@ moves.
   written.
 - **A borrow may walk through managed values**: `cur = &cur.next` in a
   loop, while another field of the managed root is written.
+- **A `&` parameter is a borrow in the function too.** A list, a dict, a
+  `Callable`, an iterator or an object a function is lent may be read,
+  iterated, called, held in a local and lent on: to a `&` parameter, to a
+  builtin that consumes it, to a raw address intrinsic (`__addr_obj`), to a
+  C or Rust function (a foreign function's parameter borrows for the call),
+  and to `flow for v in &xs`, whose iterations are joined at its closing
+  brace. Stored in a field, a global or a container, returned (unless the
+  function declares its result a borrow), or given by value to a parameter
+  that may keep it, it is E1306, and so is a closure or an iterator that
+  captures it. A call through a union of classes lends where every member's
+  method takes the parameter as `&`; a call through `any`, or a value given
+  through a cast, gives it by value. A `str` or `bytes` that is lent and kept
+  is kept as a copy, which no program can tell from the string itself, and
+  is no E1306.
 - **A borrowing parameter takes a borrow or a bare name**: `peek(&a)` and
   `peek(a)` both lend `a` to `def peek(b: &Buffer)`. Lending `&a` to a
   `&mut` parameter is E1328: write `&mut a`.
@@ -545,7 +559,7 @@ optional field, `swap(&mut p.a, &mut p.b)` of two fields,
 ## What is rejected
 
 ```jac
-# expect: E1302 x4, E1304, E1306 x2, E1316, E1318, E1319, E1320, E1321, E1322, E1323, E1328
+# expect: E1302 x4, E1304, E1306 x3, E1316, E1318, E1319, E1320, E1321, E1322, E1323, E1328
 obj Buffer {
     has n: int = 0;
 }
@@ -626,6 +640,12 @@ def returned_through_a_call -> Buffer {
     return lend_back(&a);
 }
 
+glob held: list[Buffer] = [];
+
+def lent_kept(b: &Buffer) {
+    held.append(b);
+}
+
 def field_moved(p: own Pair) -> own Buffer {
     b: own Buffer = p.inner;
     return b;
@@ -685,7 +705,7 @@ def cut_by_call(head: Link, other: Link) -> Link | None {
 | E1302 | A second mutable borrow while one is live (made on any path that reaches it), or a change to what a `&mut` loop lends. |
 | E1303 | The owner is changed while a shared borrow of it is live. |
 | E1304 | A borrow is used after its owner went out of scope or was moved. |
-| E1306 | A borrow of a local, or of a parameter taken by value, escapes its scope (returned, written or through a call whose result borrows it); a closure or an iterator that carries a borrow of a struct is returned, stored outside its function's locals, given to a parameter that takes it by value, or yielded by an iterator. |
+| E1306 | A borrow of a local, or of a parameter taken by value, escapes its scope (returned, written or through a call whose result borrows it); a `&` parameter is stored, returned or given by value; a closure or an iterator that carries a borrow of a struct is returned, stored outside its function's locals, given to a parameter that takes it by value, or yielded by an iterator. |
 | E1315 | A view is bound `own`, stored outside its function's locals, or returned while it borrows a local. |
 | E1316 | An owned field is moved out without `take()`. |
 | E1317 | An owned container element is moved into another owner in place. |
