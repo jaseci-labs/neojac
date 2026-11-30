@@ -405,7 +405,16 @@ def describe(s: Shape) -> str {
 }
 
 with entry {
-    print([describe(s) for s in [Shape.Circle(6.0), Shape.Circle(1.5), Shape.Rect(1.0, 2.0), Shape.Rect(2.0, 3.0), Shape.Empty]]);
+    print([
+        describe(s)
+        for s in [
+            Shape.Circle(6.0),
+            Shape.Circle(1.5),
+            Shape.Rect(1.0, 2.0),
+            Shape.Rect(2.0, 3.0),
+            Shape.Empty,
+        ]
+    ]);
 }
 ```
 
