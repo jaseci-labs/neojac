@@ -552,6 +552,11 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   copies its bytes out into a Jac `bytes`.
 - **A slice's methods are a `Vec`'s**, as Rust reaches them through `Deref`: `v.sort()`,
   `v.contains(&x)`, `v.starts_with(b)`, `v.to_vec()` of a `Vec[u8]`.
+- **Every class has the methods Rust's lookup reaches through `Deref`**, those that take `self`
+  by reference (by `&mut` only where `DerefMut` holds too): `PathBuf`'s `has_root` and
+  `is_absolute` are `Path`'s, and `OsString`'s `len` is `OsStr`'s. One generic over an
+  argument's type is bound when the program calls it, as the class's own are: `p.join("x")`,
+  `p.starts_with[&str]("/")`.
 - **An iterator of a Rust type has `next()`**, which gives an `Option` of its item: a loop steps
   it as Rust's `for` does, `while True { got = it.next(); if got.is_none() { break; } ... }`.
   An item borrows what the iterator borrows (a `HashMap`'s `iter()`, `keys()` and `values()`,
