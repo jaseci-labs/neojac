@@ -210,6 +210,12 @@ each call goes through a shim it compiles.
   (E1504), so `e = v[i]; e.x = 1; v[i] = e;`.
 - **A type that implements `Default`** has `default()`, its static: `String.default()`,
   `HashMap[K, V, S].default()` for a map with a hasher of its own, which has no `new`.
+- **A struct's public fields** are read-only attributes of their names (`at.x`, `at.label`), and
+  a tuple struct's are read by position with a literal index, as a tuple's (`pinned[0]`; an index
+  past its fields is E1174, one not known at compile time E0033), each through a shim. A field
+  of a number, a `bool`, a `&str`, an array of numbers (an `array[u64, 2]`) or a `Copy` type is
+  given; a field of any other type, which a read would borrow or move, and a private field are
+  not. A field is not written: `pinned[0] = v` is E1191.
 - **An enum** is a class whose variants are its values: `Ordering.Less`, `o.reverse()`,
   `o == Ordering.Less`; it prints as `Ordering.Less`. A variant Rust has not made stable
   (`ErrorKind.InProgress`) is among its values, as Rust gives it, and given to Rust it panics
