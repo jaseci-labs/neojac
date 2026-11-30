@@ -56,7 +56,10 @@ Jac has one function to a name, so port names each member of a C++ overload set,
 constructors included, by the interface types of its parameters, joined by `_`: `scaled(double)`
 is `scaled_f64`, `scaled(int, int)` is `scaled_i32_i32`, and a second constructor `C(int)` is
 `C.make_i32`. A name with one member keeps its name. Clang says which member a call names, and
-a C++ module's native import names its members the same way.
+a C++ module's native import names its members the same way. A library's function or member
+is named so where its namespace or class declares the name more than once, whether or not its
+reading binds every one (`std_lock_guard[std_mutex].make_std_mutex(m)`, beside the constructor
+that takes an `adopt_lock_t`), and an operator that is no member always is (`op_sub_Counter_i32`).
 
 ## Static members
 
@@ -91,7 +94,7 @@ for the platforms the library's archives are built for.
 
 Each constructor, method, operator and conversion a call names is the member the class's
 interface binds for that very declaration, by the name the interface gives it, on each target:
-`std::lock_guard<std::mutex> g(m)` is `std_lock_guard[std_mutex].make(m)`; an operator is
+`std::lock_guard<std::mutex> g(m)` is `std_lock_guard[std_mutex].make_std_mutex(m)`; an operator is
 `op_` and its name (`v[i]` is `v.op_index(i)`, `a == b` is `a.op_eq(b)`), and a conversion
 `op_to_` and its type (`int n = c;` is `n: i32 = c.op_to_i32();`). A member the interface binds
 under another's name stands for it where their parameters are the same to Jac
@@ -133,14 +136,15 @@ is `std_vector[ptr[napi_value__]]`). A free function of
 the library is named as its interface names it (an overload set's member by its parameters,
 `twice_i32`), wherever in the library's directory it is defined, and the wire names the set by
 its C++ name (`tally.tally ++> app.use { twice }`). An operator that is no member is the
-function the interface binds for it, `op_` and the operator's name, called with its operands:
-`c - 2` of `tally::operator-(const Counter &, int)` is `op_sub(c, 2)`, and `"<" + s` of the
+function the interface binds for it, `op_`, the operator's name and its parameters' types,
+called with its operands, and the wire names it by its operator's name (`op_sub`):
+`c - 2` of `tally::operator-(const Counter &, int)` is `op_sub_Counter_i32(c, 2)`, and `"<" + s` of the
 standard library's `operator+(const char *, const std::string &)` is its instance,
 `op_add_ptr_T0_std_basic_string[i8, std_char_traits[i8], std_allocator[i8]](ptr[i8]("<"), s)`.
 An operator a class declares its friend and defines, which nothing else declares (a hidden
 friend, found only by argument lookup, as llvm's `decl_iterator`'s `operator!=` is), is one
 of these: a function of the class's library, which its reading finds through the class
-(`m2 != m3` of `tally::Mark`'s friend is `op_ne(m2, m3)`). A function the library declares
+(`m2 != m3` of `tally::Mark`'s friend is `op_ne_Mark_Mark(m2, m3)`). A function the library declares
 and defines out of line, in its archives, is bound as one its headers define. A function of
 C's linkage a library declares (`extern "C"`, llvm-c's `LLVMBuildAdd`) is a name of the
 library's module, with its classes, called as a C function is (`tally_sum(2, 3)`). The headers

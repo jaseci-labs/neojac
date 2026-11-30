@@ -435,11 +435,11 @@ Nothing needs to be `extern "C"`.
 | A constructor template | Each instance the program's C++ or its port names, a constructor named by its parameters as any other: `std::string s(p)` is `std_string.make_ptr_i8(p)` |
 | A copy, a destructor | `v.__copy__()`. An object whose destructor runs code is destroyed where its `own` owner's scope ends ([below](#c-values-whose-destructor-runs-code)); any other by `__del__`, when the Jac object is freed |
 | Single inheritance | The Jac classes derive each other: a `Rect` is a `Figure`, and a virtual call runs C++'s final overrider |
-| An overload set | One function a member, named by its parameters' interface types: `scaled(double)` is `scaled_f64`, `scaled(int, int)` `scaled_i32_i32`, a second constructor `make_i32`; a name with one member keeps it. A member's bare name where it is overloaded (`s.compare(t)`) is E5133, whose reason lists the overloads by their names |
+| An overload set | One function a member, named by its parameters' interface types: `scaled(double)` is `scaled_f64`, `scaled(int, int)` `scaled_i32_i32`, a second constructor `make_i32`; a name the namespace or the class declares once keeps it. A name declared more than once is named so whether or not the interface binds every one: `std::lock_guard`'s constructor from a mutex is `make_std_mutex`, though the one that also takes an `adopt_lock_t` is not bound. A member's bare name where it is overloaded (`s.compare(t)`) is E5133, whose reason lists the overloads by their names |
 | A method that hides a base's method of its Jac name, with other parameters | Named by its parameters, as an overload is, so that the base's stays reachable: `Rect`'s copy assignment, which hides `Figure`'s, is `r.op_assign_Rect(other)` beside the inherited `op_assign`; one of no parameters is named `_none` |
 | An operator, a conversion | A method named `op_` and the operator's word: `c[i]` is `c.op_index(i)`, `a == b` `a.op_eq(b)`, `s += t` `s.op_iadd(t)`, `c = d` `c.op_assign(d)`; a conversion `op_to_` and its type, `operator int()` `c.op_to_i32()`. Overloads are named apart as any member's. A class with a copy and a move assignment binds the move beside the copy as `op_assign_move`: `a = std::move(b)` is `a.op_assign_move(b)`. Jac's own `a == b` or `a != b` of two values of C++ classes is E1624: it would compare the Jac objects |
 | An overload taking `T&&` beside one taking `const T&` | The rvalue one is the member's name and `_move`, the other keeps the name: `v.push_back(x)` copies `x`, `v.push_back_move(x)` moves it, as `a = std::move(b)` is `op_assign_move` |
-| A non-member operator template | A function of the module named `op_` and the operator's word, its instance named at the call ([below](#function-templates)): `box + 2` is `op_add[i32](box, 2)`. A non-member operator that is no template is a function named so too, an overload set's member by its parameters as any free function's: `c - 2` of `operator-(const Counter &, int)` is `op_sub(c, 2)` |
+| A non-member operator template | A function of the module named `op_`, the operator's word and the types of its parameters as the template writes them, its instance named at the call ([below](#function-templates)): `box + 2` is `op_add_tally_Box_T0[i32](box, 2)`. A non-member operator that is no template is a function named so too, always by its parameters' types, since argument lookup finds it beside every other operator of its word: `c - 2` of `operator-(const Counter &, int)` is `op_sub_Counter_i32(c, 2)`. A wire names either by its operator's name (`op_sub`) |
 | A parameter whose default is a constant | Optional to a Jac caller, the default C++'s: `s.find_i8_uword(c)` is `s.find(c)` from position 0, and `s.substr(u64(1))` leaves `substr`'s `n = npos` to the member. Only a trailing run of such parameters; a default that is no constant (`int then = seed()`) leaves its parameter, and those before it, required |
 | A result by value | Owned by Jac; a result by reference is borrowed |
 | A member's `const char *` result (`s.c_str()`, `s.data()`) | `ptr[i8]`, the pointer into the object; where C++ declares it so (`std`'s strings), a loan of it: the object is kept while the pointer is used ([below](#a-pointer-into-an-object)). `str(p)` copies its text (`str(s.c_str())`), and `print(p)` prints it ([Pointers](pointers-and-native-memory.md#what-a-pointer-does)). A free function's `const char *` result is `str \| None`, a copy, as a C function's is |
@@ -541,9 +541,9 @@ brackets as a member template's is: `kept_[Counter](c)` calls `kept<Counter>`.
   `template <class T> T kept(T v)`, `int kept(const char *why)` is `kept_ptr_i8`, and the template
   is `kept_`. A wire names the set by its C++ name (`tally.tally ++> main { kept }`), and binds
   both.
-- **A non-member operator template** is named `op_` and the operator's word, as a member operator
-  is: `template <class T> Box<T> operator+(const Box<T> &, const T &)` is `op_add`, and `box + 2`
-  is `op_add[i32](box, i32(2))`.
+- **A non-member operator template** is named `op_`, the operator's word and the types of its
+  parameters as the template writes them: `template <class T> Box<T> operator+(const Box<T> &,
+  const T &)` is `op_add_tally_Box_T0`, and `box + 2` is `op_add_tally_Box_T0[i32](box, i32(2))`.
 - **Its type arguments are Jac types**, and **the program's build makes each instance it names**,
   as a member template's ([above](#member-function-templates)).
 - An instance the template does not take, or whose argument is no class or number type of C++, is
@@ -562,7 +562,7 @@ template <class T> Box<T> operator+(const Box<T> &a, const T &b) { return Box<T>
 with entry {
     c = Counter.make(i32(13));
     print(kept_[Counter](c).value(), kept_[float](2.5), kept_ptr_i8("four"));
-    print(op_add[i32](Box[i32].make(i32(1)), i32(2)).get());
+    print(op_add_tally_Box_T0[i32](Box[i32].make(i32(1)), i32(2)).get());
 }
 ```
 
@@ -1236,7 +1236,7 @@ with entry {
 import from libcxx { std_lock_guard, std_mutex, std_string, std_vector }
 
 def guarded(mu: &std_mutex) -> int {
-    lk: own std_lock_guard[std_mutex] = std_lock_guard[std_mutex].make(mu);
+    lk: own std_lock_guard[std_mutex] = std_lock_guard[std_mutex].make_std_mutex(mu);
     return 1;
 }
 
