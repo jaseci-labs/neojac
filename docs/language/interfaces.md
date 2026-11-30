@@ -555,6 +555,78 @@ gives none. Not built yet (E5090): a builtin value as a `dyn`, which holds an
 object whose class it dispatches on where a builtin value is boxed as an `any`,
 and a conformance of a builtin type to an interface with compile-time members.
 
+## Generic interfaces, conformed to at an argument
+
+An interface may have type parameters, and a type conforms to it at an
+argument: `obj Meter(Convert[float])`, or apart from the type,
+`impl Label(Convert[str]) { ... }`. The conformer takes the interface's
+signatures with the argument in the parameter's place (`def convert ->
+float`), and a default that names the parameter is compiled for the conformer
+with the argument in its place. A bound names the argument it wants:
+`[C: Convert[float]]`, or one another parameter gives, `[T, C: Convert[T]]`.
+
+```jac
+obj Convert[T] {
+    def convert -> T abst;
+
+    def both -> list[T] {
+        return [self.convert(), self.convert()];
+    }
+}
+
+obj Meter(Convert[float]) {
+    has m: float = 1.5;
+
+    def convert -> float {
+        return self.m * 100.0;
+    }
+}
+
+struct Label {
+    has s: str = "x";
+}
+
+impl Label(Convert[str]) {
+    def convert -> str {
+        return self.s + "!";
+    }
+}
+
+impl int(Convert[str]) {
+    def convert -> str {
+        return f"#{self}";
+    }
+}
+
+def plus_one[C: Convert[float]](c: C) -> float {
+    return c.convert() + 1.0;
+}
+
+def paired[T, C: Convert[T]](c: C, also: T) -> list[T] {
+    return [c.convert(), also];
+}
+
+with entry {
+    print(plus_one(Meter()), Meter().both(), Label(s="a").both());
+    print(paired(Label(s="b"), "c"), paired(7, "x"), paired(Meter(), 2.5));
+}
+```
+
+```output
+151.0 [150.0, 150.0] ['a!', 'a!']
+['b!', 'c'] ['#7', 'x'] [150.0, 2.5]
+```
+
+- **A type conforms to a generic interface at one argument.** A second
+  conformance at another (`impl X(From[u8])` beside `impl X(From[u16])`)
+  would give it two methods of one name, and is E2109.
+- **A conformer at another argument than a bound's does not meet it** (E1283),
+  and a method whose signature is not the interface's at the argument is
+  E1282.
+- A class, a struct, an `obj`, an enum, a sum and a builtin type conform so.
+  Not built yet: a `dyn` of a generic interface holds a class conformer
+  alone, and a struct or an impl's conformer is refused there (E1505, E1001).
+
 ## Interfaces as bounds
 
 `[T: Shape]` bounds a type parameter of a function or a generic class (see
