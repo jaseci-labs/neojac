@@ -317,7 +317,49 @@ A local and a field are each one of two places:
 - **A local declared `own`** (`seen: own HashSet[u32] = ...`) is the value's one owner, which
   drops it where its scope ends.
 - **A field declared `own`** (`has s: own HashSet[u32];`) owns its value: the object holding it
-  drops it with itself, and makes its own class scoped.
+  drops it with itself, and makes its own class scoped. An object's `own` fields end where the
+  object ends, right after its `__del__`, the last declared first (the reverse of the order they
+  were made in, as a block's owners end), a class's own fields before those it inherits; nested
+  objects end so to any depth, whether the object ends by its scope's end, `del`, being replaced
+  or the collector ([Memory](memory.md#cycles)).
+
+```jac
+obj Tag {
+    has n: int = 0;
+
+    def __del__ {
+        print("  drop", self.n);
+    }
+}
+
+obj Holder {
+    has a: own Tag,
+        b: own Tag;
+
+    def __del__ {
+        print("  drop holder");
+    }
+}
+
+def scope {
+    g: own Tag = Tag(n=1);
+    h: own Holder = Holder(a=Tag(n=2), b=Tag(n=3));
+    print("end of scope");
+}
+
+with entry {
+    scope();
+}
+```
+
+```output
+end of scope
+  drop holder
+  drop 3
+  drop 2
+  drop 1
+```
+
 - **A local, a parameter or a field with no ownership annotation is a managed place**, as a
   managed container's item is: it shares its value, which is counted, and is dropped when its
   last reference goes, wherever that is. An owner stored there is handed over. A local of a
@@ -484,7 +526,10 @@ E1323, E1328, E1330) are on
 The checks run for every host. A `cpython`, `node`, `browser` or `hermes`
 space then erases the states: its host frees an owned value when its last
 reference goes, as its garbage collector does, not right after its owner's
-last use, so `__del__` may run later there.
+last use, so `__del__` may run later there. CPython frees a function's
+owners as the function returns, and an object's fields after its
+`__del__` in the order they were declared; a JavaScript host never runs
+`__del__`.
 
 ## Differences from Python and the reference design
 
