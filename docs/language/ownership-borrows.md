@@ -84,8 +84,9 @@ moves.
   C or Rust function (a foreign function's parameter borrows for the call),
   and to `flow for v in &xs`, whose iterations are joined at its closing
   brace. Stored in a field, a global or a container, returned (unless the
-  function declares its result a borrow), or given by value to a parameter
-  that may keep it, it is E1306, and so is a closure or an iterator that
+  function declares its result a borrow), given by value to a parameter
+  that may keep it, or given to `hold`, whose reference C keeps until it is
+  released, it is E1306, and so is a closure or an iterator that
   captures it. A call through a union of classes lends where every member's
   method takes the parameter as `&`; a call through `any`, or a value given
   through a cast, gives it by value. A `str` or `bytes` that is lent and kept

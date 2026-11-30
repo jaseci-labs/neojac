@@ -229,7 +229,8 @@ each call goes through a shim it compiles.
   trait's documentation, is left out. A Jac conformer that gives no method of a default's name
   takes the default, which calls Rust's provided method on it: Rust's type for the conformer
   is the conformer's value, a `struct` its `repr(C)` twin, lent by its address, and an `obj` a
-  handle Rust owns, whose `Drop` lets the object go, lent by reference; Rust calls back into its Jac methods,
+  handle Rust owns, whose `Drop` lets the object go, where Rust keeps it, and the object's
+  address for the call, where Rust takes it as `&self` or `&mut self`; Rust calls back into its Jac methods,
   each one the trait requires and each provided one the conformer gives itself, which then
   overrides Rust's. So Rust's `write_all` loops on the Jac `write`, and `Hasher`'s
   `write_i8` calls the conformer's own `write_u8` where it has one. The method is the
