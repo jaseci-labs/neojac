@@ -104,7 +104,7 @@ with entry {
 A value argument is known at compile time: a literal, a
 [`comptime`](compile-time.md) global or parameter, `+ - * // %` of those, or
 a `comptime def`'s call. A value known only as the program runs is E0033.
-A type's value argument (`Vec[...]`) is an `int` or a `bool`.
+A type's value argument (`Vec[...]`) is an `int`, a `bool` or a `str`.
 
 **A value parameter is found from an argument's type** where it is the
 whole value argument there (`a: Vec[N]`). Once found, the other arguments'
@@ -227,6 +227,55 @@ True True False Fixed[str, 2](items=['a', 'b'])
 6 15 Cell[3](v=5)
 ```
 
+An archetype's parameters may have defaults, as a function's may, each
+using the parameters before it. A use that leaves a defaulted parameter out
+is the instance with its default, the same class as the one that writes
+it: `Cursor[int, str]` is `Cursor[int, str, False]`, and is named so in
+`repr`, `type(v).__name__` and a diagnostic. A value parameter may be a
+`str` as well as an `int` or a `bool`.
+
+```jac
+obj Cursor[K, V, comptime IsConst: bool = False] {
+    has k: K,
+        v: V;
+
+    def kind -> str {
+        comptime if IsConst {
+            return "const";
+        }
+        return "mutable";
+    }
+}
+
+obj Grid[comptime N: int, comptime M: int = N * 2] {
+    def cells -> int {
+        return N * M;
+    }
+}
+
+obj Named[comptime S: str] {
+    def say(x: int) -> str {
+        return S + str(x);
+    }
+}
+
+def area[comptime N: int](g: Grid[N]) -> int {
+    return g.cells();
+}
+
+with entry {
+    c = Cursor[int, str](k=1, v="x");
+    same: Cursor[int, str, False] = c;
+    print(same.kind(), Cursor[int, str, True](k=2, v="y").kind(), type(c).__name__);
+    print(Grid[3]().cells(), type(Grid[3]()).__name__, area(Grid[5]()), Named["hi"]().say(1));
+}
+```
+
+```output
+mutable const Cursor[int, str, False]
+18 Grid[3, 6] 50 hi1
+```
+
 An archetype with value parameters:
 
 - is an `obj` or a `struct` (a `struct`'s instances are values, copied on
@@ -235,7 +284,6 @@ An archetype with value parameters:
 - has bases as any generic class has (below), and is not a base by its name
   alone (`obj Sub(Vec)`);
 - has no static fields;
-- takes `int` and `bool` value parameters, not `str`;
 - is native code's: a `cpython`, `node`, `browser` or `hermes` space does
   not build one.
 
@@ -305,14 +353,10 @@ stack of 4 3 pair 7
 | E0109 | A `comptime assert` in a body does not hold for one call's or instance's arguments |
 | E1229 | The use that asked for an instance or a call whose body fails so |
 | E1040 | A subscript after a method that has no parameter in brackets (`Box().cell[3]()`): its value, a function, is not subscriptable |
-| E5090 | An archetype with value parameters that is not an `obj` or a `struct`, has static fields, is a base by its name, has a `str` value parameter, or is built for a `cpython` or JavaScript space; an override of a method with value parameters |
+| E5090 | An archetype with value parameters that is not an `obj` or a `struct`, has static fields, is a base by its name, or is built for a `cpython` or JavaScript space; an override of a method with value parameters |
 
 ```jac
-# expect: E1479, E1480, E5090 x5
-obj Named[comptime S: str] {
-    has x: int = 0;
-}
-
+# expect: E1479, E1480, E5090 x4
 obj Counted[comptime N: int] {
     static has made: int = 0;
 }
