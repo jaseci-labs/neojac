@@ -560,11 +560,11 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
 - **A function of another crate generic over its input is called both ways too**:
   `loudly("quiet")` gives a `pub fn loudly(s: impl AsRef<str>)` its `&str`, and
   `decode_last_utf8[Slice[u8]](b)` calls `bstr`'s
-  `decode_last_utf8::<&[u8]>`, and `size_of[u32]()` std's `size_of::<u32>`. In a function's
-  instance Jac's `str` is Rust's `&str`, the type a `str` argument gives it: `var[str](key)` is
-  std's `env::var::<&str>`, and `size_of[str]()` is 16 on a 64-bit target. `&str` written there is
-  E1292; Rust's owned `String` is the import's class of that name (`import from std.string {
-  String }`). A function imported
+  `decode_last_utf8::<&[u8]>`, and `size_of[u32]()` std's `size_of::<u32>`. A function's
+  instance names Rust's types as they are written, as a method's does: `str` is Rust's `str` and
+  `&str` its borrow, so `var[&str](key)` is std's `env::var::<&str>`, and `size_of[&str]()` is 16
+  on a 64-bit target; Rust's owned `String` is the import's class of that name (`import from
+  std.string { String }`). A function imported
   under another name is named so (`import from std.cmp { max as larger }`, `larger[u32](u32(3),
   u32(7))` is 7). The instance is asked of rustc as the module is read, and what it lends and
   keeps is judged on the instance: only an input whose type there holds a borrow is lent, and
