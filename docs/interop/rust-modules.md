@@ -530,12 +530,16 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
 - **A function of another crate generic over its input is called both ways too**:
   `loudly("quiet")` gives a `pub fn loudly(s: impl AsRef<str>)` its `&str`, and
   `decode_last_utf8[Slice[u8]](b)` calls `bstr`'s
-  `decode_last_utf8::<&[u8]>`, and `size_of[u32]()` std's `size_of::<u32>`. A function imported
+  `decode_last_utf8::<&[u8]>`, and `size_of[u32]()` std's `size_of::<u32>`. In a function's
+  instance Jac's `str` is Rust's `&str`, the type a `str` argument gives it: `var[str](key)` is
+  std's `env::var::<&str>`, and `size_of[str]()` is 16 on a 64-bit target. `&str` written there is
+  E1292; Rust's owned `String` is the import's class of that name (`import from std.string {
+  String }`). A function imported
   under another name is named so (`import from std.cmp { max as larger }`, `larger[u32](u32(3),
   u32(7))` is 7). The instance is asked of rustc as the module is read, and what it lends and
   keeps is judged on the instance: only an input whose type there holds a borrow is lent, and
   only where the result holds one is it kept, so `max[u32]` of two numbers borrows nothing. One
-  whose bounds do not hold for its type arguments (`size_of[str]()`: Rust's `str` has no size) is
+  whose bounds do not hold for its type arguments (`max[float]`: Rust's `f64` is not `Ord`) is
   E1625. A Rust function is named only through an import of it: a module's dotted path
   (`std.cmp.max`) is not a form for a Rust module (W1100).
 - **`rust.char_is_whitespace(c)`** is Rust's `char::is_whitespace`: whether `c` has Unicode's
