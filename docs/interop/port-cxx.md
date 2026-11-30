@@ -143,7 +143,9 @@ of these: a function of the class's library, which its reading finds through the
 (`m2 != m3` of `tally::Mark`'s friend is `op_ne(m2, m3)`). A function the library declares
 and defines out of line, in its archives, is bound as one its headers define. A function of
 C's linkage a library declares (`extern "C"`, llvm-c's `LLVMBuildAdd`) is a name of the
-library's module, with its classes, called as a C function is (`tally_sum(2, 3)`).
+library's module, with its classes, called as a C function is (`tally_sum(2, 3)`). The headers
+the library's table lists are the library: a function a header declares that none of them is
+or includes is refused (E4050), and the table is where its header is added.
 
 A call of an instance of the library's function template is named by its template arguments,
 as a member template's is: `tally::kept(c)` is `kept_[Counter](c)`, the template named as an
