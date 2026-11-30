@@ -1,6 +1,6 @@
 ---
-description: Decorators, compile-time calls that record facts on the declaration they precede; the facts jaclang.comptime provides (inline, noinline, cold, align, packed, fast_math, reads, thread_local), writing your own, and what replaces a run-time wrapper, @staticmethod and @property.
-keywords: decorator, decorators, @, inline, noinline, cold, align, packed, fast_math, fast-math, reads, only_reads, thread_local
+description: Decorators, compile-time calls that record facts on the declaration they precede; the facts jaclang.comptime provides (inline, noinline, cold, align, packed, fast_math, reads, thread_local, open_enum), writing your own, and what replaces a run-time wrapper, @staticmethod and @property.
+keywords: decorator, decorators, @, inline, noinline, cold, align, packed, fast_math, fast-math, reads, only_reads, thread_local, open_enum
 grammar: decorators, decorated
 ---
 # Decorators
@@ -83,7 +83,8 @@ A decorator is `@` and a name, optionally called with arguments
 
 `jaclang.comptime` provides these. Each is of a function with a body, a
 method among them, but `packed`, which is of a [struct](structs.md),
-`align`, which is of either, and `thread_local`, which is of a `glob`.
+`align`, which is of either, `thread_local`, which is of a `glob`, and
+`open_enum`, which is of an enum.
 
 | Decorator | Fact |
 |---|---|
@@ -95,6 +96,7 @@ method among them, but `packed`, which is of a [struct](structs.md),
 | `@fast_math(*flags)` | Its float operations may be computed as LLVM's fast-math flags allow. See below. |
 | `@reads` | Calls of it may run at the same time as one another: it changes nothing but what it makes. The compiler holds it to that in the program's own code (E1643), and a tool made of it is one a model's round runs with its other reads. See [By and sem](by-and-sem.md#tools-that-only-read-reads). `only_reads(f)` asks whether `f` was declared so. |
 | `@thread_local` | Of a `glob` of C plain data with a constant value: each thread has its own, made from the value. See below. |
+| `@open_enum` | Of an enum whose value type is an integer type: it holds every value of that type, a value no member names among them. See [Open enums](enums.md#open-enums). |
 
 ### align of a struct
 
@@ -572,7 +574,7 @@ with entry {
 | E1490 | The decorator is not a `comptime` function (a run-time wrapper, a C function). Call a wrapper instead. |
 | E5174 | Outside a `cpython` space, the decorator is a Python callable (`@dataclass`). |
 | E1491 | A fact is recorded outside a decorator's evaluation, or on a declaration other than the one the decorator was given. |
-| E1492 | A fact is applied to a declaration it is not of: a class (but `align` or `packed` of a struct), a C function, a `comptime` function, an abstract method; `packed` of anything but a struct; `thread_local` of anything but a `glob` of C plain data, and any other fact of a `glob`. |
+| E1492 | A fact is applied to a declaration it is not of: a class (but `align` or `packed` of a struct), a C function, a `comptime` function, an abstract method; `packed` of anything but a struct; `thread_local` of anything but a `glob` of C plain data, and any other fact of a `glob`; `open_enum` of anything but an enum whose value type is an integer type. |
 | E1493 | `@inline` of a function on a cycle of calls. |
 | E1494 | Two facts that disagree (`@inline` and `@cold`, two different `@align`s or `@packed`s). |
 | E1495 | An alignment that is not a power of two up to 4096, `@packed(n)`'s among them. |

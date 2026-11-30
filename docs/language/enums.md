@@ -1,6 +1,6 @@
 ---
-description: Enums, their members' names and values, int-typed and str-typed enums, looking a member up by value or name, iterating an enum, methods written in an enum's body, and sums, enums whose members hold fields.
-keywords: enum, enums, enum member, enumeration, typed enum, int enum, str enum, auto value, sum type, sums, tagged union, member field
+description: Enums, their members' names and values, int-typed and str-typed enums, open enums that hold every value of their integer type, looking a member up by value or name, iterating an enum, methods written in an enum's body, and sums, enums whose members hold fields.
+keywords: enum, enums, enum member, enumeration, typed enum, int enum, str enum, open enum, auto value, sum type, sums, tagged union, member field
 grammar: enum_decl, enum_member, member_fields, member_field
 ---
 # Enums
@@ -264,6 +264,84 @@ are, and are never the same member.
 `int` and `str` are the value types. A base list (`enum B(IntEnum)`) is
 refused (E5090), so there are no flag enums.
 
+## Open enums
+
+`@open_enum` (from `jaclang.comptime`) before an enum whose value type is an
+integer type (`int`, a sized one such as `u8`, or none written, which is
+`int`) makes it **open**: it holds every value of that type, as a C or C++
+enum does. A member is a name for one value; a value no member names is a
+value of the enum all the same.
+
+```jac
+import from jaclang.comptime { open_enum }
+
+@open_enum
+enum Opcode: u8 {
+    NOP = 0,
+    HALT = 1,
+    STOP = 1,
+}
+
+def decoded(op: Opcode) -> str {
+    match op {
+        case Opcode.NOP:
+            return "nop";
+        case Opcode.HALT:
+            return "halt";
+        case _:
+            return "unknown";
+    }
+}
+
+with entry {
+    op = Opcode(5);
+    print(op, repr(op), op.value, op == Opcode(5), Opcode(0) is Opcode.NOP);
+    try {
+        print(op.name);
+    } except ValueError as e {
+        print("ValueError:", e);
+    }
+    try {
+        Opcode(300);
+    } except ValueError as e {
+        print("ValueError:", e);
+    }
+    print(
+        [m.name for m in Opcode],
+        len(Opcode),
+        Opcode["STOP"],
+        [decoded(Opcode(k)) for k in range(3)],
+    );
+}
+```
+
+```output
+Opcode(5) Opcode(5) 5 True True
+ValueError: 5 is not a valid Opcode
+ValueError: 300 is not a valid Opcode
+['NOP', 'HALT'] 2 Opcode.HALT ['nop', 'halt', 'unknown']
+```
+
+- **Its representation is its value**: two values are equal, and hash, when
+  their numbers are, so `Opcode(0) is Opcode.NOP`.
+- **`E(v)` is the value `v`**, named or not; one its type cannot hold
+  (`Opcode(300)` of a `u8`) is `ValueError`, as `E(v)` of a closed enum is
+  for a value it has not.
+- **A value no member names prints as `Opcode(5)`** (`str` and `repr`), its
+  `.value` is its number and its `.name` raises `ValueError`. A named value
+  prints as any enum's member does.
+- **Iteration, `len`, `in` and `E["NAME"]` are of the named members**, aliases
+  as above.
+- **It is a plain enum otherwise**: not compared or computed with ints, so it
+  has no bit operators (`a | b` is E1110), and `.value` gives the number.
+  A `match` over an enum is never taken as covering it (a function that
+  returns from every case still needs a return after the `match`), so an
+  open enum asks nothing more of one.
+- It is built natively and on wasm32, and in a `cpython` space (an
+  `enum.Enum` whose `_missing_` makes the value no member names, once for its
+  value) and a JavaScript one, with the same output. It does not cross to C:
+  no enum is a type a function C calls takes yet.
+
 ## Methods
 
 A function for an enum's members is written inside the enum, in a `with
@@ -490,7 +568,9 @@ A sum is built natively: in a `cpython` or JavaScript space it is refused
 | E1030 | `Color.PINK`, a member the enum does not have; assigning a member or its `value` |
 | E1001 | A value that is not a member where the enum is wanted: `c: Color = 1`, and `s: Severity = "low"` for a str-typed one; a member of a str-typed enum whose value is not a str literal, or that has none |
 | E1110 | A member of a plain enum compared or computed with an int, or ordered with `<` |
-| E5090 | A value that is not an int or str literal (`X = 1 + 1`, `X = 1.5`); a value type other than `int` and `str`; a base list; a statement other than a `def` in the body; of a sum, what [Sums](#sums-members-that-hold-fields) lists as not built |
+| E5090 | A value that is not an int or str literal (`X = 1 + 1`, `X = 1.5`); a value type other than `int` and `str`, but a sized integer type of an open enum; a base list; a statement other than a `def` in the body; of a sum, what [Sums](#sums-members-that-hold-fields) lists as not built |
+| E1492 | `@open_enum` of what is no enum whose value type is an integer type: a str-typed enum, a sum, a class |
+| E1126 | An open enum's member whose value its type cannot hold (`X = 300` of a `u8`) |
 | W3005 | Empty parentheses after a member: `Empty(),` is `Empty,` |
 | E2107 | A sum gives a member a value (`A(x: int) = 1`) or has a value type (`enum S: int`) |
 | E1501 | A member's field holds the sum itself in place, directly or through a struct |
