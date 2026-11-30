@@ -219,9 +219,9 @@ each call goes through a shim it compiles.
   program's `Job`s by its `cmp`. The import gives a trait so where every type parameter it has
   defaults to `Self`, and each method it requires takes `self` by value or by reference, or takes
   no `self` (a static function the interface requires), has no
-  type parameters of its own and names only `Self`, `&Self`, `()`, numbers, `bool`, `&str` (a
-  `str`), `&[u8]` (`bytes`), `fmt::Arguments` (a `str`, below) and other types the import
-  gives: one fact, which rustc's reading of the program states and which `neojac port` reads
+  type parameters of its own and names only `Self`, `&Self`, its own associated types, `()`,
+  numbers, `bool`, `&str` (a `str`), `&[u8]` (`bytes`), `fmt::Arguments` (a `str`, below) and
+  other types the import gives: one fact, which rustc's reading of the program states and which `neojac port` reads
   too. Any other trait is left out with its reason (E5138).
 - **A trait's provided methods** are the interface's defaults, and their bodies are Rust's
   own: `std.io.Write` requires `write` and `flush`, and has `write_all` and `write_fmt` as
@@ -245,6 +245,17 @@ each call goes through a shim it compiles.
   Self::label() * 2 + self.weight() }` reaches the Jac `label`. One that gives or takes `Self`
   is not called back yet (the conformer is not given to Rust for the trait's provided methods,
   E5090 where one is called), and a provided function that takes no `self` is left out.
+- **A trait's associated type is the interface's type member**, bounded as the trait bounds
+  it: `std.hash`'s `BuildHasher` has `comptime Hasher: Hasher;` and requires
+  `def build_hasher -> Self.Hasher abst;`. A Jac conformer gives the member a type
+  (`comptime Hasher: type = Fold;`, `Fold` a struct of the program that conforms to `Hasher`),
+  which is the type Rust's impl names for it, so under `[B: BuildHasher]`, `b.build_hasher()`
+  is a `B.Hasher` with `Hasher`'s methods, Rust's provided `write_u32` among them; a Rust type
+  conforms with the type rustc gives (`comptime Unit: type = u64;`). A bound the import gives
+  as an interface is read with the trait, whether or not the program imports it. A trait whose
+  associated type is bound by a marker (`type Key: Copy`), by a trait with type arguments or
+  the import does not give, or by what another associated type is (`Iterator<Item = u32>`), is
+  left out with its reason (E5138), as is one with an associated constant it requires.
 - **A Rust type conforms to each interface the import gives that rustc says it implements**,
   where the program asks for both, by Rust's own impl: `Vec[u8]` is a `Write`
   (`v.write_all(b"ab")`, `v.write_fmt(f"<{n}>")`), and a `[W: Write]` takes it.
