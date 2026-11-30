@@ -298,6 +298,9 @@ each call goes through a shim it compiles.
   own: `bool`, `bytes`, `float`, `f32`, `int`, the sized integers of 8 to 128 bits and `str`
   conform to `Clone`, so `[T: Clone]` takes them, and `x.clone()` of one is the value. An
   interface an annex names that the reading does not give under that name is E5275.
+  `neojac check rt/rust/std/clone.impl.jac` and `neojac precommit` of it check the annex with
+  the module the import gives for its path, as a program that imports what its heads name gets
+  it, and report what is wrong in it at its own lines.
 - **A closure** Rust calls before it returns (`then_with`, `map`) is a Jac lambda, and an exception
   it raises passes out through Rust to the Jac that called it.
 - **A closure Rust keeps** (`pub fn new(f: impl Fn(i64) -> i64 + 'static) -> Hook`, which the
