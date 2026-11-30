@@ -255,7 +255,15 @@ each call goes through a shim it compiles.
   as an interface is read with the trait, whether or not the program imports it. A trait whose
   associated type is bound by a marker (`type Key: Copy`), by a trait with type arguments or
   the import does not give, or by what another associated type is (`Iterator<Item = u32>`), is
-  left out with its reason (E5138), as is one with an associated constant it requires.
+  left out with its reason (E5138).
+- **An associated constant a trait requires is the interface's compile-time value member**,
+  of an integer type or `bool`: `trait Scaled { const SCALE: i32; }` gives
+  `comptime SCALE: i32;`, read through the type (`S.SCALE` under `[S: Scaled]`). A Jac conformer
+  gives it a literal (`comptime SCALE: i32 = 4;`), which its callback impl gives Rust, so Rust's
+  provided method reads `Self::SCALE` as the conformer's; a Rust type conforms with the value
+  rustc evaluates (`Rod.SCALE` is `-3`). A constant of another type leaves the trait out with
+  its reason (E5138); one the trait gives a value is left out of the interface, and Rust's
+  provided methods read the trait's value.
 - **A Rust type conforms to each interface the import gives that rustc says it implements**,
   where the program asks for both, by Rust's own impl: `Vec[u8]` is a `Write`
   (`v.write_all(b"ab")`, `v.write_fmt(f"<{n}>")`), and a `[W: Write]` takes it.
