@@ -93,8 +93,12 @@ moves.
   to a `&Callable` parameter), and held in a local; it may not be returned,
   stored in a field, a global or a container, or given to a parameter that
   takes a `Callable` by value, which could keep it (E1306), and neither may
-  a closure that holds it. An iterator made from such a struct carries the
-  borrow the same way (below).
+  a closure that holds it. A closure made inside a closure is judged as the
+  outer one is, to any depth: a closure that returns, stores or gives by
+  value one that carries the borrow is E1306 there. An iterator made from
+  such a struct carries the borrow the same way (below), and a generator
+  expression inside a closure and a closure inside a generator expression
+  are judged alike.
 - **A type parameter's value may be borrowed**: `def larger[T: Measure](a:
   &T, b: &T)` lends what each call gives, and `def grow[T: Measure](a: &mut
   T)` reaches it: a class's object, or the struct a variable holds. A borrowed
@@ -221,10 +225,11 @@ with entry {
 
 The closure lives no longer than the borrow: returning it, storing it in a
 field, a global or a container, or giving it to a parameter that takes a
-`Callable` by value is E1306.
+`Callable` by value is E1306, and so is returning it from a closure it was
+made in (`made_inside`), however deep.
 
 ```jac
-# expect: E1306 x3
+# expect: E1306 x4
 struct Meter {
     has n: int = 0;
 }
@@ -246,6 +251,13 @@ def listed(m: &mut Meter) -> int {
 
 def handed(m: &mut Meter) {
     keep(lambda { m.n += 1; });
+}
+
+def made_inside(m: &mut Meter) {
+    outer = lambda -> Callable[[], None] {
+        return lambda { m.n += 1; };
+    };
+    outer()();
 }
 ```
 
