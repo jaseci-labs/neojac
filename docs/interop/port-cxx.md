@@ -212,10 +212,20 @@ copied, its move constructor `static def make_move(o: &mut C) -> C`, and its `op
 interface; each is called where Clang's tree says C++ calls it (`copier_taken(a.__copy__())`,
 `return t.__copy__();`,
 `c.op_assign(a);`), and none is where C++ makes the object in its place (a local returned, a
-temporary that initializes). Its other constructors are its `make`, as a struct's are. A nested
-block that holds owners of it is a `do` block, which ends them where the block ends. A pointer or a
-reference to such an object, a copy or an assignment by a member C++ gives the class implicitly,
-are refused.
+temporary that initializes). Its other constructors are its `make`, as a struct's are. A member of
+such a class is a field that owns it and has no default, `has kept: own Guard;`: the holder's
+constructor makes it, by the initializer C++ is given or by the default constructor C++ runs where
+none is (`made: Shelf = Shelf(kept=Guard.make(m), tick=Tick.make());`, `self.bag = Bag.make(k);` in
+an `init`), and the holder's destructor, `__del__` or `destroy`, ends it after its own body,
+`del self.tick;`, the last declared first. A reference to such an object is a borrow of it, under
+Jac's region rules: `Guard &` is `&mut Guard` and `const Guard &` is `&Guard`, in a parameter
+(`mark_lent(&mut g, 1)`), a local (`again: &mut Guard = lent_back(&mut g);`) and a result, which
+gives back a reference parameter or lends a member of its object: `Guard &held() { return kept; }`
+is `def held(self: &mut Shelf) -> &mut Guard { return &mut self.kept; }`, its receiver lent with
+it. A nested block that holds owners of it is a `do` block, which ends them where the block ends. A
+reference kept in a member, one returned from what is neither a member of `this` nor a reference
+parameter, one bound to a temporary, a pointer to such an object, and a copy or an assignment by a
+member C++ gives the class implicitly, are refused.
 
 ## Classes written as an `obj`
 
@@ -276,7 +286,8 @@ of a member function on `this` in its constructor or destructor (C++ dispatches 
 class being made), an overloaded virtual function, more than one base or constructor and a
 `return` in its destructor are refused.
 
-A reference to an object of a class port writes as an `obj` is the object. A reference to
+A reference to an object of a class port writes as an `obj` is the object, and one to an object
+of a class whose objects have one owner a borrow of it (above). A reference to
 anything else, a number, a pointer, a record port writes as a struct or a C record, is its
 address, a `ptr[T]` that `addressof` makes, read and written through `[0]` as C's pointer is:
 a C++ reference is an alias nothing checks, as a pointer is. `void bump_by(int &n, const int &step)`
