@@ -119,7 +119,9 @@ or a field with an attribute other than packed or aligned, a thread-local array 
 the module reach, an `extern` thread-local declared in a function. GCC's vector types
 (`__attribute__((vector_size(32)))`) and an instruction set's builtins (`__builtin_ia32_*`) are
 one processor's registers and instructions, for which Jac has no form (E4048): the file is refused
-once, at its first use of one, and stays C for the targets that build it. A file that uses what
+once, at its first use of one, and stays C for the targets that build it. So is Apple's
+`__builtin_os_log_format` (the `os_log` macros over it), which writes a buffer in a layout only
+the compiler knows: CPython's `pylifecycle.c`, which calls it for darwin, stays C. A file that uses what
 a header defines which is no part of it (more than one file includes the header) and whose name
 holds more than one dot, so that it is no module either, is refused at that use (E4049): port
 writes no import of a C file's path. So is a
