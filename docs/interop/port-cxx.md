@@ -292,3 +292,8 @@ of a library class its interface does not bind (a member template's instance who
 are no class or number type among them), a member of a library class with no default
 constructor in a class port writes as a struct, and a field of a C++ class a system header
 declares that C could not declare.
+
+A `static` local whose initializer runs code (`static int first = made_once();`,
+`static std::string name = label(2);`) is refused with E4048: C++ makes it where its
+declaration is first reached, once, and Jac has no form for that. One a constant initializes
+is a global beside its function, as C's is.
