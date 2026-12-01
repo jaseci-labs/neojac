@@ -85,6 +85,7 @@ the module `geom`.
 | A conversion, written `(long long)x` or made by C: to a type that holds every value | `int(x)`, `float(x)` |
 | A conversion to an integer type that does not hold every value; of a float to an integer | `u8.wrap(x)`, and `int(i64.wrap(x))` to a signed 64-bit integer: it keeps the low bits, as Clang defines; `i32(x)`: toward zero |
 | `(char *)p`, `(void *)p`, `(intptr_t)p`, `(int *)n`, a string literal where its address is taken | `ptr[i8](p)`, `ptr(p)`, `int(p)`, `ptr[i32](int(n))`, `ptr[i8]("...")` |
+| `(unsigned long long)run`, `(intptr_t)&gil_off`: a function pointer, or a function's address, converted to an integer (as ctypes audits the function it calls) | `u64.wrap(int(ptr(run)))`, `int(ptr(gil_off))`: the C address the value holds, which `ptr(f)` gives |
 | `(void *)f` of a function pointer a variable holds, `(release_fn)-1`, `f == g` of function pointers, a function given to C's `...`; `f = NULL`, `if (f)`, `!f`, `f == NULL` of a function pointer; `*f`, `(*f)(x)` | `ptr(f)`, `Callable[[ptr], None](ptr(int(-1)))`, `ptr(f) == ptr(g)`, `ptr(f)`: the C address the value holds; a function's value gives its C trampoline; `f = None`, `if f is not None`, `f is None`, `f is None`: a null C address is `None`, and `ptr(f)` of `None` is the null address; `f`, `f(x)`: C's `*` of a function pointer is the function |
 | `f(a, b)`; `printf("%d\n", n)` of the C library | `f(a, b)`; `printf("%d\n", n)`, with `import from c { def printf(format: str, *args: VaList) -> i32; }` |
 | `__builtin___strcpy_chk(d, s, n)`, `__builtin___snprintf_chk(b, n, f, k, fmt, ...)`: what `strcpy` and `snprintf` expand to where a header fortifies them | `strcpy(d, s)`, `snprintf(b, n, fmt, ...)`: the C library's function, without the check of a size the compiler would have known |
@@ -127,8 +128,11 @@ holds more than one dot, so that it is no module either, is refused at that use 
 writes no import of a C file's path. So is a
 construct in the table whose Jac would mean something else (E4005):
 
-- **An assignment, `++` or `--` used for its value whose target has side effects** (`*p++ = v`
-  used for a value). Port would evaluate the target twice. Where C evaluates one only sometimes (on
+- **A compound assignment, `++` or `--` used for its value whose target has side effects**
+  (`(*p++) += v` used for a value). Port would evaluate the target twice. A plain assignment of
+  such a target, `*p++ = v` used for a value, reaches its place once, through a pointer port
+  names, `was_1: ptr[i8] = p; p += 1; was_1[0] = v;`, and its value is what the place then holds,
+  `was_1[0]`. Where C evaluates an assignment only sometimes (on
   the right of `&&` or `||`, in an arm of `?:`, in a `for`'s condition or step, in an `else if`'s
   condition), port writes it as a `do` block where it stands, `a > 0 and do { t = a * 2; t > 3 }`;
   elsewhere as a statement before the one that uses its value. An assignment of a local that
