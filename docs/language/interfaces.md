@@ -749,6 +749,69 @@ with entry {
 3.5 2.0 1.5 1.5 m 1.5
 ```
 
+### A parameter's default, and `Self`
+
+An interface's type parameter may have a default, and **`Self` as a default is
+the conformer**: Rust's `PartialEq<Rhs = Self>` is `obj Alike[Rhs = Self]`. A
+bare `Alike` among a type's bases, in an `impl`'s head or in a bound is
+`Alike` with each parameter at its default, so a conformer `struct Spot(Alike)`
+is `Spot(Alike[Spot])`, `impl int(Alike)` is `int(Alike[int])`, and a bound
+`[T: Alike]` is `[T: Alike[T]]`. A default may name the parameters before it,
+as a class's may; one that names no `Self` is the same type for every
+conformer. Written arguments are taken first (`Gauge(Alike[float])`), and
+`Self` written in a type's bases is that type there too.
+
+```jac
+obj Alike[Rhs = Self] {
+    def alike(other: Rhs) -> bool abst;
+
+    def differs(other: Rhs) -> bool {
+        return not self.alike(other);
+    }
+}
+
+struct Spot(Alike) {
+    has x: int = 0;
+
+    def alike(other: Spot) -> bool {
+        return self.x == other.x;
+    }
+}
+
+struct Gauge(Alike[float]) {
+    has v: float = 0.0;
+
+    def alike(other: float) -> bool {
+        return self.v == other;
+    }
+}
+
+impl int(Alike) {
+    def alike(other: int) -> bool {
+        return self % 10 == other % 10;
+    }
+}
+
+def all_alike[T: Alike](first: T, rest: list[T]) -> bool {
+    for r in rest {
+        if first.differs(r) {
+            return False;
+        }
+    }
+    return True;
+}
+
+with entry {
+    print(Spot(x=1).differs(Spot(x=2)), Gauge(v=2.5).alike(2.5), Alike.alike(13, 23));
+    print(all_alike(Spot(x=4), [Spot(x=4)]), all_alike(7, [17, 28]));
+}
+```
+
+```output
+True True True
+True False
+```
+
 ## Interfaces as bounds
 
 `[T: Shape]` bounds a type parameter of a function or a generic class (see
