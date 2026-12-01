@@ -514,10 +514,35 @@ with entry {
 
 The iterator lives no longer than the borrow: returned, stored in a field, a
 global or a container, given to a parameter that takes it by value, or
-yielded by another iterator, it is E1306. What an iterator yields is a value
-of its own: an iterator that would yield a closure carrying the borrow is
-refused where it yields it. A list, set or dict comprehension is consumed
+yielded by another iterator, it is E1306. An iterator of carriers is itself a
+carrier: a generator expression that yields closures carrying the borrow is
+accepted where it is consumed, and `list(...)` of it (or `tuple`, `set`,
+`frozenset`, `sorted`) is a list that carries the borrow, held in a local and
+refused where it would escape. A list, set or dict comprehension is consumed
 where it is written and carries nothing.
+
+```jac
+struct Meter {
+    has n: int = 0;
+}
+
+def stepped(m: &mut Meter, xs: list[int]) -> int {
+    steps = list(lambda { m.n += 1; } for _ in xs);
+    for step in steps {
+        step();
+    }
+    return len(steps);
+}
+
+with entry {
+    m = Meter();
+    print(stepped(&mut m, [1, 2, 3]), m.n);
+}
+```
+
+```output
+3 3
+```
 
 ```jac
 # expect: E1306 x4
@@ -543,8 +568,8 @@ def handed(m: &Meter, xs: list[int]) -> int {
     return keep(x + m.n for x in xs);
 }
 
-def yielded(m: &mut Meter, xs: list[int]) -> int {
-    return len(list(lambda { m.n += 1; } for _ in xs));
+def listed(m: &mut Meter, xs: list[int]) -> list[Callable[[], None]] {
+    return list(lambda { m.n += 1; } for _ in xs);
 }
 ```
 
