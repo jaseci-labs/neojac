@@ -627,6 +627,11 @@ refused by name.
   from the other arguments (llvm's `SmallVector<T>`'s `N`, `template <class T, bool Big =
   IsWide<T>::value> class Wide`) is none, and such an instance is named with the argument C++
   gives it: `Wide<double>` is `Wide[float, True]`.
+- **A class template a class declares is a template of the library's**, as one of its namespace
+  is, named by its last part where no other template of the library has it: with `class Rack {
+  public: template <class T> class Slot { ... }; }`, `tally::Rack::Slot<int>` is `Slot[i32]`, as
+  clang's `DeclContext::specific_decl_iterator<FunctionDecl>` is
+  `specific_decl_iterator[FunctionDecl]`.
 - **A library's enum is an [open enum](../language/enums.md#open-enums)**, scoped or unscoped, of
   the integer type C++ gives it: `enum class Shade : unsigned char { Light = 1, Dark = 2, Darkest
   = 2 }` is `@open_enum enum Shade: u8 { Light = 1, Dark = 2, Darkest = 2 }` in the interface,
