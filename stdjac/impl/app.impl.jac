@@ -330,6 +330,22 @@ impl refuse_unserved {
     );
 }
 
+impl refuse_untimed(work: list[Scheduled]) {
+    for s in work {
+        if s.at == "" {
+            continue;
+        }
+        try {
+            next_at(s.at, time.time());
+        } except ValueError as e {
+            raise CannotStart(
+                why=f"{plan().app} can't start: {s.name} is scheduled at '{s.at}', which is no "
+                    f"time to run at: {e}.",
+            );
+        }
+    }
+}
+
 impl ThreadTurns.take(work: Callable[[], None]) {
     with self.ready {
         work();
@@ -370,6 +386,7 @@ impl start {
     refuse_unserved();
     claim = claim_address(win is not None);
     work = ready();
+    refuse_untimed(work);
     ticks: list[Tick] = [];
     if win is not None {
         wh = window_host();
