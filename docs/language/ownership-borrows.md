@@ -252,6 +252,35 @@ parameter that may keep it, not yielded and not captured by a closure that
 escapes. Each of the cases above (a borrow of a local, a closure, an
 iterator, a `&` parameter, a borrowed result) is that rule.
 
+No lifetime has a name. A result whose type carries a borrow carries what
+every argument that carries one gives (and a lent receiver), and no form says
+that it borrows from one argument alone. So a program that is sound can be
+refused: `first_of` returns a borrow of its first argument, but its result is
+taken to borrow `short` too, which may not be moved while `got` is used.
+
+```jac
+# expect: E1304
+obj Buf {
+    has n: int = 0;
+}
+
+def first_of(a: &Buf, b: &Buf) -> &Buf {
+    return a;
+}
+
+def finish(b: own Buf) {
+    print(b.n);
+}
+
+with entry {
+    long: own Buf = Buf(n=1);
+    short: own Buf = Buf(n=2);
+    got = first_of(&long, &short);
+    finish(short);
+    print(got.n);
+}
+```
+
 ### Closures over a borrowed struct
 
 A lambda or a nested `def` that names a struct the function borrows carries
