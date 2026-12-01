@@ -323,6 +323,22 @@ shop/use.py -> replaced-by-neojac/shop/use.py
   holds, and says so, before it does anything else. Until then the project is neither as it was
   nor as the port would leave it, and `neojac check` and `neojac build` refuse to read it (E4013).
 
+## The runtime
+
+neojac's runtime (`rt/`, what a release carries) is no project's code, wherever it stands
+([Projects](projects.md#the-projects-root)), and port reads it as the place it ports when it is
+run on a path in it: `rt/archwire.jac` describes its modules, as a project's archwire does. A C
+source under a `cmodule.toml` of the runtime is read by that table, as a project's is read by
+the table `jac.toml` holds, with the include path the runtime's wires give its module (`cpython
+++> cpython.embed` gives `rt/cpython/embed` CPython's headers), for the platforms its table
+builds it for. The Jac is held to the rules a project that names none keeps.
+
+Port writes in the runtime only where a directory `NEOJAC_STORE` names holds it, a checkout's:
+the Jac beside its source, the source set aside, the module's `cmodule.toml` and
+`rt/archwire.jac` changed as a project's `jac.toml` and archwire are, in one change, which a
+check makes and undoes. The runtime a release's store wrote out into the cache is never
+changed: a path in it is E4051, with `--check` too.
+
 ## Outside a project
 
 A source outside any project is read as `neojac build` reads it alone, for every target neojac
