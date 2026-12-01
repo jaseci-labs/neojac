@@ -339,8 +339,10 @@ ValueError: 300 is not a valid Opcode
   open enum asks nothing more of one.
 - It is built natively and on wasm32, and in a `cpython` space (an
   `enum.Enum` whose `_missing_` makes the value no member names, once for its
-  value) and a JavaScript one, with the same output. It does not cross to C:
-  no enum is a type a function C calls takes yet.
+  value) and a JavaScript one, with the same output. A C++ library's enum is
+  one ([C modules](../interop/c-modules.md)): its interface passes a value to
+  C++ and takes one back as its integer. An enum a program declares does not
+  cross to C yet.
 
 ## Methods
 

@@ -627,6 +627,16 @@ refused by name.
   from the other arguments (llvm's `SmallVector<T>`'s `N`, `template <class T, bool Big =
   IsWide<T>::value> class Wide`) is none, and such an instance is named with the argument C++
   gives it: `Wide<double>` is `Wide[float, True]`.
+- **A library's enum is an [open enum](../language/enums.md#open-enums)**, scoped or unscoped, of
+  the integer type C++ gives it: `enum class Shade : unsigned char { Light = 1, Dark = 2, Darkest
+  = 2 }` is `@open_enum enum Shade: u8 { Light = 1, Dark = 2, Darkest = 2 }` in the interface,
+  `Darkest` another name of `Dark`'s value. A parameter, a result and a field of it take and give
+  it, its value crossing as its integer, so a value no enumerator names comes back as it is:
+  `darker(darker(Shade.Light))` of a C++ function that gives `static_cast<Shade>(7)` is
+  `Shade(7)`. An unscoped enum's enumerators are also names of the module, as C++ names them in
+  the enum's scope: with `enum Flag { FlagNone, FlagRead, FlagWrite }`, `FlagWrite` is
+  `Flag.FlagWrite`. An enum of the translation unit's own scope that is not scoped is C's: its
+  enumerators are integer constants.
 
 - **A member template of an instance only the program names is made for it too.** With `Box`
   holding `static int keep(int v)` and `template <typename F> static int keep(int v, F f)`, which
@@ -1228,10 +1238,10 @@ with entry {
 1 [1, 2, 4, 5]
 ```
 
-- **A `std` enumerator, and a `std` constant of an enum's type, have the enum's integer type**:
-  `std_memory_order_relaxed` is `std::memory_order_relaxed`, a `u32` (the type
-  `std::memory_order` is made of), which a member that takes the enum takes as it is
-  (`n.fetch_add(i64(3), std_memory_order_relaxed)`).
+- **A `std` enum is an open enum, and a `std` constant of its type one of its values**:
+  `std::memory_order` is `std_memory_order`, `std_memory_order_relaxed` is
+  `std::memory_order_relaxed`, `std_memory_order.relaxed`, which a member that takes the enum
+  takes (`n.fetch_add(i64(3), std_memory_order_relaxed)`); its `.value` is its integer, a `u32`.
 - **A parameter whose C++ default is a constant may be left out**, as in C++: `s.find_i8_uword(c)`
   is `s.find(c)`, from position 0, and `s.substr(u64(1))` is the rest of the string from 1, its
   `n = npos` C++'s.
@@ -1328,7 +1338,11 @@ with entry {
     told: own std_string = std_to_string_i32(i32(420));
     other: own std_string = std_string.make_ptr_i8("421");
     print(duo.first + duo.second, duos.op_index(u64(0)).second, back.op_deref(), told.size());
-    print(told.find_i8_uword(i8(50)), told.compare_std_string(other) < 0, std_memory_order_relaxed);
+    print(
+        told.find_i8_uword(i8(50)),
+        told.compare_std_string(other) < 0,
+        std_memory_order_relaxed.value,
+    );
     tail: own std_string = other.substr(u64(1));
     print(told.c_str(), str(tail.c_str()), tail.data() == tail.c_str());
     print(
@@ -1429,13 +1443,14 @@ the container's name, `_`, and the member type, with the container's arguments.
 - **An overload set is named as any member's**: `std::unordered_map`'s `begin()` and `end()` have
   a bucket's overload beside them, so the container's are `begin_()` and `end_()`.
 - **`std::atomic<T>` is `std_atomic[T]`**, its members C++'s: `store`, `load`, `fetch_add` and the
-  rest. The memory order may be left out, as in C++ (`memory_order_seq_cst`), or given as its
-  enumerator, `std_memory_order_relaxed`, a `u32`, or as the number `std::memory_order` gives it
-  (`u32(5)` is `memory_order_seq_cst`).
+  rest. The memory order may be left out, as in C++ (`memory_order_seq_cst`), or given as a
+  value of `std_memory_order`: `std_memory_order_relaxed`, or `std_memory_order(5)`, which is
+  `memory_order_seq_cst`.
 
 ```jac
 import from libcxx {
     std_atomic,
+    std_memory_order,
     std_memory_order_relaxed,
     std_unordered_map,
     std_unordered_map_iterator,
@@ -1471,7 +1486,7 @@ def main {
     found: std_unordered_map_iterator[i32, i32] = ages.find(i32(7));
     print(found.op_ne(ages.end_()), ages.find(i32(8)).op_eq(ages.end_()));
     hits: own std_atomic[i64] = std_atomic[i64]();
-    seq_cst = u32(5);
+    seq_cst = std_memory_order(5);
     hits.store(i64(1), seq_cst);
     print(hits.fetch_add(i64(2), std_memory_order_relaxed), hits.load(seq_cst));
 }
