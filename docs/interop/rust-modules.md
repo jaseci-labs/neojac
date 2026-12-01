@@ -851,12 +851,16 @@ called `Result::unwrap()` on an `Err` value: ParseIntError { kind: InvalidDigit 
 ### Values that borrow, and how a Rust value prints
 
 - **A Rust value that borrows** (a type with a lifetime: `Option<&Vec<u8>>`, an `Iter<'_, u32>`,
-  `Result<&str, Utf8Error>`) is a Jac value that may only be a local, borrowing what rustc says it
-  borrows: the receiver of the `&self` method that gave it, or the `str` or `bytes` a function was
-  given. Its type is written as rustc writes it, a reference as a type argument:
-  `Result[&str, Utf8Error]`, `Option[&Vec[u8]]`, `Slice[u8]` for `&[u8]`. It may not be stored in a field, a global or a container, nor
-  returned (E1306), and while it is used its owner may not be changed, moved or dropped (E1302,
-  E1303, E1304), as Rust's borrow checker holds it. A `&T` result is a borrow of the Rust value
+  `Result<&str, Utf8Error>`) is a Jac value that
+  [carries a borrow](../language/ownership-borrows.md#values-that-carry-a-borrow) of what rustc
+  says it borrows: the receiver of the `&self` method that gave it, or the `str` or `bytes` a
+  function was given. Its type is written as rustc writes it, a reference as a type argument:
+  `Result[&str, Utf8Error]`, `Option[&Vec[u8]]`, `Slice[u8]` for `&[u8]`. It is a local, a
+  parameter, a result, a field of a struct (which then carries it too), a tuple's item or a local
+  list's item, under the rule every such value keeps: it is not stored in a global, in a field or a
+  container of a type that carries nothing, nor returned past what it borrows (E1306), and while
+  it is used its owner may not be changed, moved or dropped (E1302, E1303, E1304), as Rust's
+  borrow checker holds it. A `&T` result is a borrow of the Rust value
   (`got.unwrap()` above is a `&Vec[u8]`), and a `&mut self` method lends its receiver mutably for
   the call. A method that takes a borrowing receiver by value (`unwrap` of an
   `Option[&Vec[u8]]`) gives a result that borrows what the receiver borrowed, not the receiver,
