@@ -252,6 +252,49 @@ parameter that may keep it, not yielded and not captured by a closure that
 escapes. Each of the cases above (a borrow of a local, a closure, an
 iterator, a `&` parameter, a borrowed result) is that rule.
 
+The checker follows every value that carries a borrow, however it was made:
+a `&x` held in a local, the result of any call that borrows from what it was
+given (a `&` result, or a result whose type carries), a struct made with a
+borrow, a literal that holds one. A place whose type cannot say that it
+carries a borrow (an `any`, a container whose item type carries none, a
+module global, a field of a type that carries none) is one it does not
+reach: `k = lend_back(b); kept.append(k)` and `a: any = Lens(b=b)` then kept
+are E1306 where they are stored. A literal that holds one is judged where it
+stands: given to `print` or iterated, it is consumed there.
+
+```jac
+# expect: E1306 x3
+obj Buf {
+    has n: int = 0;
+}
+
+struct Lens {
+    has b: &Buf;
+}
+
+glob kept: list[any] = [];
+
+def lend_back(b: &Buf) -> &Buf {
+    return b;
+}
+
+def through_a_call(b: &Buf) {
+    k = lend_back(b);
+    kept.append(k);
+}
+
+def through_any(b: &Buf) {
+    a: any = Lens(b=b);
+    kept.append(a);
+}
+
+def borrow_of_an_owner {
+    p: own Buf = Buf(n=5);
+    x: &Buf = &p;
+    kept.append(x);
+}
+```
+
 No lifetime has a name. A result whose type carries a borrow carries what
 every argument that carries one gives (and a lent receiver), and no form says
 that it borrows from one argument alone. So a program that is sound can be
