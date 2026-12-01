@@ -23,6 +23,10 @@ moves.
   what it was lent, and each item unpacked from it that the annotation
   marks `&` borrows (`(k, n) = pick(&a)`, then `finish(a)` while `k` is
   used later is E1304).
+- **`del` of an owner ends it as a move does.** While a borrow of it is
+  held (by a local, a closure that captures it, a struct or a view made from
+  it, a task it was lent to), `del p` is E1304, and reading `p` after it is
+  E1301 until it is assigned again.
 - **A borrow counts from where it is made.** What a local holds at a use
   is what the bindings that reach that use lent: a local bound to one
   borrow before a loop and to another after it holds the first in the first
@@ -890,7 +894,7 @@ optional field, `swap(&mut p.a, &mut p.b)` of two fields,
 ## What is rejected
 
 ```jac
-# expect: E1302 x4, E1304, E1306 x3, E1316, E1318, E1319, E1320, E1321, E1322, E1323, E1328
+# expect: E1302 x4, E1304 x2, E1306 x3, E1316, E1318, E1319, E1320, E1321, E1322, E1323, E1328
 obj Buffer {
     has n: int = 0;
 }
@@ -957,6 +961,13 @@ def moved_while_borrowed {
     a: own Buffer = Buffer();
     r = &a;
     finish(a);
+    print(r.n);
+}
+
+def deleted_while_borrowed {
+    a: own Buffer = Buffer();
+    r = &a;
+    del a;
     print(r.n);
 }
 
@@ -1035,7 +1046,7 @@ def cut_by_call(head: Link, other: Link) -> Link | None {
 |---|---|
 | E1302 | A second mutable borrow while one is live (made on any path that reaches it), or a change to what a `&mut` loop lends. |
 | E1303 | The owner is changed while a shared borrow of it is live. |
-| E1304 | A borrow is used after its owner went out of scope or was moved. |
+| E1304 | A borrow is used after its owner went out of scope, was moved or was deleted. |
 | E1306 | A value that carries a borrow reaches a place that outlives what it borrows: returned (but what it was lent, from a function whose result carries), stored outside its function's locals, given to a parameter that may keep it, or yielded. |
 | E1315 | A view is bound `own`. |
 | E1316 | An owned field is moved out without `take()`. |
