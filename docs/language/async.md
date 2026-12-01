@@ -424,7 +424,10 @@ together: True
   E1303, and borrowing it with `&mut` E1302. Once `wait` has given the result `a` may be written
   again;
   `flow consume(a)` moves an owner into the task, and using `a` after it is E1301; an `imm` value
-  may be sent. A borrow held in a local (`v = &a; flow read_it(v)`) is not sendable (E1308). A
+  may be sent. A value that [carries a borrow](ownership-borrows.md#values-that-carry-a-borrow)
+  (`flow read(l)` of `l = Lens(b=&a)`, a struct with a borrow field) lends the task what it
+  carries, as `&a` does, and the task is done before what it borrows is. A borrow held in a
+  local (`v = &a; flow read_it(v)`, `c = &l`) is not sendable (E1308). A
   task of an owner's method (`t = flow a.size()`) borrows `a` until it is waited for: shared, or
   exclusive if the method changes its object.
 
