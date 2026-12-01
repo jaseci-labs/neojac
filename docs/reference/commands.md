@@ -122,7 +122,7 @@ A program is a file, known by its extension: a Jac program's main module (.jac),
 
 A Jac file is built by its path where no project holds it: with no jac.toml above it, in a project of `kind = "fixtures"`, or under a directory the project's `exclude` lists. A module of a project is not: a project is built by the apps its archwire.jac declares, and `space cli: native { entry main; }` with `app cli { run cli; }` declares the program main.jac starts. --lib and --c-archive make a library of a module, and name it by its path in a project too.
 
-A program is built into one executable, which needs nothing installed where it runs; a Python program into the directory -o names, holding the program, the CPython it runs on and its standard library, and a launcher of the program's name. The options but -o and --release are a Jac program's.
+A program is built into one executable, which needs nothing installed where it runs; a Python program into the directory -o names, holding the program, the CPython it runs on and its standard library, and a launcher of the program's name. The options but -o and --release are a Jac program's, and --target a C program's and a C module's too.
 
 Several Jac programs are built into one executable that holds each of them and runs the one its first argument names: a program is named by its file, a main.jac by its directory.
 

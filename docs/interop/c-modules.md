@@ -1862,6 +1862,31 @@ with entry {
   that hosts the module gives, by name. Two things of a module are refused there (E5090): C++,
   since no C++ runtime is built for the target, and `shared` or `prebuilt_shared`, since a
   WebAssembly module loads no library.
+- **A C module's program builds for another platform** as a Jac program does:
+  `neojac build <directory> -o <out> --target <platform>` compiles the module's sources with the
+  Clang in neojac for that platform and links them with the platform's C runtime and start
+  files, which every neojac carries ([build](../toolchain/build.md#--target-building-for-another-platform)).
+  `{platform}` in its paths is that platform, so another platform's C libraries are found as a
+  Jac program finds them, and the target tables read are that platform's; for Windows `.exe` is
+  added to `<out>`. One table so builds a tool for each platform, from any:
+
+  ```toml
+  [c.launcher]
+  sources = ["launcher.c"]
+
+  [c.launcher.target.linux]
+  ldflags = ["-s"]
+
+  [c.launcher.target.windows]
+  ldflags = ["-s"]
+  ```
+
+  ```sh
+  neojac build launcher -o out/launcher                           # for this machine
+  neojac build launcher -o out/launcher --target windows-x86_64   # out/launcher.exe, stripped
+  ```
+
+  An extension module built from a C module is built for this system alone (E5090).
 - `neojac build --c-archive` writes a program's C modules as one static library for another build
   system to link; see [Building programs](../toolchain/build.md) (`neojac docs build`).
 

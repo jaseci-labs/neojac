@@ -36,7 +36,7 @@ A program is a file, known by its extension, or a directory, known by the first 
 | A directory with a `Cargo.toml` | The Rust package |
 | A directory with a `cmodule.toml` | The C module, whose sources define `main` |
 
-A manifest named itself (`app/Cargo.toml`) is the program of its directory. `-o` and `--release` are every program's options; the others are a Jac program's.
+A manifest named itself (`app/Cargo.toml`) is the program of its directory. `-o` and `--release` are every program's options, and `--target` a C program's and a C module's too ([C modules](../interop/c-modules.md#building)); the others are a Jac program's.
 
 ```sh
 neojac build hello.c -o hello
@@ -188,6 +188,8 @@ neojac: unknown platform 'plan9'; one of macos-aarch64, macos-x86_64, linux-aarc
 ```
 
 A release carries every target's C headers and runtime. What it carries only for its own platform (the C libraries, the CPython and the Node a program using Python or Node links) is inside that platform's neojac, which the first build that needs it fetches from the same release, and says so (`neojac: fetching neojac for <platform>, for its <what>`). The file is checked against the release's SHA-256 and kept beside the build cache, in `cross/<version>/<platform>/`, and neojac reads those parts out of it as it reads its own ([The build cache](cache.md#what-neojac-writes-out-of-itself)). A neojac built from source has no release to fetch from, and builds for another platform only what needs none of them.
+
+A C program and a C module's program build for another platform the same way, with that platform's C runtime and start files; a Rust program, and an extension module built from C, for this one alone (E5090).
 
 Windows programs are built the same way on every platform, and neojac's own Windows release is built on Linux; neither has been tested on Windows yet.
 
