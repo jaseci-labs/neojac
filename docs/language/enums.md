@@ -173,7 +173,7 @@ KeyError: 'PINK'
 
 | Expression | Gives |
 |---|---|
-| `Color(v)` | The member whose value is `v`; `ValueError` when there is none |
+| `Color(v)` | The member whose value is `v`; `ValueError` when there is none, and `TypeError` of an enum with no member, as CPython's |
 | `Color["NAME"]` | The member named `NAME`; `KeyError` when there is none |
 | `for c in Color`, `list(Color)` | The members, in declaration order |
 | `len(Color)` | How many members |
