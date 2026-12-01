@@ -98,6 +98,11 @@ moves.
 - **A shared borrow is not lent on mutably** (E1331): with `b: &Buffer`,
   `bump(&mut b)` and `bump(b)` to `def bump(b: &mut Buffer)` would change
   what `b` was lent to read.
+- **A borrow given where a value is taken by value is a copy**: a `&int`,
+  a `&ptr[T]` or a `&` of a struct (`def n_of(s: &Slots) -> &int`) given to
+  a parameter of that type taken by value (`plus_one(n_of(s))`) gives it a
+  copy, which carries what the type carries: nothing, for plain data, so it
+  may be kept there.
 - **A mutable borrow reaches storage**: `&mut x` of an `int` local is E1330,
   since a scalar is copied. Lend what holds it (an object, a list, a struct
   variable).

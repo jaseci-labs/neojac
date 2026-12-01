@@ -1160,7 +1160,10 @@ C++ declares that it does, the result is a shared loan of the object, as `&s` is
 ([Borrows](../language/ownership-borrows.md)): a member marked `[[clang::lifetimebound]]`, and the
 accessors of `std`'s strings and containers that Clang's own lifetime analysis follows (`c_str`,
 `data`, `begin`, `operator[]`, `front` and the rest). That holds for a `ptr[T]` result, a
-reference result and a pointer to a class alike. The object is kept while the pointer is used,
+reference result and a pointer to a class alike. A reference to a number, a pointer, an enum or a
+C record is read where the member returns (`int &operator[](size_t)` gives the `int`), so the
+result is a copy, which lends nothing: `std::vector<T *>`'s `op_index(0)` is the pointer the
+vector holds, kept or given by value as any pointer is. The object is kept while the pointer is used,
 and while a copy of it (`q = p`) or a pointer computed from it (`p + 8`) is: as C++ keeps a local
 to the end of its scope, where a managed local would otherwise go at its last use.
 
