@@ -145,4 +145,7 @@ In a project, a C file that stays calls the Jac module's functions through its w
 module's header. Outside a project a function another file still calls is refused with E4002:
 nothing would give that file the Jac. A call of a function a header of the project defines
 `static inline` is refused with E4030 where no C module holds that header: once the file is Jac,
-nothing would bind it.
+nothing would bind it. What a file uses of a header under the include path of a C module wired
+whole into its own (a record, a function, a global, a macro's value) is named from that module,
+never laid out again ([C modules](c-modules.md)); a macro's value keeps the C type its use had
+(`i32(EVENTS)`).

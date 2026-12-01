@@ -1783,6 +1783,20 @@ graph import {
   comes from.
 - A function or a variable belongs to the file that defines it, whichever header declares it. A
   type, an enumerator and a macro belong to the file that holds them.
+- **A header under the include path of a C module wired whole into the module is that
+  module's**: a directory of its own, or one its table's `include` names (through `{lib}` too).
+  What a ported source uses of such a header, a record, a function, a `static inline` function,
+  a global, a `static const` datum or a macro's value, is named from that module by the wire
+  (`capi ++> native.probe { Runtime, runtime_main }`) and bound from the Jac module's translation
+  unit, its files table's `headers`; port lays none of it out again. A header is asked three
+  questions, in this order: whether it is the project's own, whether a module wired whole into
+  the file's gives it, and only then it is a system's, whose records alone port lays out.
+- **`headers` and a files table's `headers` are two things.** A table's `headers` is the module's
+  interface, what a Jac program may import of it by name; a module that lists none (one that is
+  only an interpreter's archives and include directories) still gives its headers to a C file it
+  is wired into, and to the Jac ported from that file. A files table's `headers` is one
+  translation unit's prelude: what a source included, in order, under what it defined first
+  (`defines = ["Py_BUILD_CORE"]`), since what a header declares depends on that.
 - A name each platform defines in a file of its own, `heap_info` in `arch/linux/heap.c` and in
   `arch/osx/heap.c`, is wired from each: a use belongs to the file that defines the name for
   the platform the use was read for. Where a platform has no file that defines it, the use is
