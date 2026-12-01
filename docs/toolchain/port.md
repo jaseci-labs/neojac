@@ -348,8 +348,11 @@ interface, its `headers`.
 Port writes in the runtime only where a directory `NEOJAC_STORE` names holds it, a checkout's:
 the Jac beside its source, the source set aside, the module's `cmodule.toml` and
 `rt/archwire.jac` changed as a project's `jac.toml` and archwire are, in one change, which a
-check makes and undoes. The runtime a release's store wrote out into the cache is never
-changed: a path in it is E4051, with `--check` too.
+check makes and undoes. The runtime is claimed and journalled as a project is, in `rt/.jac/port/`:
+a run on any path of it that a kill stopped is undone by the next `neojac port` on a path of it,
+and until then `neojac check` and `neojac build` of its files refuse them (E4013). The runtime a
+release's store wrote out into the cache is never changed: a path in it is E4051, with
+`--check` too.
 
 ## Outside a project
 
