@@ -222,13 +222,13 @@ CPython is built from source by neojac, and neojac carries it once, as the libra
 using Python links. neojac runs it as a part of itself, in its own process: the first time Python
 is needed (`neojac python`, an install, a build that reads a package), it links that library into
 a shared library in its cache, says `building this neojac's CPython`, and loads it
-([The build cache](../toolchain/cache.md#what-neojac-writes-out-of-itself)). `python3.15` is a name
+([The build cache](../toolchain/cache.md#what-it-keeps)). `python3.15` is a name
 in the cache, a small program that becomes neojac, which started through it is that Python.
 
 | In the cache | What it is |
 |---|---|
 | `2/names/<id>/python/python3.15` | A small program that becomes neojac, which started through it, or through a virtual environment's `python`, is that Python. It is a file of its own, so the real path of `sys.executable` is still a Python. On Windows, a launcher that runs it |
-| `linked/<link>/` | CPython as the shared library neojac loads into its own process, built of the library below, kept under its link ([The build cache](../toolchain/cache.md#what-neojac-writes-out-of-itself)) |
+| `2/linked/<link>/` | CPython as the shared library neojac loads into its own process, built of the library below, kept under its link ([The build cache](../toolchain/cache.md#what-it-keeps)) |
 | `store/<id>/lib/cpython/lib/python3.15/` | The standard library, written out of neojac |
 | `store/<id>/lib/cpython/include/python3.15/` (`Include/` on Windows) | The headers a C extension builds against |
 | `store/<id>/lib/cpython/typeshed/` | typeshed's stubs of the standard library, which checking reads |

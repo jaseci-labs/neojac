@@ -755,7 +755,7 @@ neojac npx tsc --version
   locale's data, and the OpenSSL, zlib, Zstandard, SQLite and libffi the toolchain also gives
   CPython. neojac runs it as a part of itself, in its own process: the first time Node is needed,
   it links those libraries into a shared library in its cache, says `building this neojac's Node`,
-  and loads it ([The build cache](../toolchain/cache.md#what-neojac-writes-out-of-itself)). Its
+  and loads it ([The build cache](../toolchain/cache.md#what-it-keeps)). Its
   built-in modules are all there, `node:worker_threads`,
   `node:zlib`'s Brotli and `node:sqlite`'s sessions among them, and so is `Temporal` (dates,
   durations, time zones' rules and other calendars).
