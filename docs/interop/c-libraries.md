@@ -226,7 +226,10 @@ as C's default promotions pass it: an integer as a 64-bit word, a float as a `do
 `bytes`, `bytearray` or pointer as an address. A function is passed through `...` as C passes a
 function pointer there, as the pointer it is: `ptr(f)` (see [Callbacks](#callbacks)). Any other
 argument is refused (E1157), a function value as it is among them. A C function takes no
-`**kwargs` (E1158).
+`**kwargs` (E1158). The extra arguments are given to the variadic parameter, and are lent for the
+call as every parameter of a C function is ([Passing addresses](#passing-addresses)): a pointer
+into what the caller also lends (`s.c_str()` of a string) may be given. `*args: own VaList` takes
+them over, so a borrow given to it is E1306.
 
 A parameter typed `VaList` without the star is C's `va_list`: `def vsnprintf(buf: ptr[i8], n: int,
 fmt: ptr[i8], ap: VaList) -> i32;` takes the list a function of C's `...` is given.
