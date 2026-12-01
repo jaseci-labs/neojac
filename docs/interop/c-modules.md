@@ -1,6 +1,6 @@
 ---
 description: C and C++ source compiled into a Jac program as a module - the cmodule.toml manifest and its keys, what Jac binds from the headers, wiring C modules together, C calling Jac, inline modules, C++ classes used and derived by Jac, and what goes wrong.
-keywords: C module, cmodule.toml, {lib}, {platform}, {dir}, whole archive, inline C module, C++ module, C interface, calling Jac from C, jac/ header, static inline, C++ class, super.init, CRTP, libcxx, std_vector, header-only library, C data, extern, std_string, std_vector_iterator, std_atomic, headers per target, std_to_string, std_pair, C++ default argument, C++ function pointer, callback from C++
+keywords: C module, cmodule.toml, {lib}, {platform}, {dir}, whole archive, inline C module, C++ module, C interface, calling Jac from C, jac/ header, static inline, C++ class, super.init, CRTP, libcxx, std_vector, header-only library, C data, extern, std_string, std_vector_iterator, std_atomic, headers per target, std_to_string, std_pair, C++ default argument, C++ function pointer, callback from C++, object file, relocatable object, start file, platforms, C module for another platform
 ---
 # C modules
 
@@ -215,6 +215,8 @@ export = true                      # the program exports its symbols (below)
 shared = "counter"                 # built into a shared library beside the program (below)
 vendored = true                    # another project's code, kept in this one (below)
 interpreter = true                 # an interpreter's C API: an extension module links none of it (below)
+object = true                      # its artifact is one object file (below)
+platforms = ["wasm32-wasi"]        # built for these platforms alone (below)
 
 [files."counter.c"]                # flags for one source, besides the module's:
 defines = ["COUNTER_FAST"]         # include, defines and cflags
@@ -342,6 +344,36 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   frameworks, and takes those functions from the interpreter that loads it (on macOS it is linked
   as a bundle whose undefined symbols the loader resolves, as a C extension is). neojac's CPython
   says it of itself.
+- `platforms` names the platforms the module is for, as `--target` names them
+  ([build](../toolchain/build.md#--target-building-for-another-platform)): `wasm32-wasi`,
+  `linux-x86_64`, and the rest. It is built for those alone: in a build for another platform its
+  program or object is not built and nothing is reported, and a program that imports it compiles
+  and links none of its code there. Its files are read for those platforms alone too, a module
+  for `wasm32-wasi` alone for that platform, which no other module's files are read for. A name
+  that is no platform is E5132.
+- `object = true` makes the module's artifact one relocatable object file, which another build
+  links: the object of its one source, or the relocatable link of several (`-r`).
+  `neojac build <directory> -o <file>` writes it, for the platform `--target` names. An object is
+  linked into nothing and holds no Jac, so the keys that are a program's or a library's (`jac`,
+  `libs`, `ldflags`, `frameworks`, `archives`, `whole_archives`, `crates`, `also_in`, `inline`,
+  `export`, `interpreter`, `shared`, `prebuilt_shared`), in its table or a target table, are
+  E5132, and so is an object with no sources. LLD makes no relocatable object for Mach-O or COFF,
+  so for macOS and Windows an object has one source (E5090 otherwise). A WASI program's start
+  file is such a module:
+
+  ```toml
+  [c.start]
+  object = true
+  platforms = ["wasm32-wasi"]
+  sources = ["wasi_start.c"]
+  ```
+
+  ```sh
+  neojac build start -o crt1-command.o --target wasm32-wasi
+  ```
+
+  Its sources are compiled as every C module's are, `-fPIC` and `-ffunction-sections` among the
+  flags neojac gives Clang after the table's own.
 - A key the manifest does not know is E5132.
 
 ### Shared, exported and whole
@@ -1894,7 +1926,7 @@ with entry {
 
 | Code | Cause |
 |---|---|
-| E5132 | The manifest has a key neojac does not know, a value of the wrong kind, a place other than `{lib}` and `{platform}` in a path, a files table's `include` that is no directory, or `frameworks` outside `[target.darwin]` in a build for another operating system |
+| E5132 | The manifest has a key neojac does not know, a value of the wrong kind, a place other than `{lib}` and `{platform}` in a path, a files table's `include` that is no directory, `frameworks` outside `[target.darwin]` in a build for another operating system, a `platforms` that names no platform, or an `object` with a key that is a program's or a library's, or with no sources |
 | E5134 | The interface headers do not compile; Clang's errors are printed first |
 | E5135 | A source does not compile; Clang's errors are printed first |
 | E5133 | The name is something the interface cannot express, and the message says what |
@@ -1912,7 +1944,7 @@ with entry {
 | E2347 | A decorator of the program's own on a declaration a wire gives C, where the header needs the facts as themselves |
 | E1637 | A C++ value whose destructor runs code, taken from a managed place into an `own` binding |
 | E1639 | What is given for a C++ pointer to a function is no def of exactly its signature, given by its name: a lambda, a bound method, another signature |
-| E5090 | In a build for `wasm32-wasi`: a C++ module, or a C module's `shared` or `prebuilt_shared` library |
+| E5090 | In a build for `wasm32-wasi`: a C++ module, or a C module's `shared` or `prebuilt_shared` library; an `object` of several sources for macOS or Windows |
 
 `neojac docs E5133` prints any of these with its message.
 
