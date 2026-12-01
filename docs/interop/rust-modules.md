@@ -855,7 +855,7 @@ called `Result::unwrap()` on an `Err` value: ParseIntError { kind: InvalidDigit 
   borrows: the receiver of the `&self` method that gave it, or the `str` or `bytes` a function was
   given. Its type is written as rustc writes it, a reference as a type argument:
   `Result[&str, Utf8Error]`, `Option[&Vec[u8]]`, `Slice[u8]` for `&[u8]`. It may not be stored in a field, a global or a container, nor
-  returned (E1315), and while it is used its owner may not be changed, moved or dropped (E1302,
+  returned (E1306), and while it is used its owner may not be changed, moved or dropped (E1302,
   E1303, E1304), as Rust's borrow checker holds it. A `&T` result is a borrow of the Rust value
   (`got.unwrap()` above is a `&Vec[u8]`), and a `&mut self` method lends its receiver mutably for
   the call. A method that takes a borrowing receiver by value (`unwrap` of an

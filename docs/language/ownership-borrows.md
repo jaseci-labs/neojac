@@ -198,6 +198,60 @@ In `rebound`, `t` is bound in both loops; the second `bump` changes `p`
 while no borrow of it that reaches there is used later: `x` is not used
 after the first loop, and `y` is made after the `bump`.
 
+### Reference loops
+
+`for x in &xs` lends each element shared and `for m in &mut xs` lends each
+mutably, so a write through `m` changes the list's element. The list
+cannot grow while it is lent mutably (E1302). For a list of
+[structs](structs.md) the loop variable is the element itself; see
+[Packed lists](packed-lists.md).
+
+```jac
+obj Buffer {
+    has n: int = 0;
+}
+
+with entry {
+    xs: own list[Buffer] = [Buffer(n=1), Buffer(n=2), Buffer(n=3)];
+    t = 0;
+    for x in &xs {
+        t += x.n;
+    }
+    for m in &mut xs {
+        m.n = m.n * 10;
+    }
+    print(t, [x.n for x in xs]);
+}
+```
+
+```output
+6 [10, 20, 30]
+```
+
+## Values that carry a borrow
+
+A value carries a borrow when its type says so. A type carries a borrow if
+it is:
+
+- `&T` or `&mut T`;
+- a class the import marks as lending (a Rust type with a lifetime);
+- a closure or an iterator made from a borrow (`&Callable[...]`,
+  `&Iterator[T]`, a lambda or a generator expression that names one);
+- a struct or an object with a field of such a type (`has src: &str;`);
+- a list, set, dict, tuple or union whose item type carries.
+
+One rule holds for every such value: **it never reaches a place that
+outlives what it borrows** (E1306). It may be held in a local, read, called,
+iterated, lent on (`&c`, `&mut c`, to a `&` parameter) and given by value to
+a parameter whose type carries too, which is then lent what it carries for
+the call and is held to the same rule. It is returned only by a function
+whose result carries, and only when what it borrows was lent to that
+function. It is not stored in a field of a type that carries nothing, a
+module global or a container that is not a local of its own, not given to a
+parameter that may keep it, not yielded and not captured by a closure that
+escapes. Each of the cases above (a borrow of a local, a closure, an
+iterator, a `&` parameter, a borrowed result) is that rule.
+
 ### Closures over a borrowed struct
 
 A lambda or a nested `def` that names a struct the function borrows carries
@@ -422,43 +476,121 @@ def yielded(m: &mut Meter, xs: list[int]) -> int {
 }
 ```
 
-### Reference loops
+### A struct that holds a borrow
 
-`for x in &xs` lends each element shared and `for m in &mut xs` lends each
-mutably, so a write through `m` changes the list's element. The list
-cannot grow while it is lent mutably (E1302). For a list of
-[structs](structs.md) the loop variable is the element itself; see
-[Packed lists](packed-lists.md).
+A struct's field may be a borrow: `has src: &str;`. The field's type shows
+it, and the struct then carries what the field borrows. It is made from what
+it is lent (`Cursor(src=&text)`, or `Cursor(src=text)` of a `text` that is
+itself a `&` parameter), its fields are read and its methods called as any
+struct's, and a copy carries the same borrow. A field that is a borrow has no
+default, since there is nothing to borrow, so `Cursor()` is E1050, and such a
+struct is not plain data: no array holds it (E1420). A `&mut` field of a
+struct type is not built yet (E5090). Natively and on wasm32 the field is the
+reference it was lent, which no memory model counts; in a node and a cpython
+space a struct is an object and the field holds the object it was lent. The
+same programs are accepted and refused on every host, and print the same.
 
 ```jac
-obj Buffer {
-    has n: int = 0;
+struct Cursor {
+    has src: &str;
+    has pos: int = 0;
+
+    def peek -> str {
+        return self.src[self.pos];
+    }
+
+    def step {
+        self.pos += 1;
+    }
+}
+
+struct Span {
+    has start: Cursor;
+    has end: Cursor;
+}
+
+def cursor_of(text: &str) -> Cursor {
+    return Cursor(src=text);
+}
+
+def rest(c: Cursor) -> str {
+    out = "";
+    while c.pos < len(c.src) {
+        out += c.peek();
+        c.step();
+    }
+    return out;
 }
 
 with entry {
-    xs: own list[Buffer] = [Buffer(n=1), Buffer(n=2), Buffer(n=3)];
-    t = 0;
-    for x in &xs {
-        t += x.n;
-    }
-    for m in &mut xs {
-        m.n = m.n * 10;
-    }
-    print(t, [x.n for x in xs]);
+    text = "hello";
+    c = cursor_of(&text);
+    c.step();
+    d = c;
+    d.step();
+    s = Span(start=c, end=d);
+    print(c.peek(), d.peek(), rest(c), c.pos, s.end.pos);
 }
 ```
 
 ```output
-6 [10, 20, 30]
+e l ello 1 2
+```
+
+What it borrows bounds where it goes, as for any borrow: the owner is not
+moved or changed while it is used (E1304, E1302, E1303), and it is not kept
+past what it borrows (E1306).
+
+```jac
+# expect: E1306 x4, E1304
+obj Buf {
+    has n: int = 0;
+}
+
+struct Lens {
+    has b: &Buf;
+}
+
+obj Shelf {
+    has lens: Lens | None = None;
+}
+
+glob kept: list[Lens] = [];
+
+def finish(b: own Buf) {
+    print(b.n);
+}
+
+def stored(b: &Buf) {
+    kept.append(Lens(b=b));
+}
+
+def shelved(s: Shelf, b: &Buf) {
+    s.lens = Lens(b=b);
+}
+
+def returned -> Lens {
+    b: own Buf = Buf(n=1);
+    return Lens(b=&b);
+}
+
+def given(l: Lens) {
+    kept.append(l);
+}
+
+def moved_while_held {
+    b: own Buf = Buf(n=1);
+    l = Lens(b=&b);
+    finish(b);
+    print(l.b.n);
+}
 ```
 
 ### Views
 
-An archetype with a borrow field (`has position: &Position`) is a view. It
-may be made from a borrowed parameter, returned while it borrows only
-borrowed parameters, and kept in a local list. It cannot be bound `own`,
-stored in a field, a module global or a container that is not a local of
-its own, or returned while it borrows a local (E1315).
+An object with a borrow field (`has position: &Position`) is a view. It
+carries what the field borrows, under the same rule, and is never bound
+`own` (E1315).
 
 ```jac
 obj Position {
@@ -709,8 +841,8 @@ def cut_by_call(head: Link, other: Link) -> Link | None {
 | E1302 | A second mutable borrow while one is live (made on any path that reaches it), or a change to what a `&mut` loop lends. |
 | E1303 | The owner is changed while a shared borrow of it is live. |
 | E1304 | A borrow is used after its owner went out of scope or was moved. |
-| E1306 | A borrow of a local, or of a parameter taken by value, escapes its scope (returned, written or through a call whose result borrows it); a `&` parameter is stored, returned or given by value; a closure or an iterator that carries a borrow of a struct is returned, stored outside its function's locals, given to a parameter that takes it by value, or yielded by an iterator. |
-| E1315 | A view is bound `own`, stored outside its function's locals, or returned while it borrows a local. |
+| E1306 | A value that carries a borrow reaches a place that outlives what it borrows: returned (but what it was lent, from a function whose result carries), stored outside its function's locals, given to a parameter that may keep it, or yielded. |
+| E1315 | A view is bound `own`. |
 | E1316 | An owned field is moved out without `take()`. |
 | E1317 | An owned container element is moved into another owner in place. |
 | E1318 | A method that changes its object is called through a shared borrow. |

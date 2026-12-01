@@ -408,7 +408,9 @@ with entry {
 [Ownership](ownership.md)). A struct is a value its place holds, so they
 mark no binding of one (E1507), and no field of a struct owns what it holds
 (E1506): every copy would own it. `&` and `&mut` lend a struct's place as
-they lend any.
+they lend any. A field may be a borrow (`has src: &str;`): the struct then
+carries what it borrows, has no default for that field, and goes only where a
+borrow may ([A struct that holds a borrow](ownership-borrows.md#a-struct-that-holds-a-borrow)).
 
 ## Unions
 
