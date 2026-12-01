@@ -236,7 +236,8 @@ it is:
 - `&T` or `&mut T`;
 - a class the import marks as lending (a Rust type with a lifetime);
 - a closure or an iterator made from a borrow (`&Callable[...]`,
-  `&Iterator[T]`, a lambda or a generator expression that names one);
+  `&Iterator[T]`, a lambda or a generator expression that names one), and a
+  closure that captures a place bound `own` (below);
 - a struct or an object with a field of such a type (`has src: &str;`);
 - a list, set, dict, tuple or union whose item type carries.
 
@@ -445,6 +446,78 @@ with entry {
 
 ```output
 [12, 8, 3, 20]
+```
+
+### Closures over an owner
+
+A closure that captures a place bound `own`, a local or a parameter, borrows
+it: it reads the place when it is called, and the value is ended where its
+owner ends or is moved. So the closure carries that borrow. While it is held
+(in a local, for as long as the local is used; given to a `&Callable`
+parameter, for the call; given to a task, until the task is waited for) the
+owner is not moved (E1304), and is lent as a `&` of it is, or as a `&mut` of
+it where the closure writes the place: writing the owner meanwhile is E1303
+for a closure that only reads it and E1302 for one that writes it, and a
+`&mut` of it, or a `&` while a closure that writes it is held, is E1302. It
+never reaches a place that outlives the owner: returned, stored in a field, a
+global or a container, or given to a parameter that takes a `Callable` by
+value, it is E1306. A task's own `flow` is not such a closure: `flow
+consume(a)` moves `a` into the task.
+
+```jac
+obj Spot {
+    has x: float = 0.0;
+}
+
+def settled(s: own Spot) -> float {
+    return s.x * 2.0;
+}
+
+def read_through(f: &Callable[[], float]) -> float {
+    return f();
+}
+
+def run -> str {
+    s: own Spot = Spot(x=1.5);
+    grow = lambda { s.x += 1.0; };
+    grow();
+    read = lambda -> float { return s.x; };
+    got = f"{read()} {read_through(read)}";
+    t = flow read_through(lambda -> float { return s.x * 10.0; });
+    sent = wait t;
+    return f"{got} {sent} {settled(s)}";
+}
+
+with entry {
+    print(run());
+}
+```
+
+```output
+2.5 2.5 25.0 5.0
+```
+
+```jac
+# expect: E1304, E1306
+obj Spot {
+    has x: float = 0.0;
+}
+
+def settled(s: own Spot) -> float {
+    return s.x * 2.0;
+}
+
+def read_after_the_move -> float {
+    s: own Spot = Spot(x=1.5);
+    read = lambda -> float { return s.x; };
+    settled(s);
+    return read();
+}
+
+def returned -> Callable[[], float] {
+    s: own Spot = Spot(x=1.5);
+    return lambda -> float { return s.x; };
+}
 ```
 
 ### Iterators over a borrowed struct

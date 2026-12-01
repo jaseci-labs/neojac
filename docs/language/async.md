@@ -427,8 +427,10 @@ together: True
   may be sent. A value that [carries a borrow](ownership-borrows.md#values-that-carry-a-borrow)
   (`flow read(l)` of `l = Lens(b=&a)`, a struct with a borrow field) lends the task what it
   carries, as `&a` does, and the task is done before what it borrows is; so does a closure
-  written at the `flow` that captures such a value or a borrowed struct
-  (`flow twice(lambda { g.n += 1; })` of a `g: &mut Gauge`). One held in a local first
+  written at the `flow` that captures such a value, a borrowed struct
+  (`flow twice(lambda { g.n += 1; })` of a `g: &mut Gauge`) or an owner
+  (`flow read(lambda -> float { return p.x; })` of a `p: own Position`, which is not moved
+  until the task is waited for, E1304). One held in a local first
   (`step = lambda { ... }; flow twice(step)`) is not followed there, and stays E1306. A borrow
   held in a local (`v = &a; flow read_it(v)`, `c = &l`) is not sendable (E1308). A
   task of an owner's method (`t = flow a.size()`) borrows `a` until it is waited for: shared, or
