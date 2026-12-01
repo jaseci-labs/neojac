@@ -135,13 +135,17 @@ headers (`<stdio.h>`, `<stdint.h>`) are not part of the module.
 | `double`, `float` | `float`, `f32` |
 | `const char *` parameter | `str \| bytes \| bytearray \| ptr[i8] \| None`: the text, the bytes of a buffer, a pointer passed as it is, or `NULL` |
 | `const unsigned char *` parameter | `str \| bytes \| bytearray \| ptr[u8] \| None`, as a `const char *` is, with a pointer to bytes passed as it is: `shape_octet_sum(b"\x01\x02\x03", 3)` |
+| `const void *` parameter | `bytes \| bytearray \| ptr \| None`: the bytes of a buffer, a pointer passed as it is, `NULL`, or `&x` of a variable of any C plain data: `UpdateTexture(texture, pixels)` with `pixels` a `bytes`, `SetShaderValue(shader, at, &level, kind)` with `level` an `f32` |
 | `const char *` result | `str \| None`, `None` for `NULL`; a C++ class's member gives `ptr[i8]` instead ([below](#what-jac-uses-of-c)), and so does the interface of a source a Jac module of `jac` replaces, for a parameter too ([below](#the-manifest)) |
 | `char *` | `ptr[i8]`, whatever the target's `char` signedness |
-| Any other pointer `T *` | `ptr[T]`; a parameter also takes `&x` or `&mut x` of a `T` variable, its address for the call |
+| Any other pointer `T *` | `ptr[T]`. A parameter is `ptr[T] \| None`: a pointer, `None` for `NULL`, or `&mut x` of a `T` variable, its address for the call. The interface of a source a Jac module of `jac` replaces gives each pointer parameter as its pointer alone, `ptr[T]` or `ptr` ([below](#the-manifest)) |
+| A `const T *` parameter | `ptr[T] \| &T \| None`: as a `T *` is, and `&x` as well, since the function only reads through it |
+| A `void *` parameter | `ptr \| None`: a pointer, `None`, or `&mut x` of a variable of any C plain data |
 | A pointer to a function | `Callable[[P, ...], R] \| None`, which a named Jac function is passed as, or `None` for `NULL`; a C function of a module is passed as its own address, to a parameter or a record's field: with `int64_t pick(int64_t (*f)(int64_t), int64_t x)` and `twice` of one module wired in, `pick(twice, 21)` is C's `pick(twice, 21)`. Where a Jac function takes it (`def applied(f: Callable[[int], int], x: int) -> int`), a C function that takes and gives numbers and pointers is a function value as a named Jac function is, which calls it as a direct call does: `applied(twice, 21)` |
 | A pointer to a function pointer (`int (**out)(int)`), a parameter's, a result's or a field's, a callback's parameter among them | `ptr[Callable[[i32], i32] \| None]`, [a place in C memory that holds a function pointer](c-libraries.md#a-pointer-to-a-function-pointer), as `neojac port` writes it: `struct Finder { int (*find)(int, int (**)(int)); }` is `find: Callable[[i32, ptr[Callable[[i32], i32] \| None]], i32] \| None` |
 | A pointer to a function of no prototype (`long long (*)()`, Windows' `FARPROC` that `GetProcAddress` gives) | `ptr`: an address and no more, since what the function takes is not stated; C converts it to a prototype before a call, and so does a Jac program, `Callable[[ptr], i32](p)`, where it calls through it |
 | A `struct` | A record, constructed by keyword (`point(x=1.0, y=2.0)`, fields left out are zero), passed and returned by value |
+| A `typedef` that gives a record another name (`typedef Texture Texture2D;`) | A type alias of the record: `Texture2D` is the type and its constructor, as `Texture` is |
 | A `struct` declared but never defined, however a header declares it (`typedef struct polygon polygon;`, `struct polygon;`, `typedef struct Handle__ *Handle;`) | An opaque type, a record with no fields that the interface declares, held as `ptr[polygon]`, `ptr[Handle__]`; its name is importable, by a wire as any record's |
 | A `struct` holding bit-fields, or arrays of numbers, pointers, function pointers or records | A record with [bit-fields and arrays](c-libraries.md#bit-fields-and-arrays), checked against Clang's layout: `void (*callbacks[32])(void);` is `callbacks: array[Callable[[], None] \| None, 32]` |
 | A bit-field with no name, which only pads (`unsigned : 24;`, `unsigned : 0;`) | `_: u32: 24`, `_: u32: 0`: laid out as C lays it out, with no name a program reads |
@@ -156,6 +160,7 @@ headers (`<stdio.h>`, `<stdint.h>`) are not part of the module.
 | An `extern` array of a length (`extern const uint32_t table[256];`) | A global of the array, `glob table: array[u32, 256]`, read and written in place |
 | An `extern` array of no length, which another file defines (`extern const int32_t shapes_primes[];`) | A global of an [array of no length](../accel/arrays.md#an-array-of-no-length), `glob shapes_primes: array[i32]`: `shapes_primes[2]` is indexed as C indexes it, unchecked, since the declaration gives no length, and `addressof(shapes_primes)` is its first item's address, a `ptr[i32]`; the name alone is no value (E1151) |
 | An enum constant, an integer `#define` | An `int` constant; a sign and a suffix (`(-17)`, `0xff00u`) are kept; an unsigned value above `int`'s range (`0xFFFFFFFFFFFFFFFFULL`) is a `u64` constant |
+| A `#define` that is any other constant: an expression of integers (`(FLAG_A \| 1 << 4)`), a floating-point number (`3.14159265f`, `(PI/180.0f)`), a record's value (`(Color){ 245, 245, 245, 255 }`) | A constant of its type: an `int`; an `f32` for a `float` and a `float` for a `double`; the record, with each field's value |
 | A header's `static const` variable of a number, or of a record or a union whose value is integers and floats (`static const int SHAPES_STEP = 4;`, `static const double SHAPES_HALF = 0.5;`, `static const union number SHAPES_ONE = { 1 };`) | A global of its value, which has no symbol in C either, each file that includes the header holding its own: `SHAPES_STEP` and `SHAPES_HALF`, of their types, and `SHAPES_ONE`, `number(i=1)`. A `_Bool` is a `bool` (`static const _Bool SHAPES_READY = 1;` is `True`), a `uint64_t` above `int`'s range a `u64`, and a record's bit-fields are given their values, one with no name none (`static const struct shapes_bitset SHAPES_BITS = {1, 9, -5};` is `shapes_bitset(on=1, level=9, n=-5)`). A float that is no finite number has no literal and is left out |
 | A header's `static` array of numbers, or of strings for `char *` items (`static const char *SHAPES_NAMES[] = {"square", "circle"};`, `static const int16_t SHAPES_STEPS[4] = {3, -1};`) | A global of the array it is, made from its items, each interface holding its own as each file that includes the header does: `glob SHAPES_NAMES: array[ptr[i8], 2] = array[ptr[i8], 2](ptr[i8]("square"), ptr[i8]("circle"))`; the items the initializer leaves out are zero, as C's are |
 | A header's `static` array of records whose items' fields are numbers and pointers, each pointer NULL, the address of an item of a file-scope array, a string literal, a function pointer the address of a function the interface binds, the header's own static function among them, or, in a `void *` field, such a function's address, an integer converted to a pointer, or the address of a compound literal at file scope (`static const struct shapes_run SHAPES_RUNS[3] = {{SHAPES_STEPS + 1, 2, 3, -0.5}, {0, 0, 0, 0}};`, CPython's codec tables; `{{"tripled", shapes_tripled, 1, "three times"}, {"caf\xe9", 0, 2, ""}}`, as CPython's `PyMethodDef` tables are; `{{1, (void *)&(struct shapes_abi){1, 0, 2, 0x30f0000}}, {2, (void *)shapes_slot_exec}, {3, (void *)2}, {0, NULL}}`, as CPython's module slots are) | A global of the array of the record, made from its items before any code runs, each interface holding its own: `glob SHAPES_RUNS: array[shapes_run, 3] = array[shapes_run, 3](shapes_run(first=addressof(SHAPES_STEPS[1]), lo=2, hi=3, scale=-0.5), ...)`; a string is `ptr[i8]("tripled")` (`ptr[i8](b"caf\xe9")` where its bytes are no UTF-8 text) and a function its name, `run=shapes_tripled`, whose shim the program then links; in a `void *` field a function is `ptr(shapes_slot_exec)`, an integer `ptr(2)`, and a compound literal a global of its own, named for the array and its place among the array's literals, `glob SHAPES_SLOTS_literal_0: shapes_abi = shapes_abi(major=1, ...)`, whose address the field holds, `ptr(addressof(SHAPES_SLOTS_literal_0))`: a global of a record is held by reference, so an array holding one's address is made as its module starts, not before any code runs; an item the initializer leaves out is zero. A function of another type than its field's (a C cast to another function type) leaves the array unbound, as does any other value |
@@ -168,6 +173,13 @@ call costs nothing once LLVM inlines it). The interface declares it under its ow
 program calls it as any C function: `shapes_point_sum(&pt)`. Only the shims of the functions a
 Jac module imports are compiled, those of an included header (`Py_INCREF` of `<Python.h>`)
 among them.
+
+**A macro is a constant when Clang says it is.** A macro whose expansion could be one
+expression is given to Clang's evaluator as the value of a variable of the macro's own type. One
+that is an integer, a floating-point number or a record of those (a record's fields may be
+records) is bound, and so `ClearBackground(RAYWHITE)` and `angle * DEG2RAD` are written in Jac as
+in C. A macro that is no constant is no name of the module (E1145): one that calls a function,
+names a type, is a string, or is a record with a bit-field, a pointer or an array in it.
 
 A declaration the interface cannot express is left out, and a module that imports it is told why
 (E5133):
@@ -249,8 +261,8 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   and its `include` are relative to the module's directory, and may climb out of it
   (`archives = ["../../api/libplain.a"]`). A files table's `include` must name a directory
   (E5132).
-- A target table is named by an operating system (`darwin`, `linux`, `windows`), an architecture
-  (`x86_64`, `aarch64`) or both (`"darwin.aarch64"`). What it holds is added to the module's lists
+- A target table is named by an operating system (`darwin`, `linux`, `windows`, `wasi`), an
+  architecture (`x86_64`, `aarch64`, `wasm32`) or both (`"darwin.aarch64"`). What it holds is added to the module's lists
   when the program is built for that target; it may hold files tables too.
 - `frameworks` names the macOS frameworks the module's code calls, so it belongs in
   `[target.darwin]`. At the top level it
@@ -1830,8 +1842,12 @@ with entry {
   directories enter the key as what they are, not where they are. So an unchanged file compiles
   once, for every neojac with the same Clang, every install of the toolchain and every copy of the
   project; a new neojac with the same Clang compiles no C again.
-- C modules build for every target [`neojac cc`](c-and-cpp.md) builds for. `wasm32-wasi` takes none
-  yet (E5090).
+- C modules build for every target [`neojac cc`](c-and-cpp.md) builds for. In a build for
+  `wasm32-wasi` (a [wasm space](../apps/hosts.md#wasm)) a module's C is compiled into the
+  WebAssembly module and its archives are linked into it; what they leave undefined the page
+  that hosts the module gives, by name. Two things of a module are refused there (E5090): C++,
+  since no C++ runtime is built for the target, and `shared` or `prebuilt_shared`, since a
+  WebAssembly module loads no library.
 - `neojac build --c-archive` writes a program's C modules as one static library for another build
   system to link; see [Building programs](../toolchain/build.md) (`neojac docs build`).
 
@@ -1857,7 +1873,7 @@ with entry {
 | E2347 | A decorator of the program's own on a declaration a wire gives C, where the header needs the facts as themselves |
 | E1637 | A C++ value whose destructor runs code, taken from a managed place into an `own` binding |
 | E1639 | What is given for a C++ pointer to a function is no def of exactly its signature, given by its name: a lambda, a bound method, another signature |
-| E5090 | A C module in a build for `wasm32-wasi` |
+| E5090 | In a build for `wasm32-wasi`: a C++ module, or a C module's `shared` or `prebuilt_shared` library |
 
 `neojac docs E5133` prints any of these with its message.
 

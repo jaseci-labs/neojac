@@ -39,7 +39,7 @@ Look up, do not guess: `neojac docs lambda`, `neojac docs glob`, `neojac docs in
 3. **Check it.** `neojac check <main.jac>` checks that module, everything it imports, and the main module's own tests. It prints nothing and exits 0 when the program is right.
 4. **Resolve every error**, first to last, with `neojac docs <code>` for each code you do not know. Run `check` again until it is quiet. The skill `resolving-diagnostics` has the method.
 5. **Format what you changed:** `neojac fmt <files>`. Never hand-format; `fmt` decides all spacing.
-6. **Build and run:** `neojac run main.jac` builds the program and runs it; `neojac build main.jac -o main && ./main` keeps the executable.
+6. **Build and run.** A project is built by its apps: its `archwire.jac` declares the app whose space starts at the main module (`starting-a-project`). `neojac run <app>` builds it and runs it; `neojac build <app> -o main && ./main` keeps the executable. A module of a project is not built by its path (E5153). A file no project holds is: `neojac run main.jac`, `neojac build main.jac -o main`.
 7. **Test:** `neojac test <module.jac>` for the module you changed (`testing-and-formatting`).
 
 A program that shows most of the rules at once:
@@ -112,7 +112,7 @@ test "farthest picks the longest" {
 5. **Data types are `obj` with `has` fields.** The constructor comes from the fields, positional or by name. `def init(...)` replaces it and `def postinit` runs after it; not `__init__`. `class` is not built yet: write `obj`.
 6. **A local has one type,** its first binding's. A local that may hold two kinds of value is declared with a union where it is first bound: `best: Point | None = None;`.
 7. **Unpacking takes parentheses:** `(a, b) = pair;`, `for (k, v) in d.items() { ... }`.
-8. **Many everyday words are reserved.** The type words (`list`, `str`, `type`, `dict`, `bytes`, `any`, the number types) and `root`, `node`, `edge`, `graph`, `entry`, `exit`, `test`, `obj`, `match`, `default`, `report`, `visit`, `spawn`, `skip`, `wait`, `flow`, `by` cannot name a variable, a parameter, a field or a function (E0013): choose another word. `neojac docs keyword` lists them all.
+8. **Many everyday words are reserved.** The type words (`list`, `str`, `type`, `dict`, `bytes`, `any`, the number types) and `root`, `node`, `edge`, `walker`, `graph`, `entry`, `exit`, `here`, `visitor`, `test`, `obj`, `enum`, `match`, `case`, `switch`, `default`, `report`, `visit`, `spawn`, `skip`, `wait`, `flow`, `set`, `by` cannot name a variable, a parameter, a field or a function (E0013): choose another word. `neojac docs keyword` lists them all.
 9. **A lambda is typed and braced:** `lambda (x: int) -> int { x * 2 }`. A body of one expression, with no `;`, is its value.
 10. **A declared return type is returned on every path.** Falling off the end is an error, unless the type admits `None`.
 11. **Bodies may live in impl blocks.** Declare `def scaled(k: float) -> Point;` and write `impl Point.scaled(k: float) -> Point { ... }` with the same signature, in the module or in its annex `impl/<module>.impl.jac` (`neojac docs language/impl`).
@@ -124,8 +124,7 @@ test "farthest picks the longest" {
 ```sh
 neojac check main.jac              # no output, exit status 0
 neojac fmt --check main.jac        # no output, exit status 0
-neojac build main.jac -o main      # no output off a terminal, exit status 0
-./main                             # what the program prints
+neojac run <app>                   # what the program prints
 neojac test main.jac               # "N passed" for each module, exit status 0
 ```
 

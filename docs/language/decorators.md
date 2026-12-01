@@ -505,7 +505,7 @@ obj Box {
 ## What is rejected
 
 ```jac
-# expect: E1490, E1491, E1492 x3, E1493, E1494, E1495, E1496, E1561, E1572, E2346
+# expect: E1490, E1491, E1492 x3, E1493, E1494, E1495, E1496, E1561, E1572, E2348
 import from jaclang.comptime { inline, noinline, cold, align, fast_math, thread_local }
 
 def wrap(f: Callable[[int], int]) -> Callable[[int], int] {
@@ -583,7 +583,7 @@ with entry {
 | E1496 | A decorator before an `impl` or a `test`. Write it before the declaration the `impl` is of. |
 | E1561 | `@align(n)` of a struct with `n` less than its fields' alignment. |
 | E1572 | `fast_math` given a name that is not one of its flags. |
-| E2346 | A `@thread_local` glob with no value, or with a value that is no constant: code a call runs, the address of another thread-local. |
+| E2348 | A `@thread_local` glob with no value, or with a value that is no constant: code a call runs, the address of another thread-local. |
 | E1643 | A `@reads` function that assigns a name outside itself, changes an object it did not make, or changes a graph. |
 | E0033 | A decorator's argument is not known at compile time (a `glob`). |
 | E1052 | A decorator's argument is passed by keyword (`@align(n=32)`). |

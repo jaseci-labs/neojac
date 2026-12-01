@@ -26,7 +26,7 @@ neojac docs [--json]
 neojac docs section <heading> [--json]
 neojac docs <page | word> [--json]
 neojac docs search <text> [-n <count>] [--json]
-neojac docs [<page | word>] --serve [--listen <address>]
+neojac docs [<page | word>] --serve [--listen <address | port>]
 neojac docs --path
 neojac docs --check
 ```
@@ -38,7 +38,7 @@ neojac docs --check
 | `--check` | List what of neojac the pages leave out, and what in them leads nowhere |
 | `-n <count>` | How many pages a search shows (default: 10) |
 | `--serve` | Serve the pages to a browser, opened at the page or the word given |
-| `--listen <address>` | Where --serve serves them (default: 127.0.0.1:8091) |
+| `--listen <address \| port>` | Where --serve serves them, or the port alone (default: 127.0.0.1:8091) |
 
 Alone, prints the map: every section, and under its heading its pages, each by its path and title. `docs section <heading>` prints a section's pages, each with what it covers. The pages are Markdown, for this version of neojac, and need no network.
 
@@ -95,7 +95,7 @@ Compile a program, or a project's apps.
 
 ```sh
 neojac build [<program>...] -o <out> [<option>...]
-neojac build [<app>...] [--profile <profile>] [--place <directory>]
+neojac build [<app>...] [<option>...]
 neojac build [<package>...]
 neojac build <directory>/pyproject.toml
 neojac build <directory>/package.json
@@ -103,7 +103,7 @@ neojac build <directory>/package.json
 
 | Option | What it does |
 |---|---|
-| `-o <out>` | The file to write |
+| `-o <out>` | The file to write; for an app, where its artifact is written (default: in dist/) |
 | `--release` | Inline more across modules: faster code, from a build that takes longer |
 | `--target <platform>` | Build for another platform: macos-aarch64, macos-x86_64, linux-aarch64, linux-x86_64, windows-x86_64, wasm32-wasi |
 | `--cpu <processor>` | Compile for a processor newer than the platform's baseline: a level of the architecture (x86-64-v2, x86-64-v3, x86-64-v4) or native; the program runs only on processors that have what it has |
@@ -118,13 +118,15 @@ neojac build <directory>/package.json
 | `--place <directory>` | The place the program is for: the directory whose jac.toml provides the plugin of each abstraction the project leaves open (default: this machine, each abstraction's standard plugin) |
 | `--diagnostics <form>` | How diagnostics are written on stderr: human (the default), or json, one record a line |
 
-A program is a file, known by its extension: a Jac program's main module (.jac), a C or C++ program (.c, .cc, .cpp), a Rust one (.rs) or a Python one (.py), each file built alone with its language's standard library. Or it is a directory, known by the first of these manifests it holds: an archwire.jac that declares spaces (a project's apps), jac.toml (a Jac project, whose program is its main.jac), Cargo.toml (a Rust package), cmodule.toml (a C module whose sources define main). With none named, it is the directory you are in.
+A program is a file, known by its extension: a Jac program's main module (.jac), a C or C++ program (.c, .cc, .cpp), a Rust one (.rs) or a Python one (.py), each file built alone with its language's standard library. Or it is a directory, known by the first of these manifests it holds: jac.toml (a Jac project, built by its apps), Cargo.toml (a Rust package), cmodule.toml (a C module whose sources define main). With none named, it is the directory you are in.
+
+A Jac file is built by its path where no project holds it: with no jac.toml above it, in a project of `kind = "fixtures"`, or under a directory the project's `exclude` lists. A module of a project is not: a project is built by the apps its archwire.jac declares, and `space cli: native { entry main; }` with `app cli { run cli; }` declares the program main.jac starts. --lib and --c-archive make a library of a module, and name it by its path in a project too.
 
 A program is built into one executable, which needs nothing installed where it runs; a Python program into the directory -o names, holding the program, the CPython it runs on and its standard library, and a launcher of the program's name. The options but -o and --release are a Jac program's.
 
 Several Jac programs are built into one executable that holds each of them and runs the one its first argument names: a program is named by its file, a main.jac by its directory.
 
-In a project whose archwire.jac declares spaces, a name with no extension or path in it is an app's or a package's: the ones named, or every one, are each built into dist/, and where each one is is printed. A package (`package <name> { ship <space>; }`) of a space that holds a Python project is that project's wheel.
+In a Jac project, a name with no extension or path in it is an app's or a package's: the ones named, or every one, are each built into dist/, and where each one is is printed. An app's program takes a program's options but --lib and --c-archive, and -o says where one app's artifact is written instead. A package (`package <name> { ship <space>; }`) of a space that holds a Python project is that project's wheel.
 
 A Python project the project holds ([pypi."<directory>"]), named by its pyproject.toml, is built into a directory of .jac/build/pypi/, which is printed: the files its wheel holds ([wheel."<directory>"]), each extension module of [extensions] built from its crate or its C module, and its metadata. It is what `neojac test` runs the project's own suite against. A Python project's wheel is built for this system alone. An npm tree, named by its package.json, has its extension modules built: each addon of [extensions] under it, from its C module, where the tree's code looks for it; with --target, for that platform, from the Jac its C module's files are ported to (an addon built from C and C++ is built on the system it is for).
 
@@ -140,6 +142,7 @@ A build compiles each module on its own and keeps what it compiles in a cache (N
 | `neojac build hello.jac -o hello.wasm --target wasm32-wasi` | The same program for WASI |
 | `neojac build count.jac sort.jac -o tools` | Two programs in one executable: `tools count` runs the first |
 | `neojac build` | Every app of the project in this directory |
+| `neojac build cli -o cli --release` | One app, its program inlined more, written where -o says |
 | `neojac build web --profile fleet` | One app, under a profile |
 | `neojac build web --place ../place` | One app, for the place in ../place |
 
@@ -156,7 +159,7 @@ neojac run <app> [<option>...] [-- <argument>...]
 
 | Option | What it does |
 |---|---|
-| `-o <out>` | Where to build the program (default: in its project's .jac/build/) |
+| `-o <out>` | Where to build the program (default: in its project's .jac/build/), or the app (default: in dist/) |
 | `--release` | Inline more across modules: faster code, from a build that takes longer |
 | `--cpu <processor>` | Compile for a processor newer than the platform's baseline: a level of the architecture (x86-64-v2, x86-64-v3, x86-64-v4) or native; the program runs only on processors that have what it has |
 | `--gui` | Build a Windows program of the GUI subsystem, which starts without a console |
@@ -179,7 +182,7 @@ A phone app (one that runs a hermes space) is installed on the Android phone or 
 | Example | What it does |
 |---|---|
 | `neojac run hello.rs` | Build and run a Rust program of one file |
-| `neojac run -- input.txt` | Run the program in this directory, with an argument |
+| `neojac run -- input.txt` | Run the Rust package in this directory, with an argument |
 | `neojac run web` | Build the app `web` and serve it |
 | `neojac run cli -- docs status` | Pass the app its arguments |
 
@@ -195,7 +198,7 @@ neojac dev <app> [<option>...] [-- <argument>...]
 
 | Option | What it does |
 |---|---|
-| `--listen <address>` | Where the app is while it is worked on (default: 127.0.0.1:8000) |
+| `--listen <address \| port>` | Where the app is while it is worked on, or the port alone (default: 127.0.0.1:8000) |
 | `--fresh` | Start the app with no data, as `neojac run --fresh` does |
 | `--profile <profile>` | Build the app as the archwire's profile of that name arranges it |
 | `--place <directory>` | The place the program is for: the directory whose jac.toml provides the plugin of each abstraction the project leaves open (default: this machine, each abstraction's standard plugin) |
@@ -208,9 +211,43 @@ An app's page is served by its bundler's dev server instead of a bundle, when th
 | Example | What it does |
 |---|---|
 | `neojac dev web` | Work on the app `web` |
-| `neojac dev web --listen 127.0.0.1:9000` | Work on it with its page at another address |
+| `neojac dev web --listen 9000` | Work on it with its page at another port |
+| `neojac dev web --listen 0.0.0.0:9000` | Work on it with its page at another address |
 
 Its guide: [apps/building](../apps/building.md) (`neojac docs apps/building`).
+
+### `neojac code`
+
+Work on a project in a browser: its architecture, its code, agents and apps.
+
+```sh
+neojac code [<layer> | <module>] [--listen <address | port>]
+neojac code --view spaces [--profile <profile>]
+neojac code [<layer> | <module>] --diff [--base <revision>]
+neojac code [<layer> | <module>] --at <revision> [--diff]
+```
+
+| Option | What it does |
+|---|---|
+| `--listen <address \| port>` | Where the page is served, or the port alone (default: 127.0.0.1:8090) |
+| `--view <view>` | Open on the layers (the default), or on the spaces: the spaces on their hosts, the apps that run and serve them, and the crossings between them |
+| `--profile <profile>` | Open on the spaces as the archwire's profile of that name arranges them |
+| `--diff` | Open with what has changed since this branch left the main branch marked on the picture |
+| `--base <revision>` | Count what changed, and the steps of the history, from this git revision, in place of where the branch left the main branch |
+| `--at <revision>` | Open on the project as it stood at this git revision |
+
+Run from inside a project, or in a directory that is to become one. A page is served that follows the project as it is edited, and its address is printed. The page shows the project's architecture as `neojac arch` draws it, and a click on a layer or a module opens it; a module opened shows its code beside the picture, read by the language server. Its side panel is a session of work with a coding agent, any number of them side by side (`neojac agent` adds one), and its App card builds and runs the project's apps and shows each where it is.
+
+A directory with no archwire.jac is opened as it is, with nothing drawn and nothing written: the picture is drawn once an archwire.jac is written, by hand or by an agent asked for the project. A project whose wiring has errors is opened too, with each error drawn where it is.
+
+| Example | What it does |
+|---|---|
+| `neojac code` | Open the project, or an empty directory |
+| `neojac code backends` | Open it on one layer |
+| `neojac code --listen 9090` | Serve it at another port |
+| `neojac code --diff` | Open it on what the branch changed |
+
+Its guide: [toolchain/code](../toolchain/code.md) (`neojac docs toolchain/code`).
 
 ### `neojac check`
 
@@ -236,14 +273,14 @@ Runs everything a build checks (syntax, names, types, ownership, the memory prof
 
 A project's modules are held to the rules every project keeps: no comment, no docstring, every body in an impl annex, and an archwire.jac that states the imports. A project written by hand may take rules out, by `human_mode = true` under [project] in jac.toml. An AI agent never writes that key: where a project it works in has it, the agent removes it with the [check.lint] `ignore` and `exclude` it allowed, and runs `neojac fmt --fix`.
 
-It takes what `neojac build` takes. A program is a Jac program's main module, or a directory, known by the first of these manifests it holds: an archwire.jac that declares spaces (a project's apps), jac.toml (a Jac project, whose program is its main.jac). With none named, it is the directory you are in.
+A program is a Jac program's main module, checked by its path wherever it is, or a Jac project's directory. With none named, it is the directory you are in.
 
-In a project whose archwire.jac declares spaces, a name with no extension or path in it is an app's. The apps named, or every app and every space no app holds, are each checked as their build makes them: every program an app is, on its host, all at once. --space checks one of them. --target, --memory and --lib are options of one program's check: a main module's, or a space's.
+In a Jac project, a name with no extension or path in it is an app's. The apps named, or every app, every space no app holds and every module no space holds, are each checked as their build makes them: every program an app is, on its host, all at once. --space checks one of them. --target, --memory and --lib are options of one program's check: a main module's, or a space's.
 
 | Example | What it does |
 |---|---|
 | `neojac check main.jac` |  |
-| `neojac check` | The project in this directory: its apps, or its main.jac |
+| `neojac check` | The project in this directory: its apps, and the modules no app holds |
 | `neojac check web` | The app web: each program it is |
 | `neojac check web --space site` | The app web's program of site |
 | `neojac check --space site` | The space site alone, on its host |
@@ -749,7 +786,7 @@ Its guide: [toolchain/browse](../toolchain/browse.md) (`neojac docs toolchain/br
 Draw a project's architecture from its archwire.jac.
 
 ```sh
-neojac arch [<layer> | <module>] [--mermaid | --json | --text]
+neojac arch [<layer> | <module>] [--mermaid | --json]
 neojac arch [<layer> | <module>] --svg <file> | --png <file>
 neojac arch --view spaces [--profile <profile>] [<output>]
 neojac arch [<layer> | <module>] --diff [--base <revision>] [<output>]
@@ -763,27 +800,25 @@ neojac arch --steps [--json]
 | `--profile <profile>` | The spaces view as the archwire's profile of that name arranges it |
 | `--mermaid` | Print the picture as a Mermaid flowchart |
 | `--json` | Print the picture's content: its boxes, its arrows, the names each wire carries and where it is written |
-| `--text` | Print the picture on the terminal |
 | `--svg <file>` | Write the picture as an SVG |
 | `--png <file>` | Write the picture as a PNG, drawn by the browser `neojac browse` drives |
-| `--diff` | Mark what has changed since the branch this one follows: the modules whose files changed, the arrows that are new, gone or carry other names, and what takes from what changed |
-| `--base <revision>` | --diff against this git revision, in place of where the branch left its upstream (or origin's main branch) |
+| `--no-sandbox` | Start the browser that draws --png without its sandbox |
+| `--diff` | Mark what has changed since this branch left the main branch: the modules whose files changed, the arrows that are new, gone or carry other names, and what takes from what changed |
+| `--base <revision>` | --diff against this git revision, in place of where the branch left the main branch |
 | `--at <revision>` | The project's architecture as it stood at this git revision, in place of as it stands; with --diff, what changed from the base up to it |
-| `--steps` | Print the steps of the project's history the viewer's slider goes through: where the branch began, each commit since, each turn of an agent, and the project as it stands when that is different |
-| `--listen <address>` | Where the viewer is served (default: 127.0.0.1:8090) |
+| `--steps` | Print the steps of the project's history, which the slider of `neojac code` goes through: where the branch began, each commit since, each turn of an agent, and the project as it stands when that is different |
 | `--diagnostics <form>` | How diagnostics are written on stderr: human (the default), or json, one record a line |
 
 Run from inside a project. The picture is drawn from archwire.jac and from nothing else: its layers are the boxes, its wires the arrows, each labelled with the edge rule that admits it.
 
-With no output option, the picture is served as a page that follows the project as it is edited: its address is printed, a click on a layer or a module opens it, a click on an arrow lists the names it carries, and a module opened shows its code beside the picture. An output option prints one picture and exits, and refuses a project whose wiring has errors: it prints them and writes nothing.
+With no output option, the picture is printed on the terminal. A project whose wiring has errors is refused: they are printed, and nothing is drawn or written. `neojac code` shows the same picture as a page that follows the project as it is edited, with its code, its agents and its apps beside it.
 
 Every module archwire.jac names is read, whether or not a program loads it, and every target's wires are checked, so what is drawn holds for the whole project.
 
 | Example | What it does |
 |---|---|
-| `neojac arch` | Serve the project's picture |
-| `neojac arch --text` | Print it on the terminal |
-| `neojac arch backends --text` | One layer, opened |
+| `neojac arch` | Print the project's picture on the terminal |
+| `neojac arch backends` | One layer, opened |
 | `neojac arch compiler.gen --json` | One module: what it takes and gives |
 | `neojac arch --mermaid` | A flowchart for a README or a pull request |
 | `neojac arch --diff --mermaid` | What a branch changes, for its pull request |
@@ -803,10 +838,10 @@ neojac turns --schema
 | Option | What it does |
 |---|---|
 | `--project <directory>` | The project the session is in (default: the directory it is started in) |
-| `--base <revision>` | What the project's steps and changes are counted from, in place of where the branch left its upstream |
+| `--base <revision>` | What the project's steps and changes are counted from, in place of where the branch left the main branch |
 | `--schema` | Print the protocol as JSON: its version, each method with its parameters, and each event with its fields |
 
-A client starts it in a project and speaks JSON-RPC 2.0 to it, one message a line, on its standard input and output. It is what `neojac arch` is made on: the client asks for a turn of an agent, answers what the agent asks to do, stops or undoes a turn, plans a change and builds it, and is sent each thing that happens as a `session/event`. The same methods answer about the project: its picture, what changed between two revisions, and the steps of its history.
+A client starts it in a project and speaks JSON-RPC 2.0 to it, one message a line, on its standard input and output. It is what `neojac code` is made on: the client asks for a turn of an agent, answers what the agent asks to do, stops or undoes a turn, plans a change and builds it, and is sent each thing that happens as a `session/event`. The same methods answer about the project: its picture, what changed between two revisions, and the steps of its history.
 
 The protocol has a version, and --schema prints it. The session's log, in the project's `.jac/arch/`, is its events as they were sent.
 
@@ -831,17 +866,17 @@ neojac mcp [--project <directory>]
 
 An agent starts it and speaks the Model Context Protocol to it, on its standard input and output. Its tools answer about the project: `architecture` is the picture `neojac arch` draws, as its boxes and its arrows with the names each wire carries; `find` says where a layer, a module or a wired name is; `changes` says what has changed since a revision; `check` checks the project; `symbols` lists what a file declares; `docs` prints the documentation.
 
-`neojac arch` gives it to the agent it works with. Any other agent or editor that takes an MCP server is given the command `neojac mcp`.
+`neojac code` gives it to the agent it works with. Any other agent or editor that takes an MCP server is given the command `neojac mcp`.
 
 | Example | What it does |
 |---|---|
 | `neojac mcp` | What an agent is configured to run, in a project |
 
-Its guide: [toolchain/arch](../toolchain/arch.md) (`neojac docs toolchain/arch`).
+Its guide: [toolchain/code](../toolchain/code.md) (`neojac docs toolchain/code`).
 
 ### `neojac agent`
 
-Add the coding agents `neojac arch` works with, or list them.
+Add the coding agents `neojac code` works with, or list them.
 
 ```sh
 neojac agent [--json]
@@ -857,7 +892,7 @@ neojac agent registry [<word>] [--json]
 | `--json` | Print the agents added, or what the registry has, as JSON; a variable is listed by its name, never with its value |
 | `-- <command>...` | The agent is this command, which speaks the Agent Client Protocol on its standard input and output, in place of one the ACP registry names |
 
-An agent is a program that speaks the Agent Client Protocol: `neojac arch` starts it in the project, sends it what is asked for in the viewer, and shows what it does on the picture. add takes one the ACP registry lists by its name there, fetched and checked against the digest the registry pins, or a command of your own after `--`. With no command, agent lists the ones that are added, the one in use marked.
+An agent is a program that speaks the Agent Client Protocol: `neojac code` starts it in the project, sends it what is asked for in its page, and shows what it does on the picture. add takes one the ACP registry lists by its name there, fetched and checked against the digest the registry pins, or a command of your own after `--`. With no command, agent lists the ones that are added, the one in use marked.
 
 An agent signs in by itself and keeps its own credentials. One that takes a key from its environment is given it with --env; the agents and their variables are kept in a file only you can read, in neojac's configuration directory, never in the project.
 
@@ -868,7 +903,7 @@ An agent signs in by itself and keeps its own credentials. One that takes a key 
 | `neojac agent add mine -- ./my-agent --acp` | Add a command of your own |
 | `neojac agent use mine` | Work with that one |
 
-Its guide: [toolchain/arch](../toolchain/arch.md) (`neojac docs toolchain/arch`).
+Its guide: [toolchain/code](../toolchain/code.md) (`neojac docs toolchain/code`).
 
 ### `neojac parse`
 

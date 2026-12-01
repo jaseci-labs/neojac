@@ -174,7 +174,7 @@ with entry {
 | A function that returns a value and declares no return type | E1003 | |
 | `save(3);` for `async def save` | E1278 | A coroutine made and dropped never runs |
 | `x: u64 = -1` | E1126 | It does not fit |
-| `a * b` of an `f32` and a `float` | E1128 | Float types never mix silently |
+| `h + g` of an `f16` and a `bf16` | E1128 | Number types mix only where one holds the other's every value |
 | `a < b` in `def m[T](a: T, b: T)` | E1110 | A generic body is checked against its bound: write `[T: Ordered]` |
 | `Pair(a=1, b="x")` for `obj Pair[T] { has a: T, b: T; }` | E1053 | A generic class keeps its type arguments |
 
@@ -260,7 +260,7 @@ and the second walk added to the first walk's reports.
 
 | The reference design | neojac |
 |---|---|
-| `jac run main.jac` | `neojac build main.jac -o main`, then `./main` |
+| `jac run main.jac` | `neojac build main.jac -o main`, then `./main`. In a project (a `jac.toml`), declare in `archwire.jac` the app whose space starts at `main`, then `neojac run <app>` ([Building apps](../apps/building.md)) |
 | `jac serve main.jac`, `jac start` | declare the app in `archwire.jac`, then `neojac run <app>` ([Apps](../apps/index.md), `neojac docs apps`) |
 | `jac check`, `jac test`, `jac format` | `neojac check`, `neojac test`, `neojac fmt` (`--fix` rewrites old spellings) |
 | `pip install byllm`, `jac-client`, `jac-scale` | nothing to install: `by llm()`, the server and the UI are part of neojac, each with a standard plugin behind it; Python packages are `neojac install --pypi <name>` |

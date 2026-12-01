@@ -83,7 +83,9 @@ x=42
 ```
 
 Buffers and pointers, as above: a `bytearray` argument lets C write in place; `&mut x` lends a
-variable's address for one call; memory from `calloc` is a `ptr[T]`, indexed unchecked, freed by
+variable's address for one call to a pointer C may write through, and `&x` does to one it only
+reads through (`ptr[T] | &T`, a header's `const T *`); `None` is C's `NULL` for any pointer
+parameter; memory from `calloc` is a `ptr[T]`, indexed unchecked, freed by
 C's `free`, its size `sizeof(T)` (`import from jaclang.comptime { sizeof }`); `p.view(n)` is a bounds-checked view, indexed (never iterated) with
 `range(len(v))`. A Jac `list` is not a C array: copy into C memory. Where C keeps an address
 after the call, use `pin(x)` (`neojac docs pin`); to give C a Jac object as a callback's user
@@ -146,7 +148,8 @@ with entry {
 
 `neojac build main.jac -o main && ./main` prints `1024 4.0 1.4142135623730951`. In a project
 with an `archwire.jac`, wire a C module in (`stats ++> main { summarize }`) instead of importing
-it (E1144).
+it (E1144), and build the app whose space starts at `main` (`neojac build cli -o main`), not the
+module's path (E5153).
 
 3. **Link a Rust crate as a module.** A directory `adder/` with a plain `Cargo.toml`
    (`[package] name = "adder"`, `edition = "2024"`) and `src/lib.rs` exporting C-ABI items:
