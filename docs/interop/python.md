@@ -228,7 +228,7 @@ in the cache, a small program that becomes neojac, which started through it is t
 | In the cache | What it is |
 |---|---|
 | `2/names/<id>/python/python3.15` | A small program that becomes neojac, which started through it, or through a virtual environment's `python`, is that Python. It is a file of its own, so the real path of `sys.executable` is still a Python. On Windows, a launcher that runs it |
-| `linked/<id>/` | CPython as the shared library neojac loads into its own process, built of the library below |
+| `linked/<link>/` | CPython as the shared library neojac loads into its own process, built of the library below, kept under its link ([The build cache](../toolchain/cache.md#what-neojac-writes-out-of-itself)) |
 | `store/<id>/lib/cpython/lib/python3.15/` | The standard library, written out of neojac |
 | `store/<id>/lib/cpython/include/python3.15/` (`Include/` on Windows) | The headers a C extension builds against |
 | `store/<id>/lib/cpython/typeshed/` | typeshed's stubs of the standard library, which checking reads |
