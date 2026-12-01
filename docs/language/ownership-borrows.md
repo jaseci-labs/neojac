@@ -537,6 +537,14 @@ with entry {
 e l ello 1 2
 ```
 
+A list, a dict, a tuple or an optional of such structs carries what its
+items carry, under the same rule: `cs: list[Cursor]` is held in a local,
+grown, iterated and lent, and a function lent `text` returns
+`[Cursor(src=text)]` as a `list[Cursor]`; extending a global list with it, or
+putting one in a global dict or tuple, is E1306. A container of bare borrows
+(`xs: list[&Buf] = [a, b]` of `&` parameters) is not built yet: each item is
+refused as a borrow put in a container is (E1306).
+
 What it borrows bounds where it goes, as for any borrow: the owner is not
 moved or changed while it is used (E1304, E1302, E1303), and it is not kept
 past what it borrows (E1306).
