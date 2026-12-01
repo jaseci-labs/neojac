@@ -219,8 +219,9 @@ temporary that initializes). Its other constructors are its `make`, as a struct'
 such a class is a field that owns it and has no default, `has kept: own Guard;`: the holder's
 constructor makes it, by the initializer C++ is given or by the default constructor C++ runs where
 none is (`made: Shelf = Shelf(kept=Guard.make(m), tick=Tick.make());`, `self.bag = Bag.make(k);` in
-an `init`), and the holder's destructor, `__del__` or `destroy`, ends it after its own body,
-`del self.tick;`, the last declared first. A reference to such an object is a borrow of it, under
+an `init`). Port writes nothing to end it: an object's own fields end right after its `__del__`,
+the last declared first, as C++ ends members; a holder written as an `obj` ends it in `destroy`, after
+its own body, `del self.tick;`, since `delete` runs there. A reference to such an object is a borrow of it, under
 Jac's region rules: `Guard &` is `&mut Guard` and `const Guard &` is `&Guard`, in a parameter
 (`mark_lent(&mut g, 1)`), a local (`again: &mut Guard = lent_back(&mut g);`) and a result, which
 gives back a reference parameter or lends a member of its object: `Guard &held() { return kept; }`
@@ -266,7 +267,8 @@ A local of such a class is refused.
 A member of a library's class (`std::vector<int> xs;`) is a field that owns it,
 `has xs: own std_vector[i32] = std_vector[i32]();`, whatever its destructor. Where that runs
 code, `destroy` ends it after the destructor's body, `del self.xs;`, members in reverse
-declaration order and then `super.destroy();`, as C++ ends them at the `delete`; a class with
+declaration order and then `super.destroy();`, as C++ ends them at the `delete`, where the object
+itself ends only once nothing holds it; a class with
 such members and no destructor of its own is given that `destroy`. A member of a library class
 with no default constructor (`tally::Counter kept;`, which each constructor initializes) is a
 field with no default, `has kept: own Counter;`, which `init` sets.
