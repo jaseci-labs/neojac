@@ -64,6 +64,14 @@ moves.
   not a second loan of its owner, and does not conflict with the borrow's
   own: a range `for` over a C++ container whose `begin()` lends begins its
   two iterators through its `&mut` range, and both live.
+- **The loans one call's arguments make are held together for the call**,
+  and conflict as any two loans do: `both(&a, &mut a)`, two `&mut a`, or a
+  closure that captures `a` beside `&mut a` (or one that writes `a` beside
+  `&a`) is E1302; the receiver is one of the loans, so `a.merge(&mut a)` is
+  E1302 and a method that writes its object called as `a.copy_from(&a)` is
+  E1303; an owner given to an `own` parameter after a loan of it in the same
+  call (`take(&a, a)`) is E1304. Loans of different fields
+  (`f(&mut t.left, &t.right)`) do not conflict.
 - **A shared borrow only reads.** Through `&x`, a `self: &T` receiver or
   the element a shared `flow for` lends, assigning a field is E1320 and
   calling a method that changes the object is E1318. A method changes its
@@ -894,7 +902,7 @@ optional field, `swap(&mut p.a, &mut p.b)` of two fields,
 ## What is rejected
 
 ```jac
-# expect: E1302 x4, E1304 x2, E1306 x3, E1316, E1318, E1319, E1320, E1321, E1322, E1323, E1328
+# expect: E1302 x5, E1304 x2, E1306 x3, E1316, E1318, E1319, E1320, E1321, E1322, E1323, E1328
 obj Buffer {
     has n: int = 0;
 }
@@ -962,6 +970,15 @@ def moved_while_borrowed {
     r = &a;
     finish(a);
     print(r.n);
+}
+
+def both(r: &Buffer, m: &mut Buffer) {
+    m.n = r.n + 1;
+}
+
+def lent_twice_in_one_call {
+    a: own Buffer = Buffer();
+    both(&a, &mut a);
 }
 
 def deleted_while_borrowed {
