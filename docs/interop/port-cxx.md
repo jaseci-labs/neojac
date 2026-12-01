@@ -137,9 +137,12 @@ Jac types: `Napi::Reference<Napi::String>` is `Reference[String]`, `tally::Box<i
 template's argument `i8` is plain `char` (`Napi::Buffer<char>` is `Buffer[i8]`), and an
 instance made with `signed char` is refused; a pointer is `ptr[T]` (`std::vector<napi_value>`
 is `std_vector[ptr[napi_value__]]`). A value given to a parameter of an integer type is the
-integer (`llvm::SmallVector<llvm::Value *, 8>` is `SmallVector[ptr[Value], 8]`), and an
+integer (`llvm::SmallVector<llvm::Value *, 8>` is `SmallVector[ptr[Value], 8]`), and one
+given to a `bool` is `True` or `False` (`tally::Flip<int, true>` is `Flip[i32, True]`). An
 argument C++ leaves to its parameter's default is left out as C++ leaves it
-(`tally::Keyed<int>` is `Keyed[i32]`). A free function of
+(`tally::Keyed<int>` is `Keyed[i32]`, `tally::Flip<int>` is `Flip[i32]`), but where C++
+computes the default from the other arguments, which the interface does not state: there port
+writes the value Clang computed (`tally::Wide<double>` is `Wide[float, True]`). A free function of
 the library is named as its interface names it (an overload set's member by its parameters,
 `twice_i32`), wherever in the library's directory it is defined, and the wire names the set by
 its C++ name (`tally.tally ++> app.use { twice }`). An operator that is no member is the

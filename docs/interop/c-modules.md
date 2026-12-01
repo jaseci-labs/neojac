@@ -615,15 +615,18 @@ with entry {
 An instance whose argument is no class or number type of C++, or no integer for a value, is
 refused by name.
 
-- **A template's parameter that is a value of an integer type is a `comptime` parameter**:
-  `template <class T, int N> class Ring` is `obj Ring[T, comptime N: int]` in the interface, and
-  `Ring<int, 3>` is `Ring[i32, 3]`.
-- **A type parameter's default is the generic's default**, where it is a type the interface can
-  say over the parameters before it and the module's class templates:
-  `template <class T, class Step = Plus<T>> class Keyed` is `obj Keyed[T, Step = Plus[T]]`, and
-  `Keyed<int>` is `Keyed[i32]`, the default left out as C++ leaves it. A default C++ computes
-  (llvm's `SmallVector<T>`'s `N`) is none, and such an instance is named with the argument C++
-  gives it; a template with a value parameter has no defaults.
+- **A template's parameter that is a value of an integer type or a `bool` is a `comptime`
+  parameter**: `template <class T, int N> class Ring` is `obj Ring[T, comptime N: int]` in the
+  interface, and `Ring<int, 3>` is `Ring[i32, 3]`; `template <class T, bool Neg = false> class
+  Flip` is `obj Flip[T, comptime Neg: bool = False]`, and `Flip<int, true>` is `Flip[i32, True]`.
+- **A parameter's default is the generic's default**, where it is a type the interface can
+  say over the parameters before it and the module's class templates, or a value no parameter
+  decides: `template <class T, class Step = Plus<T>> class Keyed` is
+  `obj Keyed[T, Step = Plus[T]]`, and `Keyed<int>` is `Keyed[i32]`, the default left out as C++
+  leaves it; `Flip<int>` is `Flip[i32]`, the class `Flip[i32, False]`. A default C++ computes
+  from the other arguments (llvm's `SmallVector<T>`'s `N`, `template <class T, bool Big =
+  IsWide<T>::value> class Wide`) is none, and such an instance is named with the argument C++
+  gives it: `Wide<double>` is `Wide[float, True]`.
 
 - **A member template of an instance only the program names is made for it too.** With `Box`
   holding `static int keep(int v)` and `template <typename F> static int keep(int v, F f)`, which
