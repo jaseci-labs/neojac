@@ -390,6 +390,10 @@ copied again.
 
 These are refused with E5090:
 
+- a `&` or `&mut` of a struct held where the place would keep a copy of the
+  value: a list's, a set's, a dict's or a tuple's item, an optional, an `any`,
+  a type argument, and a `&mut` field of a struct type
+  ([Borrows](ownership-borrows.md#a-struct-that-holds-a-borrow));
 - iterators giving structs: `reversed(ps)`, a generator of them
   (`-> Iterator[P]`);
 - a struct as the type of a shared generic method that subclasses override,

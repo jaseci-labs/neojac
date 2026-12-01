@@ -514,7 +514,11 @@ itself a `&` parameter), its fields are read and its methods called as any
 struct's, and a copy carries the same borrow. A field that is a borrow has no
 default, since there is nothing to borrow, so `Cursor()` is E1050, and such a
 struct is not plain data: no array holds it (E1420). A `&mut` field of a
-struct type is not built yet (E5090). Natively and on wasm32 the field is the
+struct type is not built yet (E5090), and nor is any other place that would
+hold a borrow of a struct as a copy of the value, where a write through it
+would change the copy: a `&mut` field of a struct type in an object, and a `&`
+or `&mut` of a struct as a list's, a set's or a dict's item, a tuple's item, in
+a union or an optional, in an `any`, or as a type argument (`Box[&mut Gauge]`). Natively and on wasm32 the field is the
 reference it was lent, which no memory model counts; in a node and a cpython
 space a struct is an object and the field holds the object it was lent. The
 same programs are accepted and refused on every host, and print the same.
