@@ -252,6 +252,14 @@ parameter that may keep it, not yielded and not captured by a closure that
 escapes. Each of the cases above (a borrow of a local, a closure, an
 iterator, a `&` parameter, a borrowed result) is that rule.
 
+A closure is to what it captures what a function is to its arguments. One
+that captures a value that carries may return it where its result's type
+carries (`lambda -> Lens { return l; }`), and a call of a closure that carries
+gives a result that carries what the closure carries: `x = c()` lives no
+longer than what `c` borrows, and a function lent the closure
+(`f: &Callable[[], Lens]`) gives back, from `f()`, a result that carries it
+with its other arguments.
+
 The checker follows every value that carries a borrow, however it was made:
 a `&x` held in a local, the result of any call that borrows from what it was
 given (a `&` result, or a result whose type carries), a struct made with a
