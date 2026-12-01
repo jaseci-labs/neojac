@@ -149,6 +149,13 @@ no C module's `sources` and in no crate, is E4046. A C module whose table says `
 ([C modules](../interop/c-modules.md#the-manifest)): it is built as it is, port reads
 none of it, and a path into it is E4011.
 
+**A header is the project's when it is a file of the project.** One under the project's
+directory that `[project] exclude` leaves out, under a directory neojac never reads as source, or
+under the store's `lib/` (what a table names through `{lib}`, wherever the store stands, in a
+checkout of neojac too) is a system's, as one outside the project is: what it declares is a
+system's, and its `static inline` functions are bound, where one of the project's that no C
+module holds is E4030.
+
 **Each file is read as its build reads it.** Python with its package, so a relative import names
 a module of the project; C with its module's table in `jac.toml` (its includes, its defines, its
 own file's flags), for the platforms the module compiles it for (one compiled for none is E4007);
