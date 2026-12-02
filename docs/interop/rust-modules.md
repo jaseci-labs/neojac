@@ -185,8 +185,10 @@ each call goes through a shim it compiles.
 - **An item the crate gives as its own** (`pub use dep::{el, Element}`) is one of its items, and
   is the dependency's: `Element` is one class whichever crate it is imported from. A value of
   a type one of the crate's dependencies defines (`pub fn color() -> dep::Color`) is that type's,
-  with its methods, though the program names the crate alone. Two crates of one name (two
-  versions of one package) give two types.
+  with its methods, though the program names the crate alone, and though the dependency defines
+  it in a module of its own that is private and gives it at its root (`pub use tint::Tint;`):
+  neojac names such a type by its public path in its own crate, `dep::Tint`, as code outside
+  that crate can. Two crates of one name (two versions of one package) give two types.
 - **A generic is instantiated by its arguments**: `Vec[u32].new()`, `Stack[u32]`,
   `Option[Ordering].Some(o)`. An argument is a Rust type, a number type, a tuple of numbers
   (`Vec[tuple[u64, u32]]`, which crosses as a Jac tuple), a struct of the program whose fields
