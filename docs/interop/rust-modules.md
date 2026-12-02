@@ -242,6 +242,11 @@ each call goes through a shim it compiles.
   borrow (a `&IpAddr` parameter, a value a call lends) lends it to the statement, and a field a
   case binds that is lent carries that borrow, as any match's subject and bindings do
   ([Borrows](../language/ownership-borrows.md#a-matchs-subject)).
+- **`==` and `!=`** of two values of a type that implements `PartialEq<Self>` are Rust's own
+  `eq` and `ne`, which the import gives the class as `__eq__` and `__ne__`:
+  `Ipv4Addr.new(u8(10), u8(0), u8(0), u8(1)) == Ipv4Addr.new(u8(10), u8(0), u8(0), u8(1))` is
+  `True`, where two objects compared by who they are would not be. Such a class is not hashable
+  (E1180): its equality is Rust's, and a set or a map keyed by it would need Rust's `Hash` too.
 - **A trait** is an interface a Jac type conforms to: listed as a base or in an `impl`, its
   methods written in Jac (`cmp`, `eq`), which Rust calls. `BinaryHeap[Job]` orders the
   program's `Job`s by its `cmp`. The import gives a trait so where every type parameter it has
