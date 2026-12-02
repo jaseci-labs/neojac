@@ -330,8 +330,18 @@ each call goes through a shim it compiles.
   `OsString::from(&str)`, `OsString.from(s)` of a `String` its `From<String>`, and
   `o: OsString = s.into();` its `Into<OsString>`. An argument that is a `usize`, an
   `isize`, or a reference but `&str` is not conformed to yet.
-- **An unsized type** (`Path`, `OsStr`), which a reference to is two words, is not given as a
-  class yet: a method that takes or gives a reference to one is left out with its reason.
+- **An unsized struct** (`CStr`, `Path`, `OsStr`), which a reference to is two words, is held
+  only as that reference: the class the import gives of it (`import from std.ffi { CStr }`) is
+  `&CStr`, the reference's two words, which borrows what it was made from, as a slice does
+  (below), and is never made, kept or passed as the struct itself. Its functions and its methods
+  are the struct's: `CStr.from_ptr(p)` gives one, `c.to_bytes()` reads it (`Slice[u8]`, whose
+  `bytes(...)` is its bytes), and a `PathBuf`'s `as_path()` lends its `Path`, whose `is_absolute()`
+  and `as_os_str()` it has.
+- **A function Rust marks `unsafe` that takes a raw pointer** (`CStr::from_ptr`) is given, a
+  `*const T` or `*mut T` of a number a `ptr[T]`: what it requires of the pointer is what the
+  program's own `ptr[T]` already answers for. Any other `unsafe` function is left out with its
+  reason. A result whose lifetime is the function's own and that nothing it is given names
+  (`from_ptr`'s `&'a CStr`) carries nothing a caller lends.
 - **`fmt::Arguments` crosses as a `str`**, the text it formats, for every parameter of that
   type: `write!(w, "a {} b", x)` is `w.write_fmt(f"a {x} b")`. Rust formats the arguments
   between writes; Jac's are formatted before the first, which differs only where formatting
