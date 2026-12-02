@@ -116,7 +116,9 @@ method with type parameters, another crate's trait implemented (but a derived `C
 generic over a closure or a trait object but in the chains the table names (`filter`,
 `sum`, `for_each`, `fold`), a `for` over an iterator that borrows its source mutably
 (`drain()`), a slice of other than numbers and bytes, a `?` that converts the error but into a `Box<dyn Error>`, a `Display` impl that does more than write to its formatter, a raw
-pointer to a struct, and a call of another
+pointer to a struct, a value of the build (`env!`, `option_env!`, and a built-in macro
+whose arguments call one, `concat!(env!("X"), "\0")`: the building machine's, no constant
+of the source), and a call of another
 crate whose types Jac does not hold or that the import of Rust leaves out (its result
 borrows from other than its receiver and its str or bytes arguments, or it may keep a
 borrow of what it is given).
