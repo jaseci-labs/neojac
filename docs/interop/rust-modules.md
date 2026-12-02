@@ -362,6 +362,16 @@ each call goes through a shim it compiles.
   Rust borrows the closure for the call, so a closure that carries a borrow (one that names a
   struct the function borrows) is given to it, as to any `&Callable`
   ([borrows](../language/ownership-borrows.md)).
+- **A closure's result fixes the type parameter it is.** Where a method or a function is generic
+  over what a closure it takes gives (`Option::map<U, F: FnOnce(T) -> U>`,
+  `catch_with_exit_code<T: Termination>(f: impl FnOnce() -> T)`), its instance is the one the
+  lambda's result names: `Option[u32].Some(u32(7)).map(lambda (x: u32) -> Ipv4Addr { ... })` is
+  Rust's `map` at `U = Ipv4Addr`, which the import makes because the program's lambda gives an
+  `Ipv4Addr` at a call of `map`, and to which `check` binds the call by the lambda's result
+  type. A bound on the parameter (`T: Termination`) holds by rustc's own answer for that
+  instance. The closure may give a number, a `bool` or a value of a class the import gives, which
+  Rust takes as it takes an argument by value: a `Copy` one copied, another moved out of the Jac
+  object.
 - **A closure Rust keeps** (`pub fn new(f: impl Fn(i64) -> i64 + 'static) -> Hook`, which the
   `Hook` holds and calls whenever it is fired) is a Jac lambda too, given to a method or to a
   function, by value: one that carries a borrow is E1306 there. It lives, with what it captured, until Rust drops what holds it, as a closure a Jac
