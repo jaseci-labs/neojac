@@ -391,7 +391,10 @@ fields is matched by its name alone, as a value pattern (`case Shape.Empty:`).
   A case covers its member when it has no guard and each of its sub-patterns
   takes every value: a capture, `_`, or an `|` with one among its alternatives.
   Such a match is known to run one of its cases, so a function that returns
-  from each of them needs no return after it.
+  from each of them needs no return after it. A match over a closed enum whose
+  cases name every member covers it the same way (see
+  [Enums](enums.md#a-match-that-names-every-member)); one that leaves a member
+  out is no error, but does not cover the enum.
 
 ```jac
 enum Shape {
@@ -497,5 +500,6 @@ def test_point(p: Pt, n: int) {
 - `case list(xs)` and the other container class patterns are not available.
 - A literal that can never equal the subject is a compile error.
 - Python has no sums, and checks no match for the cases it leaves out; a match
-  over a sum here covers every member.
+  over a sum here covers every member, and one over an enum that names every
+  member is known to run one of its cases.
 - `switch` is the form with C's fallthrough; see [Control flow](control-flow.md#switch).

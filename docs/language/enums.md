@@ -183,6 +183,44 @@ KeyError: 'PINK'
 The members of an enum are also available at compile time, as
 `members(Color)` from `jaclang.comptime`; see [Reflection](reflection.md).
 
+### A `match` that names every member
+
+A `match` whose subject is an enum and whose cases name every member covers
+the enum, as one over a [sum](#sums-members-that-hold-fields) does: it is known
+to run one of its cases, so a function that returns from each needs no return
+after it. A case names its member when it has no guard: `case Color.RED:`, an
+`|` of members, which names each, or an alias, which names its member. One that
+leaves a member out, with no `case _:`, does not cover the enum, and a function
+that falls off its end is E1004. An [open enum](#open-enums) is never covered
+but by `case _:` or a capture, since it holds values no member names.
+
+```jac
+enum Color {
+    RED = 1,
+    GREEN = 2,
+    BLUE = 3,
+}
+
+def light(c: Color, loud: bool) -> str {
+    match c {
+        case Color.RED if loud:
+            return "STOP";
+        case Color.RED:
+            return "stop";
+        case Color.GREEN | Color.BLUE:
+            return "go";
+    }
+}
+
+with entry {
+    print([light(c, True) for c in Color], light(Color.RED, False));
+}
+```
+
+```output
+['STOP', 'go', 'go'] stop
+```
+
 ## Int-typed enums
 
 `enum Name: int` declares an enum whose members are ints as well as
@@ -334,9 +372,9 @@ ValueError: 300 is not a valid Opcode
   as above.
 - **It is a plain enum otherwise**: not compared or computed with ints, so it
   has no bit operators (`a | b` is E1110), and `.value` gives the number.
-  A `match` over an enum is never taken as covering it (a function that
-  returns from every case still needs a return after the `match`), so an
-  open enum asks nothing more of one.
+  A `match` over an open enum covers it only with `case _:` or a capture,
+  as it holds values no member names (see
+  [above](#a-match-that-names-every-member)).
 - It is built natively and on wasm32, and in a `cpython` space (an
   `enum.Enum` whose `_missing_` makes the value no member names, once for its
   value) and a JavaScript one, with the same output. A C++ library's enum is
