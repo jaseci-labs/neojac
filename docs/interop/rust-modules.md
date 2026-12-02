@@ -228,6 +228,8 @@ each call goes through a shim it compiles.
   a `static` of a `Copy` type holds no cell, so nothing changes it. One of a type that is not
   `Copy` is left out with its reason, since Rust makes a constant of it anew at each use and only
   lends such a static, and so is a `static mut`, which Rust's code may change at any time.
+  A constant or a static the import gives is not assigned to, by `=` or by an operator's `+=`:
+  `ExitCode.SUCCESS = c` is E1191.
 - **An enum** whose variants hold nothing is a class whose variants are its values:
   `Ordering.Less`, `o.reverse()`, `o == Ordering.Less`, `case Ordering.Less:`; it prints as
   `Ordering.Less`. A variant Rust has not made stable (`ErrorKind.InProgress`) is among its
