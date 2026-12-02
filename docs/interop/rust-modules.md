@@ -276,10 +276,16 @@ each call goes through a shim it compiles.
   type parameters of its own and names only `Self`, `&Self`, that parameter or a reference to it, its own associated types, `()`,
   numbers, `bool`, `&str` (a `str`), `&[u8]` (`bytes`), `fmt::Arguments` (a `str`, below) and
   other types the import gives: one fact, which rustc's reading of the program states and which `neojac port` reads
-  too. Any other trait is left out with its reason (E5138).
+  too. Any other trait is left out with its reason (E5138). A method the interface cannot give
+  is left out of it, and a trait one of whose required methods is so (or that must be given one
+  of several, none of which the interface gives) is one Rust's types conform to and a Jac type
+  cannot: `std.io.Read` must be given `read`, which takes a `&mut [u8]`, so a Jac type that lists
+  it is E5090, naming the method.
 - **A trait's provided methods** are the interface's defaults, and their bodies are Rust's
   own: `std.io.Write` requires `write` and `flush`, and has `write_all` and `write_fmt` as
-  defaults. One that names `Self` but as its receiver, or that is unstable or hidden from the
+  defaults. A provided method may take a `&mut` of a class the import gives, which it is given
+  as that class, lent mutably, as a function is: `std.io.Read`'s
+  `read_to_string(buf: String)` fills the `String` it is given. One that names `Self` but as its receiver, or that is unstable or hidden from the
   trait's documentation, is left out. A Jac conformer that gives no method of a default's name
   takes the default, which calls Rust's provided method on it: Rust's type for the conformer
   is the conformer's value, a `struct` its `repr(C)` twin, lent by its address, and an `obj` a
@@ -340,6 +346,14 @@ each call goes through a shim it compiles.
   Rust's `a == ip`. `==` is Rust's `PartialEq<Self>` alone, as above: of two values of
   different classes (`a == ip`) it is E1110. An argument that is a `usize`, an
   `isize`, or a reference but `&str` is not conformed to yet.
+- **A builtin conforms to an interface the import gives by Rust's own impl**: `bytes` (Rust's
+  `&[u8]`), `str` (`&str`), `int` (`i64`), `float` (`f64`), `bool` and the sized numbers, to each
+  interface with no type parameter that rustc says its Rust type implements, where an annex
+  neojac ships gives the builtin no conformance of its own (`Clone`) and the trait's methods take
+  and give `Self` as their receiver alone. `b"ab".read_to_string(s)` and
+  `Read.read_to_string(b"ab", s)` are Rust's `<&[u8] as Read>::read_to_string`, the slice made
+  for the call and dropped after it, as Rust drops `&mut &*v`'s; a trait whose methods take or
+  give `Self` otherwise (`Ord`, `Default`) gives a builtin no conformance yet.
 - **An unsized struct** (`CStr`, `Path`, `OsStr`), which a reference to is two words, is held
   only as that reference: the class the import gives of it (`import from std.ffi { CStr }`) is
   `&CStr`, the reference's two words, which borrows what it was made from, as a slice does
@@ -504,6 +518,25 @@ with entry {
 
 ```output
 2 3 ab 7
+```
+
+`Read` is the interface the import gives of `std`'s trait, to which `bytes` conforms by Rust's
+impl for `&[u8]`; an `Err` is Rust's own `io::Error`:
+
+```jac
+import from std.io { Read }
+import from std.string { String }
+
+with entry {
+    s = String.new();
+    got = b"read in".read_to_string(s);
+    bad = Read.read_to_string(b"no\xff", String.new()).unwrap_err();
+    print(got.unwrap(), s.as_str(), bad.kind(), str(bad));
+}
+```
+
+```output
+7 read in ErrorKind.InvalidData stream did not contain valid UTF-8
 ```
 
 `Write` and `Hasher` are interfaces the import gives of `std`'s traits. `Vec[u8]` conforms to
