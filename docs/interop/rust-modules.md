@@ -216,6 +216,16 @@ each call goes through a shim it compiles.
   of a number, a `bool`, a `&str`, an array of numbers (an `array[u64, 2]`) or a `Copy` type is
   given; a field of any other type, which a read would borrow or move, and a private field are
   not. A field is not written: `pinned[0] = v` is E1191.
+- **Another crate's constants** (`ExitCode::SUCCESS`, an associated constant of a type's own
+  impl, and `std::time::UNIX_EPOCH`, a free one, imported by its path) and a `static` that is not
+  `mut`, of a number, a `bool`, a `&str` or a `Copy` type, are a static field of the class
+  (`ExitCode.SUCCESS`) and a global of the module the import makes
+  (`import from std.time { UNIX_EPOCH }`), each made once, as the program starts, from Rust's own
+  value through a shim. Once is what Rust means by both: a constant's value is fixed, and Rust
+  copies it at each use, as the import copies a `Copy` value wherever Rust takes one by value; and
+  a `static` of a `Copy` type holds no cell, so nothing changes it. One of a type that is not
+  `Copy` is left out with its reason, since Rust makes a constant of it anew at each use and only
+  lends such a static, and so is a `static mut`, which Rust's code may change at any time.
 - **An enum** whose variants hold nothing is a class whose variants are its values:
   `Ordering.Less`, `o.reverse()`, `o == Ordering.Less`, `case Ordering.Less:`; it prints as
   `Ordering.Less`. A variant Rust has not made stable (`ErrorKind.InProgress`) is among its
