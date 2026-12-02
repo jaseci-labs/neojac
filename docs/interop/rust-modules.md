@@ -232,7 +232,11 @@ each call goes through a shim it compiles.
   binds it is E1030. A variant Rust has not made stable, or hides from its documentation, is no
   member, and a `match` over such an enum, or over one Rust marks `#[non_exhaustive]`, ends with
   a case that takes what is left (E1172); one over any other covers each member or ends so. A
-  member with fields is made by its constructor, `IpAddr.V4(a)`. A `match` whose subject is a
+  member with fields is made by its constructor, `IpAddr.V4(a)`. A generic enum's member is
+  named in a pattern through the bare generic, `case Bound.Included(k):` over a `Bound[u32]`,
+  and the subject's instance resolves it, as a [generic sum's](../language/enums.md#generic-sums)
+  is; it is made through the instance, `Bound[u32].Included(u32(3))`,
+  `Bound[u32].Unbounded()`. A `match` whose subject is a
   borrow (a `&IpAddr` parameter, a value a call lends) lends it to the statement, and a field a
   case binds that is lent carries that borrow, as any match's subject and bindings do
   ([Borrows](../language/ownership-borrows.md#a-matchs-subject)).
