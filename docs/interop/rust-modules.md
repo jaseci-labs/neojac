@@ -665,6 +665,11 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   White_Space property, as Rust's table gives it. Python's `isspace` also counts U+001C to U+001F,
   which are not White_Space: `char_is_whitespace("\x1c")` is `False` where `"\x1c".isspace()` is
   `True`. `neojac port` writes it for a `char`'s `is_whitespace()`.
+- **`rust.char_escape_default(c)` and `rust.str_escape_default(s)`** are the text Rust's
+  `char::escape_default` and `str::escape_default` make: a tab, a return and a new line as `\t`,
+  `\r` and `\n`, a backslash and both quotes behind a backslash, printable ASCII (U+0020 to
+  U+007E) as it is, and every other char as `\u{..}`, its code point in lowercase hex
+  (`char_escape_default("é")` is `\u{e9}`). `neojac port` writes them for the two calls.
 
 ```jac
 import from rust { RustPanic, Slice }
