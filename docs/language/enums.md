@@ -90,6 +90,12 @@ go False
   `Color | None`. A value of another type is not a `Color` (E1001), and a
   member is not its value: `Color.RED == 1` and `Color.RED + 1` are errors
   (E1110). Read `.value` for the value.
+- **A member has no order** unless the enum conforms to `Ordered`, in an
+  `impl` apart from it: `<`, `sorted`, `min` and `max` then ask that
+  conformance's `__lt__`, for an int- or str-typed enum too, and for a sum
+  (see [Builtin interfaces](interfaces-builtin.md)). A JS or a cpython
+  space, where an int- or str-typed enum's members are its values, does not
+  sort one so (E5090).
 - **Members cannot be assigned or added** when the program runs.
 
 ## Two names of one value
@@ -608,7 +614,7 @@ A sum is built natively: in a `cpython` or JavaScript space it is refused
 | E0077 | Two members with one name |
 | E1030 | `Color.PINK`, a member the enum does not have; assigning a member or its `value` |
 | E1001 | A value that is not a member where the enum is wanted: `c: Color = 1`, and `s: Severity = "low"` for a str-typed one; a member of a str-typed enum whose value is not a str literal, or that has none |
-| E1110 | A member of a plain enum compared or computed with an int, or ordered with `<` |
+| E1110 | A member of a plain enum compared or computed with an int, or ordered with `<` where the enum does not conform to `Ordered` |
 | E5090 | A value that is not an int or str literal (`X = 1 + 1`, `X = 1.5`); a value type other than `int` and `str`, but a sized integer type of an open enum; a base list; a statement other than a `def` in the body; of a sum, what [Sums](#sums-members-that-hold-fields) lists as not built |
 | E1492 | `@open_enum` of what is no enum whose value type is an integer type: a str-typed enum, a sum, a class |
 | E1126 | An open enum's member whose value its type cannot hold (`X = 300` of a `u8`) |
