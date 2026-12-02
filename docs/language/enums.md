@@ -481,7 +481,8 @@ with entry {
   for a member with no fields (see [Pattern matching](pattern-matching.md#sums)).
   In such a case the subject, and a name `as` binds, is narrowed to that
   member, and its fields are read through it (`s.r`). Outside such a case a
-  member's field is not read (E1030).
+  member's field is not read (E1030). Over an `any` or a union, a value that
+  is no instance of the sum matches none of its cases.
 - **A `match` whose subject is a sum covers every member, or ends with a case
   that takes what is left** (`case _:` or a capture); one that does not is
   E1172, which names the members left out. A case covers its member when it
@@ -579,7 +580,7 @@ A sum is built natively: in a `cpython` or JavaScript space it is refused
 | E1172 | A `match` over a sum leaves members out, with no case that takes what is left |
 | E1183 | A member that holds fields named without its parentheses: `Shape.Circle` as a value, `case Shape.Circle:` |
 | E1030 | A member's field read or written outside a case that matches it; `.value` or `.name` of a sum |
-| E1184 | A sum called (`Shape(1)`) or looked up by a member's name (`Shape["Empty"]`) |
+| E1184 | A sum called (`Shape(1)`) or looked up by a member's name (`Shape["Empty"]`); a generic sum's member matched over a subject that does not say which instance it is (an `any`) |
 
 ```jac
 # expect: E0002

@@ -379,6 +379,13 @@ fields is matched by its name alone, as a value pattern (`case Shape.Empty:`).
 - **The case narrows the subject to the member**: in its guard and statements
   the member's fields are read through the subject, and through a name `as`
   binds, which they are nowhere else.
+- **A value that is no instance of the sum matches none of its cases**, and
+  nothing is read from it: over an `any` or a union, a case first tests that the
+  value is the sum, and a number, a text, another class or another sum goes on to
+  the next case. A generic sum's member is resolved against the subject's
+  instance: over a union that holds one instance of it, that one; over an
+  `any`, or a union of none or several of its instances, nothing says which
+  instance the member is of, and the case is E1184.
 - **A match whose subject is a sum covers every member** (E1172 names those left
   out), or ends with a case that takes what is left, `case _:` or a capture.
   A case covers its member when it has no guard and each of its sub-patterns
@@ -438,6 +445,7 @@ with entry {
 | E1452 | One name captured as two different types in different cases |
 | E1172 | A match over a sum that leaves members out, with no case that takes what is left |
 | E1183 | A case naming a sum's member that holds fields without its parentheses: `case Shape.Circle:` |
+| E1184 | A case naming a generic sum's member over a subject that does not say which instance it is (an `any`) |
 | E0001 | An expression that is not a pattern, such as `case 1 + 1:` |
 
 ```jac

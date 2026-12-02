@@ -236,7 +236,9 @@ each call goes through a shim it compiles.
   named in a pattern through the bare generic, `case Bound.Included(k):` over a `Bound[u32]`,
   and the subject's instance resolves it, as a [generic sum's](../language/enums.md#generic-sums)
   is; it is made through the instance, `Bound[u32].Included(u32(3))`,
-  `Bound[u32].Unbounded()`. A `match` whose subject is a
+  `Bound[u32].Unbounded()`. Such a sum is matched only where the subject is that sum: over an
+  `any`, or a value of another type, a case of it is E1184, and a subject that is `None` goes on
+  to the next case. A `match` whose subject is a
   borrow (a `&IpAddr` parameter, a value a call lends) lends it to the statement, and a field a
   case binds that is lent carries that borrow, as any match's subject and bindings do
   ([Borrows](../language/ownership-borrows.md#a-matchs-subject)).
