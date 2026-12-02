@@ -208,7 +208,9 @@ each call goes through a shim it compiles.
   function returns that holds `"a\0b"` is `'a\x00b'`, of length 3), `&[u8]` as `bytes`; Rust's
   own values (`String`, `Vec`, a crate's struct) as owned Jac objects, which Rust drops when Jac
   lets them go. A parameter Rust takes by value moves the object, and leaves the Jac object
-  empty. `v[i]` reads and writes through `Index<usize>`; a field of an element is not a place
+  empty. A union is given where such a class is taken only where one of its members other than
+  `None` is the class: an `Option[u8]` field given a `u8 | None`, as given a `u8`, is E1053.
+  `v[i]` reads and writes through `Index<usize>`; a field of an element is not a place
   (E1504), so `e = v[i]; e.x = 1; v[i] = e;`.
 - **A type that implements `Default`** has `default()`, its static: `String.default()`,
   `HashMap[K, V, S].default()` for a map with a hasher of its own, which has no `new`.
