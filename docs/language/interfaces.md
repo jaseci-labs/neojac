@@ -1122,10 +1122,11 @@ first 3.0 m 3.0 m
 A parameter may borrow a type parameter's value, `def lent[J: Joinable](a: &J)`,
 or a type member, `def weight(n: &Self.Node) -> int abst;`, by one rule: where
 the type is a class, the parameter borrows the object, and where it is a
-number, a `bool` or another value that is no object, the parameter is that
-value itself, since a borrow of a value that is no object is nothing but the
-value. So `lent(4)` takes the number and `lent(Heap(items=[1]))` lends the
-object. A conformer writes its own type in the member's place
+number, a `bool`, a `str`, a pointer or another value that is no object, the
+parameter is that value itself, since a borrow of a value that is copied where
+it goes is nothing but the value, as a local's is
+([Borrows](ownership-borrows.md#borrows)). So `lent(4)` takes the number and
+`lent(Heap(items=[1]))` lends the object. A conformer writes its own type in the member's place
 (`def weight(n: int)`, or `def weight(n: &Bead)`), and the interface's default
 and a function bounded by it (`def one[W: Weighed](w: W, n: &W.Node)`) take
 the value as the conformer does. A `&mut` of a type parameter or a type member

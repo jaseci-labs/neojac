@@ -121,6 +121,13 @@ moves.
   the value (`return n_of(s)` from a function declared `-> int`), stored in a
   field, put in a list, a dict or a tuple, is a copy, which carries what the
   type carries: nothing, for plain data, so it may be kept there.
+- **A local declared `&T` of a type that is copied where it goes is the
+  value**: a number, a `bool` or a `str`, written so (`n: &str`) or
+  reached at a generic's instance (`n: &N` where `N` is `int`). It may be given
+  any value of the type, a managed list's item among them
+  (`for el in xs { n: &str = el; }`), lends nothing, and is no borrow for any
+  rule: no E1323, and what it was read from may be moved or ended while it is
+  used. A `&` local of a struct, an object or a pointer is a borrow of it.
 - **A mutable borrow reaches storage**: `&mut x` of an `int` local is E1330,
   since a scalar is copied. Lend what holds it (an object, a list, a struct
   variable).
