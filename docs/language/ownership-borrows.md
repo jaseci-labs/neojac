@@ -320,7 +320,8 @@ with its other arguments.
 The checker follows every value that carries a borrow, however it was made:
 a `&x` held in a local, the result of any call that borrows from what it was
 given (a `&` result, or a result whose type carries), a struct made with a
-borrow, a literal that holds one. A place whose type cannot say that it
+borrow, a literal that holds one, and what a borrow field holds, read from
+the value that has it (`w.seen` of a view, `l.b` of a struct). A place whose type cannot say that it
 carries a borrow (an `any`, a container whose item type carries none, a
 module global, a field of a type that carries none) is one it does not
 reach: `k = lend_back(b); kept.append(k)` and `a: any = Lens(b=b)` then kept
@@ -386,6 +387,98 @@ with entry {
     got = first_of(&long, &short);
     finish(short);
     print(got.n);
+}
+```
+
+### A match's subject
+
+A `match`, and a `switch`, lends its subject to the statement, as an `if`
+reads its condition where it stands: `match t` of a `t: &Thing` reads what
+`t` lends, and gives nothing of it away. A name a case binds carries what it
+is bound from carries, by the same rule:
+
+- a capture of the subject itself (`case Thing() as x`, `case x`) carries
+  what the subject carries: it is read, called and lent on in the case, and
+  returned by value, stored in a global or captured by a closure that
+  escapes, it is E1306;
+- a field a case binds carries what reading it through the subject would: a
+  borrow field (`case Window(seen=s)`) carries the borrow, a managed field
+  carries nothing, and a number, a pointer or a struct is a copy;
+- an owner matched by name (`match p` of `p: own Thing`) is lent shared to
+  the statement: moved, deleted or replaced while a name bound from it is
+  read after, it is E1304 or E1303, as with `x = &p`.
+
+```jac
+obj Thing {
+    has n: int = 0;
+}
+
+obj Window {
+    has seen: &Thing;
+}
+
+def peek(t: &Thing) -> int {
+    return t.n;
+}
+
+def seen_twice(w: &Window) -> int {
+    match w {
+        case Window(seen=s):
+            return peek(s) + s.n;
+    }
+    return 0;
+}
+
+with entry {
+    t: own Thing = Thing(n=4);
+    w = Window(seen=&t);
+    print(seen_twice(w));
+}
+```
+
+```output
+8
+```
+
+```jac
+# expect: E1306 x2, E1304
+obj Thing {
+    has n: int = 0;
+}
+
+obj Window {
+    has seen: &Thing;
+}
+
+glob kept: list[Thing] = [];
+
+def finish(t: own Thing) -> int {
+    return t.n;
+}
+
+def kept_from(w: &Window) {
+    match w {
+        case Window(seen=s):
+            kept.append(s);
+    }
+}
+
+def returned(t: &Thing) -> Thing {
+    match t {
+        case Thing() as x:
+            return x;
+    }
+    return Thing();
+}
+
+def moved -> int {
+    p: own Thing = Thing(n=3);
+    match p {
+        case Thing() as x:
+            finish(p);
+            return x.n;
+    }
+    return 0;
 }
 ```
 

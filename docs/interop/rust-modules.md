@@ -233,8 +233,9 @@ each call goes through a shim it compiles.
   member, and a `match` over such an enum, or over one Rust marks `#[non_exhaustive]`, ends with
   a case that takes what is left (E1172); one over any other covers each member or ends so. A
   member with fields is made by its constructor, `IpAddr.V4(a)`. A `match` whose subject is a
-  borrow of an object (a `&IpAddr` parameter, a value a call lends) is E1306 for now, as it is
-  for any object.
+  borrow (a `&IpAddr` parameter, a value a call lends) lends it to the statement, and a field a
+  case binds that is lent carries that borrow, as any match's subject and bindings do
+  ([Borrows](../language/ownership-borrows.md#a-matchs-subject)).
 - **A trait** is an interface a Jac type conforms to: listed as a base or in an `impl`, its
   methods written in Jac (`cmp`, `eq`), which Rust calls. `BinaryHeap[Job]` orders the
   program's `Job`s by its `cmp`. The import gives a trait so where every type parameter it has

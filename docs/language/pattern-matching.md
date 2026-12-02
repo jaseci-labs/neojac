@@ -52,7 +52,9 @@ class_pattern_arg ::= pattern | (NAME | KEYWORD) "=" pattern
 
 ## What `match` does
 
-1. The subject is evaluated once.
+1. The subject is evaluated once. A subject that borrows, or an owner, is
+   lent to the statement, and a name a case binds carries what it is bound
+   from carries ([Borrows](ownership-borrows.md#a-matchs-subject)).
 2. The cases are tried in order. A case matches when its pattern fits the subject and its guard,
    if it has one, is true. The guard is evaluated after the pattern has bound its names, so it can
    use them.
