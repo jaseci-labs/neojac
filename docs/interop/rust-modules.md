@@ -280,7 +280,8 @@ each call goes through a shim it compiles.
   is left out of it, and a trait one of whose required methods is so (or that must be given one
   of several, none of which the interface gives) is one Rust's types conform to and a Jac type
   cannot: `std.io.Read` must be given `read`, which takes a `&mut [u8]`, so a Jac type that lists
-  it is E5090, naming the method.
+  it is E5090, naming the method. The type is then one that does not conform to it, and the check
+  goes on: a use of it as a `Read` is the error that says so (E1283), reported with the rest.
 - **A trait's provided methods** are the interface's defaults, and their bodies are Rust's
   own: `std.io.Write` requires `write` and `flush`, and has `write_all` and `write_fmt` as
   defaults. A provided method may take a `&mut` of a class the import gives, which it is given
