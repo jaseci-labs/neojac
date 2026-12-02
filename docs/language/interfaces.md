@@ -1216,6 +1216,89 @@ is E1052. Not built yet (E5090): a `dyn` that names them
 (`dyn Labeller[Node=int]`), and such a bound on a class's or an impl's type
 parameter.
 
+#### One member of two interfaces
+
+A type that conforms to two interfaces that each declare a compile-time member
+of one name has one member of that name, as a class that lists both among its
+bases gives one method for a method both require. Each conformance may say it,
+and all that say it say the same type, or the same value; where one interface
+bounds it (`comptime Node: Clone;`) and the other does not, it is bounded by
+every bound, checked at each conformance. Inside either interface's defaults
+`Self.Node` is that one member, through the type's name it is `Graph.Node`, and
+in a function bounded by both, `G.Node` is one type, with what every bound
+gives.
+
+```jac
+obj Shown {
+    def show -> str abst;
+}
+
+obj Labeller {
+    comptime Node: type;
+    def name(n: &Self.Node) -> str abst;
+
+    def boxed(n: &Self.Node) -> str {
+        return "[" + self.name(n) + "]";
+    }
+}
+
+obj Walk {
+    comptime Node: Shown;
+    def nodes -> list[Self.Node] abst;
+}
+
+struct Spot(Shown) {
+    has k: int = 0;
+
+    def show -> str {
+        return f"spot{self.k}";
+    }
+}
+
+struct Graph {
+    has n: int = 2;
+}
+
+impl Graph(Labeller) {
+    comptime Node: type = Spot;
+
+    def name(n: &Spot) -> str {
+        return f"N{n.k}";
+    }
+}
+
+impl Graph(Walk) {
+    comptime Node: type = Spot;
+
+    def nodes -> list[Spot] {
+        return [Spot(k=i) for i in range(self.n)];
+    }
+}
+
+def render[G: Labeller & Walk](g: G) -> list[str] {
+    out: list[str] = [];
+    for n in g.nodes() {
+        out.append(g.boxed(n) + n.show());
+    }
+    return out;
+}
+
+with entry {
+    first: Graph.Node = Graph().nodes()[0];
+    print(render(Graph()), first.show());
+}
+```
+
+```output
+['[N0]spot0', '[N1]spot1'] spot0
+```
+
+A conformance that says another type or another value than one said before
+it, the type's own among them, is E1053 where it says it. A type that lists
+one of the interfaces among its bases gives the member there in its own body:
+one said only in its impl of the other leaves the one it lists without it
+(E1281).
+
 ## `dyn` references
 
 An interface is not a type of its own: a value is always of a class, so
