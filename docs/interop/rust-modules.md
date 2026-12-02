@@ -216,10 +216,25 @@ each call goes through a shim it compiles.
   of a number, a `bool`, a `&str`, an array of numbers (an `array[u64, 2]`) or a `Copy` type is
   given; a field of any other type, which a read would borrow or move, and a private field are
   not. A field is not written: `pinned[0] = v` is E1191.
-- **An enum** is a class whose variants are its values: `Ordering.Less`, `o.reverse()`,
-  `o == Ordering.Less`; it prints as `Ordering.Less`. A variant Rust has not made stable
-  (`ErrorKind.InProgress`) is among its values, as Rust gives it, and given to Rust it panics
-  (`RustPanic`): a crate built with stable Rust cannot name it.
+- **An enum** whose variants hold nothing is a class whose variants are its values:
+  `Ordering.Less`, `o.reverse()`, `o == Ordering.Less`, `case Ordering.Less:`; it prints as
+  `Ordering.Less`. A variant Rust has not made stable (`ErrorKind.InProgress`) is among its
+  values, as Rust gives it, and given to Rust it panics (`RustPanic`): a crate built with stable
+  Rust cannot name it.
+- **An enum any of whose variants holds fields is a sum**: a class of Rust's value, whose
+  members a `match` names as a [sum's](../language/pattern-matching.md#sums) are named,
+  `case IpAddr.V4(a):`, `case IpAddr.V6():`, by position for a tuple variant (its fields are
+  `f0`, `f1`, ...) and by name for a struct variant. A case tests the member by the tag a shim
+  reads, and each field it binds is read through a shim, as a struct's public field is: a
+  number, a `bool`, a `&str`, an enum whose variants hold nothing and a `Copy` type the import
+  gives a class of are copied, and a struct or an enum that is not `Copy` is lent, a borrow of
+  the value matched. A field of a type the import gives no class of is not given, and a case that
+  binds it is E1030. A variant Rust has not made stable, or hides from its documentation, is no
+  member, and a `match` over such an enum, or over one Rust marks `#[non_exhaustive]`, ends with
+  a case that takes what is left (E1172); one over any other covers each member or ends so. A
+  member with fields is made by its constructor, `IpAddr.V4(a)`. A `match` whose subject is a
+  borrow of an object (a `&IpAddr` parameter, a value a call lends) is E1306 for now, as it is
+  for any object.
 - **A trait** is an interface a Jac type conforms to: listed as a base or in an `impl`, its
   methods written in Jac (`cmp`, `eq`), which Rust calls. `BinaryHeap[Job]` orders the
   program's `Job`s by its `cmp`. The import gives a trait so where every type parameter it has
