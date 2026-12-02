@@ -246,7 +246,7 @@ atom ::=
 
 attr_name ::= KWESC_NAME | NAME | KEYWORD
 
-index_slice ::= "[" ((slice_from | expression slice_from?) ("," (slice_from | expression slice_from?))* ","?)? "]"
+index_slice ::= "[" ((kw_arg | slice_from | expression slice_from?) ("," (kw_arg | slice_from | expression slice_from?))* ","?)? "]"
 
 kw_arg ::= any_word "=" expression
 

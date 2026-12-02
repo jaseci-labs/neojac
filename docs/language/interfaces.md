@@ -1133,6 +1133,89 @@ that is a number is E1159, as any `&mut` of a number is: writing it would not
 reach the caller.
 
 
+#### A bound that names type members
+
+A bound may name the type an interface's type member is:
+`[N, G: Labeller[Node=N]]`, written as a keyword argument after the bound
+interface's arguments, if it has any (`Convert[float, Unit=Gram]`). The type
+named is another type parameter of the function or a type written
+(`Labeller[Node=int]`), and a parameter bounded by several interfaces may name
+a member in each, `G: Labeller[Node=N] & Walk[Node=N]`.
+
+- **At each call**, the type given for `G` conforms to the interface and its
+  member is the type named. A type parameter named there that the arguments do
+  not give is found from it: `render(Ring())` makes `N` the `int` that
+  `Ring.Node` is. One the arguments give must be that type, and a type whose
+  member is another is E1283.
+- **In the body, `G.Node` is `N`**, one type for every rule: a value of
+  either is given where the other is wanted, assigned, passed and returned, and
+  the interface's methods take and give `N` through `G`.
+
+```jac
+obj Labeller {
+    comptime Node: type;
+    def node_id(n: Self.Node) -> str abst;
+}
+
+obj Walk {
+    comptime Node: type;
+    def nodes -> list[Self.Node] abst;
+}
+
+obj Ring(Labeller, Walk) {
+    comptime Node: type = int;
+    has n: int = 3;
+
+    def node_id(n: int) -> str {
+        return f"n{n}";
+    }
+
+    def nodes -> list[int] {
+        return list(range(self.n));
+    }
+}
+
+obj Words(Labeller, Walk) {
+    comptime Node: type = str;
+
+    def node_id(n: str) -> str {
+        return n.upper();
+    }
+
+    def nodes -> list[str] {
+        return ["a", "b"];
+    }
+}
+
+def render[N, G: Labeller[Node=N] & Walk[Node=N]](g: G) -> list[str] {
+    out: list[str] = [];
+    for n in g.nodes() {
+        held: N = n;
+        out.append(g.node_id(held));
+    }
+    return out;
+}
+
+def labelled[G: Labeller[Node=int]](g: G, k: int) -> str {
+    return g.node_id(k);
+}
+
+with entry {
+    print(render(Ring()), render(Words()), labelled(Ring(), 7));
+}
+```
+
+```output
+['n0', 'n1', 'n2'] ['A', 'B'] n7
+```
+
+A name the interface declares no type member of is E1030, one named twice in
+a bound E0065, and two bounds of one parameter that name one member as two
+types E1053. Named members are a bound's: elsewhere, `x: Labeller[Node=int]`
+is E1052. Not built yet (E5090): a `dyn` that names them
+(`dyn Labeller[Node=int]`), and such a bound on a class's or an impl's type
+parameter.
+
 ## `dyn` references
 
 An interface is not a type of its own: a value is always of a class, so
@@ -1259,7 +1342,10 @@ a static function the interface requires, `Self.zero()`, is refused (E5090);
 | E1281 | A conforming class leaves out a method or compile-time member |
 | E1282 | A conforming class gives a method with other parameters or another return type, or a compile-time member of another type |
 | E1126 | A compile-time member's value does not fit its sized integer type |
-| E1283 | A call or a construction gives a type parameter a type that does not conform to its bound, or a class gives a bounded type member one |
+| E1283 | A call or a construction gives a type parameter a type that does not conform to its bound, or whose type member is another than the bound names, or a class gives a bounded type member one |
+| E1030 | A bound names a type member its interface does not declare |
+| E0065 | A bound names one type member twice |
+| E1052 | Type members are named outside a type parameter's bound |
 | E1284 | A body uses what its bounds do not provide (with the error naming the use) |
 | E1482 | An interface used as a type of its own |
 | E1483 | `dyn` of a class that is not an interface |
@@ -1276,7 +1362,7 @@ a static function the interface requires, `Self.zero()`, is refused (E5090);
 | E2112 | An impl conforming a type holds what is neither a method nor a compile-time member |
 | W3010 | An impl conforming a generic type restates its type parameters other than in order by their own names, or with more than a bound |
 | W3057 | An impl conforming a generic type restates its type parameters and bounds none of them |
-| E5090 | `dyn` of several interfaces, or of one with a compile-time member of type `type`; `dyn` of a plain enum or of a builtin value; a conformance of every type that meets a bound, of a type with compile-time value parameters, of a builtin type to an interface with compile-time members, or of a builtin type in a JavaScript space |
+| E5090 | `dyn` of several interfaces, or of one with a compile-time member of type `type`, or one that names type members; a bound naming type members on a class's or an impl's type parameter; `dyn` of a plain enum or of a builtin value; a conformance of every type that meets a bound, of a type with compile-time value parameters, of a builtin type to an interface with compile-time members, or of a builtin type in a JavaScript space |
 
 ```jac
 # expect: E1281, E1282, E1280, E1283

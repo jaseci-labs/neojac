@@ -40,6 +40,7 @@ A type parameter is one of:
 | `T` | A type parameter, any type |
 | `T: Named` | A type parameter bounded by the class `Named` |
 | `T: Shape`, `T: Shape & Named` | A type parameter bounded by one or several [interfaces](interfaces.md) (several joined by `&`) |
+| `G: Labeller[Node=N]` | A type parameter bounded by an interface whose type member is the type named, here another type parameter; see [Interfaces](interfaces.md#a-bound-that-names-type-members) |
 | `*Ts` | A [type parameter pack](#type-parameter-packs): the types of a function's `*` parameter, one for each argument a call gives it |
 
 A type parameter is compile-time already, so the word `comptime` marks only
@@ -239,6 +240,7 @@ also checked for each type: see
 | `T`, unbounded | What every value has: being held, passed, returned, converted to `any`, compared with `==` and `is`, printed, hashed |
 | `T: Named`, a class | That, and the class's fields and methods, called as the value's own class overrides them; a `T` converts to `Named` |
 | `T: Shape`, an interface | That, and what the interface requires; see [Interfaces](interfaces.md) |
+| `G: Labeller[Node=N]` | That, with `G.Node` the type `N` is: a call that gives no `N` finds it from `G` |
 | `F: Callable[[], any]` | Calling it with that signature |
 
 - **A use the bound does not provide is an error in the body** (E1110,

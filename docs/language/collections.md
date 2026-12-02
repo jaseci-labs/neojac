@@ -223,7 +223,7 @@ True True True
 ## Indexing and slices
 
 ```ebnf
-index_slice ::= "[" ((slice_from | expression slice_from?) ("," (slice_from | expression slice_from?))* ","?)? "]"
+index_slice ::= "[" ((kw_arg | slice_from | expression slice_from?) ("," (kw_arg | slice_from | expression slice_from?))* ","?)? "]"
 
 slice_from ::= ":" expression? (":" expression?)?
 ```
@@ -231,6 +231,9 @@ slice_from ::= ":" expression? (":" expression?)?
 `x[i]` reads one item; `x[a:b]` and `x[a:b:step]` read a slice. They apply to `list`, `tuple`,
 `str`, `bytes` and `bytearray`; `d[k]` reads a dict by key.
 
+- **A `kw_arg` in brackets names an interface's type member in a type parameter's bound**
+  (`G: Labeller[Node=N]`, see [Interfaces](interfaces.md#a-bound-that-names-type-members));
+  an index of a value takes none (E1052).
 - **Indexes start at 0.** A negative index counts from the end: `x[-1]` is the last item.
 - **An index out of range raises `IndexError`.** The index's type is checked at compile time: a
   list takes an `int`, a dict its key type (E1001).
