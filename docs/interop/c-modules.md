@@ -1165,7 +1165,10 @@ C record is read where the member returns (`int &operator[](size_t)` gives the `
 result is a copy, which lends nothing: `std::vector<T *>`'s `op_index(0)` is the pointer the
 vector holds, kept or given by value as any pointer is. The object is kept while the pointer is used,
 and while a copy of it (`q = p`) or a pointer computed from it (`p + 8`) is: as C++ keeps a local
-to the end of its scope, where a managed local would otherwise go at its last use.
+to the end of its scope, where a managed local would otherwise go at its last use. Given by value
+to a parameter whose type is a pointer, a Jac function's or C's, it lends the object for the call
+alone; what the function then does with the pointer is not followed
+([Pointers](../language/ownership-borrows.md#pointers)).
 
 ```jac
 import from libcxx { std_string }

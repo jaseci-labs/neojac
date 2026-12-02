@@ -95,8 +95,11 @@ moves.
   `Callable`, an iterator or an object a function is lent may be read,
   iterated, called, held in a local and lent on: to a `&` parameter, to a
   builtin that consumes it, to a raw address intrinsic (`__addr_obj`), to a
-  C or Rust function (a foreign function's parameter borrows for the call),
-  and to `flow for v in &xs`, whose iterations are joined at its closing
+  C, C++ or Rust function (a foreign function's parameter borrows for the
+  call unless it is declared `own` or `lin`: each function of a C++ library,
+  a template's instance among them, is foreign), to a function of another
+  space's module (what crosses is copied), and to `flow for v in &xs`, whose
+  iterations are joined at its closing
   brace. Stored in a field, a global or a container, returned (unless the
   function declares its result a borrow), given by value to a parameter
   that may keep it, or given to `hold`, whose reference C keeps until it is
@@ -246,6 +249,39 @@ with entry {
 
 ```output
 6 [10, 20, 30]
+```
+
+### Pointers
+
+A pointer is not followed: a `ptr[T]` is an address, as C has it, and the rules
+follow owners and borrows. A pointer a C++ class's member gives into its object
+(`s.data()`, `s.c_str()`) is a loan of the object
+([A pointer into an object](../interop/c-modules.md#a-pointer-into-an-object)).
+Held in a local, it keeps the object lent while the local is used, so moving
+the owner meanwhile is E1304; returned from the function that owns the object,
+or stored in a global or a field, it is E1306. Given by value to a parameter
+whose type is a pointer, it lends the object for the call and no longer,
+whatever function takes it, Jac's or foreign: the owner may be moved once the
+call returns.
+
+What a function does with a pointer it was given is not followed. One that
+stores it where it outlives the call has made C's mistake, and nothing refuses
+it: below, `last` points into a string that `noted` has ended.
+
+<!-- example: not checked: it reads freed memory, which is what it shows nothing refuses -->
+```jac
+import from libcxx { std_string }
+
+glob last: ptr[i8] = ptr[i8]("");
+
+def remember(t: ptr[i8]) {
+    last = t;
+}
+
+def noted {
+    s: own std_string = std_string.make_ptr_i8(ptr[i8]("a string of its own"));
+    remember(s.c_str());
+}
 ```
 
 ## Values that carry a borrow
