@@ -267,11 +267,13 @@ each call goes through a shim it compiles.
   (`Utf8Error`) is not hashable (E1180).
 - **A trait** is an interface a Jac type conforms to: listed as a base or in an `impl`, its
   methods written in Jac (`cmp`, `eq`), which Rust calls. `BinaryHeap[Job]` orders the
-  program's `Job`s by its `cmp`. The import gives a trait so where every type parameter it has
-  defaults to `Self` but at most one, which has no default and is the interface's own (`From<T>`
-  is `From[T]`), and each method it requires takes `self` by value or by reference, or takes
+  program's `Job`s by its `cmp`. The import gives a trait so where it has at most one type
+  parameter but `Self`, with no default or with `Self` for its default, which is the
+  interface's own, with that default (`From<T>` is `From[T]`, and `PartialEq<Rhs = Self>` is
+  `PartialEq[Rhs = Self]`, so that a bare `PartialEq` among a type's bases is `PartialEq` at
+  that type), and each method it requires takes `self` by value or by reference, or takes
   no `self` (a static function the interface requires), has no
-  type parameters of its own and names only `Self`, `&Self`, that parameter, its own associated types, `()`,
+  type parameters of its own and names only `Self`, `&Self`, that parameter or a reference to it, its own associated types, `()`,
   numbers, `bool`, `&str` (a `str`), `&[u8]` (`bytes`), `fmt::Arguments` (a `str`, below) and
   other types the import gives: one fact, which rustc's reading of the program states and which `neojac port` reads
   too. Any other trait is left out with its reason (E5138).
@@ -332,7 +334,11 @@ each call goes through a shim it compiles.
   argument's type, and `into()` by the type its result is given to
   ([interfaces](../language/interfaces.md)): `OsString.from("abc")` is Rust's
   `OsString::from(&str)`, `OsString.from(s)` of a `String` its `From<String>`, and
-  `o: OsString = s.into();` its `Into<OsString>`. An argument that is a `usize`, an
+  `o: OsString = s.into();` its `Into<OsString>`. So do the operator traits and `PartialEq`,
+  whose parameter defaults to `Self`: `Duration` conforms to `Mul[u32]`, and `d.mul(u32(3))` is
+  Rust's `d * 3`; `Ipv4Addr` conforms to `PartialEq[IpAddr]`, and `a.eq(ip)` of an `IpAddr` is
+  Rust's `a == ip`. `==` is Rust's `PartialEq<Self>` alone, as above: of two values of
+  different classes (`a == ip`) it is E1110. An argument that is a `usize`, an
   `isize`, or a reference but `&str` is not conformed to yet.
 - **An unsized struct** (`CStr`, `Path`, `OsStr`), which a reference to is two words, is held
   only as that reference: the class the import gives of it (`import from std.ffi { CStr }`) is
