@@ -611,6 +611,74 @@ def written_while_read -> float {
 }
 ```
 
+### A method that keeps its receiver
+
+A receiver with no ownership written is taken as the method's body uses
+`self`: read, written, or kept. A method keeps `self` when it returns it (or
+something it makes that holds it: a tuple, a list, an object), stores it in a
+global, a field or a container that outlives the call, gives it to a
+parameter that keeps what it is given, captures it in a closure or a
+generator that outlives the call, or calls a method of `self` that keeps it.
+Called on an owner, such a method takes the owner as a parameter with no
+ownership written takes one: into managed storage, so the call is the owner's
+last use, and reading the owner after it is E1301. Called on a managed object,
+it shares the object, as any method does. A method called through an
+interface keeps its receiver, since its body is not known. A receiver declared
+`&` or `&mut` is lent for the call, and its body may not keep it (E1306).
+
+```jac
+obj Meter {
+    has n: int = 0;
+
+    def me -> Meter {
+        return self;
+    }
+
+    def reader -> Callable[[], int] {
+        return lambda -> int { return self.n; };
+    }
+
+    def peek(self: &Meter) -> int {
+        return self.n;
+    }
+}
+
+with entry {
+    a = Meter(n=1);
+    b = a.me();
+    b.n += 1;
+    m: own Meter = Meter(n=3);
+    seen = m.peek() + m.peek();
+    r = m.reader();
+    print(a.n, seen, r());
+}
+```
+
+```output
+2 6 3
+```
+
+```jac
+# expect: E1301, E1306
+obj Meter {
+    has n: int = 0;
+
+    def me -> Meter {
+        return self;
+    }
+
+    def lent_back(self: &Meter) -> Meter {
+        return self;
+    }
+}
+
+def read_after_kept -> int {
+    m: own Meter = Meter(n=3);
+    kept = m.me();
+    return m.n + kept.n;
+}
+```
+
 ### Iterators over a borrowed struct
 
 An iterator made from a borrowed struct carries the borrow, as a closure

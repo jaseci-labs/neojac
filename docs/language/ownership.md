@@ -110,7 +110,9 @@ A struct is a value its place holds, not a reference, so `own`, `lin` and
 - **A walker owner is consumed by `spawn`**, which gives it back:
   `res = w spawn s`.
 - **An owner given to a managed place is handed to the managed runtime**: passed to a parameter
-  with no state, appended to a managed container, stored in a managed field or local. From there
+  with no state, appended to a managed container, stored in a managed field or local, or the
+  receiver of a method that keeps `self`
+  ([Borrows](ownership-borrows.md#a-method-that-keeps-its-receiver)). From there
   it is counted, as any managed value is, and it is dropped, its `__del__` run, when its last
   reference goes.
 - **A value whose drop runs code is not taken back out of a managed place** into an `own` local
