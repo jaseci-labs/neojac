@@ -380,10 +380,9 @@ A task of a call, `flow f(a, b)`, runs beside the code that made it:
   maker is held by two things at once, its handle and the thread running it, which takes a
   count; under nogc nothing is counted and every value has one owner. That profile's concurrency
   is [`flow for`](flow-for.md), whose threads are joined before the loop ends.
-- **In a generator, a coroutine and module-level code**, which the borrow checker does not
-  follow, a task that is lent a borrow is done when the statement that made it ends: the tasks
-  one statement makes run at once (`[wait t for t in [flow read(&a) for i in range(3)]]`), and
-  none outlasts it.
+- **In a generator, a coroutine and module-level code** a task that is lent a borrow is done
+  when the statement that made it ends: the tasks one statement makes run at once
+  (`[wait t for t in [flow read(&a) for i in range(3)]]`), and none outlasts it.
 - **Elsewhere the call also runs to its end at the `flow`**: in a JavaScript or a wasm space,
   which has one thread. A `flow` of an expression that is not a call (`flow a + b`) is evaluated
   where it is written everywhere.

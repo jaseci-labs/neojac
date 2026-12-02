@@ -537,6 +537,77 @@ def returned -> Callable[[], float] {
 }
 ```
 
+### Generators over an owner
+
+A generator holds what its call lends it: a generator function or method
+called with `&p` (or on an owner `p`, its receiver lent), and a call through
+a function value whose result is a generator or an iterator, holds the loan
+of `p` for as long as the generator is used, whatever it yields. A generator
+expression that reads an owner borrows it as a closure does. So while the
+generator is still used, moving or deleting the owner is E1304 and writing it
+E1303 (E1302 for a generator lent `&mut p`), and the generator never outlives
+the owner (E1306). A `for` over such a generator holds its loan for the
+loop. A generator's body is checked as any function's: a borrow held across a
+`yield` stays held, and moving its owner meanwhile is E1304.
+
+```jac
+obj Spot {
+    has x: float = 0.0;
+}
+
+def settled(s: own Spot) -> float {
+    return s.x * 2.0;
+}
+
+def values(s: &Spot) -> Generator[float, None, None] {
+    yield s.x;
+    yield s.x + 1.0;
+}
+
+with entry {
+    s: own Spot = Spot(x=1.5);
+    g = values(&s);
+    first = next(g);
+    second = next(g);
+    scaled = list(s.x * float(k) for k in range(3));
+    print(first, second, scaled, settled(s));
+}
+```
+
+```output
+1.5 2.5 [0.0, 1.5, 3.0] 3.0
+```
+
+```jac
+# expect: E1304, E1303
+obj Spot {
+    has x: float = 0.0;
+}
+
+def settled(s: own Spot) -> float {
+    return s.x * 2.0;
+}
+
+def values(s: &Spot) -> Generator[float, None, None] {
+    yield s.x;
+    yield s.x + 1.0;
+}
+
+def moved_while_read -> float {
+    s: own Spot = Spot(x=1.5);
+    g = values(&s);
+    settled(s);
+    return next(g);
+}
+
+def written_while_read -> float {
+    s: own Spot = Spot(x=1.5);
+    g = (s.x + float(k) for k in range(2));
+    s.x = 4.0;
+    return next(g);
+}
+```
+
 ### Iterators over a borrowed struct
 
 An iterator made from a borrowed struct carries the borrow, as a closure
