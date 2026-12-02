@@ -521,8 +521,11 @@ may have a `comptime` parameter beside type parameters in brackets
 ## Compile-time members
 
 `comptime NAME: T = expr;` in an archetype's body is a compile-time member,
-read as `Archetype.NAME`. An interface may require one of the classes that
-conform to it; see [Interfaces](interfaces.md).
+read as `Archetype.NAME`. Its value is any value compile-time evaluation makes,
+as a compile-time global's is (see [Compile-time values](compile-time-values.md)):
+a struct of plain data, of the archetype's own type too, an enum's member and a
+collection as well as a number, a `bool` or a `str`. An interface may require
+one of the classes that conform to it; see [Interfaces](interfaces.md).
 
 ```jac
 obj Grid {

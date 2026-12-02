@@ -830,9 +830,11 @@ several, joined with `&`.
 
 ### Compile-time members
 
-A compile-time member is an integer (an `int`, or a sized integer type such as
-`i32` or `u8`), a `bool`, a `str` or a `type` that the interface names and each
-conforming class gives a value (`comptime BYTES: int = 4;`). It is read as
+A compile-time member is a value that the interface names and each conforming
+class gives (`comptime BYTES: int = 4;`): any value compile-time evaluation
+makes (see [Compile-time values](compile-time-values.md)), an integer of any
+type, a float, a `bool`, a `str`, an enum's member, a struct of plain data or a
+collection of them, or a `type` ([below](#types-as-members)). It is read as
 `Word.BYTES` from the class, or as `T.BYTES` from a type parameter bounded by
 the interface, and it is a compile-time value: it may decide a `comptime if`,
 be a type's argument, or be used where code runs as its literal. A member of a
@@ -921,6 +923,65 @@ with entry {
 700 0
 ```
 
+A member of a struct, an enum or a collection is declared with its type and
+read as that value, through the class or through a bound; a struct's member
+may be of the struct's own type, its value made where the struct is laid out.
+A member whose value needs itself is E0108, as a compile-time global's is, and
+a member is no variable: `Version.ZERO = Version();` is E1030.
+
+```jac
+struct Version {
+    has major: int = 0,
+        minor: int = 0;
+
+    comptime ZERO: Version = Version();
+    comptime NEXT: Version = Version(minor=Version.ZERO.minor + 1);
+}
+
+enum Phase {
+    DRAFT,
+    FINAL,
+}
+
+obj Released {
+    comptime FIRST: Version;
+    comptime PHASE: Phase;
+}
+
+obj Tool(Released) {
+    comptime FIRST: Version = Version(major=1);
+    comptime PHASE: Phase = Phase.FINAL;
+    comptime STEPS: list[int] = [1, 2, 4];
+}
+
+struct Draft {
+    has n: int = 0;
+}
+
+impl Draft(Released) {
+    comptime FIRST: Version = Version(minor=3);
+    comptime PHASE: Phase = Phase.DRAFT;
+}
+
+def release_of[T: Released] -> str {
+    comptime if T.PHASE == Phase.FINAL {
+        return f"final {T.FIRST.major}";
+    } else {
+        return f"draft {T.FIRST}";
+    }
+}
+
+with entry {
+    print(Version.ZERO, Version.NEXT, Tool.STEPS[2]);
+    print(release_of[Tool](), release_of[Draft]());
+}
+```
+
+```output
+Version(major=0, minor=0) Version(major=0, minor=1) 4
+final 1 draft Version(major=0, minor=3)
+```
+
 A class that leaves a compile-time member out is E1281, and one that gives it
 another type than the interface's, `comptime SCALE: i64 = 100;` for an
 `i32`, E1282. In a body that
@@ -1003,9 +1064,9 @@ no `B.Item`. A `dyn` of an interface with a type member is not built yet
 A type member may be bounded, as a type parameter is: `comptime Node: Shown;`
 is a type member whose type conforms to `Shown`, and `comptime Edge: Shown &
 Named;` one whose type conforms to both. A member is told apart from a
-compile-time value as a type parameter is from a value parameter, by what its
-annotation names: a value's type (`int`, `i32`, `bool`, `str`) makes a value
-member, `type` a type member with no bound, and interfaces a bounded one. A
+compile-time value by what its annotation names: a value's type (a number type,
+`bool`, `str`, a struct, an enum, a collection) makes a value member, `type` a
+type member with no bound, and interfaces, an `obj` or a `class` a bounded one. A
 conforming class gives it a type as it gives any type member, `comptime Node:
 type = Meters;`, and the type must conform to the bound (E1283, as a type
 argument that misses its bound is). Where a declaration is checked, in an

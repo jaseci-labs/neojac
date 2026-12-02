@@ -25,6 +25,11 @@ a compile-time value becomes part of the running program.
 An `obj`, or a struct that is not plain data (one holding a `str`, a list or
 any other reference), is not a compile-time value (E0108, with the reason).
 
+Any of these is held by a module's `comptime` global and by a class's
+compile-time member (`comptime ZERO: Version = Version();` in a struct, or a
+member an interface requires; see
+[Interfaces](interfaces.md#compile-time-members)).
+
 ## Ints
 
 Compile-time ints are exact and of any size, as Python's are: their
