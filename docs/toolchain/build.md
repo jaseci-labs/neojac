@@ -374,13 +374,13 @@ What C sees of each type:
 
 | Jac | C |
 |---|---|
-| `int`, `bool`, `i64` | `int64_t` |
+| `int`, `bool`, `i64` | `int64_t`; a `bool` in a function pointer's signature is C's `_Bool` (below) |
 | `u64` | `uint64_t` |
 | `i8`, `i16`, `i32`, `u8`, `u16`, `u32` | The C integer of that width and sign (`int32_t`, `uint8_t`, ...) |
 | `float` | `double` |
 | `f32`, `f16`, `bf16` | `float`, `_Float16`, `__bf16` |
 | A `glob:pub` global | C data of its type, declared `extern` (`extern int64_t counter;`); a Windows C program declares it `__declspec(dllimport)` |
-| `Callable[[P, ...], R]` of those types | A pointer to a C function of that signature, which the Jac function calls: `def:pub apply_twice(f: Callable[[int], int], x: int) -> int` is `int64_t apply_twice(int64_t (*f)(int64_t), int64_t x)`, given a C function by its name |
+| `Callable[[P, ...], R]` of those types | A pointer to a C function of that signature, which the Jac function calls: `def:pub apply_twice(f: Callable[[int], int], x: int) -> int` is `int64_t apply_twice(int64_t (*f)(int64_t), int64_t x)`, given a C function by its name. A `bool` in the pointer's signature is C's `_Bool`, as in any C function's: `def:pub test_with(f: Callable[[int], bool], x: int) -> bool` is `int64_t test_with(_Bool (*f)(int64_t), int64_t x)` |
 | An `obj` (or any other value) | An opaque handle, `void *`, which C only passes back |
 
 - **A handle** stays valid while the library is loaded: what the library hands out is never freed. `jac_retain(void *)` and `jac_release(void *)` are the calls for a C program that holds and drops handles; neither is needed for a handle to stay valid.
