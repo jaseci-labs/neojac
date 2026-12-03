@@ -314,9 +314,11 @@ the call and is held to the same rule. It is returned only by a function
 whose result carries, and only when what it borrows was lent to that
 function. It is not stored in a field of a type that carries nothing, a
 module global or a container that is not a local of its own, not given to a
-parameter that may keep it, not yielded and not captured by a closure that
-escapes. Each of the cases above (a borrow of a local, a closure, an
-iterator, a `&` parameter, a borrowed result) is that rule.
+parameter that may keep it, not captured by a closure that escapes, and
+yielded only by a generator whose items carry, and only when what it borrows
+was lent to the generator ([What a generator yields](#what-a-generator-yields)).
+Each of the cases above (a borrow of a local, a closure, an iterator, a `&`
+parameter, a borrowed result) is that rule.
 
 A closure is to what it captures what a function is to its arguments. One
 that captures a value that carries may return it where its result's type
@@ -774,6 +776,77 @@ def written_while_read -> float {
     g = (s.x + float(k) for k in range(2));
     s.x = 4.0;
     return next(g);
+}
+```
+
+### What a generator yields
+
+A generator holds what its call lends it, so it may yield a value that
+carries what its arguments, or a lent receiver, carry, where its items' type
+carries: `cursors` below yields structs that borrow the text it is lent. Each
+item carries what the call was lent, and a `for` loop, `next` or a
+comprehension that takes one holds it to the same rule. `yield from` gives on
+another iterable's items the same way: where they can carry (a class that
+carries, or a function), only what the generator was lent. A generator that
+yields a borrow of its own local, by `yield` or by `yield from`, is E1306: the
+local ends with the generator, and an item taken from it would outlive it.
+
+```jac
+struct Cursor {
+    has src: &str;
+    has pos: int = 0;
+}
+
+def cursors(text: &str) -> Iterator[Cursor] {
+    for k in range(len(text)) {
+        yield Cursor(src=text, pos=k);
+    }
+}
+
+def again(text: &str) -> Iterator[Cursor] {
+    yield from cursors(text);
+}
+
+with entry {
+    text = "abc";
+    print([c.src[c.pos] for c in cursors(&text)], [c.pos for c in again(&text)]);
+}
+```
+
+```output
+['a', 'b', 'c'] [0, 1, 2]
+```
+
+```jac
+# expect: E1306 x3
+obj Buf {
+    has n: int = 0;
+}
+
+struct Lens {
+    has b: &Buf;
+}
+
+glob kept: list[Lens] = [];
+
+def lenses(b: &Buf) -> Iterator[Lens] {
+    yield Lens(b=b);
+}
+
+def kept_by_a_loop(b: &Buf) {
+    for l in lenses(b) {
+        kept.append(l);
+    }
+}
+
+def of_its_own -> Iterator[Lens] {
+    a: own Buf = Buf(n=2);
+    yield Lens(b=&a);
+}
+
+def of_its_own_given_on -> Iterator[Lens] {
+    a: own Buf = Buf(n=2);
+    yield from (Lens(b=&a) for _ in range(2));
 }
 ```
 
@@ -1380,7 +1453,7 @@ def cut_by_call(head: Link, other: Link) -> Link | None {
 | E1302 | A second mutable borrow while one is live (made on any path that reaches it), or a change to what a `&mut` loop lends. |
 | E1303 | The owner is changed while a shared borrow of it is live. |
 | E1304 | A borrow is used after its owner went out of scope, was moved or was deleted. |
-| E1306 | A value that carries a borrow reaches a place that outlives what it borrows: returned (but what it was lent, from a function whose result carries), stored outside its function's locals, given to a parameter that may keep it, or yielded. |
+| E1306 | A value that carries a borrow reaches a place that outlives what it borrows: returned or yielded (but what it was lent, from a function whose result or items carry), stored outside its function's locals, or given to a parameter that may keep it. |
 | E1315 | A view is bound `own`. |
 | E1316 | An owned field is moved out without `take()`. |
 | E1317 | An owned container element is moved into another owner in place. |

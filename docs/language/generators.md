@@ -567,6 +567,10 @@ that reads an owner, and a closure it yields carries what it carries: `first = n
 `fs = (lambda -> float { return p.x + float(k); } for k in range(3))` borrows `p` for as long as
 `first` is used, and moving `p` before `first()` is E1304.
 
+A generator function may yield a value that carries what its own arguments
+carry, where its items' type carries, and `yield from` may give on such items
+([What a generator yields](ownership-borrows.md#what-a-generator-yields)).
+
 Asynchronous generators, declared `async def ... -> AsyncIterator[T]`, are in [Async](async.md).
 
 ## What is rejected
