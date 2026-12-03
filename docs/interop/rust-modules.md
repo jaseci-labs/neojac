@@ -223,6 +223,15 @@ each call goes through a shim it compiles.
   of a number, a `bool`, a `&str`, an array of numbers (an `array[u64, 2]`) or a `Copy` type is
   given; a field of any other type, which a read would borrow or move, and a private field are
   not. A field is not written: `pinned[0] = v` is E1191.
+- **A struct every field of which is public, and that is not `#[non_exhaustive]`, is made by
+  calling its class with its fields**, by name, or a tuple struct's by position, as a crate
+  outside it writes a literal of it: `Placed(at=Pins(u16(5), i64(6)), weight=u32(30),
+  heavy=True)` is Rust's `Placed { at: Pins(5, 6), weight: 30, heavy: true }`, each field given
+  as a parameter of its type is, and one Rust takes by value moved into the struct, which leaves
+  the Jac object empty. Any other class the import gives is made by Rust alone, and a call of it
+  is E5138, saying why: `Spot(x=u32(1), span=[u64(1), u64(2)], label="a")` of a `Spot` with a
+  private field is `'Spot' of the Rust module 'ffi' cannot be bound: its field kept is not
+  public, so that Rust makes it in its own crate alone`.
 - **Another crate's constants** (`ExitCode::SUCCESS`, an associated constant of a type's own
   impl, and `std::time::UNIX_EPOCH`, a free one, imported by its path) and a `static` that is not
   `mut`, of a number, a `bool`, a `&str`, a `Copy` type or a tuple of numbers
