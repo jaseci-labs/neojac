@@ -313,7 +313,11 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   the module itself (`neojac build <dir>`, `neojac run <dir>`), whose `main` is its C, starts
   the Jac runtime in the program's constructors, before `main` runs, and has no `main` of Jac's:
   the Jac modules' state is made as a Jac program's is, and C calls them as it calls any
-  function. C modules are not built for wasm32 (E5090). A module all of whose
+  function. Once its `main` is Jac (port writes C's `main` as a function its module's
+  `with entry` calls), the program is entered by the one module of `jac` that has an entry, as
+  a Jac program is by its main module, and `neojac run <dir>` runs it as it ran the C: the same
+  arguments, output and status. Two modules of `jac` with an entry, or none in a table with no
+  source left, is E5132. C modules are not built for wasm32 (E5090). A module all of whose
   C++ sources were ported keeps `language = "c++"`, which port writes, so that its headers are
   still read as C++ ([C++ sources](#c-sources)).
 - **A Jac module of `jac` binds what its source's translation unit declared**: its files table

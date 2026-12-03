@@ -234,7 +234,9 @@ E4012 too, naming that one: modules that import each other port together.
   names what they take of a Jac module; a name such a wire gives from a C source that the Jac
   module no longer gives (a macro the source set before a header that reads it, as CPython's
   getargs.c sets `PY_CXX_CONST` for `pyport.h`) leaves it; a C source leaves its module's table
-  in `jac.toml`;
+  in `jac.toml`, and a module that builds a program is still that program: once its `main` is
+  Jac, `neojac run <dir>` runs it by its name as it ran the C
+  ([C modules](../interop/c-modules.md#the-manifest));
 - and makes all of it only if the project then checks. Otherwise nothing of that step is
   written (E4008, at its first source, after the errors the check found): its sources stay, and
   `archwire.jac`, `jac.toml` and every manifest written from it are as they were for it.
