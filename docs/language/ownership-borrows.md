@@ -622,6 +622,13 @@ global or a container, or given to a parameter that takes a `Callable` by
 value, it is E1306. A task's own `flow` is not such a closure: `flow
 consume(a)` moves `a` into the task.
 
+A nested `def` is such a closure: it borrows what a lambda with its body
+would, by the same rules, whether it is called by its name, held in another
+local, given to a task or called by another nested function. One that calls
+another nested function, or captures a local that is given a closure later,
+carries what that one carries, whichever is written first; and a nested
+generator function's generator holds what the function borrows.
+
 ```jac
 obj Spot {
     has x: float = 0.0;
@@ -656,7 +663,7 @@ with entry {
 ```
 
 ```jac
-# expect: E1304, E1306
+# expect: E1304 x2, E1306
 obj Spot {
     has x: float = 0.0;
 }
@@ -668,6 +675,15 @@ def settled(s: own Spot) -> float {
 def read_after_the_move -> float {
     s: own Spot = Spot(x=1.5);
     read = lambda -> float { return s.x; };
+    settled(s);
+    return read();
+}
+
+def nested_after_the_move -> float {
+    s: own Spot = Spot(x=1.5);
+    def read -> float {
+        return s.x;
+    }
     settled(s);
     return read();
 }
