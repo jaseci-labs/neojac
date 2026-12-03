@@ -165,9 +165,10 @@ with: those of the `[extensions]` row whose `cargo` is the crate, else its defau
 naming it with different features refuse it). rustc reads a crate whole, so its files are one
 group of the plan: each is its own source, ported to its own module, read through the crate's
 root, and they port together or not at all. A crate that ports whole keeps, as its
-`[cargo."<directory>"]` table in `jac.toml`, only what its Jac still names: its `package`, and
-the dependencies its Jac imports (`bstr`), with their pins in `jac.lock`, as the manifest of the
-Rust that Jac takes from; its library, its features and the dependencies the port lowered away
+`[cargo."<directory>"]` table in `jac.toml`, only what its Jac still names: its `package`, the
+dependencies its Jac imports (`bstr`) and the dev-dependencies its test annex imports
+(`expect-test`), each as the crate's manifest gave it, with their pins in `jac.lock`, as the
+manifest of the Rust that Jac takes from; its library, its features and the dependencies the port lowered away
 (`pyo3`) go. Each `[extensions]` row built from it names the Jac instead, `jac = "src/py.jac"`,
 the port of the file that holds its `#[pymodule]`, its features dropped
 ([Extension modules](packages.md#extension-modules)). The `Cargo.toml` and `Cargo.lock` neojac

@@ -599,8 +599,8 @@ recorded = ["linux-aarch64", "macos-aarch64"]
   The extension is built from that module once its `[extensions]` row names it by `jac`
   (`jac = "src/py.jac"`) in place of the crate's `cargo`. Port writes that row where the crate
   ports whole, the port of the file that holds `#[pymodule]`, and keeps of the crate's
-  `[cargo."<directory>"]` table only its package and the dependencies its Jac imports
-  ([port](port.md)).
+  `[cargo."<directory>"]` table only its package and the dependencies its Jac and its test
+  annex import ([port](port.md)).
 
 - **It links its own C module and the C modules its `links` names, and no others.** A row
   built from a C module may list the other C modules of the project its link takes, each by the
