@@ -22,7 +22,7 @@ impl llm(
     conversation: list[Message] | None = None,
     select: any = 1,
     intent: str = "",
-    id: str = "",
+    model: str = "",
 ) -> LLM {
     return LLM(
         max_tokens=max_tokens,
@@ -35,7 +35,7 @@ impl llm(
         conversation=conversation,
         select=select,
         intent=intent,
-        id=id,
+        model=model,
     );
 }
 
@@ -181,7 +181,7 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
                 effort=self.effort,
                 answer_now=finish,
                 live=live,
-                model=self.id,
+                model=self.model,
             ),
         ) {
             if event.kind == ByEventKind.DONE {
