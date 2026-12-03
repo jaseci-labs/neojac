@@ -258,6 +258,34 @@ relative path takes no items for all of it: `include from .util`, with no `;`.
   it is written as that ES re-export, so the binding stays live there too.
 - **Under an `archwire.jac`** it is a wire: `include util ++> shapes { twice }`
   ([Import wiring](modules-wiring.md#wires)).
+- **It takes a Rust item as `import from` takes one**
+  ([Rust's own API](../interop/rust-modules.md#rusts-own-api-natively)): a constant, a function,
+  a class, a generic function, of `std` or of a crate the module's crate depends on, each named
+  (`include from std.mem { size_of as width_of }`). A module that imports it calls a generic
+  function as its own instance (`width_of[u64]()`). Every name of a Rust module, with none named,
+  is not given (E5090).
+
+`rusty.jac`, which gives on three of Rust's items, and `main.jac`:
+
+<!-- example: not checked: a generic function is bound where a module that imports it names its instance -->
+```jac
+include from std.f32.consts { LN_2 }
+include from std.mem { size_of as width_of }
+include from std.net { Ipv4Addr as Address }
+```
+
+<!-- example: not checked: needs the file rusty.jac beside it -->
+```jac
+import from .rusty { Address, LN_2, width_of }
+
+with entry {
+    print(LN_2, width_of[u64](), width_of[u16](), Address.LOCALHOST.is_loopback());
+}
+```
+
+```text
+0.6931472 8 2 True
+```
 
 `lib/util.jac`, `lib/shapes.jac` and `lib/main.jac`:
 
