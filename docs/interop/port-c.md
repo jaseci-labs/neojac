@@ -10,9 +10,10 @@ translates and the Jac it becomes. It is printed from the table the translation 
 (`neojac port --mapping c`).
 
 Clang reads the file once for each target neojac builds C for, with its module's flags, and
-port translates each reading. Where they agree the Jac is written once. A statement that
-differs by target is written under `comptime if` on `target()`, and a declaration that differs
-goes to the module's target variant files (`x.windows.jac`).
+port translates each reading into one module. Where they agree the Jac is written once. What
+differs by target is written under `comptime if` on `target()`: a statement in its body, and a
+declaration whose head differs, a global, a record or an import among the module's
+declarations, each group of targets that agree in a branch of its own.
 
 A source file is ported with the header of its name, if it has one: `geom.c` and `geom.h` are
 the module `geom`.

@@ -385,13 +385,18 @@ module it is in (the `cmodule.toml` above it).
 
 ## Platforms
 
-**C, C++, Rust and Python that differ by platform** port to one module where every target agrees.
-A statement that differs is written under `comptime if` on `target()`, and so is a declaration
-that differs, among the module's declarations or a class's members
-([comptime if](../language/compile-time.md#among-declarations-and-members)); C and Rust whose
-declarations differ throughout go to the module's target variant files (`geom.windows.jac`),
-which [Modules](../language/modules.md) describes. Python's tests of `sys.platform` and
-`os.name` port to `comptime if` the same way.
+**One source file is one module**, whatever differs in it by platform: C, C++, Rust, Python and
+JavaScript alike. Where the targets agree the Jac is written once. A statement that differs is
+written under `comptime if` on `target()` in its body, and a declaration that differs (a
+function whose head differs, a global, a record, an import), among the module's declarations
+([comptime if](../language/compile-time.md#among-declarations-and-members)), each group of
+targets that agree in a branch of its own, the largest in the `else` where every target takes
+a branch; a function in a branch has its `impl` in a branch of the annex. Pieces keep the
+source's order, a branch standing where its first piece stood. Port writes a module's
+[target variant files](../language/modules.md) (`geom.windows.jac`) only where the source is
+itself a file for one platform, named so. Python's tests of `sys.platform` and `os.name` port to
+`comptime if` the same way; Python and JavaScript are read once, so nothing else of theirs
+differs by target.
 
 A Python `if` whose test joins a platform test to tests made as the program runs, where the
 platform test comes first and guards them (`if not (WINDOWS and err.winerror == 6):`), is split:
@@ -426,14 +431,13 @@ that check's errors shown (E4018). In both, the importer imports it as Python do
 picks it, and the rest of the run is written.
 
 **What port checks is checked for each target.** The Jac a run writes is checked first as the
-host builds it, then each target's variant, under that target's operating system and
-architecture, its variant file in place of the module's file: the Windows variant is checked
+host builds it, then for one target of each group whose readings of a source differ from the
+host's, under that target's operating system and architecture: the Windows branches are checked
 with Windows' system headers. So a C record a system header declares with other fields on
 another target (`struct stat`) is that target's record in that target's check, and meets no
 other declaration of it ([one record across the program](../interop/c-libraries.md#one-record-across-the-program)). A module only another platform's C table holds (a Linux source, from macOS) is checked under
 that platform, with its C module's interface read for it. A C or C++ source read for several
-targets is one module: its Jac file and its target variant files, which share the module's wires,
-and the C module's `jac` names the module's own file; each variant is checked for its target. Where that check fails, the file stays C,
+targets is one module, and the C module's `jac` names its file. Where a target's check fails, the file stays C,
 which its C module builds there as it is, with that check's errors shown (E4015).
 
 **A source is read for the platforms its libraries are built for.** Where the include path of a
