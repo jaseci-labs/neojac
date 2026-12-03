@@ -130,6 +130,21 @@ moves.
   (`for el in xs { n: &str = el; }`), lends nothing, and is no borrow for any
   rule: no E1323, and what it was read from may be moved or ended while it is
   used. A `&` local of a struct, an object or a pointer is a borrow of it.
+- **A field that borrows holds the reference: what it is given is lent**,
+  whatever the field's type. The rule above is about a place that holds the
+  value, a local; `has src: &str;` holds the text it is given, and
+  `Cursor(src=&text)` (or `Cursor(src=text)`) of a text made when the program
+  runs lends `text` to the struct, which carries it as it would an object
+  ([A struct that holds a borrow](#a-struct-that-holds-a-borrow)). While the
+  struct is used, `text` is not assigned, grown (`text += "x"`) or deleted
+  (E1303, E1304), and the struct is not returned or kept past it (E1306). A
+  struct made inside a loop over a text made in the same turn, and used in
+  that turn, is accepted. A text literal or a compile-time constant lives as
+  long as the program, so a struct made of one carries nothing. A temporary
+  (`Cursor(src=&("ab" * n))`) ends with its statement: the struct is used where
+  it stands, or given to a call, and bound to a local it is E1323. A field of a
+  number or a `bool` (`has n: &int;`) holds a copy of the value, which nothing
+  ends.
 - **A mutable borrow reaches storage**: `&mut x` of an `int` local is E1330,
   since a scalar is copied. Lend what holds it (an object, a list, a struct
   variable).
@@ -1123,6 +1138,64 @@ with entry {
 
 ```output
 e l ello 1 2
+```
+
+A text a borrow field is given is lent, as an object is
+([above](#borrows)): `words` makes a struct over a text made in each turn of
+its loop and uses it there, and `fixed` returns one made of a literal, which
+carries nothing.
+
+```jac
+struct Cursor {
+    has src: &str;
+    has pos: int = 0;
+}
+
+def words(n: int) -> list[str] {
+    out: list[str] = [];
+    for k in range(n) {
+        word = "ab" * (k + 1);
+        c = Cursor(src=&word);
+        out.append(c.src);
+    }
+    return out;
+}
+
+def fixed -> Cursor {
+    return Cursor(src="abc");
+}
+
+with entry {
+    print(words(3), fixed().src);
+}
+```
+
+```output
+['ab', 'abab', 'ababab'] abc
+```
+
+```jac
+# expect: E1306, E1303, E1323
+struct Cursor {
+    has src: &str;
+}
+
+def returned(n: int) -> Cursor {
+    text = "ab" * n;
+    return Cursor(src=&text);
+}
+
+def grown(n: int) -> str {
+    text = "ab" * n;
+    c = Cursor(src=&text);
+    text += "x";
+    return c.src;
+}
+
+def temporary(n: int) -> str {
+    c = Cursor(src=&("ab" * n));
+    return c.src;
+}
 ```
 
 A list, a dict, a tuple or an optional of such structs carries what its
