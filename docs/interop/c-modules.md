@@ -282,7 +282,10 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
 
   A path naming any other place (`{root}`) is E5132.
 - A define's value may name `{lib}`, `{platform}` and `{dir}`, the module's own directory, each as
-  a C string's contents: `defines = ['DATA_DIR="{dir}/data"']`.
+  a C string's contents: `defines = ['DATA_DIR="{dir}/data"']`. A Jac module of the module's `jac`
+  reads a define of its table at compile time, `define("DATA_DIR")` of `jaclang.comptime`, filled
+  as its C's is ([Compile-time values](../language/compile-time-values.md#define)); `neojac port`
+  writes a use of one that names a place as that, never as the building machine's path.
 - An assembly source (`.S`, `.s`) is compiled too.
 - `prebuilt_shared = "lib/foo"` (Windows) links `lib/foo.lib` and copies `lib/foo.dll` beside the
   program.

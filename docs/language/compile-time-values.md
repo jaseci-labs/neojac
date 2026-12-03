@@ -1,6 +1,6 @@
 ---
-description: What a compile-time value may be and compute (ints of any size, floats, strs, collections, structs of plain data), what the evaluator runs, how a value is read where code runs, and target(), bits(), signed() and sizeof() from jaclang.comptime.
-keywords: compile-time value, target, vector_bits, bits, signed, sizeof
+description: What a compile-time value may be and compute (ints of any size, floats, strs, collections, structs of plain data), what the evaluator runs, how a value is read where code runs, and target(), define(), bits(), signed() and sizeof() from jaclang.comptime.
+keywords: compile-time value, target, define, value of the build, vector_bits, bits, signed, sizeof
 ---
 # Compile-time values
 
@@ -241,6 +241,60 @@ darwin aarch64 128 16384
 That is its output on an Apple-silicon Mac; built with
 `--target linux-x86_64 --cpu x86-64-v3` it prints `linux x86_64 256 4096`.
 
+## define()
+
+`define(name)`, from `jaclang.comptime`, is a value of the build: what the table of the
+C module that lists the module in its `jac` gives the define `name`, for the target being built
+([C modules](../interop/c-modules.md#the-manifest)). The defines are the table's own, its target
+table's and the module's files table's, as Clang is given them for the C the module was ported
+from. The value is
+
+- a `str` for a quoted value (`HOME_DIR="{dir}"`), with `{lib}`, `{dir}` and `{platform}` filled
+  as the build fills them when it compiles the module's C;
+- an `int` for a number (`LEVEL=2`);
+- `True` for a bare name (`PLAIN`).
+
+It is read in compile-time code alone: a `comptime` global's or local's initialiser, a
+`comptime if`'s condition, a `comptime def`. A compile-time global holding it is read where code
+runs as any is, and `ptr[i8](HOME_DIR)` is its C string. The value is part of what the module is
+built from: a build after the table changes it compiles the module again. A name the table does
+not define, a module no table lists, and a call where code runs are E2349.
+
+With this table in jac.toml, where `m/main.c` calls the Jac module's functions:
+
+```toml
+[c.m]
+sources = ["main.c"]
+jac = ["vals.jac"]
+defines = ['HOME_DIR="{dir}"', "LEVEL=2", "PLAIN"]
+```
+
+<!-- example: not checked: it needs a C module's table -->
+```jac
+import from jaclang.comptime { define }
+
+comptime HOME_DIR: str = define("HOME_DIR");
+
+comptime LEVEL: int = define("LEVEL");
+
+comptime PLAIN: bool = define("PLAIN");
+
+def vals_home -> ptr[i8] {
+    return ptr[i8](HOME_DIR);
+}
+
+def vals_level -> i32 {
+    return i32(LEVEL);
+}
+
+def vals_plain -> i32 {
+    return 1 if PLAIN else 0;
+}
+```
+
+a C `main` printing `vals_home()`, `vals_level()` and `vals_plain()` prints the module's own
+directory, `2` and `1`.
+
 ## bits(), signed() and sizeof()
 
 `bits(T)` and `signed(T)`, from `jaclang.comptime`, describe a number type:
@@ -313,8 +367,8 @@ fields and members, are on [Reflection](reflection.md).
 ## What is rejected
 
 ```jac
-# expect: E0108 x7, E1126, E1245, E1570, E1636
-import from jaclang.comptime { target, bits, sizeof }
+# expect: E0108 x7, E1126, E1245, E1570, E1636, E2349
+import from jaclang.comptime { target, bits, sizeof, define }
 
 obj Thing {
     has n: int = 0;
@@ -332,6 +386,7 @@ comptime E = [i for i in range(3)];
 comptime T = Thing(n=1);
 comptime N = Named(name="x");
 comptime M = 2 ** 100;
+comptime H: str = define("HOME_DIR");
 
 def f -> int {
     t = target();
@@ -346,6 +401,7 @@ def f -> int {
 | E1245 | `target()`'s record (or a type) is used as a value of the program. |
 | E1570 | `bits()` or `signed()` of a type that is not a number type. |
 | E1636 | `sizeof()` of a type C does not lay out: an `obj`, a `str`, a `list`, a struct holding one. |
+| E2349 | `define()` in a module no C module's table lists, of a name the table does not define, or where code runs. |
 
 ## Differences from Python and the reference design
 

@@ -196,6 +196,7 @@ name: str, verified: bool | True False ''
 | `nullable(T)` | Whether `None` is a value of `T`, as the checker has it where `None` is given for a `T`: a str, bytes, a list, a set, a dict and a class (whose types `\| None` adds nothing to), a union one of whose members is `None` or one of those, and `None`'s own type. Never an int, a float, a bool, an enum's, a struct's or a tuple's |
 | `holds(T, U)` | Whether a value of `T` may hold a value of `U`: `T` is `U`, or one of `T`'s fields, items, keys, values or members may hold one. What a walk over a value's parts is written with, so that it is no code for a type that holds nothing it looks for |
 | `target()` | What the build targets: its `os`, `arch` and `device`; see [Compile-time values](compile-time-values.md) |
+| `define(name)` | A value of the build: what the table of the C module that lists the module gives the define `name` for the target, a `str`, an `int` or `True`; see [Compile-time values](compile-time-values.md#define) |
 
 `Kind`'s members are `INT`, `FLOAT`, `STR`, `BOOL`, `BYTES`, `NONE`, `ANY`,
 `LIST`, `DICT`, `SET`, `TUPLE`, `UNION`, `ENUM`, `OBJ`, `NODE`, `EDGE`,
