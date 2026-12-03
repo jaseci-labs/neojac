@@ -236,13 +236,16 @@ E4012 too, naming that one: modules that import each other port together.
   wire, `include web.total ++> web.gives { total as summed }`, naming every name it gives. An
   import by a path `tsconfig.json`'s `paths` aliases (`import { total } from "@/total"`) is the
   wire of the module the alias resolves to, `web.total ++> web.halve { total }`. A Jac
-  module's file holds no dot but the ones that mark a variant, so a source whose stem holds
-  another (`web/twice.gen.ts`, CPython's `clinic/funcobject.c.h`) ports to a module whose name
-  has `_` for it, `web/twice_gen.jac`, and every import of it names that module,
-  `import from .twice_gen { twice }`, where `lib/sys.hermes.js` is still the hermes variant of
-  `lib/sys`. The archwire names the module so too: where it named the source by its quoted path,
-  in a wire, a layer or a space, that becomes the module's name, so
-  `"web/twice.gen" ++> web.show { twice }` is `web.twice_gen ++> web.show { twice }`;
+  module keeps its source's stem as written, so a source whose stem is no identifier
+  (`web/twice.gen.ts`, `lib/tally-error.js`, CPython's `clinic/funcobject.c.h`) ports to
+  `web/twice.gen.jac`, a module named by its quoted path
+  ([modules](../language/modules.md#a-module-whose-name-is-no-identifier)): every import of it
+  is `import from "./twice.gen" { twice }`, and the archwire names it as it named the source,
+  `"web/twice.gen" ++> web.show { twice }`. A source whose stem's last part would make its Jac
+  something else is refused (E4001): an annex's (`impl`, `test`: `sum.test.js` would be the test
+  annex of `sum`), or a variant's (an operating system, a processor, a space's host) where the
+  project names the source as a module of its own and not as that variant of the module the
+  rest of its stem names;
 - keeps the wires of the files that stay in their language and use it: a `-->` wire declares an
   import their own source writes (C's `#include` and calls, JavaScript's `import`), and it now
   names what they take of a Jac module; a name such a wire gives from a C source that the Jac
