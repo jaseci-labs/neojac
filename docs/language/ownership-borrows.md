@@ -624,13 +624,20 @@ consume(a)` moves `a` into the task.
 
 A nested `def` is such a closure: it borrows what a lambda with its body
 would, by the same rules, whether it is called by its name, held in another
-local, given to a task or called by another nested function. A default
-argument is read when the function is called, so a function whose default
-names the owner (`def step(k: int = s.n)`) borrows it as one whose body
-reads it does. One that calls
+local, given to a task or called by another nested function. One that calls
 another nested function, or captures a local that is given a closure later,
 carries what that one carries, whichever is written first; and a nested
-generator function's generator holds what the function borrows.
+generator function's generator holds what the function borrows. A default
+argument is read when the function is called, so a function whose default
+names the owner (`def step(k: int = s.n)`) borrows it as one whose body
+reads it does.
+
+A closure does not give up what it captured. Inside it, moving the owner
+(giving it to an `own`, `lin` or unannotated parameter, returning it, `take`
+of it, storing it in a container or a field, calling a method of it that
+keeps `self`) is E1304 where it is written, whether the closure is called
+once or many times: the closure only borrows the owner. A function that is
+to consume a value takes it as a parameter.
 
 ```jac
 obj Spot {
