@@ -357,6 +357,10 @@ row it marked. Closing it lets it:
 - **A paused generator that is let go is closed first**: one a `for` loop leaves by `break` or
   `return`, one whose last holder drops it. So what a generator's `finally` owes is paid whether
   it is read to its end or not.
+- **An owner declared in a generator's body ends where its scope ends**, as in a function's: when
+  the generator runs past it, and, when it is closed or let go before it gets there, with the
+  generator. Natively and on wasm32 its `__del__` runs there; a cpython space ends it as Python
+  ends a frame's locals, and a JavaScript space runs no `__del__`.
 - **`g.throw(exc)` raises any exception at the `yield`** and gives the next item the generator
   yields, raises `StopIteration` if it ends instead, or lets out what the generator lets out.
 - **`close()` on an iterator that is no generator** (`iter(xs)`, a `map`) does nothing.
