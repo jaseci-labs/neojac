@@ -371,8 +371,8 @@ A task of a call, `flow f(a, b)`, runs beside the code that made it:
 - **A task runs as its maker was at the `flow`**: with a copy of its context variables, and in a
   server for the same caller, so `root` in the task is the root of the call that made it.
 - **A program ends once its tasks are done**, whether or not it waited for them.
-- **A task that is lent a borrow is done before the borrow is.** `flow read_it(&a)` runs beside
-  its maker like any task, and the function that made it waits for it at the first of: its
+- **A task that is lent a borrow is done before the borrow is**, natively and in a cpython space.
+  `flow read_it(&a)` runs beside its maker like any task, and the function that made it waits for it at the first of: its
   `wait`; the next statement that uses `a` once no loan to a task is live (so a write the checker
   allows never races it); the drop of an owner it was lent; and the function's end, however it
   ends. A method of an owner (`flow a.size()`) borrows `a` the same way.
@@ -440,8 +440,10 @@ together: True
   task runs is E1302 where the closure writes, and once `wait t` has given the result `step` is
   called as before. Every value that carries is sent so, however it is known: a generator or a
   generator expression (`g = (a.n for _ in range(3)); t = flow total(g)`), a nested function,
-  held in a local or written at the `flow`, and a closure that a lambda captures and gives to a
-  task it starts; the task holds what the value holds until it is waited for, so moving `a`
+  held in a local or written at the `flow`, a lambda written at the `flow` that calls such a
+  closure (`t = flow lend(lambda -> int { return read(); })`), a nested function whose default
+  argument reads `a` (`flow read()` of `def read(k: int = a.n)`), and a closure that a lambda
+  captures and gives to a task it starts; the task holds what the value holds until it is waited for, so moving `a`
   meanwhile is E1304 and writing it E1303. A borrow held in a local (`v = &a; flow read_it(v)`,
   `c = &l`) is not sendable (E1308). A task of an owner's method (`t = flow a.size()`) borrows `a` until it is
   waited for: shared, or exclusive if the method changes its object.
