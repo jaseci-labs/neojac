@@ -178,6 +178,20 @@ source's `#include` is read in that source's translation unit, and ports with it
 the files it includes port together or not at all (E4010 for such a file ported alone or held
 back, E4043 for the source held back).
 
+**What calls a ported C file is checked with it, and says at each call what the C interface did.**
+A Jac module wired to a C file, or importing it, is checked with the Jac the file ports to, and
+an error of it refuses the step (E4008, with the error shown). Through the C interface a
+`const char *` parameter took a `str` and a result gave one, `None` for `NULL`
+([C modules](../interop/c-modules.md#what-jac-binds-from-the-headers)); the ported function takes
+and gives the `ptr[i8]` its C did. So port writes, at each call of the function where the Jac
+gave a text or took one, what the interface did there: an argument that is a `str` is
+`ptr[i8](s)`, the same bytes, NUL-ended and alive for the call, and one that may be `None`
+passes the null pointer for it; a result is
+`do { c_text = name_of(k); None if c_text.is_null() else str(c_text) }`, the text copied, or
+`None` for a null, under a name the module uses nowhere else. A result a statement discards is
+left as the pointer. What is no such call (a function passed as a value, a `bytes` given for
+the text) is left as it was, and the check refuses it.
+
 **The plan.** `neojac port --check` prints what would port and what is refused, and in a project
 the plan: each module after the modules of the project it imports, so that each step leaves a
 project that builds, and modules that import each other as one group that ports together.
@@ -349,7 +363,11 @@ are wired as such a module is, whole, never by one of its C files: what the Jac 
 other port in one run (`neojac port rt/cpython/embed`), as one step of the plan, whole or not at
 all, and a run that would leave a C file of
 the runtime calling what it makes Jac is refused, naming the caller and the name (E4002):
-`neojac port rt/cpython/embed/monitoring.c` alone is, since `embed.c` calls it.
+`neojac port rt/cpython/embed/monitoring.c` alone is, since `embed.c` calls it. A C module
+ported whole leaves no module of the runtime naming it: each wire from it and each import of it
+names the Jac module that now gives the name, and the modules that call it are checked with the
+port and say at each call what the C interface did, as a project's are
+([In a project](#in-a-project)).
 
 Port writes in the runtime only where a directory `NEOJAC_STORE` names holds it, a checkout's:
 the Jac beside its source, the source set aside, the module's `cmodule.toml` and
