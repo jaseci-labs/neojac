@@ -232,6 +232,15 @@ each call goes through a shim it compiles.
   is E5138, saying why: `Spot(x=u32(1), span=[u64(1), u64(2)], label="a")` of a `Spot` with a
   private field is `'Spot' of the Rust module 'ffi' cannot be bound: its field kept is not
   public, so that Rust makes it in its own crate alone`.
+- **A `&'static str` parameter or field takes a constant of the program**, a text literal or a
+  `comptime` text, which the program holds for its whole run: Rust is given the constant's own
+  bytes, with no copy made, and may keep them as long as it likes
+  (`keep_label("kept")` of a `fn keep_label(s: &'static str)`, `Tagged(tag=TAGGED, n=u32(2))` of
+  a struct whose `tag` is one). The parameter is a `comptime` one, so a text made as the program
+  runs is E0033 there (`'kept' must be known at compile time`). A `&'static [u8]`, which Jac has
+  no constant of, and a `&'static` reference to anything else leave the function, or the
+  struct's call, out, saying so (E5138). A `&'static str` a function returns is a `str`, as any
+  `&str` it returns is.
 - **Another crate's constants** (`ExitCode::SUCCESS`, an associated constant of a type's own
   impl, and `std::time::UNIX_EPOCH`, a free one, imported by its path) and a `static` that is not
   `mut`, of a number, a `bool`, a `&str`, a `Copy` type or a tuple of numbers
