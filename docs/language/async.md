@@ -429,10 +429,12 @@ together: True
   written at the `flow` that captures such a value, a borrowed struct
   (`flow twice(lambda { g.n += 1; })` of a `g: &mut Gauge`) or an owner
   (`flow read(lambda -> float { return p.x; })` of a `p: own Position`, which is not moved
-  until the task is waited for, E1304). One held in a local first
-  (`step = lambda { ... }; flow twice(step)`) is not followed there, and stays E1306. A borrow
-  held in a local (`v = &a; flow read_it(v)`, `c = &l`) is not sendable (E1308). A
-  task of an owner's method (`t = flow a.size()`) borrows `a` until it is waited for: shared, or
+  until the task is waited for, E1304). So does one held in a local first
+  (`step = lambda { g.n += 1; }; t = flow twice(step)`): the task holds the loan the local
+  carries, one loan, and the local is given to the task with it, so calling `step` while the
+  task runs is E1302 where the closure writes, and once `wait t` has given the result `step` is
+  called as before. A borrow held in a local (`v = &a; flow read_it(v)`, `c = &l`) is not
+  sendable (E1308). A task of an owner's method (`t = flow a.size()`) borrows `a` until it is waited for: shared, or
   exclusive if the method changes its object.
 
 ```jac

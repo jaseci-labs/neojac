@@ -610,8 +610,10 @@ A closure that captures a place bound `own`, a local or a parameter, borrows
 it: it reads the place when it is called, and the value is ended where its
 owner ends or is moved. So the closure carries that borrow. While it is held
 (in a local, for as long as the local is used; given to a `&Callable`
-parameter, for the call; given to a task, until the task is waited for) the
-owner is not moved (E1304), and is lent as a `&` of it is, or as a `&mut` of
+parameter, for the call; given to a task, written at the `flow` or held in a
+local first, until the task is waited for, the local being the task's
+meanwhile, so that calling it while the task runs is E1302 where it writes)
+the owner is not moved (E1304), and is lent as a `&` of it is, or as a `&mut` of
 it where the closure writes the place: writing the owner meanwhile is E1303
 for a closure that only reads it and E1302 for one that writes it, and a
 `&mut` of it, or a `&` while a closure that writes it is held, is E1302. It
