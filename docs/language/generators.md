@@ -558,7 +558,10 @@ the comprehensions in [Collections](collections.md#generator-expressions).
 A generator that names a struct its function borrows, and one a `yield` function makes when it is
 lent a struct, carries that borrow: it reaches the struct the caller lent, and is consumed where it
 stands, never returned or stored past the borrow
-([Borrows](ownership-borrows.md#iterators-over-a-borrowed-struct)).
+([Borrows](ownership-borrows.md#iterators-over-a-borrowed-struct)). So does a generator expression
+that reads an owner, and a closure it yields carries what it carries: `first = next(fs)` of
+`fs = (lambda -> float { return p.x + float(k); } for k in range(3))` borrows `p` for as long as
+`first` is used, and moving `p` before `first()` is E1304.
 
 Asynchronous generators, declared `async def ... -> AsyncIterator[T]`, are in [Async](async.md).
 

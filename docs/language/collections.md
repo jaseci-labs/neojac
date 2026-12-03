@@ -309,6 +309,9 @@ filters.
 - The loop target may unpack: `for (k, v) in pairs`.
 - **The loop variables belong to the comprehension.** They do not exist after it, and a variable of
   the enclosing function with the same name is untouched.
+- **A closure made for an item captures that item's own variables**, in a generator expression as
+  in a list comprehension and a `for` loop's body: `[f() for f in list(lambda -> int { return k; }
+  for k in range(3))]` is `[0, 1, 2]`, where Python's closures all see the last.
 
 ```jac
 with entry {
