@@ -267,7 +267,6 @@ relative path takes no items for all of it: `include from .util`, with no `;`.
 
 `rusty.jac`, which gives on three of Rust's items, and `main.jac`:
 
-<!-- example: not checked: a generic function is bound where a module that imports it names its instance -->
 ```jac
 include from std.f32.consts { LN_2 }
 include from std.mem { size_of as width_of }

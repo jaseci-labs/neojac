@@ -729,7 +729,9 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   keeps is judged on the instance: only an input whose type there holds a borrow is lent, and
   only where the result holds one is it kept, so `max[u32]` of two numbers borrows nothing. One
   whose bounds do not hold for its type arguments (`max[float]`: Rust's `f64` is not `Ord`) is
-  E1625. A Rust function is named only through an import of it: a module's dotted path
+  E1625. A generic function imported or included where no instance is named is no error:
+  there is nothing to bind until one is named, in that module or in one that takes the name
+  from it. A Rust function is named only through an import of it: a module's dotted path
   (`std.cmp.max`) is not a form for a Rust module (W1100).
 - **`rust.char_is_whitespace(c)`** is Rust's `char::is_whitespace`: whether `c` has Unicode's
   White_Space property, as Rust's table gives it. Python's `isspace` also counts U+001C to U+001F,
