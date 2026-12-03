@@ -376,6 +376,11 @@ A task of a call, `flow f(a, b)`, runs beside the code that made it:
   `wait`; the next statement that uses `a` once no loan to a task is live (so a write the checker
   allows never races it); the drop of an owner it was lent; and the function's end, however it
   ends. A method of an owner (`flow a.size()`) borrows `a` the same way.
+- **A task that holds no loan is not waited for by the language.** What a task is given lends it
+  what that value holds where the `flow` is written, and no more: a closure that captures no
+  owner and no borrow (`step = lambda { log.append("task"); }; t = flow run(step)`), a generator
+  over values of its own, a plain function, each runs beside its maker as a task given a number
+  does, until something waits for it.
 - **Under `--memory nogc` a task runs to its end at its `flow`.** A task that runs beside its
   maker is held by two things at once, its handle and the thread running it, which takes a
   count; under nogc nothing is counted and every value has one owner. That profile's concurrency
