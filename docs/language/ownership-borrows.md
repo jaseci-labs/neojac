@@ -142,7 +142,12 @@ moves.
   that turn, is accepted. A text literal or a compile-time constant lives as
   long as the program, so a struct made of one carries nothing. A temporary
   (`Cursor(src=&("ab" * n))`) ends with its statement: the struct is used where
-  it stands, or given to a call, and bound to a local it is E1323. A field of a
+  it stands, or given to a call, and bound to a local it is E1323. So is a
+  module's `glob` that is not `comptime`, a text or an object, given to such a
+  field by `&` or by name, or lent to a function or a generator whose result
+  keeps it (`cursor_of(&shown)`): anything may assign a global, and nothing
+  bounds how long its value lives. A local is the remedy: `t = shown;` holds
+  the value, and the struct borrows `t`. A field of a
   number or a `bool` (`has n: &int;`) holds a copy of the value, which nothing
   ends.
 - **A mutable borrow reaches storage**: `&mut x` of an `int` local is E1330,
@@ -1178,20 +1183,31 @@ def fixed -> Cursor {
     return Cursor(src="abc");
 }
 
+glob shown: str = "cd" * 2;
+
+def through_a_local -> str {
+    t = shown;
+    c = Cursor(src=&t);
+    shown = "x";
+    return c.src;
+}
+
 with entry {
-    print(words(3), fixed().src);
+    print(words(3), fixed().src, through_a_local());
 }
 ```
 
 ```output
-['ab', 'abab', 'ababab'] abc
+['ab', 'abab', 'ababab'] abc cdcd
 ```
 
 ```jac
-# expect: E1306, E1303, E1323
+# expect: E1306, E1303, E1323 x2
 struct Cursor {
     has src: &str;
 }
+
+glob shown: str = "ab" * 2;
 
 def returned(n: int) -> Cursor {
     text = "ab" * n;
@@ -1207,6 +1223,11 @@ def grown(n: int) -> str {
 
 def temporary(n: int) -> str {
     c = Cursor(src=&("ab" * n));
+    return c.src;
+}
+
+def from_a_global -> str {
+    c = Cursor(src=&shown);
     return c.src;
 }
 ```
@@ -1548,7 +1569,7 @@ def cut_by_call(head: Link, other: Link) -> Link | None {
 | E1320 | A field is assigned through a shared borrow. |
 | E1321 | A field is written while a borrow reads through it. |
 | E1322 | A call may write a field while a borrow reads through it. |
-| E1323 | A borrow starts at a managed local. |
+| E1323 | A borrow starts at what may end while it is used: a managed local, or, for a field that borrows, a temporary or a global that can change. |
 | E1328 | `&x` is lent to a `&mut` parameter. |
 | E1330 | `&mut` of a scalar, which is copied. |
 | E1331 | A shared borrow is lent on mutably. |
