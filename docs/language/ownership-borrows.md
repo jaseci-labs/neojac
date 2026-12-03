@@ -82,6 +82,13 @@ moves.
   E1303; an owner given to an `own` parameter after a loan of it in the same
   call (`take(&a, a)`) is E1304. Loans of different fields
   (`f(&mut t.left, &t.right)`) do not conflict.
+- **What is lent for a call is alive for the call.** Where what a call is
+  lent, `f(&home.tag)`, `f(&xs[0])`, `f(&shown)` or a method's receiver, is
+  read from a place the callee may assign another way (a field or an item of
+  an object it can reach, a module's `glob`), the caller holds the value
+  until its statement ends: the callee may assign the field, clear the list or
+  assign the global, and still reads what it was lent, which ends after the
+  call.
 - **A shared borrow only reads.** Through `&x`, a `self: &T` receiver or
   the element a shared `flow for` lends, assigning a field is E1320 and
   calling a method that changes the object is E1318. A method changes its
