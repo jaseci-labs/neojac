@@ -378,7 +378,13 @@ each call goes through a shim it compiles.
   and give `Self` as their receiver alone. `b"ab".read_to_string(s)` and
   `Read.read_to_string(b"ab", s)` are Rust's `<&[u8] as Read>::read_to_string`, the slice made
   for the call and dropped after it, as Rust drops `&mut &*v`'s; a trait whose methods take or
-  give `Self` otherwise (`Ord`, `Default`) gives a builtin no conformance yet.
+  give `Self` otherwise (`Ord`, `Default`) gives a builtin no conformance yet. **A `str`
+  conforms by Rust's impl for `char`** where the trait is implemented for `char` and not for
+  `&str`: a text of one character crosses as the `char`, and one of another length raises
+  `ValueError` where it crosses (`a Rust char is one character, and self is a text of 2`), so
+  `"e".is_vowel()` of a `trait Vowel` that Rust implements for `char` is
+  `<char as Vowel>::is_vowel('e')`. Where Rust implements the trait for `&str` too, a text
+  conforms by that impl alone, and the one for `char` is left out.
 - **An unsized struct** (`CStr`, `Path`, `OsStr`), which a reference to is two words, is held
   only as that reference: the class the import gives of it (`import from std.ffi { CStr }`) is
   `&CStr`, the reference's two words, which borrows what it was made from, as a slice does
