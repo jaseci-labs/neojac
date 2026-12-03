@@ -45,7 +45,7 @@ obj LLM(By, ByStreams, ByChooser) {
         conversation: list[Message] | None = None,
         select: any = 1,
         intent: str = "",
-        id: str = "";
+        model: str = "";
 
     def invoke(call: ByCall) -> any;
     def stream(call: ByCall) -> Iterator[ByEvent];
@@ -66,7 +66,7 @@ def llm(
     conversation: list[Message] | None = None,
     select: any = 1,
     intent: str = "",
-    id: str = "",
+    model: str = "",
 ) -> LLM;
 def kind_most(kinds: dict[str, int], ctype: str) -> int;
 def shown_files(call: ByCall, reads: Reads, names: list[str]) -> list[Part];
