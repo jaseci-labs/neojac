@@ -26,6 +26,14 @@ and a sum as a class: `a < b` calls `a`'s, `a > b` calls `b`'s, and
 (see [Special methods](methods-special.md)). An enum that does not conform
 has no order: `<` of its members is E1110, a `__lt__` in its body too.
 
+**A type that conforms to `Ordered` has all four comparisons**, since
+`Ordered` says its order is total: where it writes no `__le__` or `__ge__`
+of its own, `a <= b` is `not (b < a)` and `a >= b` is `not (a < b)`, each
+operand evaluated once, `a` first. That holds of a class that lists
+`Ordered` and writes `__lt__` alone, and of an enum, which conforms with
+`__lt__` alone. A class with a `__lt__` that does not conform to `Ordered`
+has `<` and no `<=` (E1110).
+
 ```jac
 enum Suit {
     CLUBS,
@@ -65,6 +73,7 @@ with entry {
     hand = [Card.Joker, Card.Pip(Suit.SPADES, 2), Card.Pip(Suit.CLUBS, 9)];
     print(sorted(hand));
     print(min(hand), Card.Joker > Card.Pip(Suit.HEARTS, 5));
+    print(Suit.CLUBS <= Suit.HEARTS, Suit.HEARTS >= Suit.SPADES, Card.Joker >= Card.Joker);
 }
 ```
 
@@ -72,6 +81,7 @@ with entry {
 True True Suit.HEARTS
 [Card.Pip(suit=<Suit.CLUBS: 1>, rank=9), Card.Pip(suit=<Suit.SPADES: 3>, rank=2), Card.Joker]
 Card.Pip(suit=<Suit.CLUBS: 1>, rank=9) True
+True False True
 ```
 
 In a body bounded by `Number`, `Int` or `Float`:
