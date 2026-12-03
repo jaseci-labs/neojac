@@ -69,7 +69,9 @@ moves.
 - **The loans one call's arguments make are held together for the call**,
   and conflict as any two loans do: `both(&a, &mut a)`, two `&mut a`, or a
   closure that captures `a` beside `&mut a` (or one that writes `a` beside
-  `&a`) is E1302; the receiver is one of the loans, so `a.merge(&mut a)` is
+  `&a`) is E1302, whether the closure is written there or held in a local
+  first (`bump = lambda { a.n += 1; }; run_beside(bump, &a)`), and so is a
+  struct with a borrow field held in a local; the receiver is one of the loans, so `a.merge(&mut a)` is
   E1302 and a method that writes its object called as `a.copy_from(&a)` is
   E1303; an owner given to an `own` parameter after a loan of it in the same
   call (`take(&a, a)`) is E1304. Loans of different fields
