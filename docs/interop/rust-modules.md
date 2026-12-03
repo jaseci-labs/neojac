@@ -181,7 +181,10 @@ each call goes through a shim it compiles.
 - **A crate's ordinary public items** (functions, structs and their methods, enums) are imported
   through a wire from the crate, or an import where the project has no `archwire.jac`. A Jac
   file inside a crate names the crate's dependencies by their Rust paths
-  (`import from adder { Bag }`), and a file outside it does not.
+  (`import from adder { Bag }`), and a file outside it does not. A module's test annex
+  (`count.test.jac`, [Tests](../language/tests.md)) also names the crate's dev-dependencies,
+  which are part of a build made for its tests, as they are of `cargo test`'s, and of no other
+  build: the module itself does not name them (W1100).
 - **An item the crate gives as its own** (`pub use dep::{el, Element}`) is one of its items, and
   is the dependency's: `Element` is one class whichever crate it is imported from. A value of
   a type one of the crate's dependencies defines (`pub fn color() -> dep::Color`) is that type's,
