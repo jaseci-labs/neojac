@@ -487,6 +487,68 @@ with entry {
 [2, 1, 0]
 ```
 
+## Iterators of structs
+
+An iterator may give [structs](structs.md): a generator function declared `-> Iterator[P]` or
+`-> Generator[P, S, R]`, a generator expression whose items are structs, `iter()` of a `list[P]`,
+and what is made of them (`map`, `filter`, `reversed`). Each item is a copy of the struct, as each
+item of a `list[P]` is:
+
+- **The iterator holds the item by value**, of the struct's size and alignment: in the
+  generator's frame, or in the list `iter()` walks. A generator that changes its struct after a
+  `yield` does not change the item already given.
+- **What takes an item takes its own copy**: a `for` loop's target, `next(it)`, a comprehension,
+  `list()`, `sorted()`, `min()`, `max()`, `tuple()`, and the tuples `enumerate` and `zip` make.
+  A struct's texts, lists and objects are counted where the item is copied and dropped, so they
+  live as long as some copy holds them.
+- `next(it, None)` of an iterator of structs is a `P | None`. `send` and `yield from` give
+  items as `next` does.
+- A struct that holds a borrow is given as any struct is, and the iterator carries what its items
+  carry ([Borrows](ownership-borrows.md#iterators-over-a-borrowed-struct)).
+
+```jac
+struct Spot {
+    has name: str = "",
+        marks: list[int] = [];
+}
+
+def spots(n: int) -> Iterator[Spot] {
+    at = Spot();
+    for k in range(n) {
+        at.name = f"s{k}";
+        at.marks = [k, k * k];
+        yield at;
+        at.name = "moved on";
+    }
+}
+
+def named(s: Spot) -> str {
+    return s.name;
+}
+
+with entry {
+    g = spots(3);
+    first = next(g);
+    second = next(g);
+    print(first, second, next(g).name, next(g, None));
+    print([s.name for s in sorted(spots(3), key=named, reverse=True)]);
+    held = [Spot(name="a"), Spot(name="b")];
+    print([(i, s.name) for (i, s) in enumerate(iter(held))], [s.name for s in reversed(held)]);
+}
+```
+
+```output
+Spot(name='s0', marks=[0, 0]) Spot(name='s1', marks=[1, 1]) s2 None
+['s2', 's1', 's0']
+[(0, 'a'), (1, 'b')] ['b', 'a']
+```
+
+Natively and on wasm32 an iterator of structs is not yet given where its items would be read as
+words (E5090): an `any` converted to an `Iterator[P]`, an `Iterable[P]`, `iter()` of a set or a
+dict's view of structs, and an async generator of structs. In a node and a cpython space a struct is an object,
+and an iterator of structs is an iterator of objects, each item copied where the language copies:
+every form above is built there.
+
 ## Generator expressions
 
 `(e for x in xs if cond)` is a generator written as an expression: lazy, iterable once, and needing
@@ -507,7 +569,7 @@ Asynchronous generators, declared `async def ... -> AsyncIterator[T]`, are in [A
 | E1202 | `yield` in a function not declared to return `Iterator[T]`, or outside a function |
 | E1001 | A yielded value of the wrong type |
 | E1004 | A generator declared to return something else, which then lacks a `return` |
-| E5090 | `return value;` in a generator that declares no result |
+| E5090 | `return value;` in a generator that declares no result; an iterator of structs where its items would be read as words ([Iterators of structs](#iterators-of-structs)) |
 
 ```jac
 # expect: E1202, E1001
