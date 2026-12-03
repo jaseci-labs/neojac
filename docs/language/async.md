@@ -434,8 +434,8 @@ together: True
   carries, one loan, and the local is given to the task with it, so calling `step` while the
   task runs is E1302 where the closure writes, and once `wait t` has given the result `step` is
   called as before. A borrow held in a local (`v = &a; flow read_it(v)`, `c = &l`) is not
-  sendable (E1308). A task of an owner's method (`t = flow a.size()`) borrows `a` until it is waited for: shared, or
-  exclusive if the method changes its object.
+  sendable (E1308). A task of an owner's method (`t = flow a.size()`) borrows `a` until it is
+  waited for: shared, or exclusive if the method changes its object.
 
 ```jac
 obj Buffer {
