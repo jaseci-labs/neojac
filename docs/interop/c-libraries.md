@@ -86,6 +86,11 @@ A C or Rust 64-bit signed integer is an `int`, the integer Jac code computes wit
 unsigned one is a `u64`. The sized types are described in [Numbers](../language/numbers.md)
 (`neojac docs numbers`). A sized result widens to `int` where one is wanted.
 
+A `bool` crosses as the platform's C ABI passes `_Bool`, whichever side defines the function: a
+`bool` a C function returns is its byte's low bit, whatever the byte's other bits hold (code
+compiled with optimisations may leave them set), and a `bool` Jac gives is 0 or 1, widened as C's
+compilers expect. A `bool` in a record's field, or behind a pointer, is a byte, as in C.
+
 The other way, the width is the library's, not the program's: an `int` given to a C function's
 sized-int parameter, or stored in a C record's sized-int field, narrows to that type, and a
 `float` to an `f32`. The int is checked as the program runs, as `i32(n)` checks it: a value the
