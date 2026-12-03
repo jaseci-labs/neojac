@@ -797,14 +797,15 @@ def written_while_read -> float {
 ### What a generator yields
 
 A generator holds what its call lends it, so it may yield a value that
-carries what its arguments, or a lent receiver, carry, where its items' type
-carries: `cursors` below yields structs that borrow the text it is lent. Each
-item carries what the call was lent, and a `for` loop, `next` or a
+carries what its arguments, or a lent receiver, carry, where its items can
+carry (a class that carries, or a function): `cursors` below yields structs
+that borrow the text it is lent, and `readers` closures over the struct it is
+lent. Each item carries what the call was lent, and a `for` loop, `next` or a
 comprehension that takes one holds it to the same rule. `yield from` gives on
-another iterable's items the same way: where they can carry (a class that
-carries, or a function), only what the generator was lent. A generator that
-yields a borrow of its own local, by `yield` or by `yield from`, is E1306: the
-local ends with the generator, and an item taken from it would outlive it.
+another iterable's items the same way, only what the generator was lent. A
+generator that yields a borrow of its own local, or a closure over its own
+owner, by `yield` or by `yield from`, is E1306: the local ends with the
+generator, and an item taken from it would outlive it.
 
 ```jac
 struct Cursor {
@@ -822,14 +823,26 @@ def again(text: &str) -> Iterator[Cursor] {
     yield from cursors(text);
 }
 
+struct Meter {
+    has n: int = 0;
+}
+
+def readers(m: &Meter) -> Iterator[Callable[[], int]] {
+    yield lambda -> int { return m.n; };
+    yield lambda -> int { return m.n * 10; };
+}
+
 with entry {
     text = "abc";
     print([c.src[c.pos] for c in cursors(&text)], [c.pos for c in again(&text)]);
+    m = Meter(n=4);
+    print([f() for f in readers(&m)]);
 }
 ```
 
 ```output
 ['a', 'b', 'c'] [0, 1, 2]
+[4, 40]
 ```
 
 ```jac
