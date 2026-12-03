@@ -19,7 +19,9 @@ impl encode_sent[T](v: T) -> any {
             return None;
         }
     }
-    comptime if k == Kind.INT and (T == i128 or T == u128) {
+    comptime if T == datetime {
+        return encode_datetime(v);
+    } elif k == Kind.INT and (T == i128 or T == u128) {
         return str(v);
     } elif k == Kind.BYTES or k == Kind.BYTEARRAY {
         return v.hex();
@@ -82,7 +84,9 @@ impl decode_sent[T](v: any) -> T {
             return None;
         }
     }
-    comptime if k == Kind.INT and (T == i128 or T == u128) {
+    comptime if T == datetime {
+        return decode_datetime(v);
+    } elif k == Kind.INT and (T == i128 or T == u128) {
         return decode_wide[T](v);
     } elif k == Kind.BYTES or k == Kind.BYTEARRAY {
         return decode_bytes[T](v);
@@ -188,6 +192,53 @@ impl decode_wide[T](v: any) -> T {
         raise CodecError(detail=f"expected a 128-bit int's digits, got {v!r}");
     }
     return w;
+}
+
+impl encode_datetime(v: datetime) -> str {
+    return v.isoformat();
+}
+
+impl decode_datetime(v: any) -> datetime {
+    if isinstance(v, str) {
+        text: str = v;
+        try {
+            return datetime.fromisoformat(text);
+        } except ValueError {
+            raise CodecError(detail=f"expected a datetime in ISO 8601, got {v!r}");
+        }
+    }
+    if isinstance(v, dict) {
+        return decode_datetime_fields(v);
+    }
+    raise CodecError(detail=f"expected a datetime in ISO 8601, got {v!r}");
+}
+
+impl decode_datetime_fields(v: dict[str, any]) -> datetime {
+    parts: dict[str, int] = {};
+    for name in ["year", "month", "day", "hour", "minute", "second", "microsecond", "fold"] {
+        x: any = v.get(name, 0);
+        if not isinstance(x, int) or isinstance(x, bool) {
+            raise CodecError(detail=f"expected a datetime in ISO 8601, got {v!r}");
+        }
+        parts[name] = x;
+    }
+    if v.get("tzinfo") is not None {
+        raise CodecError(detail=f"expected a datetime in ISO 8601, got {v!r}");
+    }
+    try {
+        return datetime(
+            parts["year"],
+            parts["month"],
+            parts["day"],
+            parts["hour"],
+            parts["minute"],
+            parts["second"],
+            parts["microsecond"],
+            fold=parts["fold"],
+        );
+    } except ValueError {
+        raise CodecError(detail=f"expected a datetime in ISO 8601, got {v!r}");
+    }
 }
 
 impl encode_items[T](v: T) -> list[any] {

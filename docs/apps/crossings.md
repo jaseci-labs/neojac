@@ -384,6 +384,7 @@ Each value crosses as JSON, by its declared type:
 | `bytes`, `bytearray` | A string of hex digits |
 | `File` | An object of its `id`, `size` and `ctype`: never its bytes, which a page, and a program that keeps no files, send to the app before the call ([Files](files.md)) |
 | `complex` | `[real, imag]` |
+| `datetime` | A string in ISO 8601, with its offset when it has one (`"2026-12-04T10:30:00+00:00"`, `"2026-12-04T10:30:00"`). One received ending in `Z` is UTC, and one in the form stdjac used to keep, an object of its fields, is read too. An aware datetime keeps its offset, not its zone: one in a `ZoneInfo` zone comes back in a fixed offset (`timezone`) at the same instant |
 
 A node space tags each object it sends with its class's name, `{"__jac": "Reply", "text": "hello
 bob", "parts": ["a"]}`, and reads that tag in an object it receives; a native or cpython space

@@ -11,6 +11,7 @@ import from jaclang.comptime {
     nullable,
     Kind,
 }
+import from datetime { datetime }
 
 obj CodecError(Exception) {
     has detail: str,
@@ -25,6 +26,9 @@ def decode[T](v: any) -> T;
 def decode_sent[T](v: any) -> T;
 def decode_bytes[T](v: any) -> T;
 def decode_wide[T](v: any) -> T;
+def encode_datetime(v: datetime) -> str;
+def decode_datetime(v: any) -> datetime;
+def decode_datetime_fields(v: dict[str, any]) -> datetime;
 def encode_items[T](v: T) -> list[any];
 def encode_tuple[T](v: T) -> list[any];
 def encode_dict[T](v: T) -> any;

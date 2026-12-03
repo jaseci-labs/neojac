@@ -9,7 +9,9 @@ impl schema[T] -> dict[str, any] {
 
 impl schema_in[T](within: list[any]) -> dict[str, any] {
     comptime k = kind(T);
-    comptime if k == Kind.INT {
+    comptime if T == datetime {
+        return {"type": "string", "format": "date-time"};
+    } elif k == Kind.INT {
         return {"type": "integer"};
     } elif k == Kind.FLOAT {
         return {"type": "number"};
