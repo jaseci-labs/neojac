@@ -362,18 +362,18 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   `libs`, `ldflags`, `frameworks`, `archives`, `whole_archives`, `crates`, `also_in`, `inline`,
   `export`, `interpreter`, `shared`, `prebuilt_shared`), in its table or a target table, are
   E5132, and so is an object with no sources. LLD makes no relocatable object for Mach-O or COFF,
-  so for macOS and Windows an object has one source (E5090 otherwise). A WASI program's start
-  file is such a module:
+  so for macOS and Windows an object has one source (E5090 otherwise). An object for
+  `wasm32-wasi` alone that another build links is such a module:
 
   ```toml
   [c.start]
   object = true
   platforms = ["wasm32-wasi"]
-  sources = ["wasi_start.c"]
+  sources = ["start.c"]
   ```
 
   ```sh
-  neojac build start -o crt1-command.o --target wasm32-wasi
+  neojac build start -o start.o --target wasm32-wasi
   ```
 
   Its sources are compiled as every C module's are, `-fPIC` and `-ffunction-sections` among the

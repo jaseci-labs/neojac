@@ -211,6 +211,11 @@ neojac node "$(dirname "$(neojac docs --path)")/rt/node/wasi.mjs" hello.wasm
 ```
 
 - Its C library is wasi-libc, so functions a program imports `from c` resolve as on any target.
+- Its `_start` is neojac's, the one start of every WASI command neojac links: a Jac program's, a
+  C program's (`neojac cc`) and a Rust program's. It runs the constructors, the program's `main`,
+  then the destructors, and ends the process with `main`'s status when that is not 0 (a Jac
+  program ends inside its `main`, through C's `exit`, which runs the destructors and passes its
+  status on). Called a second time, it traps.
 - A C library whose name starts with `wasi_` is a WASI host module the program imports, and [a library the project provides](../interop/c-libraries-linking.md#a-library-the-project-provides) is its archive, linked into the module. Any other C library is unavailable to a program; in a module built with `--lib`, a [wasm space](../apps/hosts.md#wasm)'s among them, its functions are what the module imports from its host.
 - C's words are 32 bits there, as wasm32's C ABI is ILP32: `int` and `ptr` in a C declaration, and the pointers that `str`, `bytes` and callbacks pass as. `i64` and `u64` are 64 bits on every target, so a C function's 64-bit integer is declared `i64`.
 - With `--lib` the module is a WASI reactor: it has no entry, exports its `:pub` functions, and its globals are set by its `_initialize`.
