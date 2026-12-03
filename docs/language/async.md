@@ -433,8 +433,12 @@ together: True
   (`step = lambda { g.n += 1; }; t = flow twice(step)`): the task holds the loan the local
   carries, one loan, and the local is given to the task with it, so calling `step` while the
   task runs is E1302 where the closure writes, and once `wait t` has given the result `step` is
-  called as before. A borrow held in a local (`v = &a; flow read_it(v)`, `c = &l`) is not
-  sendable (E1308). A task of an owner's method (`t = flow a.size()`) borrows `a` until it is
+  called as before. Every value that carries is sent so, however it is known: a generator or a
+  generator expression (`g = (a.n for _ in range(3)); t = flow total(g)`), a nested function,
+  held in a local or written at the `flow`, and a closure that a lambda captures and gives to a
+  task it starts; the task holds what the value holds until it is waited for, so moving `a`
+  meanwhile is E1304 and writing it E1303. A borrow held in a local (`v = &a; flow read_it(v)`,
+  `c = &l`) is not sendable (E1308). A task of an owner's method (`t = flow a.size()`) borrows `a` until it is
   waited for: shared, or exclusive if the method changes its object.
 
 ```jac
