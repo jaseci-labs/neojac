@@ -992,7 +992,10 @@ struct type is not built yet (E5090), and nor is any other place that would
 hold a borrow of a struct as a copy of the value, where a write through it
 would change the copy: a `&mut` field of a struct type in an object, and a `&`
 or `&mut` of a struct as a list's, a set's or a dict's item, a tuple's item, in
-a union or an optional, in an `any`, or as a type argument (`Box[&mut Gauge]`). Natively and on wasm32 the field is the
+a union or an optional, in an `any`, or as a type argument (`Box[&mut Gauge]`). Nor is a struct's
+field that borrows a function (`has f: &Callable[[], int];`): a struct holds a function as a
+[C function pointer](structs.md#c-function-pointers), and not as the closure it would be lent
+(E5090); an object's field may (`obj Keeps { has f: &Callable[[], int]; }`). Natively and on wasm32 the field is the
 reference it was lent, which no memory model counts; in a node and a cpython
 space a struct is an object and the field holds the object it was lent. The
 same programs are accepted and refused on every host, and print the same.
