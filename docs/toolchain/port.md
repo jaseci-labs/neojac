@@ -242,10 +242,10 @@ E4012 too, naming that one: modules that import each other port together.
   ([modules](../language/modules.md#a-module-whose-name-is-no-identifier)): every import of it
   is `import from "./twice.gen" { twice }`, and the archwire names it as it named the source,
   `"web/twice.gen" ++> web.show { twice }`. A source whose stem's last part would make its Jac
-  something else is refused (E4001): an annex's (`impl`, `test`: `sum.test.js` would be the test
-  annex of `sum`), or a variant's (an operating system, a processor, a space's host) where the
-  project names the source as a module of its own and not as that variant of the module the
-  rest of its stem names;
+  something else is refused (E4052), to be renamed first: an annex's (`impl`, `test`:
+  `sum.test.js` would be the test annex of `sum`), or a variant's (an operating system, a
+  processor, a space's host) where the project names the source as a module of its own and not
+  as that variant of the module the rest of its stem names;
 - keeps the wires of the files that stay in their language and use it: a `-->` wire declares an
   import their own source writes (C's `#include` and calls, JavaScript's `import`), and it now
   names what they take of a Jac module; a name such a wire gives from a C source that the Jac
@@ -506,6 +506,7 @@ tail.py:3:1: error[E4005]: port writes no Jac yet that keeps the meaning of modu
 | E4044 | In a project, a path under a directory neojac never reads as source (`node_modules`, a name beginning with `.`, `replaced-by-neojac/`) |
 | E4045 | In a project, a path into a C module or a crate `jac.toml` holds no table of: a dependency |
 | E4046 | In a project, a C, C++ or Rust source no table of `jac.toml` builds: in no C module's `sources` and no crate |
+| E4052 | A source whose stem, kept as written, would make its Jac an annex or a variant: it is renamed first |
 
 - **An object in memory nothing constructed is never ported** (E4001): a C++ placement `new` into
   storage the program gives, an explicit destructor call, and an object used in memory no
