@@ -924,8 +924,13 @@ yielded by another iterator, it is E1306. An iterator of carriers is itself a
 carrier: a generator expression that yields closures carrying the borrow is
 accepted where it is consumed, and `list(...)` of it (or `tuple`, `set`,
 `frozenset`, `sorted`) is a list that carries the borrow, held in a local and
-refused where it would escape. A list, set or dict comprehension is consumed
-where it is written and carries nothing.
+refused where it would escape. An item that a `for` loop, `next`, a
+comprehension, an unpacking or a `match` takes from an iterable that carries,
+and whose type can carry a borrow (a class that carries, or a function),
+carries what the iterable carries: kept past what it borrows it is E1306, and
+read after its owner is moved, E1304. So does a list, set or dict
+comprehension of such items. An item whose type cannot carry (a number, a
+text, an `any`) carries nothing, and neither does a comprehension of them.
 
 ```jac
 struct Meter {
