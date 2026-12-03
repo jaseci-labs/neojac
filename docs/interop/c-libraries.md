@@ -91,6 +91,12 @@ A `bool` crosses as the platform's C ABI passes `_Bool`, whichever side defines 
 compiled with optimisations may leave them set), and a `bool` Jac gives is 0 or 1, widened as C's
 compilers expect. A `bool` in a record's field, or behind a pointer, is a byte, as in C.
 
+An `i8`, `u8`, `i16` or `u16` crosses the same way: one Jac gives (an argument, or the result of a
+Jac function C calls) is extended to 32 bits as its type says, by its sign for `i8` and `i16` and
+with zeros for `u8` and `u16`, as Clang has the caller extend it on x86_64 Linux, on Apple silicon
+and on wasm32, and one C gives is read by its own bits alone, as Windows and aarch64 Linux leave
+the rest to the reader.
+
 The other way, the width is the library's, not the program's: an `int` given to a C function's
 sized-int parameter, or stored in a C record's sized-int field, narrows to that type, and a
 `float` to an `f32`. The int is checked as the program runs, as `i32(n)` checks it: a value the
