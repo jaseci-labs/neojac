@@ -81,7 +81,12 @@ A class of a C++ library the project holds as a C module of headers (node-addon-
 as it is: port imports it from the header's module by the name its interface gives it
 (`import from "node_modules/node-addon-api/napi" { Object }`). Of a library that lists one
 header, every name of its directory is that header's; of one that lists several, each name is
-its own header's (`toolchain.llvm.include.llvm.IR.Module ++> app.units { Module }`). A
+its own header's (`toolchain.llvm.include.llvm.IR.Module ++> app.units { Module }`), or, where
+its header is none of them, that of the listed header the file includes that brings its header
+in. The table is the one statement of which headers are the library's modules, whatever their
+number: port names no module it does not list, and a file's include of a header of the
+library that the table does not list is refused there (E4001), naming the header and the table
+that would list it. A
 member the library defines in its headers (inline, or a template's) is called through the
 interface's shim, and one it defines out of line at its symbol in its archives. A class of
 the C++ standard library is libcxx's, by its template form: `std::vector<int>` is
