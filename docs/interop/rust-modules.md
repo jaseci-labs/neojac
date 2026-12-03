@@ -225,7 +225,8 @@ each call goes through a shim it compiles.
   not. A field is not written: `pinned[0] = v` is E1191.
 - **Another crate's constants** (`ExitCode::SUCCESS`, an associated constant of a type's own
   impl, and `std::time::UNIX_EPOCH`, a free one, imported by its path) and a `static` that is not
-  `mut`, of a number, a `bool`, a `&str` or a `Copy` type, are a static field of the class
+  `mut`, of a number, a `bool`, a `&str`, a `Copy` type or a tuple of numbers
+  (`core::char::UNICODE_VERSION`, a `tuple[u8, u8, u8]`), are a static field of the class
   (`ExitCode.SUCCESS`) and a global of the module the import makes
   (`import from std.time { UNIX_EPOCH }`), each made once, as the program starts, from Rust's own
   value through a shim. Once is what Rust means by both: a constant's value is fixed, and Rust
