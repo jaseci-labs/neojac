@@ -48,12 +48,18 @@ moves.
   (`return d.get()` with `def get(self: &mut Den) -> &mut Bag`), and the
   result held in a local first. A function lent `x` may return
   `lend_back(x)` or `x.get()`: what it lends on, it was lent.
-- **A borrow starts at a parameter, `self`, an `own` value, another
-  borrow or a struct local** (E1323): a managed local may be released while
-  it is used. A struct in a local is the frame's own, so a borrow of it is
-  judged as one of an `own` value is: changing the local while a mutable
-  borrow of it is live is E1302, keeping the borrow past the local's block
-  E1304, and returning it E1306.
+- **A borrow starts at a local, a parameter, `self` or another borrow**,
+  never at a temporary, which ends with its statement, nor at a module's
+  `glob` that is not `comptime`, which anything may assign (E1323). The
+  local it starts at is under the borrow's loan while the borrow is used: a
+  managed local (`b = Buf(n=1); r: &Buf = &b;`) is not assigned or grown
+  while `r` lives (E1303, and E1302 under a `&mut` borrow), nor deleted
+  (E1304), and `r` is not returned, kept in a global or a container that
+  outlives it, or captured by a closure that does (E1306). A struct in a
+  local is the frame's own, so a borrow of it is judged as one of an `own`
+  value is: changing the local while a mutable borrow of it is live is
+  E1302, keeping the borrow past the local's block E1304, and returning it
+  E1306.
 - **One mutable borrow at a time** (E1302), and no change through the owner
   while a shared borrow is live (E1303). A `&mut x` argument and a call of a
   method whose receiver is `self: &mut` lend `x` mutably for the call, so
@@ -1398,7 +1404,7 @@ optional field, `swap(&mut p.a, &mut p.b)` of two fields,
 ## What is rejected
 
 ```jac
-# expect: E1302 x5, E1304 x2, E1306 x3, E1316, E1318, E1319, E1320, E1321, E1322, E1323, E1328
+# expect: E1302 x5, E1304 x2, E1306 x4, E1316, E1318, E1319, E1320, E1321, E1322, E1328
 obj Buffer {
     has n: int = 0;
 }
@@ -1569,7 +1575,7 @@ def cut_by_call(head: Link, other: Link) -> Link | None {
 | E1320 | A field is assigned through a shared borrow. |
 | E1321 | A field is written while a borrow reads through it. |
 | E1322 | A call may write a field while a borrow reads through it. |
-| E1323 | A borrow starts at what may end while it is used: a managed local, or, for a field that borrows, a temporary or a global that can change. |
+| E1323 | A borrow starts at what nothing holds while it is used: a temporary, or a global that can change. |
 | E1328 | `&x` is lent to a `&mut` parameter. |
 | E1330 | `&mut` of a scalar, which is copied. |
 | E1331 | A shared borrow is lent on mutably. |
