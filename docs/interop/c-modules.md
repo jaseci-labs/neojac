@@ -1652,7 +1652,11 @@ A C module of the project's own is wired by its files:
 - **A C file to Jac** (`shapes.shapes ++> main { point, point_add }`): binds those names in the
   Jac module, as `import from` does. The provider is the file that gives the name: the source that
   defines a function or a variable, whichever header declares it, and the file that holds a type,
-  an enumerator or a macro. A name another file gives is E1145.
+  an enumerator or a macro. A name another file gives is E1145. An include wire
+  (`include shapes.shapes ++> parts { point_add }`) binds them as the wire does, and the Jac
+  module gives them on to the modules it is wired to, as an include of a Jac module's names
+  does. A C file is wired by name: a wire of one whole (`include shapes.shapes ++> parts;`) is
+  E5090.
 - **A C file to a C file** (`shapes.shapes --> geom.geom { shape }`): declares what `geom.c` uses of
   `shapes.h`, which Clang holds to the sources ([A C module's files](#a-c-modules-files)). The
   other module is in every program the one that holds `geom.c` is in. No wire gives a module of
