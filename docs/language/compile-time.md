@@ -352,7 +352,9 @@ The output is a Linux or macOS build's.
   str, an int, a list or tuple of them), `==`, `!=`, `<`, `<=`, `>`, `>=`,
   `in`, `not in`, `and`, `or` and `not`, and `hasattr(M, "name")` of a
   module `M` this module imports ([below](#hasattr-of-a-module)). `target` is
-  imported from `jaclang.comptime` at the module's top, under any name. A
+  imported from `jaclang.comptime` at the module's top, under any name, or,
+  where `jaclang.comptime` is a module of the project (the runtime's), given
+  by the wire into the module that names it. A
   condition naming anything else (a `glob`, a compile-time global, another
   call) is E2290, and one that is not a bool is E0108.
 - **Only the branch taken is declared.** The others are parsed and nothing
