@@ -540,7 +540,11 @@ as a call of a Jac generic method may ([Generics](../language/generics.md)): `o.
 - **A template is named by its C++ name** where the class has one template of that name. Templates
   of one name are named as an overload set's members are, by the types of the parameters that do
   not name the template's own: `add(const T &)` is `add_`, `add(const char *, const T &)` is
-  `add_ptr_i8`.
+  `add_ptr_i8`. A plain member beside a template of its name keeps the name too, as
+  `Box[i32].keep(i32(3))` does below: type arguments in brackets name the template's instance,
+  and a call with none the plain member. With `void reset()` beside `template <class S> void
+  reset(const Box<S> &)`, as v8's `PersistentBase<T>` has `Reset()` beside `Reset<S>(...)`,
+  `g.reset()` is the plain one and `g.reset[i32](b)` the template's instance.
 - **A pack's arguments are written each where the pack stands**: with `template <typename...
   Given> static int made(int base, Given &&...given)`, `Setup.made[&mut Counter, i32](i32(1), c,
   i32(2))` is `made<Counter &, int>`, the instance C++ deduces for `Setup::made(1, c, 2)` with `c` a
