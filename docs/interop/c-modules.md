@@ -1833,6 +1833,18 @@ impl Stock.scaled(k: i32) -> i32 {
 - **A Jac call of the member is the interface's call, through C++**, whichever side defines
   it, the `impl`'s own calls of it among them: `self.doubled()` runs C++'s `Stock::doubled`,
   which the shim defines as the call of the `impl`.
+- **The class's private and protected members are the `impl`'s, as they are any member's of the
+  class.** The interface of a header of a C++ module with sources (a table that says
+  `language = "c++"` and lists sources or Jac modules) gives its classes' private and protected
+  fields, member functions (static ones among them) and the types they name as it gives public
+  ones, marked [`:priv` and `:prot`](../language/access.md): `has:priv held: i32`,
+  `def:priv bonus(n: i32) -> i32`, so `impl Stock.refill(n: i32) { self.held = self.held +
+  self.bonus(n); }` is C++'s `void Stock::refill(int n) { held = held + bonus(n); }`. The module's
+  shim, which holds the members' definitions and which only neojac's Clang compiles, is compiled
+  with access checks off (`-fno-access-control`). Jac checks those marks as it checks any, which
+  within a program is not at all ([Inside one program](../language/access.md#inside-one-program)).
+  A header library's private and protected members stay unbound: a program is no member of a
+  library's class.
 - **A virtual or overriding member is the same**: C++ calls it through its class's table of
   virtual members, a call through a base's pointer or reference among them, and so does a Jac
   call of it on a handle whose object is of a class deriving it. A class's key function (its
