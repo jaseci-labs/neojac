@@ -29,7 +29,8 @@ obj ObjType {
     has name: str,
         holds: Callable[[any], bool],
         data: Callable[[any], dict[str, any]],
-        make: Callable[[dict[str, any]], any];
+        make: Callable[[dict[str, any]], any],
+        each: Callable[[any, any, Callable[[any, any], None]], None];
 }
 
 glob _obj_types: list[ObjType] = [];
@@ -62,5 +63,7 @@ def decode_struct[T](v: any) -> T;
 def encode_kept[T](v: T) -> any;
 def decode_kept[T](v: any) -> T;
 def declares_reports[W] -> bool;
+def each_part[T](v: T, sent: any, seen: Callable[[any, any], None]);
+def each_own(v: any, sent: any, seen: Callable[[any, any], None]) -> bool;
 def each_held[T, F](v: T, found: Callable[[F], None]);
 def each_sent[T, F](v: T, sent: any, found: Callable[[F, dict[str, any]], None]);

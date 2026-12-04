@@ -371,11 +371,12 @@ CodecError: .__type: expected a known class's name, got 'zoo.Cat'
 - **A subclass not made known is not encoded**: `encode` raises `CannotEncode`, which names the
   class. It is the program's fault, not the caller's, so an endpoint answers it as it answers any
   call that raises.
-- **Do not give a subclass a `File` field its base has not.** What looks for a value's files
-  ([Files](files.md)) reads the declared type's fields, so such a file is not found, and nothing
-  says so: it is written in the node without being kept, a caller's is taken without the checks
-  `accepts` asks for, and it is not counted among the files the node holds. A `File` in a field
-  the base declares is found in a subclass as in the base.
+- **A `File` in a field only the subclass has is found where the declared type holds a `File` of
+  its own**: what looks for a value's files ([Files](files.md)) reads a value by the class it is
+  of. Where the declared type holds none (`Animal` has no `File`, and `Dog` adds one), nothing
+  looks, and nothing says so: the file is written in the node without being kept, a caller's is
+  taken without the checks `accepts` asks for, and it is not counted among the files the node
+  holds. Until that is closed, give the base class the `File` field.
 
 ## The plan
 
