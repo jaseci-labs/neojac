@@ -1564,6 +1564,31 @@ True True
 1 3
 ```
 
+**A class the library keeps to itself that a class of `std` names by a public member type** is
+that name, `std_` and the class's and the member's names: libc++'s `std::__thread_id` is
+`std::thread::id`, `std_thread_id`, however it is reached (`std::this_thread::get_id()`, which
+`std_this_thread_get_id` is, gives one). Its comparisons are its members, as an iterator's are:
+`a.op_eq(b)` and `a.op_ne(b)` are C++'s `a == b` and `a != b`. A function of a namespace inside
+`std` is named by its path, each `::` as `_`.
+
+```jac
+import from libcxx { std_thread_id, std_this_thread_get_id }
+
+with entry {
+    me: own std_thread_id = std_this_thread_get_id();
+    none: own std_thread_id = std_thread_id();
+    print(me.op_eq(std_this_thread_get_id()), me.op_ne(none), none.op_eq(std_thread_id()));
+    kept: own std_thread_id = std_thread_id();
+    kept.op_assign(me);
+    print(kept.op_eq(me));
+}
+```
+
+```output
+True True True
+True
+```
+
 `libcxx` also gives C++'s replaceable allocation functions, so that memory C++ allocates is freed
 as C++ frees it, and the reverse: `op_new(n)` and `op_delete(p)` are `::operator new` and
 `::operator delete`, `op_new_array(n)` and `op_delete_array(p)` `::operator new[]` and
