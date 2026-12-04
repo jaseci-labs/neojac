@@ -831,7 +831,9 @@ figure/4/9 4
   was never made, or has ended". What is the Jac object's own, its fields and the methods it
   defines, still answers.
 - **A virtual method takes** numbers, C strings, pointers, enums and classes (given to Jac
-  borrowed), and gives nothing, a number, a pointer, an enum or a class by value. An enum
+  borrowed), and gives nothing, a number, a pointer, an enum, a class by value, or a pointer or
+  a reference to a class, which gives C++ the address of the object the Jac method gives (the
+  null pointer for `None`) and owns nothing, as in the C++. An enum
   crosses as it crosses the other way: its integer, made the interface's open enum on the Jac
   side (`Grade(p)`), and given back by its value (`.value`). A class given back by value is
   moved into C++'s result once (copied where the class has no move constructor), and the Jac
@@ -969,7 +971,9 @@ function the interface writes for that pointer type and that Jac function.
   by reference or by value, is the library's class in the Jac signature
   (`def bump_by(c: Counter, step: i32) -> i32`): one taken by reference is the object C++ holds,
   lent to the call, so what the function does to it C++ sees; one taken by value is a copy the
-  function owns. A class the function gives back by value is given to C++ as a copy.
+  function owns. A class the function gives back by value is given to C++ as a copy; a pointer
+  or a reference to a class it gives back gives C++ the address of the object, and the null
+  pointer for `None`, owning nothing.
 - **A def or a static method, given by its name**: a def of the calling module (`bump_by`), a def
   another module gives (`jhelp_bump`), or a static method by its class (`Bumper.by_ten`). A
   lambda, a bound method, a function with captures, or a def of another signature is E1639: a
@@ -1871,7 +1875,12 @@ impl Stock.scaled(k: i32) -> i32 {
   arguments, or initialises a `const` or a reference member, has no such body.
 - **Its parameters and its result cross as they do into a Jac method that overrides a C++
   virtual method** ([above](#a-jac-class-deriving-a-c-class)): numbers, pointers, C strings,
-  enums and classes in, nothing, a number, a pointer, an enum or a class by value out.
+  enums and classes in, nothing, a number, a pointer, an enum, a class by value, or a pointer or
+  a reference to a class out. A pointer or a reference to a class is, in Jac, what the interface
+  gives such a result of a member C++ defines, a handle that does not own its object
+  (`impl Stock.spare_lot -> Lot | None { return self.spare; }` for `Lot *spare_lot();`,
+  `impl Stock.again -> Stock { return self; }` for `Stock &again();`): C++ is given the address
+  of the handle's object, and `None` is the null pointer. It owns nothing, as in the C++.
   An enum, scoped or not, of the module's headers or of a library's, is its integer made the
   open enum (`impl Stock.regrade(g: Grade) -> Grade` is C++'s
   `Grade Stock::regrade(Grade g) const`). A class by value is moved into C++'s result once and

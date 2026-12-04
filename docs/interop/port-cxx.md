@@ -137,10 +137,16 @@ shim defines for C++ ([C modules](c-modules.md#a-member-of-a-c-class-a-jac-modul
 plain, `const`, static or virtual member, a destructor (`impl Bin.destroy { ... }`), and a
 constructor whose initialisers give fields of a scalar, pointer or enum type their values
 (`Bin::Bin(int k) : k(k), m(k * 2) {}` is `impl Bin.init(k: i32) { self.k = k; self.m = k * 2;
-}`, the fields in the order the class declares them). A constructor that gives a base or a member
+}`, the fields in the order the class declares them). A member that gives back a class by value
+is `-> own T` (`impl Stock.lotted(l: &Lot) -> own Lot`), one that gives back a pointer to a class
+`-> T | None` and one that gives back a reference to one `-> T`: `Lot *Stock::spare_lot() {
+return &spare; }` is `impl Stock.spare_lot -> Lot | None { return self.spare; }`,
+`Stock &Stock::again() { return *this; }` is `impl Stock.again -> Stock { return self; }`, and
+`return nullptr;` is `return None;`, each giving C++ the object's address and owning nothing, as
+in the C++. A constructor that gives a base or a member
 of a class type arguments, initialises a `const` or a reference member, or delegates, is refused
-(E4001) saying which initialiser; so are an operator, a result that is a reference or a pointer
-to a class, and a result by value of a class whose copy constructor, move constructor or
+(E4001) saying which initialiser; so are an operator, a result that is a reference to what is no
+class, and a result by value of a class whose copy constructor, move constructor or
 destructor the program defines, which C++ moves out of the Jac result once where it guarantees no
 move for a temporary it gives back.
 
