@@ -147,7 +147,9 @@ Commands started together on a project whose wiring changed judge it once betwee
 
 A plain build keeps, beside each module's compiled units, a record of the module: its objects, the functions other modules may take copies of to inline, and what it refers to. The next build of a program that holds the module takes it from the record, as it is, and generates no code for it. It does when all of these are as they were:
 
-- the module's own source, annexes included;
+- the module's own source, annexes included, and the source of every module whose `impl`
+  gives the body of a function this module declares: that body is compiled into this module's
+  code;
 - what every module of the program declares: its text but for the bodies of its functions. An edit inside a function's body changes this for no module; a new function, parameter, field, global or import does for all of them;
 - what the bodies of the functions its code refers to decide for their callers, which the compiler works out for every function: whether it can raise, what it borrows, what it needs of the place it runs. An edit that changes that for one function has the modules that refer to it generated again, and no others;
 - the program's own facts: its platform and options, its classes' layouts, which modules start when;
