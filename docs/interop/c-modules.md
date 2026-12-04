@@ -349,7 +349,8 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   A C++ class, class template or enum of another header of its own module, which the
   module's other sources define (`duo::Stock` of `stock.h`, whose members `two.cpp` defines),
   it binds as a header library's, from the header's module: each header of a C++ module with
-  sources is a module of its own (`duo.stock`), which owns its classes, so a class is one Jac
+  sources that more than one of its sources includes is a module of its own (`duo.stock`;
+  `tag.h`, though `tag.cpp` has its name), which owns its classes, so a class is one Jac
   class for every Jac module of `jac` that names it (`one.jac` gives `three.jac`'s `peek` its
   `Stock` and its `Pair[i32]`). Its shims, compiled with the module's flags into the module, call
   the members where the sources that stay define them; its enum is the interface's open enum.

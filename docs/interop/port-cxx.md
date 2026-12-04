@@ -112,7 +112,11 @@ A class of another header of the file's own C module, one whose table lists sour
 module but the file's own is a module of its own, the header's module, which owns its
 classes, its class templates and its enums (the interface's open enum, in a member's
 signature and in a free function's alike), the module's other sources standing as its
-archive. Port reads it through the file's translation unit, the headers the file includes in
+archive. A header is the file's own when no other source of its module includes it, whatever
+its name: a class only the file sees, in the file or in a header only it includes, is the
+file's, an `obj` as port writes a class of the file, and a header another source includes is
+the module's though it has the file's name (`tag.h` of `tag.cpp`, which `one.cpp` includes).
+Port reads the header's module through the file's translation unit, the headers the file includes in
 its order under its flags, as the ported Jac module reads it, and names it by the header's
 module: in a project by the wire (`duo.stock ++> duo.one { Grade, Pair, Stock }`), and a
 function another source of the module defines by the wire from that source
