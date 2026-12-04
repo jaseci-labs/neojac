@@ -118,7 +118,11 @@ neojac build main.jac -o main && ./main
 
 `import geom;` works too, and the names are then `geom.point_new` and so on. A C module is found as
 any import's module is: by its dotted path from the importing file's directory or the project's
-root (`import from vendor.zlib { ... }` for `vendor/zlib/cmodule.toml`).
+root (`import from vendor.zlib { ... }` for `vendor/zlib/cmodule.toml`). A header of a C module of
+the project is a module too, named from the importing file's directory as a relative import
+names one, dotted where every part of its path is a Jac name and quoted where one is not
+(`import from ..tally.tally { tally_sum }`, `import from "../kit/kit-c/plain" { plain_thrice }`),
+and binds what its C module gives; under an `archwire.jac` a wire names it instead.
 
 ## What Jac binds from the headers
 

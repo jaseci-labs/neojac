@@ -82,8 +82,13 @@ takes it as a callback (`Ops(version=1, twice=C.Twice)`).
 
 A class of a C++ library the project holds as a C module of headers (node-addon-api's
 `Napi::Object`), and of archives to link where it has them (LLVM's `llvm::Module`), is used
-as it is: port imports it from the header's module by the name its interface gives it
-(`import from "node_modules/node-addon-api/napi" { Object }`). Of a library that lists one
+as it is: port imports it from the header's module by the name its interface gives it,
+wherever the library's table stands (in `jac.toml`, or a `cmodule.toml` of its own), and
+names the module as it names any module: in a project by the wire, from the archwire's top
+(`"node_modules/node-addon-api/napi" ++> app.addon { Object }`); outside one from the ported
+file's directory, dotted where every part of the path is a Jac name
+(`import from ..tally.tally { tally_sum }`) and quoted where one is not
+(`import from "../kit/kit-c/plain" { plain_thrice }`). Of a library that lists one
 header, every name of its directory is that header's; of one that lists several, each name is
 its own header's (`toolchain.llvm.include.llvm.IR.Module ++> app.units { Module }`), or, where
 its header is none of them, that of the listed header the file includes that brings its header
