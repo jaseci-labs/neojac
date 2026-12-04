@@ -1790,6 +1790,54 @@ with entry {
   `std_vector[Lone] has no method '__copy__'`. With no copy assignment, its move assignment is
   `op_assign`: `ls.op_assign(other)` moves, and leaves `other` empty.
 
+### A member of a C++ class a Jac module defines
+
+A Jac module of a C++ module's `jac` list may define members of a class of one of the module's
+headers, which the module's C++ declares and calls, as a source of the module defined them
+before it was Jac: an `impl` of the class the header's module gives
+([Impl blocks](../language/impl.md)), with `self` the object C++ calls the member on, a handle
+that does not own it ([above](#what-jac-uses-of-c)).
+
+```c++
+class Stock {
+  public:
+    int total() const;
+    void add(int n);
+    int doubled() const;
+    void bump(int n);
+    static int scaled(int k);
+};
+```
+
+<!-- example: not checked: needs the C module duo, whose four.jac this is the annex of -->
+```jac
+impl Stock.doubled -> i32 {
+    return self.total() * 2;
+}
+
+impl Stock.bump(n: i32) {
+    self.add(n);
+}
+
+impl Stock.scaled(k: i32) -> i32 {
+    return k * 3;
+}
+```
+
+- **The header's module declares the member with no body** (`def doubled -> i32;`), so the
+  `impl` gives it its one body, wherever the module's Jac calls it; which members those are is
+  read from the `impl`s of the Jac modules of the table, and nothing lists them.
+- **C++ calls it under the member's own symbol** (`_ZNK3duo5Stock7doubledEv`): the interface
+  exports, under that symbol, a function that takes C++'s `this`, makes the handle and calls the
+  `impl`. A source of the module that still defines the member is then a symbol defined twice,
+  which the link refuses.
+- **What is built**: a member that takes and gives numbers and pointers, a `const` one and a
+  static one, on Linux and macOS, whose C++ names members as a Jac function may be named. A
+  virtual member, one whose parameters or result are classes, references or C strings, and any
+  member on Windows waits: the header's module does not declare it, and says why where the
+  program calls it (E5133), so its `impl` names no declaration (E2009). A Jac call of a virtual
+  member would not go through the class's table of virtual members.
+
 ## Wiring C modules
 
 In a project with an `archwire.jac`, wires connect C modules as they connect Jac modules (see
