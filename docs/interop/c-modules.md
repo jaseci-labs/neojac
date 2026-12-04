@@ -830,9 +830,11 @@ figure/4/9 4
   member, or the object given to C++), raises `RuntimeError`: "the C++ Figure part of this object
   was never made, or has ended". What is the Jac object's own, its fields and the methods it
   defines, still answers.
-- **A virtual method takes** numbers, C strings, pointers and classes (given to Jac borrowed), and
-  gives nothing, a number, a pointer or a copyable class by value. A class with any other
-  virtual method cannot be derived, and its interface says why (E5133).
+- **A virtual method takes** numbers, C strings, pointers, enums and classes (given to Jac
+  borrowed), and gives nothing, a number, a pointer, an enum or a copyable class by value. An
+  enum crosses as it crosses the other way: its integer, made the interface's open enum on the
+  Jac side (`Grade(p)`), and given back by its value (`.value`). A class with any other virtual
+  method cannot be derived, and its interface says why (E5133).
 
 **A class template made with the deriving class**, C++'s CRTP, is a base too:
 `obj Heavy(Counted[Heavy])` is `Counted<H>`, where `H` is Heavy's C++ part, a C++ class the
@@ -1861,9 +1863,12 @@ impl Stock.scaled(k: i32) -> i32 {
   fields their values and runs the rest. A constructor that gives a base or a member
   arguments, or initialises a `const` or a reference member, has no such body.
 - **Its parameters and its result cross as they do into a Jac method that overrides a C++
-  virtual method** ([above](#a-jac-class-deriving-a-c-class)): numbers, pointers, C strings and
-  classes in, nothing, a number, a pointer or a copyable class by value out. A member with any
-  other is E5133 where its `impl` stands, saying the type.
+  virtual method** ([above](#a-jac-class-deriving-a-c-class)): numbers, pointers, C strings,
+  enums and classes in, nothing, a number, a pointer, an enum or a copyable class by value out.
+  An enum, scoped or not, of the module's headers or of a library's, is its integer made the
+  open enum (`impl Stock.regrade(g: Grade) -> Grade` is C++'s
+  `Grade Stock::regrade(Grade g) const`). A member with any other is E5133 where its `impl`
+  stands, saying the type.
 - **A member an `impl` and a source of the module that stays C++ both define** is
   [E2350](../reference/diagnostics/e22-4.md#e2350) where the `impl` stands, naming the source:
   the uses' reading of each source records the members it defines outside their class.
