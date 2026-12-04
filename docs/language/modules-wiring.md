@@ -192,7 +192,10 @@ graph import {
   source takes the module whole.
 - The file's own language reads it, and holds wire and source to each other. An import the source
   writes and no wire declares is E1575; a `-->` wire that no file of the consumer writes is E1147;
-  a name the provider lacks is E1145.
+  a name the provider lacks is E1145. How the headers of one library of headers (a C module whose
+  table lists no sources) include each other is that library's inside: no wire is asked for it,
+  and `neojac fmt --fix` writes none. What a module of the project takes from the library's
+  headers is a wire as any other.
 - A `++>` wire into such a file is E1142.
 - Edge rules and layers apply to a `-->` wire as to any other.
 - `neojac fmt --fix archwire.jac` mends the declared wires to the sources: it writes the wire an
