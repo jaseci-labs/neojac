@@ -120,6 +120,9 @@ archive. A header is the file's own when no other source of its module includes 
 its name: a class only the file sees, in the file or in a header only it includes, is the
 file's, an `obj` as port writes a class of the file, and a header another source includes is
 the module's though it has the file's name (`tag.h` of `tag.cpp`, which `one.cpp` includes).
+Such a header and the file of its stem are one module, `duo.tag`, before the port and after:
+the Jac the file ports to is the module's own declarations beside the header's classes, its
+`impl`s of their members need no wire, and port writes none to the module itself.
 Port reads the header's module through the file's translation unit, the headers the file includes in
 its order under its flags, as the ported Jac module reads it, and names it by the header's
 module: in a project by the wire (`duo.stock ++> duo.one { Grade, Pair, Stock }`), and a

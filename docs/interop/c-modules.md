@@ -1900,6 +1900,16 @@ impl Stock.scaled(k: i32) -> i32 {
   taken by value is the copy C++'s caller made and ends, given to the `impl` as a handle that
   does not own it. A member with any other type, or whose result is a class that can be neither
   moved nor copied, is E5133 where its `impl` stands, saying the type.
+- **A header and a source of one stem, in one directory of the module, are one module**,
+  `duo.tag` for `tag.h` and `tag.cpp`, before the source is ported and after. Ported, the module
+  is the header's classes, enums and class templates, which stay C++'s while a source that is
+  still C++ includes the header, and `tag.jac`'s own declarations: the `impl`s of the header's
+  classes' members stand in `tag.jac`'s annex (`impl Tag.grade -> Grade { return self.g; }`) and
+  match the header's declarations as an `impl` matches a declaration of its own module, with no
+  wire, and a consumer's wire from `duo.tag` is as it was (`duo.tag --> duo.one { Tag }` for a
+  source that stays C++). A name the header holds that `tag.jac` declares again is
+  [E2036](../reference/diagnostics/e20-1.md#e2036). A header no other source includes is the
+  source's own, and its classes are the source's.
 - **[`neojac port`](port-cxx.md) writes these `impl`s** from a source of the module that defines
   members of a class of one of its headers, and lists the Jac module in the table's `jac`.
 - **A member an `impl` and a source of the module that stays C++ both define** is
