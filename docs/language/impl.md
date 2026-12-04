@@ -136,6 +136,15 @@ with entry {
   body is E2016, and a second impl is E2017.
 - **An impl names a declaration that exists.** Otherwise it is E2009. An
   impl cannot add a method to an archetype.
+- **The impl's body reads the names of the module it is written in.** An
+  impl may give the body of a function or a method that another module
+  declares, where its own module names the declaration (by an import, or
+  by a wire in a project): its body sees its own module's globals,
+  functions, classes, imports and wires, as any code written there does.
+  The declaration gives it its signature and its `self`, and nothing of
+  the declaring module's scope: a name both modules have is the impl's
+  module's, and a name only the declaring module has is unknown in the
+  body until an import or a wire brings it (E2346 where a wire would).
 
 ## What an impl restates
 
