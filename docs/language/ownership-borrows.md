@@ -570,9 +570,11 @@ with entry {
 ```
 
 The closure lives no longer than the borrow: returning it, storing it in a
-field, a global or a container, or giving it to a parameter that takes a
-`Callable` by value is E1306, and so is returning it from a closure it was
-made in (`made_inside`), however deep.
+field, a global or a container, giving it to a parameter that takes a
+`Callable` by value, or lending it to C with `hold`, which keeps it
+([A callable C keeps](../interop/pointers-and-native-memory.md#a-callable-c-keeps)),
+is E1306, and so is returning it from a closure it was made in
+(`made_inside`), however deep.
 
 ```jac
 # expect: E1306 x4

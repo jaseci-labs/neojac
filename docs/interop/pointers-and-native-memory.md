@@ -1,6 +1,6 @@
 ---
-description: ptr[T], a pointer into C memory - indexing, arithmetic, bounds-checked views, pin and Pinned for addresses C keeps, hold, held, held_at and release for Jac objects C keeps, addressof, and load, store and vector for packed, aligned, volatile and streaming accesses.
-keywords: ptr, ptr[T], pointer, null pointer, is_null, PtrView, pin, Pinned, hold, held, held_at, user data, addressof, C plain data, native memory, volatile, nontemporal, unaligned access
+description: ptr[T], a pointer into C memory - indexing, arithmetic, bounds-checked views, pin and Pinned for addresses C keeps, hold, held, held_at and release for Jac objects and callables C keeps, addressof, and load, store and vector for packed, aligned, volatile and streaming accesses.
+keywords: ptr, ptr[T], pointer, null pointer, is_null, PtrView, pin, Pinned, hold, held, held_at, user data, callback C keeps, addressof, C plain data, native memory, volatile, nontemporal, unaligned access
 ---
 # Pointers and native memory
 
@@ -205,15 +205,16 @@ True True
 ## Objects C keeps: `hold`, `held`, `held_at`, `release`
 
 A C library that calls back often takes a `void *` beside the callback, its user data, and hands
-it back on every call. `pin` lends C plain data; `hold` lends it a Jac object:
+it back on every call. `pin` lends C plain data; `hold` lends it a Jac object, or a Jac callable
+it will call later:
 
 | Expression | Meaning |
 |---|---|
-| `hold(x)` | A `ptr`: the address of the object `x`, with one reference to it that C holds. The object stays, at that address, until the reference is released, though nothing in Jac holds it. It keeps `x`, so a borrowed object (a `&` parameter) is not given to it (E1306) |
-| `held[T](p)` | The object at `p`, as a `T`: a reference of Jac's own, for as long as the program uses it. `TypeError` where C holds no object at `p` (null, an address C released, any other address), asked before the object is read, and where it holds one of no class that is or derives from `T` |
+| `hold(x)` | A `ptr`: the address of the object or the callable `x`, with one reference to it that C holds. It stays, at that address, until the reference is released, though nothing in Jac holds it. It keeps `x`, so a borrowed object (a `&` parameter), or a closure that carries a borrow, is not given to it (E1306) |
+| `held[T](p)` | The object or the callable at `p`, as a `T`: a reference of Jac's own, for as long as the program uses it. `TypeError` where C holds nothing at `p` (null, an address C released, any other address), asked before anything is read; where `T` is a class and C holds a callable there, or an object of no class that is or derives from `T`; and where `T` is a `Callable` and C holds an object there, or a callable it was given as another type |
 | `held[T](f=p)` | The `T` C holds whose field `f`, a C record it keeps in place, is at `p`: the object found by the address of a record inside it. `TypeError` as for `held[T](p)` |
-| `held_at(x)` | The address C holds the object `x` at, with no reference of its own: what `hold(x)` gave. `TypeError` where C holds none of `x` |
-| `release(p)` | C's reference goes. The object is freed when nothing else holds it. `TypeError` where C holds no object at `p` |
+| `held_at(x)` | The address C holds the object or the callable `x` at, with no reference of its own: what `hold(x)` gave. `TypeError` where C holds none of `x` |
+| `release(p)` | C's reference goes. What it held is freed when nothing else holds it. `TypeError` where C holds nothing at `p` |
 
 ```jac
 import from c {
@@ -263,8 +264,9 @@ tally freed at 12
 released
 ```
 
-- `x` is a counted object: an instance of an `obj`, `node`, `edge` or `walker`. A number, a
-  struct or a C record is refused (E1635), and so is a struct or a C record as `held`'s `T`.
+- `x` is a counted object, an instance of an `obj`, `node`, `edge` or `walker`, or a callable
+  ([A callable C keeps](#a-callable-c-keeps)). A number, a `str`, a struct or a C record is refused
+  (E1635), and so is a struct or a C record as `held`'s `T`.
 - Each `hold` is one reference of C's, and each is released once. `held` leaves C's reference as
   it is: it may be called on the same address any number of times, and `release` after the last.
 - While C holds it, the object is a root of the cycle collector: a cycle one of whose objects C
@@ -324,6 +326,74 @@ hub freed: loose
 ```
 
 The object is freed at the `release`: the local `hub` is not used after it.
+
+### A callable C keeps
+
+A C library that calls back later keeps the function it was given. `hold(f)` of a
+`Callable[[A, ...], R]` lends C one reference to it, and `held[Callable[[A, ...], R]](p)` takes it
+back, to be called as any callable is. What C keeps is what the program would keep of the value:
+
+- A closure is held by its own object, which holds what the closure captured: it stays, with them,
+  until the `release`, though nothing in Jac names it.
+- A method bound to an object (`t.add`) is such a closure, holding its object.
+- A function, and a lambda that captures nothing, is no object: each is one address for the
+  program's life. `hold` of it counts that address, as `hold` of an object held twice does, and its
+  `release` frees nothing.
+- C's hold records the type the callable was given to `hold` as, and `held` asks for that type: an
+  object, or a callable held as another type, is `TypeError`.
+- A closure that carries a borrow (one that names a borrowed struct or an owner, or a `&Callable`
+  it was lent) would be kept past what it borrows, so it is not given to `hold` (E1306), as a
+  borrowed object is not ([Values that carry a borrow](../language/ownership-borrows.md#values-that-carry-a-borrow)).
+
+```jac
+obj Tally {
+    has total: int = 0;
+
+    def __del__ {
+        print("tally freed at", self.total);
+    }
+}
+
+def register -> ptr {
+    t = Tally();
+    add = lambda (n: int) -> int {
+        t.total += n;
+        return t.total;
+    };
+    return hold(add);
+}
+
+def twice(n: int) -> int {
+    return n * 2;
+}
+
+with entry {
+    p = register();
+    print(held[Callable[[int], int]](p)(5), held[Callable[[int], int]](p)(7));
+    release(p);
+    print("released");
+    q = hold(twice);
+    print(q == hold(twice), held[Callable[[int], int]](q)(4));
+    release(q);
+    release(q);
+    try {
+        held[Callable[[int], int]](q);
+    } except TypeError as e {
+        print("TypeError:", e);
+    }
+}
+```
+
+```output
+5 12
+tally freed at 12
+released
+True 8
+TypeError: held[Callable[[int], int]]() of an address C does not hold
+```
+
+`register` returns once `add` is made: nothing in Jac names the closure, or the `Tally` it
+captured, after it. Both stay while C holds the closure, and end at its `release`, once.
 
 ### An object found by a record it keeps
 
@@ -592,7 +662,7 @@ with entry {
 | E1467 | `load` or `store` of a C record or a struct |
 | E1410, E1411 | A vector of something that is no int or float type, or of a length that is not a power of two from 2 to 64 |
 | E1154 | `addressof()` of what is no place of C plain data: a call's value, an item of a `list`, a field an `obj` lays out |
-| E1635 | `hold()` of what is no counted object, or `held[T]` of a `T` that is none: `hold(5)`, `held[Pair](p)` |
+| E1635 | `hold()` of what is no counted object or callable, or `held[T]` of a `T` that is neither: `hold(5)`, `held[Pair](p)` |
 | E1638 | `held[T](f=p)` where `f` is no C record field `T` keeps in place, or `p` no `ptr` to that record: `held[Box](v=bare)` |
 
 ## Differences from Python and from the reference design
