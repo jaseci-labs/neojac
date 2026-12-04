@@ -945,6 +945,12 @@ field. A value made from a C address (what C passed, what a C record's field hol
 its name gives. That is how a function value reaches C, which takes no value as it is (E1195):
 its conversion is passed.
 
+The conversion has no answer for `None`, so a value whose type admits `None`
+(`Callable[[int], int] | None`) is refused where it is converted (E1121): it is tested first,
+`None if f is None else Callable[[int], int](f)`, which gives C its null pointer where `f` is
+`None`. `None` that reaches the conversion through `any`, which the compiler cannot see, raises
+`TypeError` as it runs.
+
 ```jac
 import from c {
     obj Op {
