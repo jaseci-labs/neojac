@@ -503,12 +503,21 @@ impl graph_open(store: dyn Store, codec: dyn Codec, host: dyn Host) {
             continue;
         }
         for r in store.of_type(name) {
+            data = json.loads(r.data);
+            problem = "";
             try {
-                codec.fits(name, json.loads(r.data));
+                codec.fits(name, data);
             } except CodecError as e {
+                problem = str(e);
+            }
+            lost = left_out(data, shape);
+            if problem == "" and lost != "" {
+                problem = f"field '{lost}' is no longer in it";
+            }
+            if problem != "" {
                 unfit[name] = unfit.get(name, 0) + 1;
                 if name not in why {
-                    why[name] = str(e);
+                    why[name] = problem;
                 }
             }
         }
