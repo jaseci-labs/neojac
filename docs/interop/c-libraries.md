@@ -696,7 +696,9 @@ Only a named function can be a callback as it is, or a static method whose param
 positional with no default, which is the function itself ([Methods](../language/methods.md));
 a lambda or a bound method cannot (E1195), and
 a `Callable` record field is assigned a named function, `None` or a conversion of a function value
-(below). `None` passes `NULL`, which removes a callback where C says so. A `str`
+(below), or a conditional expression each of whose values is one of these
+(`None if f is None else Callable[[int], int](f)`). `None` passes `NULL`, which removes a callback
+where C says so. A `str`
 parameter of a callback receives C's `const char *` as a `str`. A callback's signature cannot
 take `bytes` or a `bytearray` (C passes no length) (E5090). A function pointer's signature may
 take and give a C record by value, passed as C's calling convention passes it: a C function
