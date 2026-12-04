@@ -91,8 +91,12 @@ file's directory, dotted where every part of the path is a Jac name
 (`import from "../kit/kit-c/plain" { plain_thrice }`). Of a library that lists one
 header, every name of its directory is that header's; of one that lists several, each name is
 its own header's (`toolchain.llvm.include.llvm.IR.Module ++> app.units { Module }`), or, where
-its header is none of them, that of the listed header the file includes that brings its header
-in. The table is the one statement of which headers are the library's modules, whatever their
+its header is none of them, that of the listed header that first brought its header in,
+whatever the file includes on the way: duo's `tag.h` includes `meter.h`, which includes
+`meter-base.h`, a header meter's table does not list, so `meter-base.h`'s `Notch` is
+`meter.meter ++> duo.three { Notch }`, as V8's `v8-object.h` is `v8.h`'s to a file of Node
+that includes `env.h`. The table is the one statement of which headers are the library's
+modules, whatever their
 number: port names no module it does not list, and a file's include of a header of the
 library that the table does not list is refused there (E4001), naming the header and the table
 that would list it. A
