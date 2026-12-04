@@ -540,6 +540,14 @@ as a call of a Jac generic method may ([Generics](../language/generics.md)): `o.
   of one name are named as an overload set's members are, by the types of the parameters that do
   not name the template's own: `add(const T &)` is `add_`, `add(const char *, const T &)` is
   `add_ptr_i8`.
+- **A pack's arguments are written each where the pack stands**: with `template <typename...
+  Given> static int made(int base, Given &&...given)`, `Setup.made[&mut Counter, i32](i32(1), c,
+  i32(2))` is `made<Counter &, int>`, the instance C++ deduces for `Setup::made(1, c, 2)` with `c` a
+  local.
+- **A member template a base declares is called through the object**, a class template's base
+  too: with `template <class T> class Global : public Handle<T> {}` and `Handle<T>` declaring
+  `template <class S> void reset(const Box<S> &from)`, `g.reset[i32](b)` of a `Global[i32]` is
+  `Handle<int>::reset<int>`.
 - **The program's build makes each instance it names**, though nothing in the C++ makes it: the
   module's reading is asked again for the instance, from the headers' kept parse, and the
   interface binds it as a member of the class. A result of a class type is owned, as any result by value is.
