@@ -61,11 +61,13 @@ impl claim_address(window: bool) -> Claim {
 
 impl open_data(callers: bool) {
     wrong: list[DataError] = [];
+    accounts_wrong = False;
     if callers {
         try {
             open_auth();
         } except DataError as e {
             wrong.append(e);
+            accounts_wrong = True;
         }
     }
     store: dyn Store = bound("store");
@@ -99,7 +101,7 @@ impl open_data(callers: bool) {
     for (name, e) in zip(names, wrong) {
         out += f"  {name}{' ' * (width - len(name))}  {e.problem}\n";
     }
-    if os.environ.get(env_name(p.app, "DATA"), "") != "" {
+    if os.environ.get(env_name(p.app, "DATA"), "") != "" or accounts_wrong {
         out += "To start empty, move that directory aside.";
     } else {
         out += f"To set that data aside and start with none but its accounts, run `neojac run "
