@@ -128,9 +128,21 @@ function another source of the module defines by the wire from that source
 apart, bind one Jac class for each class of the header (`three.cpp`'s `peek` takes `one.cpp`'s
 `Stock` and `Pair<int>`); a file whose translation unit reads one of them differently from the
 unit the header's module was read through is refused where the class is bound (E5133). The
-module's headers are read as C++, as the table port leaves says (`language = "c++"`). A file that
-defines a member of such a class (`void Stock::add(int n) { ... }` in `two.cpp`) is refused
-(E4001): a ported file does not define the members of a class it takes as an interface.
+module's headers are read as C++, as the table port leaves says (`language = "c++"`). A file
+that defines members of such a class (`int Stock::doubled() const { return total() * 2; }` in
+`four.cpp`) is the class's `impl`s, `impl Stock.doubled -> i32 { return self.total() * 2; }`,
+each named and with the parameters the class's interface gives the member (an overload's name,
+the names its declaration gives its parameters), `self` where C++ has `this`, which the module's
+shim defines for C++ ([C modules](c-modules.md#a-member-of-a-c-class-a-jac-module-defines)): a
+plain, `const`, static or virtual member, a destructor (`impl Bin.destroy { ... }`), and a
+constructor whose initialisers give fields of a scalar, pointer or enum type their values
+(`Bin::Bin(int k) : k(k), m(k * 2) {}` is `impl Bin.init(k: i32) { self.k = k; self.m = k * 2;
+}`, the fields in the order the class declares them). A constructor that gives a base or a member
+of a class type arguments, initialises a `const` or a reference member, or delegates, is refused
+(E4001) saying which initialiser; so are an operator, a result that is a reference or a pointer
+to a class, and a result by value of a class whose copy constructor, move constructor or
+destructor the program defines, which C++ moves out of the Jac result once where it guarantees no
+move for a temporary it gives back.
 
 Each constructor, method, operator and conversion a call names is the member the class's
 interface binds for that very declaration, by the name the interface gives it, on each target:
