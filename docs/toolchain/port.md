@@ -282,17 +282,21 @@ shop/use.py -> replaced-by-neojac/shop/use.py
   - a C or C++ source in the module's directory that no table lists: another system's file, which
     no record of this copy has read, so it cannot be said not to include the header. Every
     ported header of its module stays until a record of its platform reads it, and the next run
-    moves those nothing reads.
+    moves those nothing reads;
+  - a Jac module of the module's `jac` list whose files table names it
+    (`[c.duo.files."one.jac"] headers = ["stock.h", "tag.h"]`): its translation unit reads the
+    header, as `one.jac` reads `tag.h` for `Tag` once `one.cpp` is ported and `tag.cpp` after it.
 
   A table's `headers` naming the header is not a read of it (a face is no C module's header,
   [C modules](../interop/c-modules.md#the-manifest)), and a face written by hand, with no
   source of its stem in `replaced-by-neojac/`, never moves. The move is one of the step's
   changes: journalled, and put back with the sources where the project would not check. For a
-  header whose source ports in this run and that stays, port says why, in one of two forms:
+  header whose source ports in this run and that stays, port says why, in one of three forms:
 
   ```text
   native/count.h stays beside native/count.jac: native/unity.c, which stays C, includes it
   native/count.h stays beside native/count.jac: 1 source of its C module that no record has read (native/beos.c) may include it, until a record of their platform reads them
+  duo/tag.h stays beside duo/tag.jac: duo/one.jac, a Jac module of its C module, reads it through its files table
   ```
 
   The run that moves it says so as it says a source's move,

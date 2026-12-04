@@ -178,7 +178,10 @@ refused, with the interface's reason. A pointer or a reference to an object of s
 (`C *`, `const C&`, `C&`, `C&&`) is the class's handle, the Jac object a library's function gives
 for a `C *`, which does not own the object: a parameter (`const tally::Counter &c` is
 `c: Counter`), a local, a field (`ASTContext &ctx;` is `has ctx: ASTContext`, with no default,
-which the constructor sets) and a result alike. `&x` of an owner the file holds (a local or a
+which the constructor sets) and a result alike. A pointer to one that starts null, or that the
+run gives null or tests against null, is `T | None`, a global and a `static` local as a local
+(`static Agent *g_agent = nullptr;` is `glob g_agent: Agent | None = None;`). `&x` of an owner
+the file holds (a local or a
 field written `own`) is [`addressof(x)`](pointers-and-native-memory.md#addressof), its handle,
 which takes nothing from the owner, so the object ends where the owner's scope ends; `&x` of any
 other place is `x`, which already shares it, and `&*p` is `p`. A nested block that declares a
