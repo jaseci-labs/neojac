@@ -471,6 +471,16 @@ impl counted(counts: dict[str, int]) -> str {
     return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1];
 }
 
+impl left_out(data: dict[str, any], shape: str) -> str {
+    held = [f.split(":")[0].rstrip("?") for f in shape.split(";") if f != ""];
+    for (k, v) in data.items() {
+        if v is not None and not k.startswith("__") and k not in held {
+            return k;
+        }
+    }
+    return "";
+}
+
 impl graph_open(store: dyn Store, codec: dyn Codec, host: dyn Host) {
     store.open(host);
     _store = store;
