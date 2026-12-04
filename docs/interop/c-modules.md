@@ -1852,8 +1852,9 @@ impl Stock.scaled(k: i32) -> i32 {
   virtual method** ([above](#a-jac-class-deriving-a-c-class)): numbers, pointers, C strings and
   classes in, nothing, a number, a pointer or a copyable class by value out. A member with any
   other is E5133 where its `impl` stands, saying the type.
-- A source of the module that still defines the member is a symbol defined twice, which the
-  link refuses.
+- **A member an `impl` and a source of the module that stays C++ both define** is
+  [E2350](../reference/diagnostics/e22-4.md#e2350) where the `impl` stands, naming the source:
+  the uses' reading of each source records the members it defines outside their class.
 
 ## Wiring C modules
 
