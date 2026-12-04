@@ -206,7 +206,10 @@ after the stem (`types.gen.darwin.jac` is the macOS form of `types.gen`). So doe
 directory whose name is no identifier: `import from "./v1.2/util" { two }`. A module whose path is
 all identifiers, the stem and each directory, is imported by its dotted name, and a quoted path to
 one is E2310, in an import as in a wire or a layer: `import from "./util" { two }` is
-`import from .util { two }`, and `"util" ++> main { two }` is `util ++> main { two }`.
+`import from .util { two }`, and `"util" ++> main { two }` is `util ++> main { two }`. A quoted
+path whose items are names is a module's import wherever it leads, and one that leads to no
+module is E1134, as a relative import that finds none is: only braces of declarations
+(`def ...;`) make a quoted name a [C library's file](../interop/c-libraries-linking.md).
 
 In a cpython space a module is a Python module, named by its path's parts joined by `.`
 (`pkg/mod.jac` is `pkg.mod`). Python cannot name a module with a dot inside a part, so a dot in a
