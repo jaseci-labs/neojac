@@ -1910,6 +1910,15 @@ impl Stock.scaled(k: i32) -> i32 {
   source that stays C++). A name the header holds that `tag.jac` declares again is
   [E2036](../reference/diagnostics/e20-1.md#e2036). A header no other source includes is the
   source's own, and its classes are the source's.
+- **A library's class, enum or class template is one Jac type whichever unit of the module
+  reads it**: a header of the module that names one (`Notch notched(Notch k) const;` of a header
+  library `meter`'s `Notch`, `meter::Pitch toned(Tone t) const;` of its enums) binds it from the
+  library's module, as a Jac module wired from the library does, and declares none of its own, so
+  `impl Stock.notched(k: &Notch) -> own Notch { ... }` and a ported caller's
+  `s.toned(Tone.Low)` take and give the types every module of the program has. A unit that reads
+  such a type otherwise than the library's own reading does (a define of its source changes its
+  members) is [E5133](../reference/diagnostics/e51.md#e5133) where the type is wired, naming the
+  two.
 - **[`neojac port`](port-cxx.md) writes these `impl`s** from a source of the module that defines
   members of a class of one of its headers, and lists the Jac module in the table's `jac`.
 - **A member an `impl` and a source of the module that stays C++ both define** is
