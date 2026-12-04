@@ -355,12 +355,18 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   `Stock` and its `Pair[i32]`). Its shims, compiled with the module's flags into the module, call
   the members where the sources that stay define them; its enum is the interface's open enum.
   The header's module is read through a translation unit that includes the header: the first
-  Jac module of `jac` whose unit names it, or, while port checks a file, that file's; the
-  headers that unit includes, in its order, under its flags, which is where the header is known
-  to compile. No header of such a module is read alone or with its directory's other headers, so
-  a header that does not compile alone (`tag.h`, which names `stock.h`'s classes without
-  including it) is read where its sources read it. Every other unit that reads one of its
-  classes reads the same class; one that reads it differently (a define of one file's that
+  Jac module of `jac` whose unit names it, or, while port checks a file, that file's; where no
+  Jac module of `jac` includes it, ported or not, the first source of the table that includes
+  it, as the module's readings of its sources say. A Jac module's unit is the headers it
+  includes, in its order, under its flags; a source's is the headers the source itself
+  includes, in its order, under its flags, and nothing of its body. That is where the header is
+  known to compile, and the unit is given what a Jac module's is of the module's dependencies
+  outside the project. So a Jac program uses a class of such a module none of whose files is
+  ported (`ledger.h`, which names `int64_t` and is read through `audit.cc`, which includes
+  `<cstdint>` before it). No header of such a module is read alone or with its directory's
+  other headers, so a header that does not compile alone (`tag.h`, which names `stock.h`'s
+  classes without including it) is read where its sources read it. Every other unit that
+  reads one of its classes reads the same class; one that reads it differently (a define of one file's that
   changes the class's members) is refused where the class is bound, naming the two units
   (E5133). A header under a table of its own (Node's `deps/uv`) is that table's. The module's
   headers are read as C++, as the table says once port has taken a C++ source off it
@@ -1811,7 +1817,10 @@ A library of headers alone, a table with no `sources` (a header-only library, or
 archives built elsewhere), is found the same wherever its table stands: a table of `jac.toml` or a
 `cmodule.toml` of its own in the project's tree. Its headers are modules either way, and a wire
 names the header that gives a name, quoted where a part of its path is no Jac name
-(`"kit/kit-c/plain" ++> app.use { plain_thrice }`).
+(`"kit/kit-c/plain" ++> app.use { plain_thrice }`). Where its table lists its headers, those
+alone are its modules: what a header it does not list declares or defines is the listed
+header's that brings that header in first, for a C file's wires as for port
+(`napi-inl.h`'s functions are `napi.h`'s, [above](#what-jac-uses-of-c)).
 
 A dependency is wired whole, and so is a crate:
 
