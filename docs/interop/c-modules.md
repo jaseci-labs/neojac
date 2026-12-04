@@ -1894,7 +1894,8 @@ impl Stock.scaled(k: i32) -> i32 {
   Lot.make(self.total() + l.n); }` makes one `Lot`, which C++'s result is moved from. The
   interface declares a member that gives back a class by value `-> own T`, whichever side
   defines it, since a Jac caller cannot tell which, and the `impl` restates it (W3010
-  otherwise): it gives an owner what it made, and a `return` of a place it does not make
+  otherwise), as a Jac override of such a virtual member does
+  ([E2199](../reference/diagnostics/e21-2.md#e2199) otherwise): it gives an owner what it made, and a `return` of a place it does not make
   (`self`, a field, a parameter) is [E1637](../reference/diagnostics/e16.md#e1637) where the
   `return` stands. No copy is added: C++'s `return *this;` is `return self.__copy__();`. A class
   taken by value is the copy C++'s caller made and ends, given to the `impl` as a handle that
@@ -1910,6 +1911,15 @@ impl Stock.scaled(k: i32) -> i32 {
   source that stays C++). A name the header holds that `tag.jac` declares again is
   [E2036](../reference/diagnostics/e20-1.md#e2036). A header no other source includes is the
   source's own, and its classes are the source's.
+- **A function a header declares is defined in Jac by a `def` of the Jac module that gives it**:
+  the module of the header's stem, or one the archwire wires the function from, as it wired it
+  from the source that defined it (`duo.five --> duo.one { fived }`, and `five.jac`'s
+  `def fived(n: i32) -> i32` for `stock.h`'s `int fived(int n);`). The module's shim defines it
+  for C++ from the header's declaration (`int duo::fived(int a0) { ... }`), as the call of the Jac
+  function through an entry of the interface's, as for a member: its namespace, its overloads
+  (each defined by the `def` of its interface name, `twice_i32`), its default arguments and its
+  linkage are C++'s. A Jac call of it calls the `def`. A function template, and a `static` or
+  `inline` function a header defines, are the header's own and not defined so.
 - **A library's class, enum or class template is one Jac type whichever unit of the module
   reads it**: a header of the module that names one (`Notch notched(Notch k) const;` of a header
   library `meter`'s `Notch`, `meter::Pitch toned(Tone t) const;` of its enums) binds it from the
@@ -1921,9 +1931,10 @@ impl Stock.scaled(k: i32) -> i32 {
   two.
 - **[`neojac port`](port-cxx.md) writes these `impl`s** from a source of the module that defines
   members of a class of one of its headers, and lists the Jac module in the table's `jac`.
-- **A member an `impl` and a source of the module that stays C++ both define** is
-  [E2350](../reference/diagnostics/e22-4.md#e2350) where the `impl` stands, naming the source:
-  the uses' reading of each source records the members it defines outside their class.
+- **A member an `impl` and a source of the module that stays C++ both define**, or a function a
+  `def` and such a source both define, is [E2350](../reference/diagnostics/e22-4.md#e2350) where
+  the Jac defines it, naming the source: the uses' reading of each source records the members it
+  defines outside their class and the functions it defines.
 
 ## Wiring C modules
 

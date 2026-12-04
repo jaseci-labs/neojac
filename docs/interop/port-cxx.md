@@ -127,7 +127,12 @@ Port reads the header's module through the file's translation unit, the headers 
 its order under its flags, as the ported Jac module reads it, and names it by the header's
 module: in a project by the wire (`duo.stock ++> duo.one { Grade, Pair, Stock }`), and a
 function another source of the module defines by the wire from that source
-(`duo.two ++> duo.one { counted, weight }`). Two files of the module ported, together or
+(`duo.two ++> duo.one { counted, weight }`). A file that defines a function a header of the
+module declares (`int fived(int n)` of `stock.h`, in `five.cpp`) ports to the module's `def`
+of it, and the wire from it to a source that stays C++ (`duo.five --> duo.one { fived }`)
+stays: the header's module's shim defines the function for C++ as the call of that `def`
+([C modules](c-modules.md#a-member-of-a-c-class-a-jac-module-defines)). Two files of the
+module ported, together or
 apart, bind one Jac class for each class of the header (`three.cpp`'s `peek` takes `one.cpp`'s
 `Stock` and `Pair<int>`); a file whose translation unit reads one of them differently from the
 unit the header's module was read through is refused where the class is bound (E5133). A
