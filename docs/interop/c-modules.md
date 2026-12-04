@@ -346,6 +346,15 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   named, and libc++'s templates over it are made by that module's reading. libc++'s own headers
   are no module's but `libcxx`'s, so a translation unit that includes `<string>` binds
   `std::string` from `libcxx`, as a header library that includes it does.
+  A C++ class, class template or enum of another header of its own module, which the
+  module's other sources define (`duo::Stock` of `stock.h`, whose members `two.cpp` defines),
+  it binds as a header library's: through the interface's shims, compiled with the module's
+  flags into the module, which call the members where the sources that stay define them; its
+  enum is the interface's open enum. The module's headers are then read as C++, as the table
+  says once port has taken a C++ source off it (`language = "c++"`), and the wire names the
+  header's module (`duo.stock ++> duo.one { Grade, Pair, Stock }`). The program of the module
+  prints what it printed while the file was C++
+  ([Porting C++](port-cxx.md#library-classes)).
   A target table holds a target's own headers, after the base table's. The module's interface proper is read only
   where something other than its own Jac modules binds from it.
 - `interpreter = true` says the module is an interpreter's C API, which the interpreter that
