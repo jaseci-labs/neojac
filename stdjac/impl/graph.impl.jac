@@ -495,9 +495,6 @@ impl graph_open(store: dyn Store, codec: dyn Codec, host: dyn Host) {
             continue;
         }
         shape = codec.shape(name);
-        if shape == "" {
-            continue;
-        }
         _shapes[name] = was.get(name, "");
         if _shapes[name] == shape {
             continue;
