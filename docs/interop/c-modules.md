@@ -1838,6 +1838,16 @@ impl Stock.scaled(k: i32) -> i32 {
   call of it on a handle whose object is of a class deriving it. A class's key function (its
   first virtual member that is not inline and not pure) defined so has its table emitted where
   the shim defines it, as C++ emits it where any source defines it.
+- **A destructor the header declares is `impl Bin.destroy { ... }`**, its body: the shim
+  defines `Bin::~Bin()` as the call of the `impl`, and C++ ends the object's members and its
+  bases after it, as after any destructor's body, wherever the object ends.
+- **A constructor the header declares is `impl Bin.init(k: i32) { ... }`**, named as `make`'s
+  overloads are, with `init` for `make` (`init_i32` beside `init_i32_i32`), as a class deriving
+  a C++ class names them ([above](#a-jac-class-deriving-a-c-class)). The shim defines the
+  constructor with no member initialisers, as the call of the `impl`: C++ makes the object's
+  bases and the members it makes by default, and the `impl`, given the object, gives its
+  fields their values and runs the rest. A constructor that gives a base or a member
+  arguments, or initialises a `const` or a reference member, has no such body.
 - **Its parameters and its result cross as they do into a Jac method that overrides a C++
   virtual method** ([above](#a-jac-class-deriving-a-c-class)): numbers, pointers, C strings and
   classes in, nothing, a number, a pointer or a copyable class by value out. A member with any
