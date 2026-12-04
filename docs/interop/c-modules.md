@@ -500,6 +500,7 @@ Nothing needs to be `extern "C"`.
 | A record C could declare (a C struct, or a record of an `extern "C"` block), by value, by const or rvalue reference, or by pointer | The C record, one type across the program by its tag and members, given and taken by value as C passes it, and `ptr[R]` by pointer. By non-const reference it is not bound: Jac would copy it, where C++ writes through |
 | A pointer to a function of C++ types (`int (*f)(Counter &, int)`) | Its Jac form, `Callable[[Counter, i32], i32]`, given a def or a static method by its name, for a member's parameter or a free function's ([below](#a-jac-function-c-calls-back)); a pointer to a function of C types (`int (*f)(int)`) the same, `h.scaled(plus_one, i32(5))`, and one whose result is a pointer (Node-API's `napi_callback`, `napi_value (*)(napi_env, napi_callback_info)`) gives C the pointer the def returns, `Callable[[ptr[napi_env__], ptr[napi_callback_info__]], ptr[napi_value__]]` |
 | A pointer to a member function of the class a Jac class derives (`int (T::*m)(int)`) | A method of the Jac class by its class, `Drop.plus_size` ([below](#a-jac-method-c-calls-through-a-pointer-to-a-member-function)) |
+| A `std::function<R(A...)>` parameter, by value, by `const &` or by `&&` (`void keep(std::function<int(Counter &, int)> &&f)`) | `Callable[[A, ...], R]`, `Callable[[Counter, i32], i32]`, which takes any Jac callable, a closure among them, kept by the library for as long as it keeps the `std::function` ([below](#a-callable-c-keeps-in-a-stdfunction)); `Callable[[A, ...], R] \| None = None` where C++ defaults it to `nullptr` or to an empty function. One that is a result or a template's argument, or that is taken by a non-const reference, is not bound (E5133), and a field of one is not given (E1030) |
 | `std::initializer_list<E>`, by value or `const &` | A Jac list, `list[E]`, its items made into `E`s one by one as braces make them: `total(std::initializer_list<int>)` is `total([i32(1), i32(2)])`, and one of the library's enum takes its open enum's values, `shades_weight([Shade.Light, Shade.Dark])`. Where `E` has exactly one constructor from one class or C record, the list holds those (`list[R]`); an `explicit` one raises `ValueError` when the call runs. The overload is named `list` among its set's (`define_ptr_i8_list_ptr`). A `const std::vector<E> &` stays `&std_vector[E]` |
 | A pointer to a record no header gives the members of (`napi_value`) | C's opaque handle, as a C function's is ([above](#what-jac-binds-from-the-headers)): a member taking or giving one is bound |
 | `std::string`, `std::vector<int>`, `std::lock_guard<std::mutex>` | `std_string`, `std_vector[i32]`, `std_lock_guard[std_mutex]`: libc++'s classes, of the module `libcxx` ([below](#the-c-standard-librarys-classes)) |
@@ -924,7 +925,8 @@ function the interface writes for that pointer type and that Jac function.
   function owns. A class the function gives back by value is given to C++ as a copy.
 - **A def or a static method, given by its name**: a def of the calling module (`bump_by`), a def
   another module gives (`jhelp_bump`), or a static method by its class (`Bumper.by_ten`). A
-  lambda, a bound method, a function with captures, or a def of another signature is E1639.
+  lambda, a bound method, a function with captures, or a def of another signature is E1639: a
+  library that takes those takes a `std::function` ([below](#a-callable-c-keeps-in-a-stdfunction)).
 - **An exception the function raises unwinds C++'s frames** as a C++ exception, running their
   destructors, and is raised again in the Jac code that called the outer C++ function, as the
   same object (`e is` what was raised). Where the module's C++ is built without exceptions
@@ -1099,6 +1101,69 @@ hook of no arguments
 
 `on_done` calls the hook with no argument or with the one it is given, and gives `1` or `2`;
 `Hooks::finish(fin, start)` gives `fin(Counter(start), 4) * 100`.
+
+### A callable C++ keeps in a `std::function`
+
+A library that takes a `std::function<R(A...)>` may keep it past the call, as Node's
+`SetProcessExitHandler` keeps its handler: the parameter is `Callable[[A, ...], R]`, and takes any
+Jac callable, a closure, a lambda, a bound method or a def. What crosses is the callable held by
+[`hold`](pointers-and-native-memory.md#a-callable-c-keeps): the `std::function` made of it holds
+one reference to it, each copy the library makes holds one more, and each copy destroyed gives
+its one back. So a closure, and what it captured, stays while the library keeps any copy of it,
+though nothing in Jac names it, and ends when the last is destroyed, once.
+
+- Its arguments and its result are the library's types as the interface gives them anywhere: a
+  class by reference is the object C++ holds, lent to the call, as for a pointer to a function
+  ([above](#a-jac-function-c-calls-back)).
+- A parameter C++ defaults to `nullptr` or to an empty function is `Callable[[A, ...], R] | None =
+  None`: left out, or given `None`, the library gets an empty `std::function`.
+- An exception the callable raises crosses C++ as one through a pointer to a function does.
+- A `std::function` the library gives back, names as a template's argument
+  (`std::vector<std::function<void()>>`), or takes by a non-const reference to fill, is not bound:
+  a call of such a member is [E5133](../reference/diagnostics/e51.md#e5133), saying which. One it
+  holds in a public field is no field of the class's interface (E1030).
+
+<!-- example: not checked: needs the C++ header library whose Later keeps a std::function -->
+```jac
+obj Kept {
+    has n: i32 = i32(0);
+
+    def __del__ {
+        print("freed the closure, at", self.n);
+    }
+}
+
+def kept_closure(l: &mut Later) {
+    k = Kept(n=i32(5));
+    l.keep(
+        lambda (c: Counter, step: i32) -> i32 {
+            k.n += step;
+            return c.bump(k.n);
+        },
+    );
+}
+
+with entry {
+    l: own Later = Later();
+    kept_closure(&mut l);
+    print(l.run(i32(10)), l.copied(i32(10)));
+    l.set(i32(2), bump_by);
+    print(l.run(i32(1)));
+    l.set(i32(3));
+    print(l.run(i32(1)));
+}
+```
+
+```text
+16 17
+freed the closure, at 7
+5
+-1
+```
+
+`Later::keep` keeps the function, `run(x)` calls it with a `Counter` of `x` and the step `set`
+gave (1 at first), and `copied(x)` calls a copy it makes and destroys. `set(k, f = nullptr)`
+replaces the function, and with it the closure's last reference goes.
 
 ### A Jac method C++ calls through a pointer to a member function
 
