@@ -1863,6 +1863,12 @@ impl Stock.scaled(k: i32) -> i32 {
   call of it on a handle whose object is of a class deriving it. A class's key function (its
   first virtual member that is not inline and not pure) defined so has its table emitted where
   the shim defines it, as C++ emits it where any source defines it.
+- **An operator the header declares is an `impl` under the name the interface gives it**
+  ([above](#what-jac-uses-of-c)): `int operator()(int k) const;` is
+  `impl Stock.op_call(k: i32) -> i32 { ... }`, `bool operator==(const Stock &o) const;`
+  `impl Stock.op_eq(o: &Stock) -> bool { ... }`, and the shim defines `Stock::operator()` and
+  `Stock::operator==` as their calls. A Jac call of one is by that name (`s.op_call(i32(3))`),
+  as of any operator of a C++ class.
 - **A destructor the header declares is `impl Bin.destroy { ... }`**, its body: the shim
   defines `Bin::~Bin()` as the call of the `impl`, and C++ ends the object's members and its
   bases after it, as after any destructor's body, wherever the object ends.

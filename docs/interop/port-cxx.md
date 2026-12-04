@@ -143,9 +143,12 @@ is `-> own T` (`impl Stock.lotted(l: &Lot) -> own Lot`), one that gives back a p
 return &spare; }` is `impl Stock.spare_lot -> Lot | None { return self.spare; }`,
 `Stock &Stock::again() { return *this; }` is `impl Stock.again -> Stock { return self; }`, and
 `return nullptr;` is `return None;`, each giving C++ the object's address and owning nothing, as
-in the C++. A constructor that gives a base or a member
+in the C++. An operator is the `impl` under the name the interface gives it:
+`int Stock::operator()(int k) const` is `impl Stock.op_call(k: i32) -> i32`, `operator==`
+`impl Stock.op_eq(o: &Stock) -> bool`; a conversion operator, which the reading gives no row
+for, is refused saying so. A constructor that gives a base or a member
 of a class type arguments, initialises a `const` or a reference member, or delegates, is refused
-(E4001) saying which initialiser; so are an operator, a result that is a reference to what is no
+(E4001) saying which initialiser; so are a result that is a reference to what is no
 class, and a result by value of a class whose copy constructor, move constructor or
 destructor the program defines, which C++ moves out of the Jac result once where it guarantees no
 move for a temporary it gives back.
