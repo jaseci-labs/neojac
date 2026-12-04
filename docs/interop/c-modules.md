@@ -1824,19 +1824,21 @@ impl Stock.scaled(k: i32) -> i32 {
 }
 ```
 
-- **The header's module declares the member with no body** (`def doubled -> i32;`), so the
-  `impl` gives it its one body, wherever the module's Jac calls it; which members those are is
-  read from the `impl`s of the Jac modules of the table, and nothing lists them.
-- **C++ calls it under the member's own symbol** (`_ZNK3duo5Stock7doubledEv`): the interface
-  exports, under that symbol, a function that takes C++'s `this`, makes the handle and calls the
-  `impl`. A source of the module that still defines the member is then a symbol defined twice,
-  which the link refuses.
-- **What is built**: a member that takes and gives numbers and pointers, a `const` one and a
-  static one, on Linux and macOS, whose C++ names members as a Jac function may be named. A
-  virtual member, one whose parameters or result are classes, references or C strings, and any
-  member on Windows waits: the header's module does not declare it, and says why where the
-  program calls it (E5133), so its `impl` names no declaration (E2009). A Jac call of a virtual
-  member would not go through the class's table of virtual members.
+- **The module's shim defines the member for C++** (`int duo::Stock::doubled() const { ... }`),
+  from the member's own declaration, as a call of an entry of the interface's that takes the
+  object, makes its handle and calls the `impl`. The member's symbol, its calling convention and
+  the rest are C++'s compiler's to make, for each target. Which members those are is read from
+  the `impl`s of the Jac modules of the table, and nothing lists them; a member the header
+  defines already is no member an `impl` defines (E2016).
+- **A Jac call of the member is the interface's call, through C++**, whichever side defines
+  it, the `impl`'s own calls of it among them: `self.doubled()` runs C++'s `Stock::doubled`,
+  which the shim defines as the call of the `impl`.
+- **Its parameters and its result cross as they do into a Jac method that overrides a C++
+  virtual method** ([above](#a-jac-class-deriving-a-c-class)): numbers, pointers, C strings and
+  classes in, nothing, a number, a pointer or a copyable class by value out. A member with any
+  other is E5133 where its `impl` stands, saying the type.
+- A source of the module that still defines the member is a symbol defined twice, which the
+  link refuses.
 
 ## Wiring C modules
 
