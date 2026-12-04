@@ -19,7 +19,9 @@ import from neojac {
 }
 
 import from llm.contract { ByEnd, ByError, ByEvent, ByEventKind, ByUsage }
-import from datetime { datetime }
+import from datetime { date, datetime, time }
+import from decimal { Decimal }
+import from uuid { UUID }
 
 obj:pub Shown {
     has value: any,

@@ -19,8 +19,8 @@ impl encode_sent[T](v: T) -> any {
             return None;
         }
     }
-    comptime if T == datetime {
-        return encode_datetime(v);
+    comptime if as_text(T) {
+        return encode_text[T](v);
     } elif k == Kind.INT and (T == i128 or T == u128) {
         return str(v);
     } elif k == Kind.BYTES or k == Kind.BYTEARRAY {
@@ -84,8 +84,8 @@ impl decode_sent[T](v: any) -> T {
             return None;
         }
     }
-    comptime if T == datetime {
-        return decode_datetime(v);
+    comptime if as_text(T) {
+        return decode_text[T](v);
     } elif k == Kind.INT and (T == i128 or T == u128) {
         return decode_wide[T](v);
     } elif k == Kind.BYTES or k == Kind.BYTEARRAY {
@@ -194,50 +194,74 @@ impl decode_wide[T](v: any) -> T {
     return w;
 }
 
-impl encode_datetime(v: datetime) -> str {
-    return v.isoformat();
+impl as_text(t: any) -> bool {
+    return t == datetime or t == date or t == time or t == UUID or t == Decimal;
 }
 
-impl decode_datetime(v: any) -> datetime {
+impl text_named[T] -> str {
+    comptime if T == datetime {
+        return "a datetime in ISO 8601";
+    } elif T == date {
+        return "a date in ISO 8601";
+    } elif T == time {
+        return "a time in ISO 8601";
+    } elif T == UUID {
+        return "a UUID";
+    } else {
+        return "a decimal number as text";
+    }
+}
+
+impl encode_text[T](v: T) -> str {
+    if type(v) is not T {
+        raise CodecError(
+            detail=f"expected exactly the class its type names, got a {type(v).__name__}"
+        );
+    }
+    comptime if T == UUID or T == Decimal {
+        return str(v);
+    } else {
+        return v.isoformat();
+    }
+}
+
+impl parse_text[T](text: str) -> T {
+    comptime if T == datetime {
+        return datetime.fromisoformat(text);
+    } elif T == date {
+        return date.fromisoformat(text);
+    } elif T == time {
+        return time.fromisoformat(text);
+    } else {
+        return T(text);
+    }
+}
+
+impl decode_text[T](v: any) -> T {
     if isinstance(v, str) {
         text: str = v;
         try {
-            return datetime.fromisoformat(text);
+            return parse_text[T](text);
         } except ValueError {
-            raise CodecError(detail=f"expected a datetime in ISO 8601, got {v!r}");
+            raise CodecError(detail=f"expected {text_named[T]()}, got {v!r}");
+        } except ArithmeticError {
+            raise CodecError(detail=f"expected {text_named[T]()}, got {v!r}");
         }
     }
     if isinstance(v, dict) {
-        return decode_datetime_fields(v);
+        return decode_kept_fields[T](v);
     }
-    raise CodecError(detail=f"expected a datetime in ISO 8601, got {v!r}");
+    raise CodecError(detail=f"expected {text_named[T]()}, got {v!r}");
 }
 
-impl decode_datetime_fields(v: dict[str, any]) -> datetime {
-    parts: dict[str, int] = {};
-    for name in ["year", "month", "day", "hour", "minute", "second", "microsecond", "fold"] {
-        x: any = v.get(name, 0);
-        if not isinstance(x, int) or isinstance(x, bool) {
-            raise CodecError(detail=f"expected a datetime in ISO 8601, got {v!r}");
-        }
-        parts[name] = x;
-    }
+impl decode_kept_fields[T](v: dict[str, any]) -> T {
     if v.get("tzinfo") is not None {
-        raise CodecError(detail=f"expected a datetime in ISO 8601, got {v!r}");
+        raise CodecError(detail=f"expected {text_named[T]()}, got {v!r}");
     }
     try {
-        return datetime(
-            parts["year"],
-            parts["month"],
-            parts["day"],
-            parts["hour"],
-            parts["minute"],
-            parts["second"],
-            parts["microsecond"],
-            fold=parts["fold"],
-        );
-    } except ValueError {
-        raise CodecError(detail=f"expected a datetime in ISO 8601, got {v!r}");
+        return parse_text[T](encode_text[T](decode_object[T](v)));
+    } except Exception {
+        raise CodecError(detail=f"expected {text_named[T]()}, got {v!r}");
     }
 }
 

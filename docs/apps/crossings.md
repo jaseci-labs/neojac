@@ -384,7 +384,12 @@ Each value crosses as JSON, by its declared type:
 | `bytes`, `bytearray` | A string of hex digits |
 | `File` | An object of its `id`, `size` and `ctype`: never its bytes, which a page, and a program that keeps no files, send to the app before the call ([Files](files.md)) |
 | `complex` | `[real, imag]` |
-| `datetime` | A string in ISO 8601, with its offset when it has one (`"2026-12-04T10:30:00+00:00"`, `"2026-12-04T10:30:00"`). One received ending in `Z` is UTC, and one in the form stdjac used to keep, an object of its fields, is read too. An aware datetime keeps its offset, not its zone: one in a `ZoneInfo` zone comes back in a fixed offset (`timezone`) at the same instant |
+| `datetime`, `date`, `time` | A string in ISO 8601, with its offset when it has one (`"2026-12-04T10:30:00+00:00"`, `"2026-12-04T10:30:00"`, `"2026-12-04"`, `"10:30:00+05:30"`). One received ending in `Z` is UTC. An aware one keeps its offset, not its zone: one in a `ZoneInfo` zone comes back in a fixed offset (`timezone`) at the same instant |
+| `UUID` | Its string, `"12345678-1234-5678-1234-567812345678"` |
+| `Decimal` | Its string, exactly as `str()` gives it (`"1.50"`), so no digit is lost to a float |
+
+A `datetime`, `date`, `time`, `UUID` or `Decimal` that an earlier stdjac kept as an object of its
+fields is still read, so a store written before keeps working; it is written as text from then on.
 
 A node space tags each object it sends with its class's name, `{"__jac": "Reply", "text": "hello
 bob", "parts": ["a"]}`, and reads that tag in an object it receives; a native or cpython space

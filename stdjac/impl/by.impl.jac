@@ -11,6 +11,14 @@ impl schema_in[T](within: list[any]) -> dict[str, any] {
     comptime k = kind(T);
     comptime if T == datetime {
         return {"type": "string", "format": "date-time"};
+    } elif T == date {
+        return {"type": "string", "format": "date"};
+    } elif T == time {
+        return {"type": "string", "format": "time"};
+    } elif T == UUID {
+        return {"type": "string", "format": "uuid"};
+    } elif T == Decimal {
+        return {"type": "string"};
     } elif k == Kind.INT {
         return {"type": "integer"};
     } elif k == Kind.FLOAT {
