@@ -831,10 +831,17 @@ figure/4/9 4
   was never made, or has ended". What is the Jac object's own, its fields and the methods it
   defines, still answers.
 - **A virtual method takes** numbers, C strings, pointers, enums and classes (given to Jac
-  borrowed), and gives nothing, a number, a pointer, an enum or a copyable class by value. An
-  enum crosses as it crosses the other way: its integer, made the interface's open enum on the
-  Jac side (`Grade(p)`), and given back by its value (`.value`). A class with any other virtual
-  method cannot be derived, and its interface says why (E5133).
+  borrowed), and gives nothing, a number, a pointer, an enum or a class by value. An enum
+  crosses as it crosses the other way: its integer, made the interface's open enum on the Jac
+  side (`Grade(p)`), and given back by its value (`.value`). A class given back by value is
+  moved into C++'s result once (copied where the class has no move constructor), and the Jac
+  side's object then ends, as C++ moves a result it does not construct in place; one the Jac
+  method does not own (a handle C++ gave it) is copied into the result, and the object stays its
+  owner's. The method's result is taken by an `own` binding, so one that gives back a place it
+  does not make (a field, `self`) is E1637; give back a copy (`self.__copy__()`), as C++'s
+  `return *this;` copies. A class with any other virtual method, or whose virtual method gives
+  back a class that can be neither moved nor copied, cannot be derived, and its interface says
+  why (E5133).
 
 **A class template made with the deriving class**, C++'s CRTP, is a base too:
 `obj Heavy(Counted[Heavy])` is `Counted<H>`, where `H` is Heavy's C++ part, a C++ class the
@@ -1864,11 +1871,15 @@ impl Stock.scaled(k: i32) -> i32 {
   arguments, or initialises a `const` or a reference member, has no such body.
 - **Its parameters and its result cross as they do into a Jac method that overrides a C++
   virtual method** ([above](#a-jac-class-deriving-a-c-class)): numbers, pointers, C strings,
-  enums and classes in, nothing, a number, a pointer, an enum or a copyable class by value out.
+  enums and classes in, nothing, a number, a pointer, an enum or a class by value out.
   An enum, scoped or not, of the module's headers or of a library's, is its integer made the
   open enum (`impl Stock.regrade(g: Grade) -> Grade` is C++'s
-  `Grade Stock::regrade(Grade g) const`). A member with any other is E5133 where its `impl`
-  stands, saying the type.
+  `Grade Stock::regrade(Grade g) const`). A class by value is moved into C++'s result once and
+  the Jac side's object then ends, as there: `impl Stock.lotted(l: &Lot) -> Lot { return
+  Lot.make(self.total() + l.n); }` makes one `Lot`, which C++'s result is moved from. A class
+  taken by value is the copy C++'s caller made and ends, given to the `impl` as a handle that
+  does not own it. A member with any other type, or whose result is a class that can be neither
+  moved nor copied, is E5133 where its `impl` stands, saying the type.
 - **A member an `impl` and a source of the module that stays C++ both define** is
   [E2350](../reference/diagnostics/e22-4.md#e2350) where the `impl` stands, naming the source:
   the uses' reading of each source records the members it defines outside their class.
