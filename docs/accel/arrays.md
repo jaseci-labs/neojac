@@ -76,6 +76,20 @@ The same functions run in the kernel and in ordinary code.
 | `array[f32, 4]()` | four zeros. Every number in it is 0, a struct's fields too |
 | `array[f32, 4](x)` | `x` in every element |
 | `array[f32, 4](a, b, c, d)` | each value in its place. Another count is `E1235` |
+| `array[i8, 4](b"ab")` | of `i8` or `u8`, a `bytes` literal's bytes in their places and the rest zero, as C fills a `char` array from a string literal. A literal of exactly `N` bytes leaves no zero; more than `N` is `E1235`, and a `bytes` value made as the program runs is no item (`E1053`) |
+
+```jac
+with entry {
+    name = array[i8, 3](b"ab");
+    pad = array[u8, 5](b"\x01\xff");
+    tag = array[i8, 2](b"ab");
+    print(name, pad, tag, array[i8, 2](b"\xff"));
+}
+```
+
+```output
+[97, 98, 0] [1, 255, 0, 0, 0] [97, 98] [-1, 0]
+```
 
 `a[i]` reads an element. `a[i] = v`, `a[i][j] = v` and `a[i].x += v` write one
 in place. `len(a)` is `N`, and `for i in range(len(a))` is the loop over one
