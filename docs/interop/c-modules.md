@@ -18,7 +18,7 @@ A C module is one of two things, by who holds its manifest:
 |---|---|---|
 | Its manifest | A table of `jac.toml`, `[c."<directory>"]` | A `cmodule.toml` in its directory that `jac.toml` does not hold: a vendored library, a loose module beside a program with no `jac.toml` |
 | Its interface | What its own files declare: the headers its `headers` key lists, per target, or every header in its directory where it has no `headers` key; and each function and variable its C sources define, whether a header declares it or not | The headers its `headers` key lists |
-| Under an `archwire.jac` | Its files are modules, and a wire names the file that defines what it brings ([below](#wiring-c-modules)) | One module, whole |
+| Under an `archwire.jac` | Its files are modules, and a wire names the file that defines what it brings ([below](#wiring-c-modules)) | One module, whole; a library of headers alone (no `sources`) in the project is wired by its headers, as the project's own is |
 
 ## The shortest example
 
@@ -1781,6 +1781,12 @@ A C module of the project's own is wired by its files:
   headers from, outside its own directory too (`include = ["../Include"]`).
 - A wire from the module itself (`shapes ++> main { point }`, `shapes ++> geom;`) is E1576, whose
   message gives the wires to write in its place.
+
+A library of headers alone, a table with no `sources` (a header-only library, or headers over
+archives built elsewhere), is found the same wherever its table stands: a table of `jac.toml` or a
+`cmodule.toml` of its own in the project's tree. Its headers are modules either way, and a wire
+names the header that gives a name, quoted where a part of its path is no Jac name
+(`"kit/kit-c/plain" ++> app.use { plain_thrice }`).
 
 A dependency is wired whole, and so is a crate:
 
