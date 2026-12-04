@@ -54,7 +54,7 @@ Every other name a program uses of stdjac is imported from `stdjac` itself:
 | The server | `JobFailed`, `consume_limit`, `address_checked`, `static_file` | [The server's words](stdjac-server.md) |
 | Files | `FileError`, what a `File` made with a type that is none, or with bytes that are not its type's, raises | [Files](files.md) |
 | Crossings | The exceptions a failed crossing raises (`RemoteError`, `RemoteUnavailable`, `RemoteTimeout`, `RemoteRejected`, `RemoteDecodeError`, `RemoteFailed`), the `Request` a program that answers one itself is given, and the `Response` it answers with ([A path of its own](server.md#the-request-and-a-whole-reply)) | [Below](#crossings), and [Crossings](crossings.md) |
-| The codec | `encode`, `decode`, `CodecError`: values to JSON's values and back, by their types, as a crossing sends them | [Below](#the-codec) |
+| The codec | `encode`, `decode`, `CodecError`: values to JSON's values and back, by their types, as a crossing sends them; `keep_class` and `CannotEncode`, for a subclass held where its base is named | [Below](#the-codec) |
 | The plan and the deployment values | `plan`, `keep_arrangement`, `remote_url`, `env_name`, `data_dir` | [Below](#the-plan) |
 | `by` | What `by` calls: the interfaces of what gives a result (`By`), of what answers as it goes (`ByStreams`) and of what chooses a walker's way (`ByChooser`), with `ByCall`, `ByTool`, `Shown`, `ByChoice`, `ByError`, `ByEvent`, `ByEventKind`, `ByEnd`, `ByUsage` | [By and sem](../language/by-and-sem.md) |
 | The language model | What `llm` is made of and given: `LLM`, `Effort`, `Message`, `IterationAction`, `IterationContext`, `on_usage`, `latest_turns` | [By and sem](../language/by-and-sem.md) |
@@ -300,6 +300,82 @@ never coerced:
 | `decode[Spot]({"v": 2, "__jid": "nope"})` | `CodecError: .__jid: expected a jid, got 'nope'` |
 
 A node encodes with its id as `__jid`, and decodes as a copy that has that id.
+
+### A subclass where its base is named
+
+`encode` writes a value by its declared type, so for a field typed `Animal` it knows `Animal`'s
+fields and no others. A `Dog` held there crosses as a `Dog` once the program has made the class
+known, under a name, with `keep_class`:
+
+```jac
+import json;
+import from stdjac { CodecError, decode, encode, keep_class }
+
+obj Animal {
+    has name: str;
+}
+
+obj Dog(Animal) {
+    has barks: bool = True;
+}
+
+obj Kennel {
+    has pets: list[Animal] = [];
+}
+
+obj Rock {
+    has weight: int = 0;
+}
+
+glob known = [keep_class[Dog]("zoo.Dog"), keep_class[Rock]("zoo.Rock")];
+
+with entry {
+    v = encode(Kennel(pets=[Animal(name="ann"), Dog(name="rex", barks=False)]));
+    print(json.dumps(v));
+    back = decode[Kennel](json.loads(json.dumps(v)));
+    print(back.pets);
+    try {
+        decode[Animal]({"__type": "zoo.Rock", "weight": 3});
+    } except CodecError as e {
+        print("CodecError:", e);
+    }
+    try {
+        decode[Animal]({"__type": "zoo.Cat", "name": "tom"});
+    } except CodecError as e {
+        print("CodecError:", e);
+    }
+}
+```
+
+```output
+{"pets": [{"name": "ann"}, {"__type": "zoo.Dog", "name": "rex", "barks": false}]}
+[Animal(name='ann'), Dog(name='rex', barks=False)]
+CodecError: .__type: expected the class its type names or a subclass of it, got a zoo.Rock
+CodecError: .__type: expected a known class's name, got 'zoo.Cat'
+```
+
+- **`keep_class[C](name)` is called once per class, as the program starts**: a `glob` does it. It
+  gives `True`. A name another class has already raises `ValueError` there, as the program starts,
+  and a class with a field named `__type` is refused as it is compiled.
+- **The name is what is written**, in a store as in a reply, so it stays the same for as long as
+  data written with it is kept. The module and the class (`zoo.Dog`) is the convention.
+- **The call stays for as long as data written with the name is kept**: without it, a node that
+  holds such a value no longer fits its type, and is not read.
+- **Every side that reads the value makes the class known**: a page that is sent a `Dog` calls
+  `keep_class` as the server does, so the call belongs in a module both import.
+- **A value of exactly its declared class is written as before**, with no `__type`: what a program
+  kept or sent before it called `keep_class` still reads.
+- **`__type` in what is received names only a class made known**, and only one that is the declared
+  class or a subclass of it; anything else is a `CodecError`. A caller can so choose among the
+  subclasses the program made known, and no other class.
+- **A subclass not made known is not encoded**: `encode` raises `CannotEncode`, which names the
+  class. It is the program's fault, not the caller's, so an endpoint answers it as it answers any
+  call that raises.
+- **Do not give a subclass a `File` field its base has not.** What looks for a value's files
+  ([Files](files.md)) reads the declared type's fields, so such a file is not found, and nothing
+  says so: it is written in the node without being kept, a caller's is taken without the checks
+  `accepts` asks for, and it is not counted among the files the node holds. A `File` in a field
+  the base declares is found in a subclass as in the base.
 
 ## The plan
 

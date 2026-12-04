@@ -19,6 +19,23 @@ obj CodecError(Exception) {
     def __str__ -> str;
 }
 
+obj CannotEncode(Exception) {
+    has detail: str;
+
+    def __str__ -> str;
+}
+
+obj ObjType {
+    has name: str,
+        holds: Callable[[any], bool],
+        data: Callable[[any], dict[str, any]],
+        make: Callable[[dict[str, any]], any];
+}
+
+glob _obj_types: list[ObjType] = [];
+def:pub keep_class[T](name: str) -> bool;
+def encode_own(v: any) -> any;
+def decode_fields[T](src: dict[str, any]) -> T;
 def encode[T](v: T) -> any;
 def encode_sent[T](v: T) -> any;
 def decode[T](v: any) -> T;
