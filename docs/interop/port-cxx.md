@@ -116,7 +116,11 @@ for a `C *`, which does not own the object: a parameter (`const tally::Counter &
 which the constructor sets) and a result alike. `&x` of an owner the file holds (a local or a
 field written `own`) is [`addressof(x)`](pointers-and-native-memory.md#addressof), its handle,
 which takes nothing from the owner, so the object ends where the owner's scope ends; `&x` of any
-other place is `x`, which already shares it, and `&*p` is `p`. An argument for a reference
+other place is `x`, which already shares it, and `&*p` is `p`. A nested block that declares a
+by-value local of such a class, an owner, is a `do` block, which ends it where C++ ends it: a scope
+guard, `{ tally::Rack::Lane lane(&ended); ... }`, is `do { lane: own tally_Rack_Lane =
+tally_Rack_Lane.make(addressof(ended)); ... }`, its destructor run at the block's end, as v8's
+`HandleScope` and `Context::Scope` are. An argument for a reference
 parameter of the file's function, a member initializer and a `return` of a reference are the
 handle of what C++ binds. A reference bound to a temporary of a class whose destructor runs code is
 the handle of an owner that holds the temporary, `was_1: own C = ...; r: C = addressof(was_1);`,

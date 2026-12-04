@@ -718,7 +718,10 @@ refused by name.
   `Napi` and in `Napi::details`) are each named by their qualified name, its parts joined by
   `_`: `tally::Pair<T>` is `tally_Pair[T]` and `tally::inner::Pair<T>` `tally_inner_Pair[T]`, as
   `tally::Mark` and `tally::inner::Mark` are `tally_Mark` and `tally_inner_Mark`. A wire names
-  them so. A name only one class of the library has keeps its last part (`Box`).
+  them so. A name only one class of the library has keeps its last part (`Box`). Classes a class
+  declares count among them, whatever a program names: v8's `Context::Scope` is
+  `v8_Context_Scope`, since `Isolate::Scope` is also a `Scope`, in a program that names only the
+  first as in one that names both.
 - **An instance a library gives through a name of a class template's own** (napi's
   `ObjectWrap<T>::PropertyDescriptor`, which names `ClassPropertyDescriptor<T>`) is named by the
   instance it names, never by that name: `Keeper<T>::Weight`, a `Tag<T>`, is `Tag[T]`, and the
