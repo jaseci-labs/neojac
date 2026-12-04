@@ -108,14 +108,19 @@ parsed once ([C modules](c-modules.md#what-a-program-binds-of-a-c-module)); and 
 for the platforms the library's archives are built for.
 
 A class of another header of the file's own C module, one whose table lists sources (Node's
-`env.h` to `node_realm.cc`), is to the file what a library's class is: port takes every header
-of the module but the file's own as the module's interface, the module's other sources
-standing as its archive, and the header's class, its class template and its enum (the
-interface's open enum, in a member's signature and in a free function's alike) are the
-interface's, named by the header's module: in a project by the wire
-(`duo.stock ++> duo.one { Grade, Pair, Stock }`), and a function another source of the module
-defines by the wire from that source (`duo.two ++> duo.one { counted, weight }`). The module's
-headers are read as C++, as the table port leaves says (`language = "c++"`). A file that
+`env.h` to `node_realm.cc`), is to the file what a library's class is: every header of the
+module but the file's own is a module of its own, the header's module, which owns its
+classes, its class templates and its enums (the interface's open enum, in a member's
+signature and in a free function's alike), the module's other sources standing as its
+archive. Port reads it through the file's translation unit, the headers the file includes in
+its order under its flags, as the ported Jac module reads it, and names it by the header's
+module: in a project by the wire (`duo.stock ++> duo.one { Grade, Pair, Stock }`), and a
+function another source of the module defines by the wire from that source
+(`duo.two ++> duo.one { counted, weight }`). Two files of the module ported, together or
+apart, bind one Jac class for each class of the header (`three.cpp`'s `peek` takes `one.cpp`'s
+`Stock` and `Pair<int>`); a file whose translation unit reads one of them differently from the
+unit the header's module was read through is refused where the class is bound (E5133). The
+module's headers are read as C++, as the table port leaves says (`language = "c++"`). A file that
 defines a member of such a class (`void Stock::add(int n) { ... }` in `two.cpp`) is refused
 (E4001): a ported file does not define the members of a class it takes as an interface.
 

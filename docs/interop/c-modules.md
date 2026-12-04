@@ -348,13 +348,24 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   `std::string` from `libcxx`, as a header library that includes it does.
   A C++ class, class template or enum of another header of its own module, which the
   module's other sources define (`duo::Stock` of `stock.h`, whose members `two.cpp` defines),
-  it binds as a header library's: through the interface's shims, compiled with the module's
-  flags into the module, which call the members where the sources that stay define them; its
-  enum is the interface's open enum. The module's headers are then read as C++, as the table
-  says once port has taken a C++ source off it (`language = "c++"`), and the wire names the
-  header's module (`duo.stock ++> duo.one { Grade, Pair, Stock }`). The program of the module
-  prints what it printed while the file was C++
-  ([Porting C++](port-cxx.md#library-classes)).
+  it binds as a header library's, from the header's module: each header of a C++ module with
+  sources is a module of its own (`duo.stock`), which owns its classes, so a class is one Jac
+  class for every Jac module of `jac` that names it (`one.jac` gives `three.jac`'s `peek` its
+  `Stock` and its `Pair[i32]`). Its shims, compiled with the module's flags into the module, call
+  the members where the sources that stay define them; its enum is the interface's open enum.
+  The header's module is read through a translation unit that includes the header: the first
+  Jac module of `jac` whose unit names it, or, while port checks a file, that file's; the
+  headers that unit includes, in its order, under its flags, which is where the header is known
+  to compile. No header of such a module is read alone or with its directory's other headers, so
+  a header that does not compile alone (`tag.h`, which names `stock.h`'s classes without
+  including it) is read where its sources read it. Every other unit that reads one of its
+  classes reads the same class; one that reads it differently (a define of one file's that
+  changes the class's members) is refused where the class is bound, naming the two units
+  (E5133). A header under a table of its own (Node's `deps/uv`) is that table's. The module's
+  headers are read as C++, as the table says once port has taken a C++ source off it
+  (`language = "c++"`), and the wire names the header's module
+  (`duo.stock ++> duo.one { Grade, Pair, Stock }`). The program of the module prints what it
+  printed while the files were C++ ([Porting C++](port-cxx.md#library-classes)).
   A target table holds a target's own headers, after the base table's. The module's interface proper is read only
   where something other than its own Jac modules binds from it.
 - `interpreter = true` says the module is an interpreter's C API, which the interpreter that
