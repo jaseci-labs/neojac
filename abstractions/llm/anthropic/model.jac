@@ -41,6 +41,7 @@ obj Anthropic(Model) {
             "image/gif": 5242880,
             "image/webp": 5242880,
             "application/pdf": 25165824,
+            "text/*": 1048576,
         },
         files_bytes: int = 25165824,
         files_count: int = 100;
