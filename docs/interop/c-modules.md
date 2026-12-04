@@ -1875,8 +1875,13 @@ impl Stock.scaled(k: i32) -> i32 {
   An enum, scoped or not, of the module's headers or of a library's, is its integer made the
   open enum (`impl Stock.regrade(g: Grade) -> Grade` is C++'s
   `Grade Stock::regrade(Grade g) const`). A class by value is moved into C++'s result once and
-  the Jac side's object then ends, as there: `impl Stock.lotted(l: &Lot) -> Lot { return
-  Lot.make(self.total() + l.n); }` makes one `Lot`, which C++'s result is moved from. A class
+  the Jac side's object then ends, as there: `impl Stock.lotted(l: &Lot) -> own Lot { return
+  Lot.make(self.total() + l.n); }` makes one `Lot`, which C++'s result is moved from. The
+  interface declares a member that gives back a class by value `-> own T`, whichever side
+  defines it, since a Jac caller cannot tell which, and the `impl` restates it (W3010
+  otherwise): it gives an owner what it made, and a `return` of a place it does not make
+  (`self`, a field, a parameter) is [E1637](../reference/diagnostics/e16.md#e1637) where the
+  `return` stands. No copy is added: C++'s `return *this;` is `return self.__copy__();`. A class
   taken by value is the copy C++'s caller made and ends, given to the `impl` as a handle that
   does not own it. A member with any other type, or whose result is a class that can be neither
   moved nor copied, is E5133 where its `impl` stands, saying the type.
