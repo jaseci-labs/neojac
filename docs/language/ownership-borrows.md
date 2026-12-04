@@ -111,15 +111,17 @@ moves.
   iterated, called, held in a local and lent on: to a `&` parameter, to a
   builtin that consumes it, to a raw address intrinsic (`__addr_obj`), to a
   C, C++ or Rust function (a foreign function's parameter borrows for the
-  call unless it is declared `own` or `lin`: each function of a C++ library,
-  a template's instance among them, is foreign), to a function of another
+  call unless it is declared `own` or `lin`, or its interface gives it as a
+  callable the library keeps: each function of a C++ library, a template's
+  instance among them, is foreign), to a function of another
   space's module (what crosses is copied), and to `flow for v in &xs`, whose
   iterations are joined at its closing
   brace. Stored in a field, a global or a container, returned (unless the
   function declares its result a borrow), given by value to a parameter
-  that may keep it, or given to `hold`, whose reference C keeps until it is
-  released, it is E1306, and so is a closure or an iterator that
-  captures it. A call through a union of classes lends where every member's
+  that may keep it, given to `hold`, whose reference C keeps until it is
+  released, or given for a C++ library's `std::function` parameter, which
+  the library keeps past the call, it is E1306, and so is a closure or an
+  iterator that captures it. A call through a union of classes lends where every member's
   method takes the parameter as `&`; a call through `any`, or a value given
   through a cast, gives it by value. A `str` or `bytes` that is lent and kept
   is kept as a copy, which no program can tell from the string itself, and

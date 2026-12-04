@@ -1112,6 +1112,11 @@ one reference to it, each copy the library makes holds one more, and each copy d
 its one back. So a closure, and what it captured, stays while the library keeps any copy of it,
 though nothing in Jac names it, and ends when the last is destroyed, once.
 
+- **The library keeps what it is given, so what it is given may not borrow.** A closure that
+  captures an `own` local or a `&` parameter, or a `&Callable` parameter given on, would be
+  called after what it borrows has ended: it is
+  [E1306](../reference/diagnostics/e13-1.md#e1306), as given to `hold`. A closure over managed
+  values, which it holds, and a def are given.
 - Its arguments and its result are the library's types as the interface gives them anywhere: a
   class by reference is the object C++ holds, lent to the call, as for a pointer to a function
   ([above](#a-jac-function-c-calls-back)).
