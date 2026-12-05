@@ -771,6 +771,12 @@ refused by name.
   another's arguments. A declaration that names such an instance and that no name the program
   writes reaches (a function a source of the module defines that no Jac calls) is left out of
   the interface with its reason, as any declaration the interface cannot bind, and is no error.
+  A class such an instance declares (`Slots<Grade, 3>::Mark`) is reached with the instance, and
+  is the program's as the instance is. [`neojac port`](port-cxx.md) writes such an instance as a
+  program's Jac does (`low: own Tray[Grade] = trayed(Grade.Low);`, `sl.mark().get()`), and asks
+  for its members what it asks for any class's: where an instance's template is a library's and
+  an argument is a type of another module, the instance is read where the program's is, through a
+  unit that reaches the template and every argument.
 
   <!-- example: not checked: needs the C modules tally and ledger, wired tally.tally ++> main { Box } and ledger.ledger ++> main { Kind, Ledger } -->
   ```jac
