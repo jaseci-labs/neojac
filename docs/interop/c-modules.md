@@ -808,7 +808,14 @@ refused by name.
   its C++ spelling with every argument by its qualified name, the same in every reading that
   reaches it: `duo::Ref<duo::dc::Chan, false>` is `Ref_duo_dc_Chan_false` wherever it is
   declared, and a program writes it `Ref[duo_dc_Chan, False]`, the module having another `Chan`
-  (`duo::ins::Chan`). [`neojac port`](port-cxx.md) writes such an instance as a
+  (`duo::ins::Chan`). The interface writes an instance as a program does wherever another
+  module declares its class: in every signature it declares (a member's, a function's, a field's,
+  a callable's), `static std::unique_ptr<Ag, Deleter> Make(int n);` of a header's class `Ag` is
+  `static def Make(n: i32) -> own std_unique_ptr[Ag, Deleter]`, and a `std::vector<int>` is
+  `std_vector[i32]`, so an `impl` of such a member restates its declaration as written
+  ([W3010](../reference/diagnostics/w30-1.md#w3010)) in the form a program writes; the flat name
+  stands only in the module that declares the class, and where no form can be written (a class
+  nested in an instance). [`neojac port`](port-cxx.md) writes such an instance as a
   program's Jac does (`low: own Tray[Grade] = trayed(Grade.Low);`, `sl.mark().get()`), and asks
   for its members what it asks for any class's: where an instance's template is a library's and
   an argument is a type of another module, the instance is read where the program's is, through a
