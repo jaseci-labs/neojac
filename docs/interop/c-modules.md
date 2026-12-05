@@ -1936,6 +1936,13 @@ impl Stock.scaled(k: i32) -> i32 {
   each member function by its symbol. A member one of them binds and the other does not (an
   overload taking a template's instance only one of them reaches, `made(Tray<int> *)` beside
   `made(int)`) is no difference.
+- **A class a unit declares and does not define** (`class Stock;` in a header a source includes
+  without `stock.h`) is, by pointer or by reference, the class the module's header that defines it
+  holds, one Jac type with it: `Stock * held() const` is `def held -> Stock | None`, the handle
+  of `duo.stock`'s `Stock`. Nothing that needs its size or its members is read where it is only
+  declared: a function that takes or gives it by value there is left out. A header's module is
+  read through a unit whose own headers reach the header, never through a source another
+  source's unit compiles beside them.
 - **[`neojac port`](port-cxx.md) writes these `impl`s** from a source of the module that defines
   members of a class of one of its headers, and lists the Jac module in the table's `jac`.
 - **A member an `impl` and a source of the module that stays C++ both define**, or a function a
