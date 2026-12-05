@@ -641,6 +641,10 @@ brackets as a member template's is: `kept_[Counter](c)` calls `kept<Counter>`.
   const T &)` is `op_add_tally_Box_T0`, and `box + 2` is `op_add_tally_Box_T0[i32](box, i32(2))`.
 - **Its type arguments are Jac types**, and **the program's build makes each instance it names**,
   as a member template's ([above](#member-function-templates)).
+- **An instance of no template argument**, a pack the call leaves empty, is called by the
+  template's name with no brackets: with `template <class... Rest> int counted_args(int first, Rest...
+  rest)`, `counted_args(i32(10))` is `counted_args<>(10)`, the instance the library's own code
+  makes where it calls `counted_args(5)`.
 - An instance the template does not take, or whose argument is no class or number type of C++, is
   E1622.
 
