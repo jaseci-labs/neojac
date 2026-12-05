@@ -14,7 +14,8 @@ glob _relaunch: list[bool] = [];
 def app_route(r: Request) -> Response;
 def shown_path(path: str) -> str;
 
-glob FRESH: str = "JAC_FRESH";
+glob FRESH: str = "JAC_FRESH",
+     STAYS_FRESH: list[str] = ["accounts.db", "accounts.db-wal", "accounts.db-shm", "local-user"];
 
 glob DEV_LISTEN: str = "JAC_DEV_LISTEN",
      DEV_SERVED: str = "JAC_DEV_SERVED";

@@ -119,6 +119,7 @@ def:pub remove(n: Node);
 def:pub allroots -> list[Root];
 def bring_roots;
 def counted(counts: dict[str, int]) -> str;
+def left_out(data: dict[str, any], shape: str) -> str;
 def:pub graph_open(store: dyn Store, codec: dyn Codec, host: dyn Host);
 def:pub root_for(user: str) -> Root;
 def find_root(user: str);

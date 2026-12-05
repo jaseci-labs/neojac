@@ -471,6 +471,16 @@ impl counted(counts: dict[str, int]) -> str {
     return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1];
 }
 
+impl left_out(data: dict[str, any], shape: str) -> str {
+    held = [f.split(":")[0].rstrip("?") for f in shape.split(";") if f != ""];
+    for (k, v) in data.items() {
+        if v is not None and not k.startswith("__") and k not in held {
+            return k;
+        }
+    }
+    return "";
+}
+
 impl graph_open(store: dyn Store, codec: dyn Codec, host: dyn Host) {
     store.open(host);
     _store = store;
@@ -485,20 +495,26 @@ impl graph_open(store: dyn Store, codec: dyn Codec, host: dyn Host) {
             continue;
         }
         shape = codec.shape(name);
-        if shape == "" {
-            continue;
-        }
         _shapes[name] = was.get(name, "");
         if _shapes[name] == shape {
             continue;
         }
         for r in store.of_type(name) {
+            data = json.loads(r.data);
+            problem = "";
             try {
-                codec.fits(name, json.loads(r.data));
+                codec.fits(name, data);
             } except CodecError as e {
+                problem = str(e);
+            }
+            lost = left_out(data, shape);
+            if problem == "" and lost != "" {
+                problem = f"field '{lost}' is no longer in it";
+            }
+            if problem != "" {
                 unfit[name] = unfit.get(name, 0) + 1;
                 if name not in why {
-                    why[name] = str(e);
+                    why[name] = problem;
                 }
             }
         }
