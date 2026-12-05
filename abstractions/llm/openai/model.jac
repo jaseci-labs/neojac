@@ -42,6 +42,7 @@ obj OpenAI(Model) {
             "image/gif": 20971520,
             "image/webp": 20971520,
             "application/pdf": 25165824,
+            "text/*": 1048576,
         },
         files_bytes: int = 33554432,
         files_count: int = 500;

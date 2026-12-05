@@ -12,6 +12,15 @@ impl api_message(m: Message) -> dict[str, any] {
             });
         } elif p.kind == PartKind.KEPT {
             content.append(json.loads(p.text));
+        } elif p.kind == PartKind.MEDIA and p.ctype.startswith("text/") {
+            content.append({
+                "type": "document",
+                "source": {
+                    "type": "text",
+                    "media_type": "text/plain",
+                    "data": p.data.decode("utf-8", errors="replace"),
+                },
+            });
         } elif p.kind == PartKind.MEDIA {
             content.append({
                 "type": "document" if p.ctype == "application/pdf" else "image",
