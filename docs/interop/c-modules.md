@@ -1830,14 +1830,16 @@ MemoryError
 #### A `std` class over a module's class
 
 An instance of a `std` class template whose template arguments name, at any depth, a class or a
-C-like record of a header of the program (`std::unordered_map<int, tally::Box<int>>`,
-`std::list<duo::Rec>`, `std::set<node_module *>`, a class nested in another instance) is the
-program's, as any instance of a template over another module's type is
+C-like record of a header of a C++ module with sources (`std::list<duo::Rec>`,
+`std::set<node_module *>`, a class nested in another instance), or of another module than the
+reading's own, is the program's, as any instance of a template over another module's type is
 ([Class templates](#class-templates)): one module for it, keyed by its C++ spelling, read
 through a unit that reaches the template and every argument's definition, its C++ compiled under
 that unit's flags; every reading that reaches it binds it from there, and none declares it for
-itself or asks `libcxx` for it, so the instance has one home as every `std` class has. A
-program still writes it with `libcxx`'s name, imported from `libcxx`:
+itself or asks `libcxx` for it, so the instance has one home as every `std` class has. One a
+header library's own headers reach over its own classes is the library's, declared by its
+reading, which is the same for every program: `std::unordered_map<int, tally::Box<int>>` is
+tally's. A program writes either with `libcxx`'s name, imported from `libcxx`:
 `std_unordered_map[i32, Box[i32]]`, its members those the instance's reading gives, a
 constructor template no call deduces (`std::unique_ptr`'s from a pointer, `make_Ag`) among them.
 
