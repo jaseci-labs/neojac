@@ -757,6 +757,30 @@ refused by name.
   back](#a-jac-function-c-calls-back)), though nothing in the C++ makes `Box<short>`, and
   `Box[i32].keep(i32(3))` the static that is no template.
 
+- **An instance of a template over another module's type is the program's.** With `ledger.h`, a
+  header of a C++ module with sources, declaring `enum class Kind` and `tally::Box<Kind> kind()
+  const;`, the instance `tally::Box<ledger::Kind>` is neither tally's nor ledger.h's: tally's
+  reading cannot spell `ledger::Kind`, and a library's interface is the same for every program,
+  whatever the program asks of it. It is read through the translation unit that reaches it (the
+  unit of the module whose declaration names it, which reaches the template and every argument),
+  and it is one Jac class for the program, named by its template and its arguments: a program
+  writes it `Box[Kind]`, `Box` tally's and `Kind` ledger's, and never names where its class is
+  declared. Two units that read it differently are [E5133](../reference/diagnostics/e51.md#e5133),
+  as for a class. The same holds of a template of one header of a module over a class of another
+  (`ListNode<ReqWrapBase>`), of a class nested in such an instance, and of an instance among
+  another's arguments. A declaration that names such an instance and that no name the program
+  writes reaches (a function a source of the module defines that no Jac calls) is left out of
+  the interface with its reason, as any declaration the interface cannot bind, and is no error.
+
+  <!-- example: not checked: needs the C modules tally and ledger, wired tally.tally ++> main { Box } and ledger.ledger ++> main { Kind, Ledger } -->
+  ```jac
+  with entry {
+      lg: own Ledger = Ledger.make(7);
+      kinded: own Box[Kind] = lg.kind();
+      print(kinded.get().value);
+  }
+  ```
+
 - **Classes or class templates of one name in two namespaces** (napi's `AccessorCallbackData` in
   `Napi` and in `Napi::details`) are each named by their qualified name, its parts joined by
   `_`: `tally::Pair<T>` is `tally_Pair[T]` and `tally::inner::Pair<T>` `tally_inner_Pair[T]`, as
