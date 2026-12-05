@@ -592,7 +592,11 @@ end 2
   it is [E1333](../reference/diagnostics/e13-2.md#e1333). `disown` of a managed place, which is
   no owner, is E1637.
 - `neojac port` writes them where a C++ source makes an object it does not end or give to what
-  takes it ([Porting C++](port-cxx.md)).
+  takes it, and where it deletes an object through a pointer that does not own it: `delete p;`
+  is the statement `adopt(p);`, and `delete this;` in a member is `adopt(self);`. The owner
+  `adopt` gives is kept by nothing, so the object ends at the end of that statement, as C++'s
+  `delete` ends it ([Porting C++](port-cxx.md)). `del` takes a name, a field or an item, and
+  `del adopt(p);` is [E0083](../reference/diagnostics/e00-2.md#e0083).
 - Native only: on a host with no C++ library each is E5090.
 
 ## Accesses that say more: `load`, `store`, `vector`
