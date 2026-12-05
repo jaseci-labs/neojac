@@ -152,9 +152,17 @@ each named and with the parameters the class's interface gives the member (an ov
 the names its declaration gives its parameters), `self` where C++ has `this`, which the module's
 shim defines for C++ ([C modules](c-modules.md#a-member-of-a-c-class-a-jac-module-defines)): a
 plain, `const`, static or virtual member, a destructor (`impl Bin.destroy { ... }`), and a
-constructor whose initialisers give fields of a scalar, pointer or enum type their values
-(`Bin::Bin(int k) : k(k), m(k * 2) {}` is `impl Bin.init(k: i32) { self.k = k; self.m = k * 2;
-}`, the fields in the order the class declares them). A member that gives back a class by value
+constructor, whose initialisers are the `impl`'s opening statements, in the order the class
+declares its members: `Bin::Bin(int k) : k(k), m(k * 2) {}` is `impl Bin.init(k: i32) { self.k =
+k; self.m = k * 2; }`; a base given arguments is `super.init(...)`, named as a Jac class deriving
+the base names its constructors (`Pack::Pack(int k) : Plinth(k * 10), a(k) {}` is `impl
+Pack.init_i32(k: i32) { super.init_i32(k * 10); self.a = Tick.make_i32(k); }`); a member of a class
+given arguments is that class made by the constructor they name, `self.a = Tick.make_i32(k);`, and
+one given an object of its own class is that object (`a(t)` is `self.a = t;`); a `const` member and
+a reference member are given their value the same way (`r(t)` is `self.r = t;`). A parameter that
+takes a library's class by reference is a borrow of it, as the interface declares it: `int
+Ag::Total(const std::vector<int> &v) const` is `impl Ag.Total(v: &std_vector[i32]) -> i32`. A
+member that gives back a class by value
 is `-> own T` (`impl Stock.lotted(l: &Lot) -> own Lot`), one that gives back a pointer to a class
 `-> T | None` and one that gives back a reference to one `-> T`: `Lot *Stock::spare_lot() {
 return &spare; }` is `impl Stock.spare_lot -> Lot | None { return self.spare; }`,
@@ -163,9 +171,10 @@ return &spare; }` is `impl Stock.spare_lot -> Lot | None { return self.spare; }`
 in the C++. An operator is the `impl` under the name the interface gives it:
 `int Stock::operator()(int k) const` is `impl Stock.op_call(k: i32) -> i32`, `operator==`
 `impl Stock.op_eq(o: &Stock) -> bool`; a conversion operator, which the reading gives no row
-for, is refused saying so. A constructor that gives a base or a member
-of a class type arguments, initialises a `const` or a reference member, or delegates, is refused
-(E4001) saying which initialiser; so are a result that is a reference to what is no
+for, is refused saying so. A constructor that delegates, gives more than one base arguments,
+gives a base or a member an argument C++ makes as a temporary, or binds a reference member to what
+is no class, is refused (E4001) saying which initialiser; so are a result that is a reference to
+what is no
 class, and a result by value of a class whose copy constructor, move constructor or
 destructor the program defines, which C++ moves out of the Jac result once where it guarantees no
 move for a temporary it gives back.

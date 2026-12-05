@@ -1977,11 +1977,24 @@ impl Stock.scaled(k: i32) -> i32 {
   bases after it, as after any destructor's body, wherever the object ends.
 - **A constructor the header declares is `impl Bin.init(k: i32) { ... }`**, named as `make`'s
   overloads are, with `init` for `make` (`init_i32` beside `init_i32_i32`), as a class deriving
-  a C++ class names them ([above](#a-jac-class-deriving-a-c-class)). The shim defines the
-  constructor with no member initialisers, as the call of the `impl`: C++ makes the object's
-  bases and the members it makes by default, and the `impl`, given the object, gives its
-  fields their values and runs the rest. A constructor that gives a base or a member
-  arguments, or initialises a `const` or a reference member, has no such body.
+  a C++ class names them ([above](#a-jac-class-deriving-a-c-class)). **Its opening statements
+  are the constructor's initialisers**: `super.init(args)` first, for C++'s `: Base(args)`, named
+  as a class deriving the base names its constructors (`super.init_i32(k * 10)`), then
+  `self.f = value` for the members it initialises, in the order the class declares them. A
+  member of a class given arguments is `self.f = T.make_<types>(args)` (`self.a =
+  Tick.make_i32(k)`), or `self.f = T()` for its default constructor; any other value is the
+  member's (a member of a class given an object of its own class copies it). The shim writes them
+  after the constructor's colon, each argument computed by a Jac entry given the constructor's
+  parameters and the object as far as it is made (`self.b = Tick.make_i32_i32(k, self.a.v + 2)`
+  reads `a`, made before `b`), so C++ makes the base and each member once, in place and in its own
+  order, as it makes them for a constructor of C++'s; it then calls the rest of the `impl`. The
+  first statement that is neither, or that names a member out of the class's order or a second
+  time, begins the rest, where `self.f = value` assigns. A `const` member and a reference member
+  of a class (`has r: Tick`, a field with no setter, as any member of a class is) are given their
+  value there and nowhere else: an assignment to either in the rest is
+  [E1005](../reference/diagnostics/e10-1.md#e1005). An argument the crossing cannot carry is E5133
+  where the `impl` stands, saying which initialiser. More than one base given arguments, a
+  virtual base and a constructor that delegates to another are refused.
 - **Its parameters and its result cross as they do into a Jac method that overrides a C++
   virtual method** ([above](#a-jac-class-deriving-a-c-class)): numbers, pointers, C strings,
   enums and classes in, nothing, a number, a pointer, an enum, a class by value, or a pointer or
