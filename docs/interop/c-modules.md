@@ -2025,6 +2025,15 @@ impl Stock.scaled(k: i32) -> i32 {
   writes it where the body deletes the parameter in a statement of the body itself, as its last
   use of it, with no `return`, `goto` or `throw` in the body, and refuses a `delete` of a
   parameter that does not end it on every path.
+- **The standard library's smart pointers take and give their object as their contract says.**
+  The standard library has no table of its own, so its contract is stated once, where neojac
+  makes its interface: a `std::unique_ptr`'s and a `std::shared_ptr`'s constructor from a
+  pointer and their `reset(pointer)` take the object they are given, and `std::unique_ptr`'s
+  `release()` gives it up. The interface writes the pointer parameter `own`
+  (`std_unique_ptr[Agent, Deleter].make_Agent(__p: own Agent | None)`), so a Jac caller hands its
+  owner over and C++ ends the object, by the class's deleter; and `release()` is
+  `-> own T | None`, an owner of what C++ let go. A `new` of a class that stays C++'s is such an
+  owner in what [`neojac port`](port-cxx.md) writes (`agent: own Legacy = Legacy.make();`).
 - **A header and a source of one stem, in one directory of the module, are one module**,
   `duo.tag` for `tag.h` and `tag.cpp`, before the source is ported and after. Ported, the module
   is the header's classes, enums and class templates, which stay C++'s while a source that is
