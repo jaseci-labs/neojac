@@ -570,7 +570,10 @@ A header library's function is the module's wherever in its directory it is defi
 names it from the header the module lists (`headers = ["napi.h"]`), and so does a use of it from
 another C++ file of the project. Of a library that lists several headers (LLVM's, which a file
 reaches through as many as it includes), a wire names a class or a function from the header
-that declares it: `toolchain.llvm.include.llvm.IR.Module ++> app.units { Module }`.
+that declares it: `toolchain.llvm.include.llvm.IR.Module ++> app.units { Module }`. A name a
+header the table does not list declares is the listed header's that first brings that header
+in, in the library's own reading, its listed headers taken in the table's order: a wire names
+it from that header's module whichever listed header a source includes.
 
 ### Member function templates
 
@@ -785,7 +788,16 @@ refused by name.
   writes reaches (a function a source of the module defines that no Jac calls) is left out of
   the interface with its reason, as any declaration the interface cannot bind, and is no error.
   A class such an instance declares (`Slots<Grade, 3>::Mark`) is reached with the instance, and
-  is the program's as the instance is. [`neojac port`](port-cxx.md) writes such an instance as a
+  is the program's as the instance is: it is declared in the instance's module, with the
+  instance, a private one too where the template is of the module's own directory (a private
+  `Item` a `std::priority_queue` member of the template holds), and whatever reaches it (a
+  standard library instance over it, a member's type) binds it from there. The same holds of a
+  class an instance of a header's own template declares: it is declared with the instance, in
+  the header's module. The class of such an instance, which no program writes, is named from
+  its C++ spelling with every argument by its qualified name, the same in every reading that
+  reaches it: `duo::Ref<duo::dc::Chan, false>` is `Ref_duo_dc_Chan_false` wherever it is
+  declared, and a program writes it `Ref[duo_dc_Chan, False]`, the module having another `Chan`
+  (`duo::ins::Chan`). [`neojac port`](port-cxx.md) writes such an instance as a
   program's Jac does (`low: own Tray[Grade] = trayed(Grade.Low);`, `sl.mark().get()`), and asks
   for its members what it asks for any class's: where an instance's template is a library's and
   an argument is a type of another module, the instance is read where the program's is, through a
@@ -1956,6 +1968,14 @@ impl Stock.scaled(k: i32) -> i32 {
   taken by value is the copy C++'s caller made and ends, given to the `impl` as a handle that
   does not own it. A member with any other type, or whose result is a class that can be neither
   moved nor copied, is E5133 where its `impl` stands, saying the type.
+- **A pointer parameter whose object the `impl` ends is `own`**: `void Disposer::operator()(Gadget
+  *g) const;`, a `std::unique_ptr`'s deleter, is `impl Disposer.op_call(g: own Gadget | None) {
+  ...; del g; }`. C++'s pointer is given to the `impl` as an owner, and `del` (or the owner's
+  end) runs the class's destructor and frees it as C++'s `delete` does. The member's declaration
+  carries the `own`, so a Jac caller of it hands an owner over. [`neojac port`](port-cxx.md)
+  writes it where the body deletes the parameter in a statement of the body itself, as its last
+  use of it, with no `return`, `goto` or `throw` in the body, and refuses a `delete` of a
+  parameter that does not end it on every path.
 - **A header and a source of one stem, in one directory of the module, are one module**,
   `duo.tag` for `tag.h` and `tag.cpp`, before the source is ported and after. Ported, the module
   is the header's classes, enums and class templates, which stay C++'s while a source that is
