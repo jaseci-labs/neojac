@@ -342,8 +342,9 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   parameter and result are `ptr[i8]` (a `const unsigned char *` `ptr[u8]`), as a field and a
   global are, where the interface a program writes against the module gives a `str`, a copy.
   What it takes from another C module read as C++ (a header library's class, function or record)
-  it binds from that module, which owns its classes: a class is one Jac class wherever it is
-  named, and libc++'s templates over it are made by that module's reading. libc++'s own headers
+  it binds from that module, which owns its classes, records and functions: a class is one Jac
+  class wherever it is named, and an instance of libc++'s templates over it is the program's
+  ([below](#a-std-class-over-a-modules-class)). libc++'s own headers
   are no module's but `libcxx`'s, so a translation unit that includes `<string>` binds
   `std::string` from `libcxx`, as a header library that includes it does.
   A C++ class, class template or enum of another header of its own module, which the
@@ -352,7 +353,13 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   sources that more than one of its sources includes is a module of its own (`duo.stock`;
   `tag.h`, though `tag.cpp` has its name), which owns its classes, so a class is one Jac
   class for every Jac module of `jac` that names it (`one.jac` gives `three.jac`'s `peek` its
-  `Stock` and its `Pair[i32]`). Its shims, compiled with the module's flags into the module, call
+  `Stock` and its `Pair[i32]`). A C-like record such a header declares is its module's as a
+  class is, and so is a function it declares, whichever source defines it: every unit that
+  reaches the function binds it from the header's module, by the name it has there, and it stays
+  that module's when the source that defines it is ported (the ported module's `def` defines it
+  for C++). An overload only a source declares (`start(int, int)` beside the header's
+  `start(int)`) is that source's, and no part of the header's name: the header's `start` stays
+  `start`. Its shims, compiled with the module's flags into the module, call
   the members where the sources that stay define them; its enum is the interface's open enum.
   The header's module is read through a translation unit that includes the header: the first
   Jac module of `jac` whose unit names it, or, while port checks a file, that file's; where no
@@ -791,7 +798,11 @@ refused by name.
   is the program's as the instance is: it is declared in the instance's module, with the
   instance, a private one too where the template is of the module's own directory (a private
   `Item` a `std::priority_queue` member of the template holds), and whatever reaches it (a
-  standard library instance over it, a member's type) binds it from there. The same holds of a
+  standard library instance over it, a member's type) binds it from there. An instance of any
+  template over such a class (`CopyOnWrite<ThreadsafeCopyOnWrite<M>::Impl>`), which only the
+  instance that encloses its argument can spell, is declared there too, in that instance's
+  module, the enclosing instance's arguments counting among its own arguments' homes; no
+  reading is made with C++'s access control off. The same holds of a
   class an instance of a header's own template declares: it is declared with the instance, in
   the header's module. The class of such an instance, which no program writes, is named from
   its C++ spelling with every argument by its qualified name, the same in every reading that
@@ -1818,16 +1829,21 @@ MemoryError
 
 #### A `std` class over a module's class
 
-An instance of a `std` class template whose template arguments name, at any depth, a class of a
-C++ module of the program is that module's: `std::unordered_map<int, tally::Box<int>>` is
-tally's. The module's reading reaches it, its interface declares it, and its C++ unit compiles
-what binds it, under the module's own flags, so the instance has one home as every `std` class
-has. A program still writes it with `libcxx`'s name, imported from `libcxx`:
-`std_unordered_map[i32, Box[i32]]`, its members those the module's reading gives.
+An instance of a `std` class template whose template arguments name, at any depth, a class or a
+C-like record of a header of the program (`std::unordered_map<int, tally::Box<int>>`,
+`std::list<duo::Rec>`, `std::set<node_module *>`, a class nested in another instance) is the
+program's, as any instance of a template over another module's type is
+([Class templates](#class-templates)): one module for it, keyed by its C++ spelling, read
+through a unit that reaches the template and every argument's definition, its C++ compiled under
+that unit's flags; every reading that reaches it binds it from there, and none declares it for
+itself or asks `libcxx` for it, so the instance has one home as every `std` class has. A
+program still writes it with `libcxx`'s name, imported from `libcxx`:
+`std_unordered_map[i32, Box[i32]]`, its members those the instance's reading gives, a
+constructor template no call deduces (`std::unique_ptr`'s from a pointer, `make_Ag`) among them.
 
 An instance binds whether the module's own C++ reaches it (one a function of its headers gives
-or takes) or only the program names it (`std_unordered_map[i32, Box[i16]]`), which the module's
-reading then makes. The program makes it, copies it and calls its members, its member templates
+or takes) or only the program names it (`std_unordered_map[i32, Box[i16]]`), which its reading
+then makes. The program makes it, copies it and calls its members, its member templates
 and its iterators among them. With the header library `kit/kit.h` holding `Box<T>` and
 `std::unordered_map<int, Box<int>> boxes()`, which gives a map of one item, `{1: Box(10)}`:
 
