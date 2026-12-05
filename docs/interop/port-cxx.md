@@ -99,7 +99,9 @@ that includes `env.h`. The table is the one statement of which headers are the l
 modules, whatever their
 number: port names no module it does not list, and a file's include of a header of the
 library that the table does not list is refused there (E4001), naming the header and the table
-that would list it. A
+that would list it; so is, once, an include of one that no listed header includes in a header
+of the file's module (`an include of meter-lone.h in tag.h`): that header is no part of the
+library, and nothing it declares is asked of the library's module. A
 member the library defines in its headers (inline, or a template's) is called through the
 interface's shim, and one it defines out of line at its symbol in its archives. A class of
 the C++ standard library is libcxx's, by its template form: `std::vector<int>` is
