@@ -1928,7 +1928,10 @@ impl Stock.scaled(k: i32) -> i32 {
   `s.toned(Tone.Low)` take and give the types every module of the program has. A unit that reads
   such a type otherwise than the library's own reading does (a define of its source changes its
   members) is [E5133](../reference/diagnostics/e51.md#e5133) where the type is wired, naming the
-  two.
+  two. Two readings are compared on what both bind: the class itself, its bases, its fields and
+  each member function by its symbol. A member one of them binds and the other does not (an
+  overload taking a template's instance only one of them reaches, `made(Tray<int> *)` beside
+  `made(int)`) is no difference.
 - **[`neojac port`](port-cxx.md) writes these `impl`s** from a source of the module that defines
   members of a class of one of its headers, and lists the Jac module in the table's `jac`.
 - **A member an `impl` and a source of the module that stays C++ both define**, or a function a
