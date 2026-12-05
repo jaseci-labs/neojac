@@ -39,7 +39,7 @@ printed from the table the translation itself reads (`neojac port --mapping c++`
 | `C(1, 2)` as a value | `C.make_i32_i32(1, 2)`: the constructor a library class's interface binds, or a ported class's `make` |
 | `::operator new[](n * sizeof(T))`, `::operator delete[](p)`, `::operator new(n)`, `::operator delete(p)` | `op_new_array(n * u64(8))`, `op_delete_array(p)`, `op_new(n)`, `op_delete(p)`: C++'s replaceable allocation functions, from `libcxx`, so that memory a file that stays C++ allocates is freed by the port as C++ frees it, and the reverse; where C++ would throw `std::bad_alloc` they raise `MemoryError` |
 | `template <class T> T *filled(size_t n, T v) { ... sizeof(T) ... }`, `filled<int>(3, 4)`, `filled(2, 0.5)` | `def filled[T](n: u64, v: T) -> ptr[T] { ... u64(sizeof(T)) ... }`, `filled[i32](3, 4)`, `filled[float](2, 0.5)`: a function template of the file is a Jac generic, written once from its pattern and checked for each instance the program calls, with the type arguments C++ deduced written at the call |
-| `static int bump_by(Counter &c, int step) { ... }`, `hooks.on_bump(bump_by)`, `Apply(Bump, t, x)`, `t.Scaled(Inc, x)`: a function of the file given where a library's function takes a pointer to a function, of C++ types or of C types alone | `def bump_by(c: Counter, step: i32) -> i32 { ... }`, `hooks.on_bump(bump_by)`: the Jac function by its name, which the library keeps and calls as it called the C++ function; an exception it raises crosses back to the Jac caller of the library's call, and ends the program where the library is built without exceptions |
+| `static int bump_by(Counter &c, int step) { ... }`, `hooks.on_bump(bump_by)`, `Apply(Bump, t, x)`, `t.Scaled(Inc, x)`: a function of the file given where a library's function takes a pointer to a function, of C++ types or of C types alone | `def bump_by(c: &mut Counter, step: i32) -> i32 { ... }`, `hooks.on_bump(bump_by)`: the Jac function by its name, which the library keeps and calls as it called the C++ function; an exception it raises crosses back to the Jac caller of the library's call, and ends the program where the library is built without exceptions |
 | `void keep(std::function<int(Counter &, int)> &&f)`, `void set(int k, std::function<int(Counter &, int)> f = nullptr)`, `later.keep([](Counter &k, int step) { return k.bump(step * 3); })`, `later.set(2, bump_by)`, `later.set(5, nullptr)`, `later.set(4)`: a callable given where a library's function takes a `std::function` | `later.keep(lambda (k: Counter, step: i32) -> i32 { return k.bump(step * 3); })`, `later.set(2, bump_by)`, `later.set(5, None)`, `later.set(4)`: the Jac callable, a lambda with its parameters' types as the import gives them or a function by its name, which the library keeps for as long as it keeps a copy of the `std::function`; `nullptr` is `None`, the empty function. A lambda that captures is the closure the lambda rows make of it |
 | `class Drop : public Pool<Drop> { int plus(int x); ... }`, `Pool<Drop>::call(&Drop::plus, 5)`: a member function of the file's class given where a library takes a pointer to a member function | `Drop.call(Drop.plus, i32(5))`: the method by its class, which the library calls on the object it holds |
 | `template <typename Callable> static int run(Callable cb, int start)`, `Hooks::run(bump_by, 2)`, `Box<int>::keep(3, bump_by)`: a library's member template whose template argument C++ deduces from the function given | `Hooks.run(bump_by, 2)`, `Box[i32].keep(3, bump_by)`: the template by its own name, with no type arguments: the instance is the one the function given makes |
@@ -176,9 +176,13 @@ under another's name stands for it where their parameters are the same to Jac
 (`push_back(const int&)` and `push_back(int&&)`); a member the interface does not bind is
 refused, with the interface's reason. A pointer or a reference to an object of such a class
 (`C *`, `const C&`, `C&`, `C&&`) is the class's handle, the Jac object a library's function gives
-for a `C *`, which does not own the object: a parameter (`const tally::Counter &c` is
-`c: Counter`), a local, a field (`ASTContext &ctx;` is `has ctx: ASTContext`, with no default,
-which the constructor sets) and a result alike. A pointer to one that starts null, or that the
+for a `C *`, which does not own the object: a local, a field (`ASTContext &ctx;` is
+`has ctx: ASTContext`, with no default, which the constructor sets), a result, and a parameter
+the function keeps (one it binds a member, a reference or a pointer to, returns or takes the
+address of, there or in a function it gives it to) alike. A reference parameter the function
+only uses is a borrow, lent for the call: `const C&` is `&C` and `C&` is `&mut C`
+(`const tally::Counter &c` is `c: &Counter`), but a lambda's, which is the handle, since a Jac
+closure takes no borrow. A pointer to one that starts null, or that the
 run gives null or tests against null, is `T | None`, a global and a `static` local as a local
 (`static Agent *g_agent = nullptr;` is `glob g_agent: Agent | None = None;`). `&x` of an owner
 the file holds (a local or a
@@ -188,9 +192,12 @@ other place is `x`, which already shares it, and `&*p` is `p`. A nested block th
 by-value local of such a class, an owner, is a `do` block, which ends it where C++ ends it: a scope
 guard, `{ tally::Rack::Lane lane(&ended); ... }`, is `do { lane: own tally_Rack_Lane =
 tally_Rack_Lane.make(addressof(ended)); ... }`, its destructor run at the block's end, as v8's
-`HandleScope` and `Context::Scope` are. An argument for a reference
-parameter of the file's function, a member initializer and a `return` of a reference are the
-handle of what C++ binds. A reference bound to a temporary of a class whose destructor runs code is
+`HandleScope` and `Context::Scope` are. An argument for a borrowing parameter is the place
+itself, which the call lends (`peek(s, p)`), and a temporary is an owner that a `do` block
+around the call holds to the call's end, as C++ ends it (`do { was_1: own std_string =
+std_string.make_ptr_i8(ptr[i8]("ann")); greet(was_1) }`); an argument for a parameter the
+function keeps, a member initializer and a `return` of a reference are the handle of what C++
+binds. A reference bound to a temporary of a class whose destructor runs code is
 the handle of an owner that holds the temporary, `was_1: own C = ...; r: C = addressof(was_1);`,
 which ends where the reference's scope ends, as C++ extends the temporary's life. A copy C++ makes
 of an object (`std::string t = s;`, a result copied from a reference) is the interface's copy,
