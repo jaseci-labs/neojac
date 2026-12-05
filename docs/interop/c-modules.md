@@ -495,8 +495,21 @@ of it.
   so that what a call gives has its class. A Jac class deriving a C++ class has every virtual
   function a subclass may define.
 - **A class's name does not depend on what is named**: a class is named by its last part where
-  no other class the library declares, a nested one counted, has it, and by its qualified name
-  where one does.
+  no other class or record the library declares, a nested one counted, has it, and by its
+  qualified name where one does. A record C could declare (a `struct` of plain fields, or one
+  declared and never defined) is named by the same rule: with `duo::Hooks::Info`, a class (it
+  holds a `std::vector`), and `duo::Tick::Info` and `duo::Imm::Info`, records, the three are
+  `duo_Hooks_Info`, `duo_Tick_Info` and `duo_Imm_Info`. A `typedef` or a `using` of a class is that class, by the
+  class's own name, however a header spells it (`using DefaultPolicy = IgnorePolicy;` written as
+  a template's default is `IgnorePolicy`); only a typedef of a template's instance names it
+  (`std::string`).
+- **A use of a C++ function or variable is linked by its qualified name**, as C++ links it:
+  `ada::parse` is not the inline `parse` another library defines in another namespace, and a
+  wire for it names the module whose header declares it. One of C's linkage is linked by its
+  name, as C links it.
+- **A reading of a module's unit gives private and protected members of the module's own
+  classes alone**: a library's class the unit reaches is read as the library's own reading reads
+  it, and the library's headers the unit includes are read for nothing else.
 - **Clang parses a library's headers once** for a target: the parse is kept in the build cache,
   keyed by the library (its headers and its flags), and every reading of the library starts from
   it. What a reading binds is kept keyed by the library and what the program named of its
