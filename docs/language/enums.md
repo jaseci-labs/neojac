@@ -370,7 +370,8 @@ ValueError: 300 is not a valid Opcode
   their numbers are, so `Opcode(0) is Opcode.NOP`.
 - **`E(v)` is the value `v`**, named or not; one its type cannot hold
   (`Opcode(300)` of a `u8`) is `ValueError`, as `E(v)` of a closed enum is
-  for a value it has not.
+  for a value it has not. `v` is an `int`, or a value of the enum's own type
+  that an `int` cannot hold (a `u64` of an `enum Flags: u64`), taken as it is.
 - **A value no member names prints as `Opcode(5)`** (`str` and `repr`), its
   `.value` is its number and its `.name` raises `ValueError`. A named value
   prints as any enum's member does.

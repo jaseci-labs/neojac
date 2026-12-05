@@ -127,12 +127,13 @@ the Jac the file ports to is the module's own declarations beside the header's c
 `impl`s of their members need no wire, and port writes none to the module itself.
 Port reads the header's module through the file's translation unit, the headers the file includes in
 its order under its flags, as the ported Jac module reads it, and names it by the header's
-module: in a project by the wire (`duo.stock ++> duo.one { Grade, Pair, Stock }`), and a
-function another source of the module defines by the wire from that source
-(`duo.two ++> duo.one { counted, weight }`). A file that defines a function a header of the
-module declares (`int fived(int n)` of `stock.h`, in `five.cpp`) ports to the module's `def`
-of it, and the wire from it to a source that stays C++ (`duo.five --> duo.one { fived }`)
-stays: the header's module's shim defines the function for C++ as the call of that `def`
+module: in a project by the wire (`duo.stock ++> duo.one { Grade, Pair, Stock, counted,
+weight }`), a function the header declares from the header's module too, whichever source of
+the module defines it (`counted` and `weight` of `stock.h`, which `two.cpp` defines); a function
+only a source declares is wired from that source. A file that defines a function a header of
+the module declares (`int fived(int n)` of `stock.h`, in `five.cpp`) ports to the module's
+`def` of it, and the wire to a source that stays C++ (`duo.stock --> duo.one { ..., fived, ...
+}`) stays the header's: the header's module's shim defines the function for C++ as the call of that `def`
 ([C modules](c-modules.md#a-member-of-a-c-class-a-jac-module-defines)). Two files of the
 module ported, together or
 apart, bind one Jac class for each class of the header (`three.cpp`'s `peek` takes `one.cpp`'s

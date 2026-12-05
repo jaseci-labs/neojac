@@ -359,7 +359,15 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   that module's when the source that defines it is ported (the ported module's `def` defines it
   for C++). An overload only a source declares (`start(int, int)` beside the header's
   `start(int)`) is that source's, and no part of the header's name: the header's `start` stays
-  `start`. Its shims, compiled with the module's flags into the module, call
+  `start`. The names a header gives are one answer for every reader of them: the header gives
+  each C++ function it declares, and a wire for one names the header's module, the wire
+  `neojac fmt --fix` writes into a source that stays C++ (`duo.internals --> duo.debug { safe }`
+  for `cr::safe`, which `cred.cpp` defines) as the one port writes for a ported caller
+  (`duo.internals ++> duo.user { safe, start }`); a C function is its definer's, as C links it.
+  An enum such a header declares is its module's as a class is: a unit that reaches it binds it
+  from there, and the header's module declares it. Two types of one name a header declares in two
+  namespaces are each named by the qualified name, in the interface and in a wire alike
+  (`duo.envf --> duo.env { duo_EnvF_Flags }`). Its shims, compiled with the module's flags into the module, call
   the members where the sources that stay define them; its enum is the interface's open enum.
   The header's module is read through a translation unit that includes the header: the first
   Jac module of `jac` whose unit names it, or, while port checks a file, that file's; where no
@@ -768,7 +776,10 @@ refused by name.
   `Darkest` another name of `Dark`'s value. A parameter, a result and a field of it take and give
   it, its value crossing as its integer, so a value no enumerator names comes back as it is:
   `darker(darker(Shade.Light))` of a C++ function that gives `static_cast<Shade>(7)` is
-  `Shade(7)`. An unscoped enum's enumerators are also names of the module, as C++ names them in
+  `Shade(7)`. An enum of `uint64_t` is `enum Flags: u64`, and what C++ gives back is made the
+  enum from that `u64` as it is (`Flags(v)`, [Open enums](../language/enums.md#open-enums)); an
+  enumerator whose value needs more than 63 bits (`1ull << 63`) is not declared yet, and a
+  value of 2^63 or above given back raises `ValueError`. An unscoped enum's enumerators are also names of the module, as C++ names them in
   the enum's scope: with `enum Flag { FlagNone, FlagRead, FlagWrite }`, `FlagWrite` is
   `Flag.FlagWrite`. An enum of the translation unit's own scope that is not scoped is C's: its
   enumerators are integer constants.
@@ -2011,10 +2022,11 @@ impl Stock.scaled(k: i32) -> i32 {
   source that stays C++). A name the header holds that `tag.jac` declares again is
   [E2036](../reference/diagnostics/e20-1.md#e2036). A header no other source includes is the
   source's own, and its classes are the source's.
-- **A function a header declares is defined in Jac by a `def` of the Jac module that gives it**:
-  the module of the header's stem, or one the archwire wires the function from, as it wired it
-  from the source that defined it (`duo.five --> duo.one { fived }`, and `five.jac`'s
-  `def fived(n: i32) -> i32` for `stock.h`'s `int fived(int n);`). The module's shim defines it
+- **A function a header declares is defined in Jac by a `def` of a Jac module of the C module
+  that gives it**: the module of the header's stem, or another of its `jac` list that defines a
+  function of that name (`five.jac`'s `def fived(n: i32) -> i32` for `stock.h`'s
+  `int fived(int n);`, while the wire into a source that calls it stays
+  `duo.stock --> duo.one { ..., fived, ... }`). The module's shim defines it
   for C++ from the header's declaration (`int duo::fived(int a0) { ... }`), as the call of the Jac
   function through an entry of the interface's, as for a member: its namespace, its overloads
   (each defined by the `def` of its interface name, `twice_i32`), its default arguments and its
