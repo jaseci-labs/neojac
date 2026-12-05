@@ -480,7 +480,10 @@ of it.
   name with its parameters' types (`push_back_move` names `push_back`). Of those, only the
   names some declaration of the library has count: the library's **index** of every name a
   program may name its classes, members and functions by, made once from its headers' parse and
-  kept in the build cache, so a name that none of it has (a local's) asks for nothing.
+  kept in the build cache, so a name that none of it has (a local's) asks for nothing. The
+  interfaces neojac renders for the program's C and C++ modules are no Jac the program writes:
+  what one of them declares asks nothing of another library, so one library's interface never
+  widens what another is read for.
 - **A C++ source that [`neojac port`](../toolchain/port.md) reads** names what its own code
   names, as Clang resolved it: a class by its qualified name, and a member by its own class's
   qualified name and its name (`clang::Decl::getKind`), so a member of that name of another
@@ -499,6 +502,11 @@ of it.
   it. What a reading binds is kept keyed by the library and what the program named of its
   index and asked for, so a program that names other things binds its own, from the same
   parse, and an edit that names nothing new of the library reads it no more.
+- **A reading is kept by what makes it**: Clang's reading of a unit (its rows) under the LLVM
+  glue that read it and the reading's inputs (the headers, the flags, the instances and names
+  asked, and every file the reading opened), and the interface rendered from those rows under
+  the compiler that renders it. A neojac built again with the same glue reads no C++ again: it
+  renders the interfaces from the rows it kept.
 - **An instance a reading cannot make is left out of it**, and the rest is read: an instance or a
   call the program asks for that does not compile against the library's headers (a class no
   header the library lists declares, a member the library keeps to itself) binds nothing, and
