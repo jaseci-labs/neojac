@@ -395,8 +395,14 @@ refused, never coerced: `"12"` is not an `int`. A field left out takes its defau
 `None` crosses as `null`, for every type it is a value of: a str, bytes, a list, a set, a dict and
 an object, and a union with `None` (`int | None`). It is never an `int`'s, a `float`'s, a `bool`'s,
 an enum's, a struct's or a tuple's.
-An object is restored, not constructed: its `init` and `postinit` do not run. An object whose class
-is a subclass of its field's declared type is refused when it is sent.
+An object is restored, not constructed: its `init` and `postinit` do not run.
+
+An object whose class is a subclass of its field's declared type (a `Dog` in a field typed `Animal`)
+crosses as its own class when the program has made that class known with `keep_class`: its fields
+are sent with its class's name as `__type`, and it is read back as that class
+([stdjac](stdjac.md#a-subclass-where-its-base-is-named)). One of a class not made known is not
+sent: the call fails as a call that raises does, with `failed`, and the program's output names the
+class.
 
 A walker's reports cross as JSON's own values (numbers, strings, booleans, `None`, lists, and
 dicts with `str` keys), unless the walker declares their type with a field
