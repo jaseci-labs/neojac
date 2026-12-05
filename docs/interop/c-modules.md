@@ -1379,6 +1379,13 @@ class is one too.
   `C *`: an object of the class that does not own the C++ object, so `o` stays its owner and ends
   it where its scope ends ([`addressof`](pointers-and-native-memory.md#addressof)). Of a managed
   place, which could end the object while the handle is used, it is E1332.
+- **`disown(o)` gives an owner up and is its handle; `adopt(h)` makes an owner of a handle's
+  object**, for an object whose end C++ decides (one that deletes itself, one a C++ function keeps
+  and deletes later), and one the program is to end that C++ gave as a pointer
+  ([`disown` and `adopt`](pointers-and-native-memory.md#disown-and-adopt)).
+- **`a is b` of two values of C++ classes is the identity of the C++ object**: their addresses,
+  `None` as null, as C++'s `==` of two pointers is. An owner and a handle of one object are the
+  same object.
 - **A pointer a member gives is a loan of its receiver where C++ declares it so**
   ([below](#a-pointer-into-an-object)).
 - **The C++ standard library's classes are `libcxx`'s** (below): a local holding the string

@@ -1,6 +1,6 @@
 ---
-description: ptr[T], a pointer into C memory - indexing, arithmetic, bounds-checked views, pin and Pinned for addresses C keeps, hold, held, held_at and release for Jac objects and callables C keeps, addressof, and load, store and vector for packed, aligned, volatile and streaming accesses.
-keywords: ptr, ptr[T], pointer, null pointer, is_null, PtrView, pin, Pinned, hold, held, held_at, user data, callback C keeps, addressof, C plain data, native memory, volatile, nontemporal, unaligned access
+description: ptr[T], a pointer into C memory - indexing, arithmetic, bounds-checked views, pin and Pinned for addresses C keeps, hold, held, held_at and release for Jac objects and callables C keeps, addressof, disown and adopt for who ends an object of a C++ class, and load, store and vector for packed, aligned, volatile and streaming accesses.
+keywords: ptr, ptr[T], pointer, null pointer, is_null, PtrView, pin, Pinned, hold, held, held_at, user data, callback C keeps, addressof, disown, adopt, delete this, C plain data, native memory, volatile, nontemporal, unaligned access
 ---
 # Pointers and native memory
 
@@ -528,6 +528,72 @@ It takes nothing else (E1154): a value no variable, field or item holds (`addres
 item of a `list` or a field of an `obj` of a type Jac lays out, a bit-field, a `str`, any other
 object, a function, a variable of a `Callable` type.
 [C libraries](c-libraries.md) shows it with a C global.
+
+## `disown` and `adopt`
+
+An object of a class that stays C++'s (a C++ library's class, or one a header of a C++ module
+declares) has one owner on the Jac side, an `own` place, or none: a handle, which owns nothing
+([C modules](c-modules.md#c-values-whose-destructor-runs-code)). C++ does not say who ends an
+object a raw pointer names, and a program may say it nowhere Jac can see: an object that deletes
+itself, a member another function deletes, a parameter that keeps what it is given. Two forms say
+it where the program changes hands:
+
+| Expression | Meaning |
+|---|---|
+| `disown(x)` | `x` is an owner (`own T`, `own T \| None`), and the value is the object's handle (`T`, `T \| None`). The owner is given up, as it is when it is passed to an `own` parameter of a C++ function: nothing of the Jac side ends the object after, and using `x` after it is E1301, as a use after a move is |
+| `adopt(h)` | `h` is a handle, and the value is an owner of its object (`own T`, `own T \| None`): the Jac side ends it where that owner ends, by the class's destructor and deallocation, as an owner `make` gave ends. Nothing checks that the object has no other owner, as nothing checks C++'s `delete p` |
+
+Below, `Job::finish()` deletes its own object, as `delete this` does: the program gives the object
+up as it makes it, and `finish` ends it. The second job is given to C++ to keep, and the handle
+C++ gives back of it is adopted, so it ends where its owner's scope ends, at the end of `run`.
+
+```cpp
+inline int ended_count = 0;
+
+class Job {
+  public:
+    explicit Job(int n) : n(n) {}
+    ~Job() { ended_count += 1; }
+    void finish() { delete this; }
+    int n;
+};
+
+inline int ended() { return ended_count; }
+inline Job *kept = nullptr;
+inline void keep(Job *j) { kept = j; }
+inline Job *last() { Job *j = kept; kept = nullptr; return j; }
+```
+
+<!-- example: not checked: needs the C module jobs of the header above, wired jobs.jobs ++> main { Job, ended, keep, last } -->
+```jac
+def run {
+    j = disown(Job.make(i32(1)));
+    j.finish();
+    print("finished", ended());
+    keep(disown(Job.make(i32(2))));
+    back: own Job | None = adopt(last());
+    print("adopted", back.n if back is not None else -1, ended());
+}
+
+with entry {
+    run();
+    print("end", ended());
+}
+```
+
+```text
+finished 1
+adopted 2 1
+end 2
+```
+
+- Either is for a class that stays C++'s; of anything else (a Jac object, a number, a `ptr`, a
+  class of the Jac side that derives a C++ class, which Jac owns and ends as any of its objects)
+  it is [E1333](../reference/diagnostics/e13-2.md#e1333). `disown` of a managed place, which is
+  no owner, is E1637.
+- `neojac port` writes them where a C++ source makes an object it does not end or give to what
+  takes it ([Porting C++](port-cxx.md)).
+- Native only: on a host with no C++ library each is E5090.
 
 ## Accesses that say more: `load`, `store`, `vector`
 
