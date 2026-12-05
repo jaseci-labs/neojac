@@ -1975,6 +1975,15 @@ impl Stock.scaled(k: i32) -> i32 {
   declared: a function that takes or gives it by value there is left out. A header's module is
   read through a unit whose own headers reach the header, never through a source another
   source's unit compiles beside them.
+- **A record a C header of the module only names is that class too**, in the header's C
+  declarations as in its C++ ones: with `typedef struct env__ *env;` in a C header and
+  `struct env__` a class another header of the module defines, `env made(int v);` is
+  `def made(v: i32) -> env__ | None`, the handle of that class, whose members are called through
+  it, and the unit declares no opaque record `env__` of its own beside it. In a C record's field
+  or a C function pointer's signature such a pointer is the class's address and no more, `ptr`,
+  as a pointer to any C++ class is there: `int (*cb)(env e, int x);` is
+  `cb: Callable[[ptr, i32], i32] | None`. A record no header of the module defines stays C's
+  opaque record, `ptr[seal__]`, as Node-API's records are to an addon.
 - **[`neojac port`](port-cxx.md) writes these `impl`s** from a source of the module that defines
   members of a class of one of its headers, and lists the Jac module in the table's `jac`.
 - **A member an `impl` and a source of the module that stays C++ both define**, or a function a
