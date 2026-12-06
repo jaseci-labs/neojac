@@ -2070,8 +2070,9 @@ impl Stock.scaled(k: i32) -> i32 {
   ([E2199](../reference/diagnostics/e21-2.md#e2199) otherwise): it gives an owner what it made, and a `return` of a place it does not make
   (`self`, a field, a parameter) is [E1637](../reference/diagnostics/e16.md#e1637) where the
   `return` stands. No copy is added: C++'s `return *this;` is `return self.__copy__();`. A class
-  taken by value is the copy C++'s caller made and ends, given to the `impl` as a handle that
-  does not own it. A member with any other type, or whose result is a class that can be neither
+  taken by value is a borrow of C++'s parameter object for the call, `&T`, in the declaration
+  and in the `impl` (`impl Tag.weigh(s: &std_string_view) -> i32`): the copy C++'s caller made
+  and ends. [`neojac port`](port-cxx.md) refuses a body that changes such a parameter. A member with any other type, or whose result is a class that can be neither
   moved nor copied, is E5133 where its `impl` stands, saying the type.
 - **A `const char *` parameter is `ptr[i8]`**, in the member's declaration and in its `impl`:
   the pointer C++ passed, alive as long as C++ keeps it so. Nothing is copied on the way in, so

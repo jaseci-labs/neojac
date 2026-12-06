@@ -170,7 +170,10 @@ a reference member are given their value the same way (`r(t)` is `self.r = t;`).
 takes a library's class by reference is a borrow of it, as the interface declares it: `int
 Ag::Total(const std::vector<int> &v) const` is `impl Ag.Total(v: &std_vector[i32]) -> i32`. A
 `const char *` parameter is `ptr[i8]`, the pointer C++ passed: `void Tag::relabel(const char
-*name)` is `impl Tag.relabel(name: ptr[i8])`. A
+*name)` is `impl Tag.relabel(name: ptr[i8])`. A parameter that takes a class by value is a
+borrow of C++'s parameter object for the call, `&T`; a body that changes it (assigns it or a
+field of it, calls a member that is not `const` on it, takes its address, or binds a reference
+that is not `const` to it) is refused (E4001) saying so. A
 member that gives back a class by value
 is `-> own T` (`impl Stock.lotted(l: &Lot) -> own Lot`), one that gives back a pointer to a class
 `-> T | None` and one that gives back a reference to one `-> T`: `Lot *Stock::spare_lot() {
