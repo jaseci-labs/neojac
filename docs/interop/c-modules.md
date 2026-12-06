@@ -1575,8 +1575,13 @@ with entry {
   is read as a getter that gives the field itself, not a copy, so what a program does to it the
   object keeps: `pr.second.op_assign_ptr_i8("three")` of a `std_pair[i32, std_string]` writes the
   pair's string, and `hd.c.bump(i32(2))` the `Counter` a header library's `struct Holder { Counter
-  c; }` holds. It has no setter: assign through the field's own `op_assign`. A field of any other
-  type is not bound, and the interface says why.
+  c; }` holds. It has no setter: assign through the field's own `op_assign`. **A field of a C
+  record's type** (a record C could declare, such as `struct Mark { int lo; int hi; }`) is read
+  and assigned as the value it is: its getter gives the record's copy and its setter takes one, as
+  a number's do (`m: Mark = t.mark; m.hi = 5; t.mark = m;`). A member of the copy the getter gave
+  is no place: `t.mark.hi = 5` would change the copy alone, and is
+  [E1504](../reference/diagnostics/e15-1.md#e1504). A field of any other type is not bound, and
+  the interface says why.
 - A name `std` does not have, or a member of an overload set imported by its own name
   (`std_to_string_i32`), is E1145 of the import. A type argument a template does not take does not
   compile in libcxx: E5200.
