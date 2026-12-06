@@ -868,7 +868,13 @@ refused by name.
   `std_vector[i32]`, so an `impl` of such a member restates its declaration as written
   ([W3010](../reference/diagnostics/w30-1.md#w3010)) in the form a program writes; the flat name
   stands only in the module that declares the class, and where no form can be written (a class
-  nested in an instance). [`neojac port`](port-cxx.md) writes such an instance as a
+  nested in an instance). A class another module declares is written in every signature, and
+  bound, by the name its home declares, as a program says it: `int count_at(tally::Counter *c)`
+  of a header whose module houses `tally::Counter` is `def count_at(c: &Counter | None) -> i32`,
+  and a `tally::Box<int>` it gives back is `-> own Box[i32]`, the template by its home's name too;
+  only where two homes' classes of one name meet in one module is each written, and bound, by its
+  qualified name (`tally_Counter`). A module learns its homes' names when it binds what it houses,
+  and is read once more where they differ from what it first wrote. [`neojac port`](port-cxx.md) writes such an instance as a
   program's Jac does (`low: own Tray[Grade] = trayed(Grade.Low);`, `sl.mark().get()`), and asks
   for its members what it asks for any class's: where an instance's template is a library's and
   an argument is a type of another module, the instance is read where the program's is, through a
