@@ -974,8 +974,9 @@ figure/4/9 4
   member, or the object given to C++), raises `RuntimeError`: "the C++ Figure part of this object
   was never made, or has ended". What is the Jac object's own, its fields and the methods it
   defines, still answers.
-- **A virtual method takes** numbers, C strings, pointers, enums and classes (given to Jac
-  borrowed), and gives nothing, a number, a pointer, an enum, a class by value, or a pointer or
+- **A virtual method takes** numbers, C strings, pointers, enums, C records by value and classes
+  (given to Jac borrowed), and gives nothing, a number, a pointer, an enum, a C record by value,
+  a class by value, or a pointer or
   a reference to a class, which gives C++ the address of the object the Jac method gives (the
   null pointer for `None`) and owns nothing, as in the C++. An enum
   crosses as it crosses the other way: its integer, made the interface's open enum on the Jac
@@ -2081,7 +2082,9 @@ impl Stock.scaled(k: i32) -> i32 {
   `super.init` after it is the error a second `super.init` is.
 - **Its parameters and its result cross as they do into a Jac method that overrides a C++
   virtual method** ([above](#a-jac-class-deriving-a-c-class)): numbers, pointers, C strings,
-  enums and classes in, nothing, a number, a pointer, an enum, a class by value, or a pointer or
+  enums, C records by value and classes in, nothing, a number, a pointer, an enum, a C record by
+  value (`super.init_i32_duo__Span(3, h.span)` gives the base the record `h.span` is, as an
+  initialiser's argument), a class by value, or a pointer or
   a reference to a class out. A pointer or a reference to a class is, in Jac, what the interface
   gives such a result of a member C++ defines, a handle that does not own its object
   (`impl Stock.spare_lot -> Lot | None { return self.spare; }` for `Lot *spare_lot();`,
