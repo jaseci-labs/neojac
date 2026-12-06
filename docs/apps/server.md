@@ -982,7 +982,7 @@ For TLS, compression and many connections at once, put the server behind a rever
 |---|---|---|
 | `JAC_<APP>_LISTEN` | A serving app | The address to listen on, `host:port`. Default `127.0.0.1:8000`. |
 | `JAC_<APP>_DATA` | A serving app | Where its standard plugins keep its graph, accounts and jobs ([An app's data](data.md)) |
-| `JAC_FRESH` | A serving app | `1`: start with no data ([An app's data](data.md)) |
+| `JAC_FRESH` | A serving app | `1`: start with no data but its accounts ([An app's data](data.md#a-fresh-start)) |
 | `JAC_<APP>_ARRANGEMENT` | An app whose artifact holds several arrangements | The arrangement it runs as ([Building apps](building.md#several-arrangements-in-one-artifact)) |
 | `JAC_TICKS_OFF` | A serving app | Scheduled functions to skip: `all`, or their names |
 | `JAC_<ABSTRACTION>`, `JAC_<ABSTRACTION>_<FIELD>` | A program | Which of its plugins it runs with, and a setting of that plugin or of its abstraction ([Plugins](plugins.md)) |

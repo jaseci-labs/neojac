@@ -209,8 +209,10 @@ kill $API_PID
 
 7. **Mind the data.** A serving app keeps every node reachable from a root in
    `.jac/data/<app>/` (`graph.db`, `accounts.db`), committed after each call. A field added
-   without a default makes the next start refuse the kept data; give it a default, or start
-   empty with `neojac run api --fresh` (the old data is moved aside, not deleted).
+   without a default makes the next start refuse the kept data; give it a default. A field or
+   type renamed or removed is refused too, and a default on the new name doesn't help: change it
+   back, or start with no graph with `neojac run api --fresh` (the old data is moved aside, not
+   deleted, and accounts are kept).
 
    The server answers its calls at once, each on a thread of its own, on one graph and the
    module's globals. Guard state that a call reads and then writes with a
@@ -254,7 +256,7 @@ kill $API_PID
 | E1210 | A browser, hermes or node space calls an untagged endpoint | Tag it `:pub` or `:prot` |
 | E0013 | An app, space or function named after a keyword | Rename it |
 | 500, server prints `` `root` is no one's here `` | A `:pub` endpoint reads `root` for an anonymous caller | Use `root.shared`, or tag it `:prot` |
-| `<app> can't start with the data it kept` | A node type changed under kept data | Default the new field, or `--fresh` |
+| `<app> can't start with the data it kept` | A node type changed under kept data | Default an added field; change a renamed or removed one back, or `--fresh` |
 | `<app> can't listen on <address>: Address already in use` | Port taken | Set `JAC_<APP>_LISTEN` |
 
 ## Where to look things up

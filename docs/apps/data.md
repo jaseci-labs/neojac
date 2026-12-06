@@ -243,9 +243,8 @@ fit the new program. The server then says so, all of it at once, and stops with 
 
 ```text
 api can't start with the data it kept in .jac/data/api:
-  accounts.db  is laid out as an older neojac wrote it, which this one can't upgrade (layout 0; this one reads layout 3)
-  graph.db     holds 2 svc.Gone whose type this program no longer has; and holds 1 svc.Note that no longer fit the type (missing field 'text')
-To set that data aside and start empty, run `neojac run api --fresh` in the project, or start the program with JAC_FRESH=1.
+  graph.db  holds 2 svc.Gone whose type this program no longer has; and holds 1 svc.Note that no longer fit the type (missing field 'text')
+To set that data aside and start with none but its accounts, run `neojac run api --fresh` in the project, or start the program with JAC_FRESH=1.
 ```
 
 What makes data not fit:
@@ -254,6 +253,7 @@ What makes data not fit:
 |---|---|
 | A field added with a default | Fits: old nodes take the default |
 | A field added without a default | Does not fit: `missing field '<name>'` |
+| A field renamed or removed | Does not fit while a kept node or edge holds a value for it: `field '<name>' is no longer in it`. A default on the new name does not change that, since taking it would drop the kept values |
 | A field's type changed | Does not fit |
 | A node or edge type renamed, moved to another module, or removed | Does not fit: the kept rows name a type the program no longer has |
 | The files were written by a newer neojac | Does not fit: `is laid out as a newer neojac writes it` |
@@ -264,19 +264,30 @@ modules is a rename.
 When a newer neojac changes how the files themselves are laid out, it upgrades a file of an older
 layout as it opens it: the file is first copied beside itself as it was (`graph.db.layout2`), then
 upgraded in one transaction, and the server says what it did. A layout no upgrade leads from is
-reported as above.
+reported as above:
+
+```text
+api can't start with the data it kept in .jac/data/api:
+  accounts.db  is laid out as an older neojac wrote it, which this one can't upgrade (layout 0; this one reads layout 3)
+To start empty, move that directory aside.
+```
+
+A fresh start keeps `accounts.db`, so when it is what doesn't fit, the server says to move the
+directory aside yourself.
 
 ## A fresh start
 
-`neojac run <app> --fresh` starts the app with no data. What it kept is not deleted: the data
-directory is moved to one beside it named for the moment.
+`neojac run <app> --fresh` starts the app with no data but its accounts. What it kept is not
+deleted: the data directory is moved to one beside it named for the moment, and then `accounts.db`,
+and `local-user` for a desktop app, are moved back. Its users still sign in, each to a new, empty
+`root`. The graph and the files its nodes hold are set aside together.
 
 ```sh
 neojac run api --fresh
 ```
 
 ```text
-api: its data is set aside in .jac/data/api.2026-11-12-152710, and it starts with none
+api: its data is set aside in .jac/data/api.2026-11-12-152710, and it starts with none but its accounts
 listening on http://127.0.0.1:8000/
 ```
 
@@ -295,7 +306,7 @@ api keeps its data where JAC_API_DATA says, in /var/lib/api: only a project's ow
 | Symptom | Cause |
 |---|---|
 | A `:pub` endpoint answers 500, and the server prints `` `root` is no one's here `` | It reads `root` for an anonymous caller. Use `root.shared`, or tag it `:prot`. |
-| `<app> can't start with the data it kept in ...` | A node type changed under kept data. Give the new field a default, or start fresh. |
+| `<app> can't start with the data it kept in ...` | A node type changed under kept data. Give an added field a default. A field or type renamed or removed is kept as it was until the program has it again, or until a fresh start sets it aside. |
 | Data vanishes after a rebuild on another machine | The default data directory is an absolute path from the build. Set `JAC_<APP>_DATA`. |
 | A node is gone after a restart | Nothing connected it to a root when its call returned |
 | A long call's work is lost when the server stops | The graph is written when the call returns: call `commit()` where the work so far should be kept |

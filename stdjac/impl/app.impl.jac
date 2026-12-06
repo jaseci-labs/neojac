@@ -61,11 +61,13 @@ impl claim_address(window: bool) -> Claim {
 
 impl open_data(callers: bool) {
     wrong: list[DataError] = [];
+    accounts_wrong = False;
     if callers {
         try {
             open_auth();
         } except DataError as e {
             wrong.append(e);
+            accounts_wrong = True;
         }
     }
     store: dyn Store = bound("store");
@@ -99,11 +101,11 @@ impl open_data(callers: bool) {
     for (name, e) in zip(names, wrong) {
         out += f"  {name}{' ' * (width - len(name))}  {e.problem}\n";
     }
-    if os.environ.get(env_name(p.app, "DATA"), "") != "" {
+    if os.environ.get(env_name(p.app, "DATA"), "") != "" or accounts_wrong {
         out += "To start empty, move that directory aside.";
     } else {
-        out += f"To set that data aside and start empty, run `neojac run {p.app} --fresh` in the "
-            f"project, or start the program with {FRESH}=1.";
+        out += f"To set that data aside and start with none but its accounts, run `neojac run "
+            f"{p.app} --fresh` in the project, or start the program with {FRESH}=1.";
     }
     raise CannotStart(why=out);
 }
@@ -129,7 +131,7 @@ impl set_aside(d: str) {
                 f"own data is set aside for a fresh start. Move that directory yourself.",
         );
     }
-    if not os.path.isdir(d) or len(os.listdir(d)) == 0 {
+    if not os.path.isdir(d) or all([name in STAYS_FRESH for name in os.listdir(d)]) {
         return;
     }
     stamp = datetime.datetime.now().strftime("%Y-%m-%d-%H%M%S");
@@ -140,8 +142,16 @@ impl set_aside(d: str) {
         aside = f"{d}.{stamp}-{k}";
     }
     os.rename(d, aside);
+    stays = [name for name in os.listdir(aside) if name in STAYS_FRESH];
+    if len(stays) > 0 {
+        os.mkdir(d);
+    }
+    for name in stays {
+        os.rename(os.path.join(aside, name), os.path.join(d, name));
+    }
+    but = " but its accounts" if "accounts.db" in stays else "";
     sys.stderr.write(
-        f"{p.app}: its data is set aside in {shown_path(aside)}, and it starts with none\n"
+        f"{p.app}: its data is set aside in {shown_path(aside)}, and it starts with none{but}\n"
     );
 }
 
