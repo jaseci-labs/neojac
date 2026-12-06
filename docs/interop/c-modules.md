@@ -551,6 +551,7 @@ Nothing needs to be `extern "C"`.
 | A class | An `obj`, its methods called as Jac's: `r.area()`, `Figure.alive()` for a static one |
 | A constructor | `C.make(args)`; a class that declares none has `make()`. A class with a static method `make` of its own keeps that name for the method, and names its constructors by their parameters, always: `make_()` for the default one, `make_i32(n)` for `C(int)`. `C()` is the default constructor, where the class has one the interface binds, one C++ declares as a template whose parameters all have defaults among them (`std_unique_ptr[C]()` is an empty one); a call of the class with arguments, or of one with no default constructor, is E1621 |
 | A constructor template | Each instance the program's C++ or its port names, a constructor named by its parameters as any other: `std::string s(p)` is `std_string.make_ptr_i8(p)` |
+| A move constructor C++ declares for a class that declares none | `make_move`, as a declared one is, whether or not the program's code has made C++ declare it yet: `return p;` of a local `tally::Plain` is `return Plain.make_move(p);` |
 | A copy, a destructor | `v.__copy__()`. An object whose destructor runs code is destroyed where its `own` owner's scope ends ([below](#c-values-whose-destructor-runs-code)); any other by `__del__`, when the Jac object is freed |
 | Single inheritance | The Jac classes derive each other: a `Rect` is a `Figure`, and a virtual call runs C++'s final overrider |
 | An overload set | One function a member, named by its parameters' interface types: `scaled(double)` is `scaled_f64`, `scaled(int, int)` `scaled_i32_i32`, a second constructor `make_i32`; a name the namespace or the class declares once keeps it. A name declared more than once is named so whether or not the interface binds every one: `std::lock_guard`'s constructor from a mutex is `make_std_mutex`, though the one that also takes an `adopt_lock_t` is not bound. A member's bare name where it is overloaded (`s.compare(t)`) is E5133, whose reason lists the overloads by their names |
@@ -562,6 +563,7 @@ Nothing needs to be `extern "C"`.
 | A result by value | Owned by Jac; a result by reference is borrowed |
 | A member's `const char *` result (`s.c_str()`, `s.data()`) | `ptr[i8]`, the pointer into the object; where C++ declares it so (`std`'s strings), a loan of it: the object is kept while the pointer is used ([below](#a-pointer-into-an-object)). `str(p)` copies its text (`str(s.c_str())`), and `print(p)` prints it ([Pointers](pointers-and-native-memory.md#what-a-pointer-does)). A free function's `const char *` result is `str \| None`, a copy, as a C function's is |
 | A result that is a reference to a number or a pointer (`int &operator[](size_t)`, `int &at(size_t)`) | The read, and beside it the store through the reference, the member's name and `_set`: `v.op_index_set(i, x)` for `v[i] = x`, `v.at_set(i, x)` for `v.at(i) = x`. None where a member of that name exists, and none for `const char *&` |
+| A `std::nullptr_t` parameter (`int cleared(std::nullptr_t)`, `std::unique_ptr`'s `operator=(std::nullptr_t)`) | `None`'s type, given `None`, and C++ is given `nullptr`: `cleared(None)`, `u.op_assign_null(None)` |
 | A pointer parameter or result | Typed as C++ types it: `int *` is `ptr[i32]`, `napi_value` (`struct napi_value__ *`) `ptr[napi_value__]`, `X **` `ptr[ptr[X]]`; a C record no header of the module declares is declared by the interface (`obj napi_value__;`), one type across the program with C's |
 | A parameter that is a reference to a class (`const C&`, `C&`) | A borrow, `c: &C`: the Jac object is lent for the call, and an assignment through the reference is `op_assign` |
 | A record C could declare (a C struct, or a record of an `extern "C"` block), by value, by const or rvalue reference, or by pointer | The C record, one type across the program by its tag and members, given and taken by value as C passes it, and `ptr[R]` by pointer. By non-const reference it is not bound: Jac would copy it, where C++ writes through |
@@ -619,6 +621,8 @@ as a call of a Jac generic method may ([Generics](../language/generics.md)): `o.
   Given> static int made(int base, Given &&...given)`, `Setup.made[&mut Counter, i32](i32(1), c,
   i32(2))` is `made<Counter &, int>`, the instance C++ deduces for `Setup::made(1, c, 2)` with `c` a
   local.
+- **Every argument of the instance is written**, one C++ takes from its default too: with
+  `template <class U = int> U widened() const`, `c.widened()` is `c.widened[i32]()`.
 - **A member template a base declares is called through the object**, a class template's base
   too: with `template <class T> class Global : public Handle<T> {}` and `Handle<T>` declaring
   `template <class S> void reset(const Box<S> &from)`, `g.reset[i32](b)` of a `Global[i32]` is
