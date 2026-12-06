@@ -2304,7 +2304,9 @@ double shapes_jac_scaled(double x, int32_t *calls) {
   C: a C use of a name it declares is a use of the Jac module. This is how a C file that
   [`neojac port`](../toolchain/port.md#in-a-project) made Jac is still called by the C of its
   module that stays; port moves the header to `replaced-by-neojac/` with its source once no C
-  that stays reads it.
+  that stays reads it. What the header declares and the Jac module does not define (a
+  `static inline` function, a function another source of the C module defines, a record of its
+  own) the Jac module names as its own, with no wire.
 - **A C module built into a shared library** cannot call the program's Jac (E5183): a C module
   that calls Jac is linked into the program.
 - **The face header may give C macros of its own**: a wire from the Jac module into a C file
