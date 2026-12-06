@@ -199,9 +199,10 @@ the function keeps (one it binds a member, a reference or a pointer to, returns 
 address of, there or in a function it gives it to) alike. A reference parameter the function
 only uses is a borrow, lent for the call: `const C&` is `&C` and `C&` is `&mut C`
 (`const tally::Counter &c` is `c: &Counter`), but a lambda's, which is the handle, since a Jac
-closure takes no borrow. A pointer to one that starts null, or that the
-run gives null or tests against null, is `T | None`, a global and a `static` local as a local
-(`static Agent *g_agent = nullptr;` is `glob g_agent: Agent | None = None;`). `&x` of an owner
+closure takes no borrow. A pointer to one that starts null, is declared with no value, or that
+the run gives null or tests against null, is `T | None`, a global and a `static` local as a
+local (`static Agent *g_agent = nullptr;` is `glob g_agent: Agent | None = None;`, and
+`StatWatcher *wrap;` is `wrap: StatWatcher | None = None;`). `&x` of an owner
 the file holds (a local or a
 field written `own`) is [`addressof(x)`](pointers-and-native-memory.md#addressof), its handle,
 which takes nothing from the owner, so the object ends where the owner's scope ends; `&x` of any
