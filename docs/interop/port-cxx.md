@@ -307,7 +307,11 @@ A call of an instance of the library's function template is named by its templat
 as a member template's is: `tally::kept(c)` is `kept_[Counter](c)`, the template named as an
 overload set's member is, by the parameters it does not make, so that a function of its name
 that is no template is named by its own (`tally::kept("four")` is `kept_ptr_i8("four")`);
-the program's build makes the instance.
+the program's build makes the instance. A function template of a header of the source's own
+C++ module is called by its name with every template argument written, a deduced one too, and a
+pack's in order: `duo::doubled(true)` is `doubled[bool](True)`, `duo::summed(1, u, 2.0)` of an
+`unsigned` local is `summed[&mut u32, float](1, addressof(u), 2.0)`, and `duo::summed(k)`, which
+gives the pack nothing, is `summed(k)`; the instance is the ported module's, made in its unit.
 
 A member that has both a form taking a class by `const T&` (or by value) and one taking it by
 `T&&` gives the second as `<name>_move`: `a = b` is `a.op_assign(b)` (or the copy's name among

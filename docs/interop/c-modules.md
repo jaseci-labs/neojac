@@ -735,6 +735,16 @@ brackets as a member template's is: `kept_[Counter](c)` calls `kept<Counter>`.
   template's name with no brackets: with `template <class... Rest> int counted_args(int first, Rest...
   rest)`, `counted_args(i32(10))` is `counted_args<>(10)`, the instance the library's own code
   makes where it calls `counted_args(5)`.
+- **A function template of a C++ module's own header** is called the same way, and **its instance
+  is the module's that names it**, as a member template's is
+  ([above](#member-function-templates)): a ported source's call is asked of its module's unit,
+  which makes the instance C++ deduces for the call and declares it as a function, and each
+  template argument is written, a deduced one too. With `template <typename T> int doubled(T x)`
+  in the module's header, `doubled(s.total()) + doubled(true)` is `doubled[i32](s.total()) +
+  doubled[bool](True)`. A pack's arguments are written in order, a forwarded local as `&mut T`
+  and its address: with `template <typename... Args> int summed(int base, Args &&...args)`,
+  `summed(1, u, 2.0)` of an `unsigned` local `u` is `summed[&mut u32, float](1, addressof(u),
+  2.0)`, and `summed(k)`, which gives the pack nothing, is written plain.
 - An instance the template does not take, or whose argument is no class or number type of C++, is
   E1622.
 
