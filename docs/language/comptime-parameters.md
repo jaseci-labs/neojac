@@ -1,13 +1,14 @@
 ---
-description: Compile-time value parameters ([comptime N: int]) on functions, methods and archetypes: writing and finding their arguments, defaults, the normal form of a type's value argument, and archetypes parameterized by values.
-keywords: compile-time parameter, comptime parameter, value parameter, Vec[N]
+description: Compile-time value parameters ([comptime N: int]) on functions, methods and archetypes: writing and finding their arguments, defaults, the normal form of a type's value argument, archetypes parameterized by values, and function parameters ([comptime F: Callable[[int], int]]) given a def by its name.
+keywords: compile-time parameter, comptime parameter, value parameter, Vec[N], function parameter, comptime Callable
 grammar: type_params, type_param
 ---
 # Compile-time parameters
 
 A parameter in brackets written `comptime`, with an `int`, `bool` or `str`
-type (`[comptime N: int]`), is a **value parameter**: it stands for a value
-known at compile time, which each use gives. A function, a method or an
+type (`[comptime N: int]`), or a `Callable` one
+([Function parameters](#function-parameters)), is a **value parameter**: it
+stands for a value known at compile time, which each use gives. A function, a method or an
 archetype may have them, beside or instead of
 [type parameters](generics.md) (`[T]`, `[T: Shape]`), which stand for
 types; see [Generics](generics.md) (`neojac docs type parameter`) and
@@ -59,7 +60,8 @@ type_param ::= "*" NAME | "comptime"? NAME (":" pipe)? ("=" pipe)?
   type parameter (`[comptime T]`) it is an error (E1479), since a type
   parameter is compile-time already, and a value parameter's type written
   without it (`[N: int]`) is too (E1480).
-- `: int`, `: bool` or `: str` is the value's type.
+- `: int`, `: bool` or `: str` is the value's type, and `: Callable[[P, ...], R]`
+  makes it a function parameter.
 - `= default` gives a value parameter a default, which may use the
   parameters before it (`[comptime N: int, comptime M: int = N * 2]`).
 
@@ -336,6 +338,66 @@ stack of 4 3 pair 7
 3 True False
 ```
 
+## Function parameters
+
+A value parameter whose type is a `Callable` (`[comptime F: Callable[[int], int]]`)
+is a **function parameter**. Each use gives it a function by its name, a
+module-level def or an imported one, and in the body `F(x)` is a direct call
+of that function: no function value is made or called through. One function
+makes one instance and another function another, so `Mapped[int, negated]` and
+`Mapped[int, halved]` are different classes, each named with its function's
+name.
+
+```jac
+def halved(x: int) -> int {
+    return x // 2;
+}
+
+def negated(x: int) -> int {
+    return -x;
+}
+
+obj Mapped[T, comptime F: Callable[[T], T]] {
+    has items: list[T] = [];
+
+    def mapped -> list[T] {
+        return [F(x) for x in self.items];
+    }
+}
+
+def applied[comptime F: Callable[[int], int] = halved](x: int) -> int {
+    return F(F(x));
+}
+
+def handed[comptime F: Callable[[int], int]](m: Mapped[int, F]) -> list[int] {
+    return [applied[F](x) for x in m.items];
+}
+
+with entry {
+    m = Mapped[int, negated](items=[1, 2]);
+    print(m.mapped(), type(m).__name__, isinstance(m, Mapped[int, halved]));
+    print(applied(8), applied[negated](8), handed(m));
+}
+```
+
+```output
+[-1, -2] Mapped[int, negated] False
+2 8 [1, 2]
+```
+
+- **The argument is a function's name**: a def of a module (`halved`), one an
+  `import from` gives, or one written through its module (`b.triple`). A
+  lambda, a method, a variable that holds a function, a generic or a
+  `comptime` function, and any other value are E1649.
+- **The function fits the parameter's type** as a def given where that
+  `Callable` is wanted fits it, with the type parameters before it in place
+  (`Callable[[T], T]` of `Mapped[int, ...]` is `Callable[[int], int]`); one
+  that does not is E1053.
+- **It is found and handed on as any value parameter is**: from an
+  argument's type (`handed` finds `F` from `m`), from a default (`applied`),
+  and given on to another use (`applied[F]`).
+- **`F` is called, and is no value of the program**: `g = F` is E1245.
+
 ## What is rejected
 
 | Code | When |
@@ -345,7 +407,9 @@ stack of 4 3 pair 7
 | E0033 | A value argument known only as the program runs |
 | E0108 | A value argument that fails as it is evaluated (`1 // 0`) |
 | E1126 | A value argument outside its type's range (`2 ** 63` for an `int`) |
-| E1053 | A type where a value parameter is (`scaled[int]`); an argument whose type disagrees with a value parameter found from another (`Vec[5]` where `Vec[N * 2]` is `Vec[6]`) |
+| E1053 | A type where a value parameter is (`scaled[int]`); an argument whose type disagrees with a value parameter found from another (`Vec[5]` where `Vec[N * 2]` is `Vec[6]`); a function that does not fit a function parameter's type |
+| E1649 | What a function parameter is given that is no module-level or imported function's name: a lambda, a method, a variable, a generic or `comptime` function, a number |
+| E1245 | A function parameter used as a value (`g = F`) |
 | E1163 | A value where a type parameter is (`Pair[3]`) |
 | E1194 | A value parameter that appears in the arguments' types only inside arithmetic, and the call does not write |
 | E1001 | One instance given for another (`Vec[3]` where `Vec[4]` is wanted) |
@@ -431,6 +495,38 @@ with entry {
     print(isinstance(v, Vec));
     print(Ring[0]().cap());
     print(Box().cell[3]());
+}
+```
+
+```jac
+# expect: E1649 x3, E1053 x2, E1245, E1229
+def twice(x: int) -> int {
+    return x * 2;
+}
+
+def added(x: int, y: int) -> int {
+    return x + y;
+}
+
+def run[comptime F: Callable[[int], int]](x: int) -> int {
+    return F(x);
+}
+
+def kept[comptime F: Callable[[int], int]](x: int) -> int {
+    g = F;
+    return g(x);
+}
+
+obj Box {
+    def m(x: int) -> int {
+        return x;
+    }
+}
+
+with entry {
+    g = twice;
+    print(run[g](1), run[lambda (x: int) -> int { return x; }](1), run[Box.m](1));
+    print(run[int](1), run[added](1), kept[twice](1));
 }
 ```
 

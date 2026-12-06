@@ -93,9 +93,9 @@ data, `hold(obj)`, taken back in the callback by `held[T](p)` (a `TypeError` for
 does not hold) and given up by `release(p)`. A C record field of an `obj` is kept in the object
 (a read of it copies; `addressof(t.f)` is its address), and `held[T](f=p)` is the `T` C holds whose
 field `f` is at `p` (E1638 where `f` or `p`'s type does not fit).
-Only a named function is a callback as it is; a function value (a variable, a parameter, a
-record's field) is passed converted, `Callable[[ptr, ptr], i32](cmp)` or `ptr(cmp)`, and one with
-no C address (a closure that captures, or a lambda not written where C takes it) raises `TypeError`
+Only a named function, or a lambda that captures nothing, is a callback as it is; a function value
+(a variable, a parameter, a record's field) is passed converted, `Callable[[ptr, ptr], i32](cmp)`
+or `ptr(cmp)`, and one with no C address (a closure or a lambda that captures) raises `TypeError`
 there. A function pointer C may give
 as `NULL` is `Callable[...] | None`, `None` where C's is null: test it before calling it.
 `ptr[u16]("text")` and `ptr[u32]("text")` are C's `u"text"` and `U"text"`, of a literal only.

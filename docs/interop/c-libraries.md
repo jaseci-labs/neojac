@@ -694,7 +694,7 @@ with entry {
 
 A named function can be a callback as it is, or a static method whose parameters are all
 positional with no default, which is the function itself ([Methods](../language/methods.md)), or
-a lambda that uses no variable of the function around it, written where it is given
+a lambda that uses no variable of the function around it
 (`qsort(nums, 4, 4, lambda (a: ptr[i32], b: ptr[i32]) -> i32 { return a[0] - b[0]; })`); a
 lambda that captures one, or a bound method, cannot, since C calls the pointer with no closure
 (E1195), and
@@ -999,13 +999,12 @@ with entry {
 A function value with no C address is refused where the compiler sees it, and raises where it
 does not: `ptr()` of a lambda written in place that captures a variable of the function around
 it is E1195, and a value that reaches the conversion as it runs raises `TypeError` saying why: a
-closure that captures variables, a bound method (`ptr(w.m)`), a callable converted from another
-type, or a function whose parameters or result C cannot take (a generator, a coroutine, a generic
-function, a `list` parameter). A lambda that captures nothing has a C address, as a named
-function has, where it is written where C takes a pointer to a function: an argument, a record's
-field, `ptr()`, or a branch of a conditional given there. Only such a lambda is made a function
-C can call; one written elsewhere and converted as the program runs (`g = lambda ...;` then
-`ptr(g)`) raises `TypeError`: `a lambda has no C address`.
+lambda that captures (`a lambda that captures has no C address`), a closure that captures
+variables, a bound method (`ptr(w.m)`), a callable converted from another type, or a function
+whose parameters or result C cannot take (a generator, a coroutine, a generic function, a `list`
+parameter). A lambda that captures nothing has a C address wherever it was written, as a named
+function has: `g = lambda (x: int) -> int { return x + 1; };` then `ptr(g)` is a function C
+calls.
 
 ```jac
 def address(f: Callable[[int], int]) -> ptr {

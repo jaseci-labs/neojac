@@ -67,6 +67,8 @@ printed from the table the translation itself reads (`neojac port --mapping c++`
 | `std::call_once(flag, []() { opened++; });` in `open_once()` | `def open_once_call_once { opened += 1; }`, `std_call_once(flag, open_once_call_once)`: a lambda with nothing captured, given to a library's function template that deduces its type argument from it, is a def of the file, named by the function it is in and the template (`_2`, `_3` for a second and a third), given by its name; one that captures is refused |
 | `const Ref Agg::*which = &Agg::fn;`, `(self->*which).Value()` | `which: Callable[[Agg], Ref] = lambda (of: Agg) -> Ref { of.fn };`, `which(self).Value()`: a pointer to a member that is const through it is the function that reads the member; one a write may go through, and one to a member function, are refused |
 | `template <class T, int (*method)(const Info &)> int checked(int n) { ... method(i) ... }`, `checked<Gauge, &Gauge::read>` | `def checked_Gauge_Gauge_read(n: i32) -> i32 { ... Gauge.read(i) ... }`, `checked_Gauge_Gauge_read`: a function template with a pointer to a function among its parameters is written once for each instance the program makes, as C++ makes it, named by the template and its arguments; each is a named function, which C may hold and call |
+| `template <class T> int witnessed(int k) { ... const Noted told = {#expr, __PRETTY_FUNCTION__}; ... }` (a `CHECK` macro's), `witnessed<Plain>(2)` | `def witnessed_Plain(k: i32) -> i32 { ... told: Noted = Noted(expr=ptr[i8]("k > 10"), where=ptr[i8]("int witnessed(int) [T = Plain]")); ... }`, `witnessed_Plain(2)`: a function template whose body names `__PRETTY_FUNCTION__`, `__func__` or their like, whose text differs by instance, is written once for each instance the program makes, named by the template and its arguments, each with its own text and with the braced lists Clang types in it |
+| `template <class Char> int fit(const Char *data, int n) { ... if (paired(data[0], data[1])) ... widths(data + 1, 1) ... }` of `paired(char16_t, char16_t)` and `paired(unsigned char, unsigned char)`, `fit(wide, 5)`, `fit(narrow, 4)` | `def fit_u16(data: ptr[u16], n: i32) -> i32 { ... if paired_u16_u16(data[0], data[1]) ... widths_ptr_u16_i32(data + 1, 1) ... }`, `def fit_u8(...)`, `fit_u16(wide, 5)`, `fit_u8(narrow, 4)`: a function template whose body calls a name C++ looks up for each instance (an overload set given a value of its type parameter) is written once for each instance the program makes, named by the template and its arguments, each calling the function its instance chose |
 
 ## Overloads
 
@@ -143,6 +145,13 @@ archive. A header is the file's own when no other source of its module includes 
 its name: a class only the file sees, in the file or in a header only it includes, is the
 file's, an `obj` as port writes a class of the file, and a header another source includes is
 the module's though it has the file's name (`tag.h` of `tag.cpp`, which `one.cpp` includes).
+A header only the file includes that declares a class port does not write as a Jac class (a
+class template, a class with a member template, more than one base, or a base port neither
+writes as an `obj` nor takes as a library's: `template <class Traits> class Wrap final :
+public Plank` in `pick.h`, which only `pick.cpp` includes) is the module's, whole, as if
+another source included it: its classes stay C++'s, the members the file defines are their
+`impl`s (`impl ATraits.Parse(w: &Wrap_ATraits | None) -> i32`), and the header stays where it
+is.
 Such a header and the file of its stem are one module, `duo.tag`, before the port and after:
 the Jac the file ports to is the module's own declarations beside the header's classes, its
 `impl`s of their members need no wire, and port writes none to the module itself.
