@@ -495,10 +495,10 @@ of it.
   name with its parameters' types (`push_back_move` names `push_back`). Of those, only the
   names some declaration of the library has count: the library's **index** of every name a
   program may name its classes, members and functions by, made once from its headers' parse and
-  kept in the build cache, so a name that none of it has (a local's) asks for nothing. The
-  interfaces neojac renders for the program's C and C++ modules are no Jac the program writes:
-  what one of them declares asks nothing of another library, so one library's interface never
-  widens what another is read for.
+  kept in the build cache, so a name that none of it has (a local's) asks for nothing. A name a
+  module binds from another is asked of it as a name its Jac writes is: a wire's names, and a
+  name a rendered interface takes from another module's interface (a class one header declares
+  and another's signatures name). What a rendered interface declares asks nothing.
 - **A C++ source that [`neojac port`](../toolchain/port.md) reads** names what its own code
   names, as Clang resolved it: a class by its qualified name, and a member by its own class's
   qualified name and its name (`clang::Decl::getKind`), so a member of that name of another
@@ -530,6 +530,13 @@ of it.
   it. What a reading binds is kept keyed by the library and what the program named of its
   index and asked for, so a program that names other things binds its own, from the same
   parse, and an edit that names nothing new of the library reads it no more.
+- **A reading is read again only when what is asked of it grew.** A reading is made with what
+  the program asks of it when it is made. Once the program's modules are loaded, one walk of
+  them gathers what they ask of each reading: the names, and the instances of member templates
+  and function templates they call. A reading whose asks grew is read once with all of them.
+  What the interfaces read that way ask in turn (a name one binds from another module, an
+  instance its own signatures call) is the next round, which reads again only the readings whose
+  asks grew; the program stands when a round grows none.
 - **A reading is kept by what makes it**: Clang's reading of a unit (its rows) under the LLVM
   glue that read it and the reading's inputs (the headers, the flags, the instances and names
   asked, and every file the reading opened), and the interface rendered from those rows under
