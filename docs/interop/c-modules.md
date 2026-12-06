@@ -632,10 +632,19 @@ as a call of a Jac generic method may ([Generics](../language/generics.md)): `o.
   module's. The library's interface is the same whatever a program names: no instance a program
   names is a member of the library's class. `x.m[A](args)` calls the instance of the receiver's
   class, or of the nearest base that declares the template. Two modules that each name one
-  instance each have it. A result of a class type is owned, as any result by value is. The
-  standard library's classes' member templates (`emplace`, `emplace_back`) are still made by the
-  reading that declares the class: `libcxx`'s, or that of the library over whose classes the
-  instance is.
+  instance each have it. An argument is named as the module's unit names it, wherever it is
+  declared: a class of another header of the same C module (`realm.AddBindingData[BindingData,
+  i32](k, 3)`, with `Realm` in one header and `BindingData` in another), a library's class by
+  the name its interface gives it (`v8_Value` where the library declares another `Value`), a
+  pointer as `ptr[T]` and a pointer by reference as `&mut ptr[T]`. A result of a class type is
+  owned, as any result by value is. The standard library's classes' member templates
+  (`emplace`, `emplace_back`) are still made by the reading that declares the class: `libcxx`'s,
+  or that of the library over whose classes the instance is.
+- **An instance no reading makes is said so with its reason.** [`neojac port`](port-cxx.md)
+  refuses the call (E4001) with why the instance was not made: an argument the unit cannot
+  spell, no member template of that name taking that many arguments, an instance that does not
+  compile, or a parameter of the instance the interface does not bind (`it takes a
+  duo::Stock * by reference, which Jac does not write through`).
 - An instance the template does not take, or whose argument is no class or number type of C++, is
   E1620 where the program names another instance of the template that the build makes. Where it
   names none, the class has no member of that name, and the call is E1030 (`Counter has no field
