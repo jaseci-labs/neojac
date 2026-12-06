@@ -2034,8 +2034,18 @@ impl Stock.scaled(k: i32) -> i32 {
   of a class (`has r: Tick`, a field with no setter, as any member of a class is) are given their
   value there and nowhere else: an assignment to either in the rest is
   [E1005](../reference/diagnostics/e10-1.md#e1005). An argument the crossing cannot carry is E5133
-  where the `impl` stands, saying which initialiser. More than one base given arguments, a
-  virtual base and a constructor that delegates to another are refused.
+  where the `impl` stands, saying which initialiser. More than one base given arguments and a
+  virtual base are refused.
+- **A constructor that delegates to another of its class opens with `self.init_X(args)`**, the
+  class's own constructor by the name its `impl` has, as `super.init_X(args)` is a base's:
+  `Pack::Pack(double scale) : Pack(static_cast<int>(scale * 3), 7) { w += 1; }` is
+  `impl Pack.init_f64(scale: float) { self.init_i32_i32(i32(scale * 3.0), 7); self.w += 1; }`.
+  The shim writes it after the constructor's colon as the delegation, each argument computed by
+  a Jac entry given the constructor's parameters (no member is made yet); the rest of the `impl`
+  is the body, run after the constructor it delegates to has run whole. It stands alone, as in
+  C++: nothing after it is an initialiser (`self.f = value` there assigns), and an `impl` that
+  gives a base or a member its initialiser before it is E5133 where the `impl` stands; a
+  `super.init` after it is the error a second `super.init` is.
 - **Its parameters and its result cross as they do into a Jac method that overrides a C++
   virtual method** ([above](#a-jac-class-deriving-a-c-class)): numbers, pointers, C strings,
   enums and classes in, nothing, a number, a pointer, an enum, a class by value, or a pointer or

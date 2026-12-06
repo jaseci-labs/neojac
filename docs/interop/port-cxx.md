@@ -178,8 +178,12 @@ return &spare; }` is `impl Stock.spare_lot -> Lot | None { return self.spare; }`
 in the C++. An operator is the `impl` under the name the interface gives it:
 `int Stock::operator()(int k) const` is `impl Stock.op_call(k: i32) -> i32`, `operator==`
 `impl Stock.op_eq(o: &Stock) -> bool`; a conversion operator, which the reading gives no row
-for, is refused saying so. A constructor that delegates, gives more than one base arguments,
-gives a base or a member an argument C++ makes as a temporary, or binds a reference member to what
+for, is refused saying so. A constructor that delegates to another of its class opens with
+`self.init_X(args)`, that constructor by the name its `impl` has: `Pack::Pack(double scale) :
+Pack(static_cast<int>(scale * 3), 7) { w += 1; }` is `impl Pack.init_f64(scale: float) {
+self.init_i32_i32(i32(scale * 3.0), 7); self.w += 1; }`, the body run after the constructor
+it delegates to. A constructor that gives more than one base arguments,
+gives a base, a member or a delegation an argument C++ makes as a temporary, or binds a reference member to what
 is no class, is refused (E4001) saying which initialiser; so are a result that is a reference to
 what is no
 class, and a result by value of a class whose copy constructor, move constructor or
