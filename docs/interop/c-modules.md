@@ -347,6 +347,13 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   ([below](#a-std-class-over-a-modules-class)). libc++'s own headers
   are no module's but `libcxx`'s, so a translation unit that includes `<string>` binds
   `std::string` from `libcxx`, as a header library that includes it does.
+  A header library is such a module however the unit reaches it, through its table's `include`
+  or by an `#include` of a path alone, and whether `jac.toml` or a `cmodule.toml` of its own holds
+  its table: every reading of the project that sees its class, record, enum or class template
+  takes it from the library, a header's unit as a source's, and never makes a copy of its own
+  under a name of its own (`kit::Knob`, which a header of `duo` names by `#include
+  "../kit/kit-c/plain.h"`, is `Knob` in every reading of `duo`, and the wire names kit's module:
+  `"kit/kit-c/plain" ++> duo.dial { Knob }`).
   A C++ class, class template or enum of another header of its own module, which the
   module's other sources define (`duo::Stock` of `stock.h`, whose members `two.cpp` defines),
   it binds as a header library's, from the header's module: each header of a C++ module with
