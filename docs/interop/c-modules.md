@@ -597,8 +597,8 @@ as a call of a Jac generic method may ([Generics](../language/generics.md)): `o.
 `m<A, B>`, and a static one is called by its class, `C.m[A](args)`.
 
 - **Its type arguments are Jac types**, as the interface writes C++ types: a class of the module, a
-  `libcxx` class, or a number type (`i32` for `int`, `int` for a 64-bit integer, `float` for
-  `double`).
+  `libcxx` class, a number type (`i32` for `int`, `int` for a 64-bit integer, `float` for
+  `double`), or `None` for `void`: `c.settled[None](True)` is `c.settled<void>(true)`.
 - **A type argument says what C++ instantiated**: `T` is the type by value, `&T` is
   `const T &` and `&mut T` is `T &`, as a def's parameter given to C++ is read.
   `said.emplace_back[std_string](s)` is the instance for an rvalue, which moves `s` into the
@@ -741,7 +741,7 @@ with entry {
 A class template of the module is named by its template form, as the standard library's are
 ([below](#the-c-standard-librarys-classes)): `T[A, B]` is the C++ class `T<A, B>`, its arguments
 Jac types as the interface writes C++ types (a class of the module, a `libcxx` class, a number
-type). It is the module's own class, the same Jac class its functions take and give, with its
+type, or `None` for `void`: v8's `Maybe<void>` is `Maybe[None]`). It is the module's own class, the same Jac class its functions take and give, with its
 constructors, methods and operators bound as any class's are. The program's build makes each
 instance the program names, whether or not the module's C++ reaches it.
 

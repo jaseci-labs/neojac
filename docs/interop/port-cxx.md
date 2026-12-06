@@ -242,7 +242,9 @@ Jac types: `Napi::Reference<Napi::String>` is `Reference[String]`, `tally::Box<i
 `Box[i32]`, and a member template's argument may be one (`v.As<Napi::Buffer<char>>()` is
 `v.As[Buffer[i8]]()`); the program's build makes each instance the library does not. As a
 template's argument `i8` is plain `char` (`Napi::Buffer<char>` is `Buffer[i8]`), and an
-instance made with `signed char` is refused; a pointer is `ptr[T]` (`std::vector<napi_value>`
+instance made with `signed char` is refused; `void` is `None` (`v8::Maybe<void>` is
+`Maybe[None]`, `Nothing<void>()` is `Nothing[None]()`, `c.settled<void>(true)` is
+`c.settled[None](True)`); a pointer is `ptr[T]` (`std::vector<napi_value>`
 is `std_vector[ptr[napi_value__]]`). A value given to a parameter of an integer type is the
 integer (`llvm::SmallVector<llvm::Value *, 8>` is `SmallVector[ptr[Value], 8]`), and one
 given to a `bool` is `True` or `False` (`tally::Flip<int, true>` is `Flip[i32, True]`). An
