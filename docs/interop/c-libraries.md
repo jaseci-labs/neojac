@@ -692,9 +692,12 @@ with entry {
 30 20 10 5
 ```
 
-Only a named function can be a callback as it is, or a static method whose parameters are all
-positional with no default, which is the function itself ([Methods](../language/methods.md));
-a lambda or a bound method cannot (E1195), and
+A named function can be a callback as it is, or a static method whose parameters are all
+positional with no default, which is the function itself ([Methods](../language/methods.md)), or
+a lambda that uses no variable of the function around it, written where it is given
+(`qsort(nums, 4, 4, lambda (a: ptr[i32], b: ptr[i32]) -> i32 { return a[0] - b[0]; })`); a
+lambda that captures one, or a bound method, cannot, since C calls the pointer with no closure
+(E1195), and
 a `Callable` record field is assigned a named function, `None` or a conversion of a function value
 (below), or a conditional expression each of whose values is one of these
 (`None if f is None else Callable[[int], int](f)`). `None` passes `NULL`, which removes a callback
@@ -994,10 +997,15 @@ with entry {
 ```
 
 A function value with no C address is refused where the compiler sees it, and raises where it
-does not: `ptr()` of a lambda written in place is E1195, and a value that reaches the conversion
-as it runs raises `TypeError` saying why: a closure that captures variables, a lambda or a bound
-method (`ptr(w.m)`), a callable converted from another type, or a function whose parameters or
-result C cannot take (a generator, a coroutine, a generic function, a `list` parameter).
+does not: `ptr()` of a lambda written in place that captures a variable of the function around
+it is E1195, and a value that reaches the conversion as it runs raises `TypeError` saying why: a
+closure that captures variables, a bound method (`ptr(w.m)`), a callable converted from another
+type, or a function whose parameters or result C cannot take (a generator, a coroutine, a generic
+function, a `list` parameter). A lambda that captures nothing has a C address, as a named
+function has, where it is written where C takes a pointer to a function: an argument, a record's
+field, `ptr()`, or a branch of a conditional given there. Only such a lambda is made a function
+C can call; one written elsewhere and converted as the program runs (`g = lambda ...;` then
+`ptr(g)`) raises `TypeError`: `a lambda has no C address`.
 
 ```jac
 def address(f: Callable[[int], int]) -> ptr {
@@ -1151,7 +1159,9 @@ import from c {
 with entry {
     n = 5;
     print(abs(i64(n)));
-    qsort(ptr[i32](), 0, 4, lambda (a: ptr[i32], b: ptr[i32]) -> i32 { return a[0] - b[0]; });
+    qsort(
+        ptr[i32](), 0, 4, lambda (a: ptr[i32], b: ptr[i32]) -> i32 { return a[0] - b[0] + i32(n); }
+    );
     printf("%d\n", [1, 2]);
     print(addressof([n]));
     f = FILE();
@@ -1172,7 +1182,7 @@ with entry {
 | E1648 | A C array in an import block declared a `list`, where it is an `array[T, N]` |
 | E1157 | A variadic argument that is no C scalar, pointer, `str`, `bytes` or `bytearray` |
 | E1158 | A C function declared with `**kwargs` |
-| E1195 | A lambda or bound method passed as a callback, or assigned to a `Callable` field of a C record |
+| E1195 | A lambda that captures a variable of the function around it, or a bound method, passed as a callback, assigned to a `Callable` field of a C record or given to `ptr()` |
 
 `neojac docs E1150` prints any of these with its message. The codes of naming a library
 (E5148, E5149, W5021) are in [Naming and linking a C library](c-libraries-linking.md).

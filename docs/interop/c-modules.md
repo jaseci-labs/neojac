@@ -573,6 +573,7 @@ Nothing needs to be `extern "C"`.
 | A move constructor C++ declares for a class that declares none | `make_move`, as a declared one is, whether or not the program's code has made C++ declare it yet: `return p;` of a local `tally::Plain` is `return Plain.make_move(p);` |
 | A copy, a destructor | `v.__copy__()`. An object whose destructor runs code is destroyed where its `own` owner's scope ends ([below](#c-values-whose-destructor-runs-code)); any other by `__del__`, when the Jac object is freed |
 | Single inheritance | The Jac classes derive each other: a `Rect` is a `Figure`, and a virtual call runs C++'s final overrider |
+| A second base, and more | The Jac class derives the first. A handle of another base, a function's `Named *` of a `Dog`, is of the same object, which C++ holds at another address; `held[Dog](n)` is the handle of the whole object, as `static_cast<Dog *>(n)` is, and `held[D](b)` of a base's handle where `D` is a Jac class deriving the C++ class is that Jac object ([a derived class's handle from a base's](pointers-and-native-memory.md#a-derived-classs-handle-from-a-bases)) |
 | An overload set | One function a member, named by its parameters' interface types: `scaled(double)` is `scaled_f64`, `scaled(int, int)` `scaled_i32_i32`, a second constructor `make_i32`; a name the namespace or the class declares once keeps it. A name declared more than once is named so whether or not the interface binds every one: `std::lock_guard`'s constructor from a mutex is `make_std_mutex`, though the one that also takes an `adopt_lock_t` is not bound. A member's bare name where it is overloaded (`s.compare(t)`) is E5133, whose reason lists the overloads by their names |
 | A method that hides a base's method of its Jac name, with other parameters | Named by its parameters, as an overload is, so that the base's stays reachable: `Rect`'s copy assignment, which hides `Figure`'s, is `r.op_assign_Rect(other)` beside the inherited `op_assign`; one of no parameters is named `_none` |
 | An operator, a conversion | A method named `op_` and the operator's word: `c[i]` is `c.op_index(i)`, `a == b` `a.op_eq(b)`, `s += t` `s.op_iadd(t)`, `c = d` `c.op_assign(d)`; a conversion `op_to_` and its type, `operator int()` `c.op_to_i32()`. Overloads are named apart as any member's. A class with a copy and a move assignment binds the move beside the copy as `op_assign_move`: `a = std::move(b)` is `a.op_assign_move(b)`. Jac's own `a == b` or `a != b` of two values of C++ classes is E1624: it would compare the Jac objects |
@@ -1116,8 +1117,9 @@ constructor.
 A C++ library that keeps a function and calls it later takes a pointer to a function of C++
 types: `void on_bump(int (*f)(Counter &, int))`, or a free function that calls the one it is
 given, `int with_counter(int (*f)(Counter &, int), int start)`. A Jac function is given there by
-its name, as a C callback is ([Callbacks](c-libraries.md#callbacks)), and C++ calls it through a
-function the interface writes for that pointer type and that Jac function.
+its name, or as a lambda that captures nothing, as a C callback is
+([Callbacks](c-libraries.md#callbacks)), and C++ calls it through a function the interface writes
+for that pointer type and that Jac function.
 
 - **The parameter is the pointer's Jac form**, `Callable[[Counter, i32], i32]` for the member
   above, and the function given must have exactly that signature. A class the pointer takes,
@@ -1127,10 +1129,21 @@ function the interface writes for that pointer type and that Jac function.
   function owns. A class the function gives back by value is given to C++ as a copy; a pointer
   or a reference to a class it gives back gives C++ the address of the object, and the null
   pointer for `None`, owning nothing.
-- **A def or a static method, given by its name**: a def of the calling module (`bump_by`), a def
-  another module gives (`jhelp_bump`), or a static method by its class (`Bumper.by_ten`). A
-  lambda, a bound method, a function with captures, or a def of another signature is E1639: a
-  library that takes those takes a `std::function` ([below](#a-callable-c-keeps-in-a-stdfunction)).
+- **A def or a static method, given by its name, or a lambda that captures nothing**: a def of
+  the calling module (`bump_by`), a def another module gives (`jhelp_bump`), a static method by
+  its class (`Bumper.by_ten`), or a lambda written where it is given
+  (`with_counter(lambda (c: Counter, step: i32) -> i32 { return c.bump(step); }, i32(2))`). A
+  lambda that captures a variable of the function around it, a bound method, a function with
+  captures, or a def or a lambda of another signature is
+  [E1639](../reference/diagnostics/e16.md#e1639): a library that takes those takes a
+  `std::function` ([below](#a-callable-c-keeps-in-a-stdfunction)).
+- **A function a header declares is given as that C++ function**: a function or a static member
+  of a header, whether C++ defines it or a Jac module of the C module does
+  ([below](#a-member-of-a-c-class-a-jac-module-defines)), given by its name (`Tag.named`,
+  `tagged`), is given as the function the header names, so a pointer C++ keeps or compares is
+  that function (`f == &Tag::named` holds in the C++ that is given it). Only a function no header
+  declares, a def of the program or a lambda, is given as a function the interface writes for it,
+  which calls it.
 - **An exception the function raises unwinds C++'s frames** as a C++ exception, running their
   destructors, and is raised again in the Jac code that called the outer C++ function, as the
   same object (`e is` what was raised). Where the module's C++ is built without exceptions
@@ -2517,7 +2530,8 @@ with entry {
 | E1237 | C data a Jac module gives C of a type C cannot read |
 | E2347 | A decorator of the program's own on a declaration a wire gives C, where the header needs the facts as themselves |
 | E1637 | A C++ value whose destructor runs code, taken from a managed place into an `own` binding |
-| E1639 | What is given for a C++ pointer to a function is no def of exactly its signature, given by its name: a lambda, a bound method, another signature |
+| E1639 | What is given for a C++ pointer to a function is no def given by its name, or lambda that captures nothing, of exactly its signature: a lambda that captures, a bound method, another signature |
+| E1334 | `held[D](b)` of a handle of a class `D` does not derive |
 | E5090 | In a build for `wasm32-wasi`: a C++ module, or a C module's `shared` or `prebuilt_shared` library; an `object` of several sources for macOS or Windows |
 
 `neojac docs E5133` prints any of these with its message.

@@ -95,7 +95,8 @@ does not hold) and given up by `release(p)`. A C record field of an `obj` is kep
 field `f` is at `p` (E1638 where `f` or `p`'s type does not fit).
 Only a named function is a callback as it is; a function value (a variable, a parameter, a
 record's field) is passed converted, `Callable[[ptr, ptr], i32](cmp)` or `ptr(cmp)`, and one with
-no C address (a closure that captures) raises `TypeError` there. A function pointer C may give
+no C address (a closure that captures, or a lambda not written where C takes it) raises `TypeError`
+there. A function pointer C may give
 as `NULL` is `Callable[...] | None`, `None` where C's is null: test it before calling it.
 `ptr[u16]("text")` and `ptr[u32]("text")` are C's `u"text"` and `U"text"`, of a literal only.
 A C++ library's pointer to a function of C++ types (`int (*f)(Counter &, int)`), a member's
@@ -223,7 +224,9 @@ def magnitude(x: i32) -> i32 {
 with entry {
     n = 5;
     print(magnitude(n));
-    qsort(ptr[i32](), 0, 4, lambda (a: ptr[i32], b: ptr[i32]) -> i32 { return a[0] - b[0]; });
+    qsort(
+        ptr[i32](), 0, 4, lambda (a: ptr[i32], b: ptr[i32]) -> i32 { return a[0] - b[0] + i32(n); }
+    );
 }
 ```
 
@@ -231,8 +234,8 @@ with entry {
 |---|---|---|
 | E1053 `expects i32, found int` | An `int` to a Jac function's `i32` parameter: only C's parameters and fields narrow one | Declare the parameter `int`, which narrows where it reaches C, or pass `i32(n)` |
 | E1053 `expects ptr[float], found list[float]` | A list passed as a C array | Copy into `calloc`'d memory, pass the pointer |
-| E1195 | A lambda or bound method as a callback | A named `def` |
-| E1639 | A lambda, a bound method or another signature for a C++ library's function pointer | A `def` of the module, of the pointer's exact signature |
+| E1195 | A lambda that captures a variable of the function around it, or a bound method, as a callback | A named `def`, or a lambda that uses none; pass the value through C's user data |
+| E1639 | A lambda that captures, a bound method or another signature for a C++ library's function pointer | A `def` of the module, or a lambda that captures nothing, of the pointer's exact signature |
 | E5090 `... as a C type` | A list, dict or Jac object in a declaration | Use the C types (`neojac docs C library`) |
 | E1021 `cannot iterate PtrView` | A view in a `for` | `for i in range(len(v))` |
 | E1145 | The header or crate has no such name | Check spelling; for Rust, `pub` and `#[unsafe(no_mangle)]` |

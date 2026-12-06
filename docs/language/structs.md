@@ -156,7 +156,8 @@ they are E5090.
 A field of a `Callable` type holds C's function pointer, the function's address, as a C record's
 field does ([C libraries](../interop/c-libraries.md#callbacks)), and the struct stays plain data:
 copied byte for byte, held in C memory, given to C by `addressof`. Writing the field takes a named
-function, `None` (C's `NULL`) or `Callable[[P], R](p)` of an address (E1195 otherwise); reading it
+function, a lambda that captures nothing (`o.run = lambda (n: int) -> int { return n * 7; };`),
+`None` (C's `NULL`) or `Callable[[P], R](p)` of an address (E1195 otherwise); reading it
 gives a function value that calls the address. `Callable[[P], R] | None` says the pointer may be
 null; its signature is one C has (E1152). Two structs compare equal where their pointers hold the
 same address.

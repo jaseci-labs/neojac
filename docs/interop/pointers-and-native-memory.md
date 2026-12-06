@@ -599,6 +599,115 @@ end 2
   `del adopt(p);` is [E0083](../reference/diagnostics/e00-2.md#e0083).
 - Native only: on a host with no C++ library each is E5090.
 
+## A derived class's handle from a base's
+
+`held[D](b)` of an object `b`, where `D` derives `b`'s class, is the same object as a `D`: what
+C++'s `static_cast<D *>(b)` is, checked as its `dynamic_cast` is. The value is a handle, as `b`
+is, and owns nothing. Where `b` is `None` (its type `B | None`, and the value's `D | None`), the
+value is `None`; where the object is no `D`, it is a `TypeError`, raised before anything of it is
+read:
+
+```jac
+obj Shape {
+    has n: int = 0;
+}
+
+obj Square(Shape) {}
+
+obj Circle(Shape) {}
+
+def side_of(s: Shape | None) -> int {
+    sq = held[Square](s);
+    return sq.n if sq is not None else -1;
+}
+
+with entry {
+    print(side_of(Square(n=3)), side_of(None));
+    try {
+        side_of(Circle(n=1));
+    } except TypeError as e {
+        print("TypeError:", e);
+    }
+}
+```
+
+```output
+3 -1
+TypeError: held[Square]() of a handle of an object that is no Square
+```
+
+Of a handle of a C++ class, the object is found as C++ finds it. A class with two bases holds the
+second at another address, so the handle of that base is not where the object starts; `held[D](b)`
+gives the handle of the whole object, as `static_cast` does. Where `D` is a Jac class that derives
+a C++ class, the value is the Jac object the C++ base is a part of:
+
+```cpp
+class Animal {
+  public:
+    virtual ~Animal() {}
+    virtual int legs() const { return 0; }
+};
+
+class Named {
+  public:
+    int tag = 70;
+};
+
+class Dog : public Animal, public Named {
+  public:
+    int legs() const override { return 4; }
+    int barks() const { return 3; }
+};
+
+class Pet : public Animal {
+  public:
+    virtual int cuddle() const { return 0; }
+};
+
+inline Dog *the_dog() { static Dog d; return &d; }
+inline Named *as_named(Dog *d) { return d; }
+inline Animal *as_animal(Animal *a) { return a; }
+```
+
+<!-- example: not checked: needs the C module zoo of the header above, wired zoo.zoo ++> main { Named, Dog, Pet, the_dog, as_named, as_animal } -->
+```jac
+obj Cat(Pet) {
+    override def cuddle -> i32 {
+        return i32(9);
+    }
+}
+
+with entry {
+    n: Named | None = as_named(the_dog());
+    d: Dog | None = held[Dog](n);
+    if d is not None {
+        print(d.barks(), d.legs(), d is the_dog());
+    }
+    c = Cat();
+    back: Cat | None = held[Cat](as_animal(c));
+    print(back is c);
+    try {
+        held[Cat](as_animal(the_dog()));
+    } except TypeError as e {
+        print("TypeError:", e);
+    }
+}
+```
+
+```text
+3 4 True
+True
+TypeError: the C++ Animal is no part of an object of a Jac class deriving Pet
+```
+
+- A `D` that does not derive `b`'s class, `b`'s class itself among them, is
+  [E1334](../reference/diagnostics/e13-2.md#e1334). `held[T](p)` of a `ptr` is the object C holds
+  at an address ([`hold`, `held`](#objects-c-keeps-hold-held-held_at-release)).
+- A base the C++ class has twice has no one object to find: `held[D](b)` of its handle is E5090.
+- `neojac port` writes it for a `static_cast` of a library's base pointer or reference to a
+  derived class: `static_cast<Dog *>(n)` is `held[Dog](n)` ([Porting C++](port-cxx.md)).
+- Of a C++ class's handle, native only: on a host with no C++ library it is E5090.
+
 ## Accesses that say more: `load`, `store`, `vector`
 
 `p.load(i, ...)` and `p.store(i, v, ...)` reach the `T` at `p + i` as `p[i]` does, and state more
