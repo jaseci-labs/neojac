@@ -1597,8 +1597,15 @@ with entry {
   and assigned as the value it is: its getter gives the record's copy and its setter takes one, as
   a number's do (`m: Mark = t.mark; m.hi = 5; t.mark = m;`). A member of the copy the getter gave
   is no place: `t.mark.hi = 5` would change the copy alone, and is
-  [E1504](../reference/diagnostics/e15-1.md#e1504). A field of any other type is not bound, and
-  the interface says why.
+  [E1504](../reference/diagnostics/e15-1.md#e1504). **A field that is a pointer to a class**
+  (`Environment *env_;`) is a handle that does not own, `Environment | None`, read and assigned as
+  one: its getter gives the handle of the object the pointer names (`None` for the null pointer)
+  and its setter takes one. An object the class owns through such a field is given to it with
+  `disown` and taken back with `adopt`
+  ([`disown` and `adopt`](pointers-and-native-memory.md#disown-and-adopt)): `slot = new
+  Slot(n);` in a member a Jac module defines is `self.slot = disown(Slot.make(n));`, and `delete
+  slot;` is `adopt(self.slot);`. A field of any other type is not bound, and the interface says
+  why.
 - A name `std` does not have, or a member of an overload set imported by its own name
   (`std_to_string_i32`), is E1145 of the import. A type argument a template does not take does not
   compile in libcxx: E5200.
