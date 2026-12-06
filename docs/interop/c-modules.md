@@ -623,9 +623,19 @@ as a call of a Jac generic method may ([Generics](../language/generics.md)): `o.
   too: with `template <class T> class Global : public Handle<T> {}` and `Handle<T>` declaring
   `template <class S> void reset(const Box<S> &from)`, `g.reset[i32](b)` of a `Global[i32]` is
   `Handle<int>::reset<int>`.
-- **The program's build makes each instance it names**, though nothing in the C++ makes it: the
-  module's reading is asked again for the instance, from the headers' kept parse, and the
-  interface binds it as a member of the class. A result of a class type is owned, as any result by value is.
+- **The program's build makes each instance it names**, though nothing in the C++ makes it, and
+  **the instance is the module's that names it**, as in C++ it is instantiated in the translation
+  unit that uses it: it is declared in that module's own unit, a function whose first parameter
+  is the object (`&` for a `const` member, `&mut` for any other, none for a static one), defined by
+  that unit's shim. A Jac module that only imports the library has a unit of its own for what it
+  names, read from the library's headers; a module of a C++ module (a ported source) has its
+  module's. The library's interface is the same whatever a program names: no instance a program
+  names is a member of the library's class. `x.m[A](args)` calls the instance of the receiver's
+  class, or of the nearest base that declares the template. Two modules that each name one
+  instance each have it. A result of a class type is owned, as any result by value is. The
+  standard library's classes' member templates (`emplace`, `emplace_back`) are still made by the
+  reading that declares the class: `libcxx`'s, or that of the library over whose classes the
+  instance is.
 - An instance the template does not take, or whose argument is no class or number type of C++, is
   E1620 where the program names another instance of the template that the build makes. Where it
   names none, the class has no member of that name, and the call is E1030 (`Counter has no field
@@ -678,8 +688,9 @@ brackets as a member template's is: `kept_[Counter](c)` calls `kept<Counter>`.
 - **A non-member operator template** is named `op_`, the operator's word and the types of its
   parameters as the template writes them: `template <class T> Box<T> operator+(const Box<T> &,
   const T &)` is `op_add_tally_Box_T0`, and `box + 2` is `op_add_tally_Box_T0[i32](box, i32(2))`.
-- **Its type arguments are Jac types**, and **the program's build makes each instance it names**,
-  as a member template's ([above](#member-function-templates)).
+- **Its type arguments are Jac types**, as a member template's are
+  ([above](#member-function-templates)), and **the program's build makes each instance it
+  names**, still in the reading of the library that declares the template.
 - **An instance of no template argument**, a pack the call leaves empty, is called by the
   template's name with no brackets: with `template <class... Rest> int counted_args(int first, Rest...
   rest)`, `counted_args(i32(10))` is `counted_args<>(10)`, the instance the library's own code
@@ -1724,7 +1735,10 @@ the container's name, `_`, and the member type, with the container's arguments.
 `std::vector<int>::iterator` is `std_vector_iterator[i32]`, `std::vector<int>::const_iterator`
 `std_vector_const_iterator[i32]`, `std::vector<int>::reverse_iterator`
 `std_vector_reverse_iterator[i32]`, `std::unordered_map<int, int>::iterator`
-`std_unordered_map_iterator[i32, i32]`, each imported from `libcxx`.
+`std_unordered_map_iterator[i32, i32]`, each imported from `libcxx`. It has that name, and its
+comparisons, however a reading reaches it: a header library's member whose result is
+`std::pair<std::unordered_map<int, Cell<int>>::iterator, bool>` gives its `.first` as a
+`std_unordered_map_iterator[i32, Cell[i32]]`, which `op_eq` and `op_ne` compare.
 
 - **A member that gives an iterator is bound where the program names its type**: `begin()`,
   `end()`, `find(k)`. Where the program names it nowhere, a call of the member is refused when the
