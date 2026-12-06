@@ -67,7 +67,10 @@ printed from the table the translation itself reads (`neojac port --mapping c++`
 Jac has one function to a name, so port names each member of a C++ overload set, a class's
 constructors included, by the interface types of its parameters, joined by `_`: `scaled(double)`
 is `scaled_f64`, `scaled(int, int)` is `scaled_i32_i32`, and a second constructor `C(int)` is
-`C.make_i32`. A name with one member keeps its name. Clang says which member a call names, and
+`C.make_i32`. A class template's instance is named by its template and its arguments, a
+reference by `ref_` and its type: `unboxed(Box<int>)` is `unboxed_Box_i32`, and
+`unboxed(const Box<int> &, int)` is `unboxed_ref_Box_i32_i32`. A name with one member keeps
+its name. Clang says which member a call names, and
 a C++ module's native import names its members the same way. A library's function or member
 is named so where its namespace or class declares the name more than once, whether or not its
 reading binds every one (`std_lock_guard[std_mutex].make_std_mutex(m)`, beside the constructor
