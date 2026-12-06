@@ -160,8 +160,9 @@ where it is wired (E5133). The
 module's headers are read as C++, as the table port leaves says (`language = "c++"`). A file
 that defines members of such a class (`int Stock::doubled() const { return total() * 2; }` in
 `four.cpp`) is the class's `impl`s, `impl Stock.doubled -> i32 { return self.total() * 2; }`,
-each named and with the parameters the class's interface gives the member (an overload's name,
-the names its declaration gives its parameters), `self` where C++ has `this`, which the module's
+each with the head the class's interface declares the member with: an overload's name, and the
+parameters' names and types and the result as the declaration has them, port adding only `own`
+where the body ends a parameter; `self` where C++ has `this`, which the module's
 shim defines for C++ ([C modules](c-modules.md#a-member-of-a-c-class-a-jac-module-defines)): a
 plain, `const`, static or virtual member, a destructor (`impl Bin.destroy { ... }`), and a
 constructor, whose initialisers are the `impl`'s opening statements, in the order the class

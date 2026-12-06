@@ -2008,7 +2008,11 @@ impl Stock.scaled(k: i32) -> i32 {
   object, makes its handle and calls the `impl`. The member's symbol, its calling convention and
   the rest are C++'s compiler's to make, for each target. Which members those are is read from
   the `impl`s of the Jac modules of the table, and nothing lists them; a member the header
-  defines already is no member an `impl` defines (E2016).
+  defines already is no member an `impl` defines (E2016). Where
+  [`neojac port`](port-cxx.md) ports a source that defines members of such a class, it tells the
+  reading which members the source defines before the Jac is written, so the interface it reads
+  declares each as the module it writes will see it, and the `impl` it writes takes its head from
+  that declaration.
 - **A Jac call of the member is the interface's call, through C++**, whichever side defines
   it, the `impl`'s own calls of it among them: `self.doubled()` runs C++'s `Stock::doubled`,
   which the shim defines as the call of the `impl`.
