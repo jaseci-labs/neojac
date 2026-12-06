@@ -2073,6 +2073,13 @@ impl Stock.scaled(k: i32) -> i32 {
   taken by value is the copy C++'s caller made and ends, given to the `impl` as a handle that
   does not own it. A member with any other type, or whose result is a class that can be neither
   moved nor copied, is E5133 where its `impl` stands, saying the type.
+- **A `const char *` parameter is `ptr[i8]`**, in the member's declaration and in its `impl`:
+  the pointer C++ passed, alive as long as C++ keeps it so. Nothing is copied on the way in, so
+  a `std::string_view` the `impl` makes of it and keeps names C++'s characters, as in the C++
+  (`void Tag::relabel(const char *name) { label = std::string_view(name); }` is `impl
+  Tag.relabel(name: ptr[i8]) { ... }`). A Jac caller of the member gives a `ptr[i8]`
+  (`t.relabel(ptr[i8]("named"))`); the conversions from `str` and `bytes` are a member's that C++
+  defines, where the shim makes the bytes for the call.
 - **A pointer parameter whose object the `impl` ends is `own`**: `void Disposer::operator()(Gadget
   *g) const;`, a `std::unique_ptr`'s deleter, is `impl Disposer.op_call(g: own Gadget | None) {
   ...; del g; }`. C++'s pointer is given to the `impl` as an owner, and `del` (or the owner's

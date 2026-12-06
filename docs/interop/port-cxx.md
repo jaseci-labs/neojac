@@ -169,6 +169,8 @@ one given an object of its own class is that object (`a(t)` is `self.a = t;`); a
 a reference member are given their value the same way (`r(t)` is `self.r = t;`). A parameter that
 takes a library's class by reference is a borrow of it, as the interface declares it: `int
 Ag::Total(const std::vector<int> &v) const` is `impl Ag.Total(v: &std_vector[i32]) -> i32`. A
+`const char *` parameter is `ptr[i8]`, the pointer C++ passed: `void Tag::relabel(const char
+*name)` is `impl Tag.relabel(name: ptr[i8])`. A
 member that gives back a class by value
 is `-> own T` (`impl Stock.lotted(l: &Lot) -> own Lot`), one that gives back a pointer to a class
 `-> T | None` and one that gives back a reference to one `-> T`: `Lot *Stock::spare_lot() {
