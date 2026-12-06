@@ -246,9 +246,14 @@ and owns it to the end of the call, as C++'s caller does, in a `do` block around
 `bump_copy(given, 2)` is `do { was_1: own Counter = given.__copy__(); bump_copy(addressof(was_1), 2) }`.
 A store through the reference a member gives
 (`v[i] = x`, `v.at(i) = x`) is the store the interface binds beside it, `v.op_index_set(i, x)`,
-`v.at_set(i, x)`. A construction by a constructor template is the instance the library's
-reading makes for it, named by its parameters as any constructor: `std::string s(p)` is
-`std_string.make_ptr_i8(p)`. A class made with `signed char` is refused: as a template's
+`v.at_set(i, x)`. A construction by a constructor template a call deduces a parameter of,
+of a class of a library's own, is that member template's instance, `make`, every template
+argument written: `v8::Global<v8::Object> g(isolate, o)` is
+`Global[Object].make[Object](isolate, o)`, and in a constructor's opening statement C++ makes
+the member from it in place. Any other construction by a constructor template is the instance
+the library's reading makes for it, named by its parameters as any constructor:
+`std::string s(p)` is `std_string.make_ptr_i8(p)`. A class made with `signed char` is
+refused: as a template's
 argument Jac's `i8` is plain `char`.
 
 A call of a library class's member template names the instance by its type arguments, as Jac
