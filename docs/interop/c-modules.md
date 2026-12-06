@@ -629,8 +629,15 @@ as a call of a Jac generic method may ([Generics](../language/generics.md)): `o.
   is the object (`&` for a `const` member, `&mut` for any other, none for a static one), defined by
   that unit's shim. A Jac module that only imports the library has a unit of its own for what it
   names, read from the library's headers; a module of a C++ module (a ported source) has its
-  module's. The library's interface is the same whatever a program names: no instance a program
-  names is a member of the library's class. `x.m[A](args)` calls the instance of the receiver's
+  module's. **A module's unit is read once for all the module names, for each target**:
+  [`neojac port`](port-cxx.md) gathers every instance a source's calls name before it writes
+  anything, and a check every instance a module's Jac names, and each is asked of the unit in
+  that one reading, with the names the module's own code writes. Each instance is answered on its
+  own: one that does not compile, though Clang reports its error in the library's header, is
+  left out with its reason, and the others are made. The reading is kept in the build cache by
+  the unit's headers and flags, the module's names and the instances it names, so a second run
+  that names the same reads nothing. The library's interface is the same whatever a program
+  names: no instance a program names is a member of the library's class. `x.m[A](args)` calls the instance of the receiver's
   class, or of the nearest base that declares the template. Two modules that each name one
   instance each have it. An argument is named as the module's unit names it, wherever it is
   declared: a class of another header of the same C module (`realm.AddBindingData[BindingData,
