@@ -19,6 +19,24 @@ obj CodecError(Exception) {
     def __str__ -> str;
 }
 
+obj CannotEncode(Exception) {
+    has detail: str;
+
+    def __str__ -> str;
+}
+
+obj ObjType {
+    has name: str,
+        holds: Callable[[any], bool],
+        data: Callable[[any], dict[str, any]],
+        make: Callable[[dict[str, any]], any],
+        each: Callable[[any, any, Callable[[any, any], None]], None];
+}
+
+glob _obj_types: list[ObjType] = [];
+def:pub keep_class[T](name: str) -> bool;
+def encode_own(v: any) -> any;
+def decode_fields[T](src: dict[str, any]) -> T;
 def encode[T](v: T) -> any;
 def encode_sent[T](v: T) -> any;
 def decode[T](v: any) -> T;
@@ -45,5 +63,7 @@ def decode_struct[T](v: any) -> T;
 def encode_kept[T](v: T) -> any;
 def decode_kept[T](v: any) -> T;
 def declares_reports[W] -> bool;
+def each_part[T](v: T, sent: any, seen: Callable[[any, any], None]);
+def each_own(v: any, sent: any, seen: Callable[[any, any], None]) -> bool;
 def each_held[T, F](v: T, found: Callable[[F], None]);
 def each_sent[T, F](v: T, sent: any, found: Callable[[F, dict[str, any]], None]);

@@ -2,6 +2,55 @@ impl CodecError.__str__ -> str {
     return f"{self.path}: {self.detail}" if self.path != "" else self.detail;
 }
 
+impl CannotEncode.__str__ -> str {
+    return self.detail;
+}
+
+impl keep_class[T](name: str) -> bool {
+    comptime for f in fields(T) {
+        comptime assert f.name != "__type", "keep_class: `__type` is where the name is written";
+    }
+    for t in _obj_types {
+        if t.name == name {
+            raise ValueError(
+                f"keep_class: the name {name!r} is another class's already: a class is made known "
+                "once, under a name no other has",
+            );
+        }
+    }
+    _obj_types.append(
+        ObjType(
+            name=name,
+            holds=lambda (v: any) -> bool { return type(v) is T; },
+            data=lambda (v: any) -> dict[str, any] {
+                d: dict[str, any] = encode_object[T](v as T);
+                return d;
+            },
+            make=lambda (d: dict[str, any]) -> any { return decode_fields[T](d); },
+            each=lambda (v: any, sent: any, seen: Callable[[any, any], None]) {
+                each_part[T](v as T, sent, seen)
+            },
+        ),
+    );
+    return True;
+}
+
+impl encode_own(v: any) -> any {
+    for t in _obj_types {
+        if t.holds(v) {
+            d: dict[str, any] = {"__type": t.name};
+            d.update(t.data(v));
+            return d;
+        }
+    }
+    name = type(v).__name__;
+    raise CannotEncode(
+        detail=f"a {name} is held where its type names a base class of {name}, and the codec does "
+            f"not know the class {name}: `keep_class[{name}](\"<module>.{name}\")`, "
+            "from stdjac, makes it known",
+    );
+}
+
 impl encode[T](v: T) -> any {
     comptime if sendable(T) {
         return encode_sent[T](v);
@@ -275,9 +324,7 @@ impl encode_object[T](v: T) -> any {
         return None;
     }
     if type(v) is not T {
-        raise CodecError(
-            detail=f"expected exactly the class its type names, got a {type(v).__name__}"
-        );
+        return encode_own(v);
     }
     d: dict[str, any] = {};
     comptime for f in fields(T) {
@@ -462,6 +509,29 @@ impl decode_object[T](v: any) -> T {
         raise CodecError(detail=f"expected an object, got {v!r}");
     }
     src: dict[str, any] = v;
+    if "__type" in src {
+        named = src["__type"];
+        for t in _obj_types {
+            if t.name == named {
+                made = t.make(src);
+                try {
+                    fits: T = made;
+                    return fits;
+                } except TypeError {
+                    raise CodecError(
+                        detail=f"expected the class its type names or a subclass of it, got a "
+                            f"{named}",
+                        path=".__type",
+                    );
+                }
+            }
+        }
+        raise CodecError(detail=f"expected a known class's name, got {named!r}", path=".__type");
+    }
+    return decode_fields[T](src);
+}
+
+impl decode_fields[T](src: dict[str, any]) -> T {
     o = restore(T);
     comptime for f in fields(T) {
         comptime if f.has_default {
@@ -548,6 +618,99 @@ impl declares_reports[W] -> bool {
     return False;
 }
 
+impl each_own(v: any, sent: any, seen: Callable[[any, any], None]) -> bool {
+    for t in _obj_types {
+        if t.holds(v) {
+            t.each(v, sent, seen);
+            return True;
+        }
+    }
+    return False;
+}
+
+impl each_part[T](v: T, sent: any, seen: Callable[[any, any], None]) {
+    comptime k = kind(T);
+    comptime if k == Kind.UNION {
+        if v is None {
+            return;
+        }
+        comptime for a in type_args(T) {
+            comptime if kind(a) != Kind.NONE {
+                each_part[a](v, sent, seen);
+            }
+        }
+    } elif k == Kind.LIST or k == Kind.SET {
+        comptime E = type_args(T)[0];
+        if v is None {
+            return;
+        }
+        items: list[any] = sent if isinstance(sent, list) else [];
+        n = 0;
+        for x in v {
+            each_part[E](x, items[n] if n < len(items) else None, seen);
+            n += 1;
+        }
+    } elif k == Kind.ARRAY {
+        comptime E = type_args(T)[0];
+        items: list[any] = sent if isinstance(sent, list) else [];
+        for i in range(len(v)) {
+            each_part[E](v[i], items[i] if i < len(items) else None, seen);
+        }
+    } elif k == Kind.TUPLE {
+        items: list[any] = sent if isinstance(sent, list) else [];
+        comptime if variadic(T) {
+            comptime E = type_args(T)[0];
+            n = 0;
+            for x in v {
+                each_part[E](x, items[n] if n < len(items) else None, seen);
+                n += 1;
+            }
+        } else {
+            comptime for i in range(len(type_args(T))) {
+                each_part[type_args(T)[i]](v[i], items[i] if i < len(items) else None, seen);
+            }
+        }
+    } elif k == Kind.DICT {
+        comptime K = type_args(T)[0];
+        comptime V = type_args(T)[1];
+        if v is None {
+            return;
+        }
+        comptime if kind(K) == Kind.STR {
+            members_sent: dict[str, any] = sent if isinstance(sent, dict) else {};
+            for (key, x) in v.items() {
+                each_part[V](x, members_sent.get(key), seen);
+            }
+        } else {
+            pairs: list[any] = sent if isinstance(sent, list) else [];
+            n = 0;
+            for (key, x) in v.items() {
+                pair: list[any] = pairs[n] if n < len(pairs) else [None, None];
+                each_part[K](key, pair[0], seen);
+                each_part[V](x, pair[1], seen);
+                n += 1;
+            }
+        }
+    } elif k == Kind.STRUCT {
+        fields_sent: dict[str, any] = sent if isinstance(sent, dict) else {};
+        comptime for f in fields(T) {
+            each_part[f.type](get_field(v, f.name), fields_sent.get(f.name), seen);
+        }
+    } elif k == Kind.OBJ or k == Kind.NODE or k == Kind.EDGE or k == Kind.WALKER {
+        if v is None {
+            return;
+        }
+        if type(v) is not T and each_own(v, sent, seen) {
+            return;
+        }
+        seen(v, sent);
+        fields_sent: dict[str, any] = sent if isinstance(sent, dict) else {};
+        comptime for f in fields(T) {
+            each_part[f.type](get_field(v, f.name), fields_sent.get(f.name), seen);
+        }
+    }
+}
+
 impl each_held[T, F](v: T, found: Callable[[F], None]) {
     comptime if holds(T, F) {
         comptime k = kind(T);
@@ -603,6 +766,19 @@ impl each_held[T, F](v: T, found: Callable[[F], None]) {
             }
         } else {
             if v is None {
+                return;
+            }
+            if type(v) is not T
+                and each_own(
+                    v,
+                    None,
+                    lambda (x: any, was: any) {
+                        if type(x) is F {
+                            found(x as F);
+                        }
+                    },
+                )
+            {
                 return;
             }
             comptime for f in fields(T) {
@@ -699,6 +875,19 @@ impl each_sent[T, F](v: T, sent: any, found: Callable[[F, dict[str, any]], None]
             }
         } else {
             if v is not None and isinstance(sent, dict) {
+                if type(v) is not T
+                    and each_own(
+                        v,
+                        sent,
+                        lambda (x: any, was: any) {
+                            if type(x) is F and isinstance(was, dict) {
+                                found(x as F, was);
+                            }
+                        },
+                    )
+                {
+                    return;
+                }
                 fields_sent: dict[str, any] = sent;
                 comptime for f in fields(T) {
                     each_sent[f.type, F](get_field(v, f.name), fields_sent[f.name], found);
