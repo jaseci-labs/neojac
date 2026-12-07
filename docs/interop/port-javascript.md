@@ -36,7 +36,9 @@ loops. Nothing of `js` is named there: what it gives that is a function of its o
 it as any runtime module imports another. A function there is JavaScript's own: a parameter
 whose default is None is the bare parameter, any other default is JavaScript's and applies as
 JavaScript applies it, where the argument is undefined, which is None; `*rest` is `...rest`; the
-arguments are not counted or bound by name; a function value is the function itself, and a
+arguments are not counted or bound by name, so a parameter that is an object pattern is one
+parameter, the object its callers pass, whose names the body reads from it; a function value
+is the function itself, and a
 lambda an arrow function. A handler binds what was thrown as it was thrown: `except
 BaseException as e` is `catch (e)`, `e` of type `any`, and a handler of another class tests it
 with `instanceof` and throws it on. `throw x` is `__js_throw(x);`, JavaScript's own `throw`, a
@@ -49,7 +51,7 @@ after the class (a static accessor, a member of a computed key), which is given 
 `("get", getter_1)` in its descriptor. A function whose arrow functions read `this` reads it once,
 first, `this_1: any = __js_this();`, as an arrow function's `this` is the one of the function it
 is in. An object literal's method there is an entry of `__js_object`, as JavaScript makes it, an
-enumerable property, `("m", m_1)`; its accessor is given after the object is made, as each
+enumerable property, `("m", m)`; its accessor is given after the object is made, as each
 entry after it is, in order, by `Object.defineProperty` with an object literal's descriptor,
 enumerable and configurable.
 
@@ -112,7 +114,7 @@ to its `*rest` as JavaScript's spread.
 | `true`, `false`, `undefined`, `this` | `True`, `False`, `None`, `self` |
 | `a + b`, `a - b`, `a * b`, `a ** b` of numbers; `s + t` of strings | The same operators |
 | `{ a: 1, "b": 2, 3: 4 }`, of any type, a table's (`Record<string, number>`, an index signature) too; `d[k]`, `d[k] = v;` of a table | `globalThis.Object.fromEntries([("a", 1.0), ("b", 2.0), (globalThis.String(3.0), 4.0)])`, JavaScript's own object, a number as a key the string JavaScript makes of it; `js_item(d, k)`, `js_set_item(d, k, v);`, of `js` |
-| An object literal's method: `{ m(x) { return this.n + x; } }`, `*m() { }`, `async m() { }`, `[k]() { }` of a key that reads a name or a property | `def m_1(self: any, x: any) -> any { return self.n + x; }` before the statement and `("m", js_as_method(m_1, "m"))` of `js` in the object's entries: the object is `self`, and JavaScript cannot construct the method; a generator `def`, an `async def`; `(k, js_as_method(method_1, k))` |
+| An object literal's method: `{ m(x) { return this.n + x; } }`, `*m() { }`, `async m() { }`, `[k]() { }` of a key that reads a name or a property | `def m(self: any, x: any) -> any { return self.n + x; }` before the statement and `("m", js_as_method(m, "m"))` of `js` in the object's entries: the object is `self`, and JavaScript cannot construct the method; a generator `def`, an `async def`; `(k, js_as_method(method_1, k))`. The `def` is named by the method's key where the key is a name Jac can write that nothing in its scope has, and is `m_1` otherwise, `method_1` for a computed key: its `name` is then that, not the key. In a file of the runtime the entry is the `def` itself, `("m", m)`, and `new` of it makes an object, where JavaScript's `new` of a method, as of an arrow function, is a TypeError |
 | Any other object literal: `{ a: 1, b, [k]: v, ...o }`; `{ __proto__: m, a: 1 }` | `globalThis.Object.assign(globalThis.Object.fromEntries([("a", 1.0), ("b", b), (k, v)]), o)`: JavaScript's own object; `do { proto_1 = m; globalThis.Object.setPrototypeOf(globalThis.Object.fromEntries([("a", 1.0)]), proto_1) }`, the object its other entries make given its prototype (refused after other entries where the prototype's value does more than read a name, since it is taken first) |
 | `o.p` where `o`'s type declares `p`; where it declares it optional; where `o` is untyped, and `o.m(a)`; `o.m` of a method read as a value; `o.$`, a name that is no Jac name; `o[k](a)` of an untyped `o`; `o.constructor`, `o.hasOwnProperty(k)`, what `o` has only from JavaScript's `Object`; `o.m(a)` where TypeScript knows `o`'s class and the Jac holds `o` as `any` | `o.p`; `getattr(o, "p", None)`; `js_item(o, "p")` and `js_method(o, "m", a)`, JavaScript's read and call, a TypeError of `null`; `js_item(o, "m")`, the class's function and not one bound to `o`; `js_item(o, "$")`; `js_method(o, k, a)`, called on `o`, a symbol's key too; `js_item(o, "constructor")`, `js_method(o, "hasOwnProperty", k)`: JavaScript's own, which no Jac class declares; `js_method(o, "m", a)`, the class's own method and no method Jac gives a value of that kind |
 | `const { a, b: c = 1, ...rest } = o;`, `const [x, y] = xs;`, `function f({ a }) { }`; `const [a, , ...rest] = v;` of a value TypeScript does not type as an array | `a = getattr(o, "a", None);` (`js_item(o, "a")` of an untyped `o`), `c = 1.0 if got is None else got;`, `rest = js_rest(o, ["a", "b"]);`, `x = xs[0] if len(xs) > 0 else None;`; a parameter's pattern is taken apart first in the body; `held_1: list[any] = js_unpack(v, 2, True); a = held_1[0]; rest = held_1[2];`, which iterates `v` as JavaScript does and closes an iterator the pattern leaves unfinished |

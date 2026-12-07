@@ -26,6 +26,7 @@ printed from the table the translation itself reads (`neojac port --mapping c++`
 | `for (int sq : tally::Steps(3)) { ... }` over a library's class whose iterator is a class, `for (const int &v : row) { ... }` over one whose `begin()` and `end()` are pointers | `__range1: Steps = ...; __begin1: own iterator = __range1.begin(); __end1: own iterator = __range1.end(); for __begin1 = __begin1 while __begin1.op_ne(__end1) with __begin1.op_inc() { sq: i32 = __begin1.op_deref(); ... }` and `__end1: ptr[i32] = __range1.end(); for __begin1 = __range1.begin() while __begin1 != __end1 with __begin1 += 1 { v: ptr[i32] = __begin1; ... }`: the loop C++ defines a range `for` as, the range bound once, its begin and end, owners of a library's iterator class, the iterator's own `!=`, `*` and `++` as the interface binds them, or a pointer's; a range port writes as a list or an array is the loop above |
 | `static const int steps[] = {1, 2, 3}; for (int s : steps) { ... }`, a range `for` over an array | `for was_1 = 0 while was_1 < 3 with was_1 += 1 { s: i32 = steps[was_1]; ... }`: an index over the array, each pass's variable its item, as C++ steps a pointer from the first item to past the last; a variable that is a reference through which the body may write the item is refused |
 | `namespace geo { int sides(); }`, a namespace with no name, `using namespace geo;` | `def sides -> i32`: a namespace's declarations are the module's own names, as Clang resolved each use; `using` writes nothing, and two declarations of one name in different namespaces are refused |
+| `using Count = long;`, `using Held = Tally;`, at file scope or in a function | The type it names, as a typedef's: `Held t = {i};` is `t: Tally = Tally(count=i);`, and `Count total = 0;` is `total` of `long`'s type; the alias itself writes nothing |
 | `struct Totals { struct Line { int count; }; };`, a nested class | `struct Line { ... }` before `struct Totals { ... }`: a record of the module by its own name |
 | `friend class Statement;` | Nothing: a Jac module's classes reach each other's members |
 | `virtual ~Shape() { ... }` of a class with virtual functions | `def destroy { ... }`, which ends with `super.destroy();` where the base declares a destructor: C++'s destructor, run where `delete` runs it |
@@ -61,7 +62,7 @@ printed from the table the translation itself reads (`neojac port --mapping c++`
 | `static_cast<Crate *>(l)`, `static_cast<const Crate &>(r)` of a library's `Label *l` and `const Shelf &r`, where `class Crate : public Shelf, public Label` | `held[Crate](l)`, `held[Crate](r)`: the handle of the derived class for the object the base's handle is a part of, which C++ finds at another address from a second base; where the derived class is one of the file, the Jac object that derives the base |
 | `reinterpret_cast<File *>(f)`, `reinterpret_cast<uintptr_t>(p)` | `ptr[File](f)`, `u64.wrap(int(p))`: C's cast of a pointer to another pointer or to an integer, and back; one of a reference or of a pointer to an object of a class with virtual functions is refused |
 | `const_cast<int *>(p)`, `const_cast<Item &>(it)` | `p`, `it`: the same place at the type without `const`, which Jac's types do not carry |
-| `total({1, 2, 3})`, `DefineClass(env, "Tally", {PrototypeMethod<Tally, &Tally::Add>("add")})`: a list in braces C++ makes an `std::initializer_list` of | `total([i32(1), i32(2), i32(3)])`: a Jac list of the items, which a library's interface takes where C++ takes an initializer list |
+| `total({1, 2, 3})`, `DefineClass(env, "Tally", {PrototypeMethod<Tally, &Tally::Add>("add")})`: a list in braces C++ makes an `std::initializer_list` of | `total([i32(1), i32(2), i32(3)])`: a Jac list of the items, which a library's interface takes where C++ takes an initializer list; of pointers to a library's objects, `counters_sum([addressof(first), None, addressof(second)])`, a list of the objects, `None` where C++ gives a null pointer |
 | `auto next = [&rd]() { return rd() << 1; };`, `next()` | `next: Callable[[], u32] = lambda -> u32 { return rd() << 1; };`, `next()`: a Jac closure, which shares the variables it names, as a capture by reference does. A capture by copy, `[base](int k) { return base + k; }`, is the parameter of a function called where C++ evaluates the lambda, which gives the closure: `(lambda (base_copy: i32) -> Callable[[i32], i32] { return lambda (k: i32) -> i32 { return base_copy + k; }; })(base)`, so each lambda made, on each pass of a loop and where C++ makes it only sometimes, has its own copy, and a `mutable` lambda changes it. A pointer to an object of a library's class or of a class port writes as an `obj`, `[shown]`, is carried so too: the parameter is the pointer, `Caption \| None`, and the closure shares the object it points at, as the C++ copy of the pointer does. A capture by copy of what is no number or pointer, an object that owns among them, or of the object `*this`, one that makes a variable, and a lambda with `auto` parameters are refused. A parameter with no name is `_` and its place: `[](int x, int) { return x * 2; }` is `lambda (x: i32, _2: i32) -> i32 { return x * 2; }` |
 | `int (*f)(int) = [](int x) { return x - 1; };`, `applied([](int x) { return x * 3; }, k)`, `+[](int x) { return x + 1; }` | `f: Callable[[i32], i32] \| None = lambda (x: i32) -> i32 { return x - 1; };`, `applied(lambda (x: i32) -> i32 { return x * 3; }, k)`, `lambda (x: i32) -> i32 { return x + 1; }`: a lambda with nothing captured, converted to a pointer to a function, is the lambda in place, which Jac takes where C and C++ take a pointer to a function |
 | `std::call_once(flag, []() { opened++; });` in `open_once()` | `def open_once_call_once { opened += 1; }`, `std_call_once(flag, open_once_call_once)`: a lambda with nothing captured, given to a library's function template that deduces its type argument from it, is a def of the file, named by the function it is in and the template (`_2`, `_3` for a second and a third), given by its name; one that captures is refused |
@@ -257,14 +258,23 @@ the function keeps (one it binds a member, a reference or a pointer to, returns 
 address of, there or in a function it gives it to) alike. A reference parameter the function
 only uses is a borrow, lent for the call: `const C&` is `&C` and `C&` is `&mut C`
 (`const tally::Counter &c` is `c: &Counter`), but a lambda's, which is the handle, since a Jac
-closure takes no borrow. A pointer to one kept in a local, a `static` local among them, is
-`T | None`, as a field's, a parameter's and a result's is in the interface:
-`tally::Caption *cap = tally::caption();` is `cap: Caption | None = caption();`, and
-`StatWatcher *wrap;` is `wrap: StatWatcher | None = None;`; a use with no test,
-`cap->text()`, is the Jac member access `cap.text()`, an error at run time on `None`, where
-C++'s behaviour is undefined. One in a global, a field or a parameter of the file's is
-`T | None` where it starts null, is declared with no value, or the run gives it null or tests
-it against null (`static Agent *g_agent = nullptr;` is `glob g_agent: Agent | None = None;`).
+closure takes no borrow. One rule says what a pointer to an object of such a class, or of a
+class port writes as an `obj`, is wherever the file keeps it, in a local (a `static` local
+and the variable of a range `for` over a container that stays C++'s among them), a field, a
+parameter or a global: `T | None` where
+it starts null, is declared with no value, is given null or a value that may be null (a
+library's call, field or global, which the interface gives as `T | None`, a call port cannot
+name, and a function, field, parameter or local of the file's that may hold null), or is
+tested against null; `T` otherwise. `tally::Caption *cap = tally::caption();` is `cap:
+Caption | None = caption();`, `StatWatcher *wrap;` is `wrap: StatWatcher | None = None;`,
+`static Agent *g_agent = nullptr;` is `glob g_agent: Agent | None = None;`, and `tally::Guard
+*p = &g;` is `p: Guard = addressof(g);`; a use with no test, `cap->text()`, is the Jac member
+access `cap.text()`, an error at run time on `None`, where C++'s behaviour is undefined.
+The items of a container port writes as a Jac list are one such place: `std::vector<Peg *>
+gapped;` given null (`gapped.push_back(nullptr);`) or a value that may be null is `gapped:
+list[Peg | None] = [];`, as is every list its value goes to (a parameter it is given to, a
+reference bound to it, a result), and the variable of a range `for` over it is `Peg | None`;
+one given neither is `list[Peg]`.
 `&x` of an owner
 the file holds (a local or a
 field written `own`) is [`addressof(x)`](pointers-and-native-memory.md#addressof), its handle,
@@ -398,7 +408,9 @@ the module of the file that defines it gives it to the others.
 
 ## Classes whose objects have one owner
 
-A class of the file with a destructor, a copy constructor or a move constructor of its own, with
+A class of the file with a destructor, a copy constructor or a move constructor of its own, or
+a member of such a class held by value (`struct Holder { Closer c; };`, whose objects C++ ends
+with the member), with
 no virtual function and never made by `new`, is an `obj` each of whose objects has one owner
 (`own`): a local of it, a member of it and a parameter it takes by value are owners, and the
 object ends where its owner's scope ends, the last made first, as C++ ends it. Its destructor is
@@ -546,7 +558,8 @@ member operator
 that takes a reference to what is no class object, lambdas,
 a range `for` over an array whose variable is a reference to
 its item, a conversion to a virtual base, exceptions, a placement `new` (into storage the
-program gives) and an explicit destructor call (no Jac form keeps an object in raw memory), an object at a namespace's scope of a class of the program's whose destructor runs code, its own body or a base's or a member's (`static Guard g;` where `~Guard()` does anything: C++ runs it at the program's end, and Jac ends no global), `new[]` and
+program gives) and an explicit destructor call (no Jac form keeps an object in raw memory), an object at a namespace's scope, a `static` local or a static data member of a class of the program's whose destructor runs code, its own body or a base's or a member's (`static Guard g;` where `~Guard()` does anything: C++ runs it at the program's end, and Jac ends no global), an array of objects of a class port writes as an `obj` or of a library's class, or of pointers to them (`Closer cs[2];`, `Peg *ps[2];`, `std::string names[2];`: a Jac array holds
+numbers, pointers and structs of plain data in place), `new[]` and
 `delete[]` of anything but numbers and pointers, a static data member another file defines, a member
 of a library class its interface does not bind (a member template's instance whose arguments
 are no class or number type among them), a member of a library class with no default
