@@ -597,8 +597,12 @@ uses it, and one the program never uses never starts: its code is not in the exe
   it to end.
 - **Constant globals are there from the start.** A global whose value is a constant or a display
   of constants, functions and classes has its value before any code runs.
-- **Hosts:** this is how a native or wasm program starts its modules. A JavaScript or CPython
-  space starts a module when it is imported, as that host does.
+- **Hosts:** this is how a native or wasm program and a JavaScript space start their modules. In a
+  JavaScript space, a module whose code awaits, and that is not imported in a body alone, starts
+  with the program, in the order of the imports: a use of it is no `await`, and no read of it is
+  made one, so a use could not wait for its start; and a module that a JavaScript file of the
+  program imports starts where that file is loaded, in a browser space as in a node space. A
+  CPython space starts a module when it is imported, as that host does.
 - **`with entry:__main__`** runs only when its module is the program's main module. It does not run
   when the module is imported, nor under `neojac test`.
 - **Names assigned in an entry block** are the module code's locals. Later entry blocks of the same

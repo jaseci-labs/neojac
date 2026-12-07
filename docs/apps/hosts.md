@@ -543,9 +543,11 @@ def:pub app -> JsxElement {
 ```
 
 - `@jac/mobui` re-exports React Native's common elements (`View`, `Text`, `Pressable`,
-  `ScrollView`, `TextInput`, `Image`, `FlatList`, `StyleSheet`, ...) from `react-native`. A module
-  no space holds can import them and be shared with a browser space whose Vite configuration
-  aliases `react-native` to `react-native-web`
+  `ScrollView`, `TextInput`, `Image`, `FlatList`, `StyleSheet`, ...) from `react-native`. A space
+  that imports it needs `react-native` among its npm packages, whatever its host and its `ui`
+  plugin, and whether the runtime's `mobui` is JavaScript or ported to Jac: the import is E1650
+  otherwise. A module no space holds can import them and be shared with a browser space that has
+  `react-native` among its packages and whose Vite configuration aliases it to `react-native-web`
   (`resolve: { alias: [{ find: /^react-native$/, replacement: "react-native-web" }] }`).
 - Lowercase tags are E1221, and text directly in a `View` is E1220.
 - Its globals are React Native's, typed from React Native's own declarations in the space's npm

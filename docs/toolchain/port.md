@@ -160,7 +160,8 @@ module holds is E4030.
 a module of the project; C with its module's table in `jac.toml` (its includes, its defines, its
 own file's flags), for the platforms the module compiles it for (one compiled for none is E4007);
 TypeScript in its `tsconfig.json`'s program (its libraries, its module resolution, its
-`paths`), with the `node_modules` above it; Rust with the features the project builds the crate
+`paths`), with the packages of its space's npm tree, where a package it imports is found wherever
+the file stands (a relative import stays its own directory's); Rust with the features the project builds the crate
 with: those of the `[extensions]` row whose `cargo` is the crate, else its defaults (two rows
 naming it with different features refuse it). rustc reads a crate whole, so its files are one
 group of the plan: each is its own source, ported to its own module, read through the crate's
@@ -245,7 +246,13 @@ E4012 too, naming that one: modules that import each other port together.
   something else is refused (E4052), to be renamed first: an annex's (`impl`, `test`:
   `sum.test.js` would be the test annex of `sum`), or a variant's (an operating system, a
   processor, a space's host) where the project names the source as a module of its own and not
-  as that variant of the module the rest of its stem names;
+  as that variant of the module the rest of its stem names. A JavaScript or TypeScript source
+  whose stem ends in a JavaScript host's tag and whose base (a source or a Jac module of the
+  rest of its stem) stands beside it is that base's variant: it ports to one
+  (`lib/_sys_platform.hermes.js` to `lib/_sys_platform.hermes.jac`), read and checked in a space
+  of that host. A variant ports after its base: while the base is JavaScript or TypeScript and
+  not in the run, the variant is refused before it is lowered, naming the base (E4012), and in
+  one run the base is lowered first and the variant's step of the plan comes after the base's;
 - keeps the wires of the files that stay in their language and use it: a `-->` wire declares an
   import their own source writes (C's `#include` and calls, JavaScript's `import`), and it now
   names what they take of a Jac module; a name such a wire gives from a C source that the Jac
@@ -377,7 +384,11 @@ port and say at each call what the C interface did, as a project's are
 ([In a project](#in-a-project)). A file of the runtime's JavaScript host that takes names from its
 core, `rt/hosts/js/core.js`, ports with the core or after it: what it takes is Jac's only where the
 core is Jac, so while the core is JavaScript and not in the run, the file is refused before it is
-lowered, naming `core.js` (E4012): `neojac port --check rt/hosts/js/lib/sys.js` alone is.
+lowered, naming `core.js` (E4012): `neojac port --check rt/hosts/js/lib/sys.js` alone is. The
+runtime is no project's and installs no package, so a file of it that imports one
+(`rt/hosts/js/mobui.js` and `rt/hosts/js/lib/_sys_platform.hermes.js` import `react-native`) is
+refused there before it is lowered, naming the package (E4016): it stays JavaScript, which a
+space whose packages hold it runs as it is.
 
 Port writes in the runtime only where a directory `NEOJAC_STORE` names holds it, a checkout's:
 the Jac beside its source, the source set aside, the module's `cmodule.toml` and
@@ -503,9 +514,9 @@ tail.py:3:1: error[E4005]: port writes no Jac yet that keeps the meaning of modu
 | E4009 | In a project, a module a file of no space imports |
 | E4010 | A file a unity build compiles only inside a source not ported with it |
 | E4011 | In a project, a path into a C module its table says is another project's code (`vendored = true`) |
-| E4012 | A module that imports one the run does not port, held back with it |
+| E4012 | A module that ports after one the run does not port (one it imports, or a host variant's base), held back with it |
 | E4015 | A C file only another platform compiles, whose Jac fails that platform's check: it stays C |
-| E4016 | A Python source importing a module neojac cannot find |
+| E4016 | A Python source importing a module neojac cannot find, or a runtime file importing a package |
 | E4017 | A Python module only a system neojac builds for no target of loads: it stays Python |
 | E4018 | A Python module whose Jac fails the check of the one system that loads it: it stays Python |
 | E4030 | A C file calling a header's `static inline` function, where no C module holds the header |
