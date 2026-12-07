@@ -333,7 +333,11 @@ float](1, addressof(u), 2.0)`, and `duo::summed(k)`, which gives the pack nothin
 `summed(k)`. A value parameter's argument is its value: `duo::scaled<-2>(2.5)` is
 `scaled[-2, float](2.5)` and `duo::signed_by<false>(k)` is `signed_by[False](k)`. A pointer
 variable a pack takes by reference is given as its place, as a number is: `duo::initials(k,
-name)` of a `const char *name` is `initials[&mut ptr[i8]](k, addressof(name))`.
+name)` of a `const char *name` is `initials[&mut ptr[i8]](k, addressof(name))`. An array
+taken by reference (`const char (&)[N]`) is the array's place, a `ptr[array[T, N]]`, and a
+string literal given to it is the address of its bytes: `duo::firsts("ab")` is
+`firsts(ptr[array[i8, 3]]("ab"))`, and `duo::lettered("name")` of `template <unsigned
+long N> int lettered(const char (&s)[N])` is `lettered[5](ptr[array[i8, 5]]("name"))`.
 
 A member that has both a form taking a class by `const T&` (or by value) and one taking it by
 `T&&` gives the second as `<name>_move`: `a = b` is `a.op_assign(b)` (or the copy's name among

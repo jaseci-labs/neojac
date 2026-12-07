@@ -738,6 +738,14 @@ brackets as a member template's is: `kept_[Counter](c)` calls `kept<Counter>`.
   argument: with `template <int K, typename T> int scaled(T x)` and `template <bool B> int
   signed_by(int x)`, `scaled[-2, float](2.5)` and `signed_by[False](k)` are `scaled<-2,
   double>` and `signed_by<false>`. A value parameter of any other type is not bound.
+- **An array taken by reference is the array's place**, a `ptr[array[T, N]]`, as a number taken
+  by reference is a `ptr[T]`: `inline int firsts(const char (&s)[3])` is `def firsts(s:
+  ptr[array[i8, 3]]) -> i32`, and C++ is given the array the pointer points at. A string
+  literal is given as `ptr[array[i8, N]]("ab")`, the address of its bytes, `N` its length with
+  the NUL (`ptr[array[i8, 5]]("name")`); another length, or a str that is no literal, does not
+  check (E1235, E1619). With `template <unsigned long N> int lettered(const char (&s)[N])`,
+  `lettered[5](ptr[array[i8, 5]]("name"))` is `lettered<5>("name")`. An array of an item that
+  is no C number taken by reference is not bound.
 - **An instance of no template argument**, a pack the call leaves empty, is called by the
   template's name with no brackets: with `template <class... Rest> int counted_args(int first, Rest...
   rest)`, `counted_args(i32(10))` is `counted_args<>(10)`, the instance the library's own code
