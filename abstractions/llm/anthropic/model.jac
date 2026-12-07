@@ -20,7 +20,8 @@ import from llm.contract {
     Stop,
 }
 
-glob FALLBACK_BETA: str = "server-side-fallback-2026-07-01";
+glob FALLBACK_BETA: str = "server-side-fallback-2026-07-01",
+     TEXT_APPS: list[str] = ["application/json", "application/xml", "application/yaml"];
 def api_message(m: Message) -> dict[str, any];
 def reply_message(m: dict[str, any]) -> Message;
 def strict_schema(schema: dict[str, any]) -> dict[str, any] | None;
@@ -41,7 +42,10 @@ obj Anthropic(Model) {
             "image/gif": 5242880,
             "image/webp": 5242880,
             "application/pdf": 25165824,
-            "text/*": 1048576,
+            "text/*": 262144,
+            "application/json": 262144,
+            "application/xml": 262144,
+            "application/yaml": 262144,
         },
         files_bytes: int = 25165824,
         files_count: int = 100;

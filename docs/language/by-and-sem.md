@@ -338,8 +338,9 @@ def pick_cover(album: list[Photo]) -> int by llm();
 - **Showing a file keeps nothing.** A `File` made to be shown once is never
   written anywhere ([Files](../apps/files.md#when-a-file-is-kept)), and a
   script makes one as an app does.
-- **A text file (`text/plain`, `text/csv`, `text/markdown`, any `text/*`) is
-  shown as its text,** read as UTF-8, after its name.
+- **A text file (`text/plain`, `text/csv`, `text/markdown`, any `text/*`, and
+  `application/json`, `application/xml` and `application/yaml`) is shown as
+  its text,** read as UTF-8, after its name.
 - **A model reads what its plugin says it reads**
   ([below](#the-model-plugins)). A file of another type, or of more bytes,
   raises `ByError` before any request is made, wherever in the arguments it
@@ -710,7 +711,7 @@ Both take these settings, in `[llm.anthropic]` or `[llm.openai]`, and `pdf_part`
 | `retries` | `int` | 0 | 0 | How many times a request the API refuses for load (408, 409, 429, 5xx) or cannot be reached with is made again, after 2, 4, 8 ... seconds |
 | `rates` | `dict[str, list[float]]` | `{}` | `{}` | What each model charges, by its name: four numbers, the dollars for a million tokens of input, of output, read from the cache and written to it |
 | `pdf_part` | `str` | | `file` | How `openai` sends a PDF: as OpenAI's `file` part, or as an `image_url` part, which Gemini's API needs |
-| `kinds` | `dict[str, int]` | PNG, JPEG, GIF and WebP of 5 MiB, PDF of 24 MiB, text (`text/*`) of 1 MiB | PNG, JPEG, GIF and WebP of 20 MiB, PDF of 24 MiB, text (`text/*`) of 1 MiB | The files the model reads: each content type, or a family of them (`image/*`), with the most bytes one such file may have. `JAC_LLM_KINDS`, as JSON |
+| `kinds` | `dict[str, int]` | PNG, JPEG, GIF and WebP of 5 MiB, PDF of 24 MiB, text (`text/*`, JSON, XML, YAML) of 256 KiB | PNG, JPEG, GIF and WebP of 20 MiB, PDF of 24 MiB, text (`text/*`, JSON, XML, YAML) of 256 KiB | The files the model reads: each content type, or a family of them (`image/*`), with the most bytes one such file may have. `JAC_LLM_KINDS`, as JSON |
 | `files_bytes` | `int` | 25165824 | 33554432 | The most bytes the files of one request may have together |
 | `files_count` | `int` | 100 | 500 | The most files one request may hold |
 | `key` | `Secret` | `ANTHROPIC_API_KEY` | `OPENAI_API_KEY` | The API key, read from that variable of the environment where the program runs, or from `JAC_LLM_KEY`, and never written in `jac.toml`. Without one, `anthropic` raises `ByError`, and `openai` sends none, for a local server |
