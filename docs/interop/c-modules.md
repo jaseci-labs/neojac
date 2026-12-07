@@ -751,7 +751,11 @@ brackets as a member template's is: `kept_[Counter](c)` calls `kept<Counter>`.
   doubled[bool](True)`. A pack's arguments are written in order, a forwarded local as `&mut T`
   and its address: with `template <typename... Args> int summed(int base, Args &&...args)`,
   `summed(1, u, 2.0)` of an `unsigned` local `u` is `summed[&mut u32, float](1, addressof(u),
-  2.0)`, and `summed(k)`, which gives the pack nothing, is written plain.
+  2.0)`, and `summed(k)`, which gives the pack nothing, is written plain. A pointer variable is
+  a place as a number is: `initials(k, name)` of `template <typename... Args> int initials(int
+  base, Args &&...args)` and a `const char *name` is `initials[&mut ptr[i8]](k,
+  addressof(name))`, the instance's parameter `ptr[ptr[i8]]`, through which C++ writes the
+  pointer.
 - An instance the template does not take, or whose argument is no class or number type of C++, is
   E1622.
 

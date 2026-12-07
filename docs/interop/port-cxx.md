@@ -323,7 +323,9 @@ header of the source's own C++ module is called by its name: `duo::doubled(true)
 `doubled[bool](True)`, `duo::summed(1, u, 2.0)` of an `unsigned` local is `summed[&mut u32,
 float](1, addressof(u), 2.0)`, and `duo::summed(k)`, which gives the pack nothing, is
 `summed(k)`. A value parameter's argument is its value: `duo::scaled<-2>(2.5)` is
-`scaled[-2, float](2.5)` and `duo::signed_by<false>(k)` is `signed_by[False](k)`.
+`scaled[-2, float](2.5)` and `duo::signed_by<false>(k)` is `signed_by[False](k)`. A pointer
+variable a pack takes by reference is given as its place, as a number is: `duo::initials(k,
+name)` of a `const char *name` is `initials[&mut ptr[i8]](k, addressof(name))`.
 
 A member that has both a form taking a class by `const T&` (or by value) and one taking it by
 `T&&` gives the second as `<name>_move`: `a = b` is `a.op_assign(b)` (or the copy's name among
