@@ -213,7 +213,8 @@ each call goes through a shim it compiles.
   lets them go. A parameter Rust takes by value moves the object, and leaves the Jac object
   empty. A union is given where such a class is taken only where one of its members other than
   `None` is the class: an `Option[u8]` field given a `u8 | None`, as given a `u8`, is E1053.
-  `v[i]` reads and writes through `Index<usize>`; a field of an element is not a place
+  `v[i]` reads and writes through `Index<usize>` and `IndexMut<usize>`, the conformances the
+  import gives ([below](#keys-references-to-numbers-and-ranges)); a field of an element is not a place
   (E1504), so `e = v[i]; e.x = 1; v[i] = e;`.
 - **A type that implements `Default`** has `default()`, its static: `String.default()`,
   `HashMap[K, V, S].default()` for a map with a hasher of its own, which has no `new`.
@@ -642,6 +643,15 @@ b'ab<7>'
 - **A map is indexed by the same form**: `ranks[b"ab"]` is Rust's `ranks[&b"ab"[..]]`, through
   `Index<&Q>`, and panics where the key is missing, as Rust's does. A map keyed by a number is
   indexed by the number: `decoder[u32(1)]` is Rust's `decoder[&1]`, the item lent by the map.
+- **A subscript is the `Index` conformance the import gives for each key**: every `impl Index<K>
+  for T` whose key its type fixes is a conformance of `T`'s class to `rust`'s `Index[K, V]`,
+  `V` its `Output`, and each `impl IndexMut<K>` to `IndexMut[K, V]`; a position (`usize`) and a
+  map's borrowed key are two of them. A type indexed by several keys is subscripted by each, the
+  key's type choosing the impl, as Rust's does: `thir[e]` of an `ExprId` is `impl Index<ExprId>
+  for Thir`'s `Expr`, and `thir[b]` of a `BlockId` the `Block` of `Index<BlockId>`. An item of
+  another crate's type is lent, a borrow of what was subscripted (E1302 while it is used); one
+  of a number is copied. `Index` and `IndexMut` are named in the import's `import from rust`, and
+  in a program only where it says them itself.
 - **A shared reference to a number crosses as the number**: `Option<&u32>` is `Option[u32]`, the
   number copied, as Rust's own `.copied()` gives it.
 - **A range of a slice or a `str`** is a function of `rust`: `slice_bytes(b, start, end)` and
@@ -1046,7 +1056,12 @@ called `Result::unwrap()` on an `Err` value: ParseIntError { kind: InvalidDigit 
   list's item, under the rule every such value keeps: it is not stored in a global, in a field or a
   container of a type that carries nothing, nor returned past what it borrows (E1306), and while
   it is used its owner may not be changed, moved or dropped (E1302, E1303, E1304), as Rust's
-  borrow checker holds it. A `&T` result is a borrow of the Rust value
+  borrow checker holds it. A value that borrows keeps what it borrows alive, as a Jac object
+  keeps any object it refers to: `v = t.view(); it = t.evens(); t = Tray.new(u32(2));` still
+  reads the first tray through `v` and `it`, which hold it until they end. A method's receiver
+  is the one Rust takes, `def view(self: &Tray) -> TrayView` for `&self` and `self: &mut Tray`
+  for `&mut self`, so a call lends the receiver as a written `&` does and never moves it. A
+  `&T` result is a borrow of the Rust value
   (`got.unwrap()` above is a `&Vec[u8]`), and a `&mut self` method lends its receiver mutably for
   the call. A method that takes a borrowing receiver by value (`unwrap` of an
   `Option[&Vec[u8]]`) gives a result that borrows what the receiver borrowed, not the receiver,

@@ -636,12 +636,20 @@ with entry {
   `__setitem__`**, so a type that conforms to an interface giving them at
   several arguments (`impl Ticket(Lookup[int])` beside
   `impl Ticket(Lookup[str])`) is subscripted by each: `t[2]` and `t['x']` take
-  the conformance the key's type decides, as a call does, and `t[3] = "c"` the
-  `__setitem__` the same way. A class's own `__getitem__` is found first.
+  the conformance the key's type decides, as a call does, the key then given
+  the type of that conformance's parameter, as a call's argument is (`s[1]` of
+  a `Lookup[u64]` passes `u64(1)`), and `t[3] = "c"` the `__setitem__` the same
+  way. A class's own `__getitem__` is found first.
   Where no key's type is in hand (a slice `t[a:b]`, `reversed(t)`,
   `t[k] += v`, `dict(t)`), the class's one conformance over an integer key is
   taken, where it has exactly one. A list's, a dict's and a str's subscripts
   are their own.
+- **A generic interface whose parameter only a result names is chosen by the
+  others**: `obj Index[K, V] { def __getitem__(index: K) -> &V abst; }` is
+  conformed to once per key, `impl Thir(Index[ExprId, Expr])` beside
+  `impl Thir(Index[BlockId, Block])`, and `thir[e]` takes the one whose `K` the
+  key's type is. Two conformances with one `K` and two `V`s are chosen by what
+  the result is given to, as above (E1293 where nothing decides).
 - **A conformer at another argument than a bound's does not meet it** (E1283),
   and a method whose signature is not the interface's at the argument is
   E1282.

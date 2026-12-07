@@ -79,6 +79,13 @@ The same functions run in the kernel and in ordinary code.
   constructor makes. Two such arrays are not compared (`==` and `!=` are
   `E1110`): their items are objects, which C++ compares by their own
   operators.
+- A borrow of an item of such an array is the object where it lies, with no
+  copy: `pegs_raise(&mut ps[1], 1, 10)` changes `ps[1]`, and given where a
+  library's function takes a pointer to the class (the interface's
+  `&T | None`), `&ps[0]` is the address the array starts at, so the function
+  reads the items that follow it, as C++'s `f(ps)` does. Such an array is held
+  by a local: a field of a struct, an `obj` or a sum's member that would hold
+  one is `E1651`, and `in` over it is `E1111`, as over any array.
 - `N` is a compile-time int above 0 (`E1421`): a literal, a `comptime` name, or
   arithmetic on them, as a tensor's dimension is. A run-time value is `E0033`.
 
