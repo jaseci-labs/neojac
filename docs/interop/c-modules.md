@@ -582,7 +582,7 @@ Nothing needs to be `extern "C"`.
 | A parameter whose default is a constant | Optional to a Jac caller, the default C++'s: `s.find_i8_uword(c)` is `s.find(c)` from position 0, and `s.substr(u64(1))` leaves `substr`'s `n = npos` to the member. A pointer's `nullptr`, or a value-initialized pointer (`pointer()`, `std::unique_ptr`'s `reset(pointer p = pointer())`), is a null pointer, `ptr[i32]()`, and `None` for a pointer to a class, so `u.reset()` empties a `std_unique_ptr[C]`: a header library's `int stepped(int by = 1, const int *extra = nullptr)` is `c.stepped()`, `c.stepped(i32(4))` or `c.stepped(i32(4), addressof(extra))`. Only a trailing run of such parameters; a default that is no constant (`int then = seed()`) leaves its parameter, and those before it, required |
 | A result by value | Owned by Jac; a result by reference is borrowed |
 | A member's `const char *` result (`s.c_str()`, `s.data()`) | `ptr[i8]`, the pointer into the object; where C++ declares it so (`std`'s strings), a loan of it: the object is kept while the pointer is used ([below](#a-pointer-into-an-object)). `str(p)` copies its text (`str(s.c_str())`), and `print(p)` prints it ([Pointers](pointers-and-native-memory.md#what-a-pointer-does)). A free function's `const char *` result is `str \| None`, a copy, as a C function's is |
-| A result that is a reference to a number or a pointer (`int &operator[](size_t)`, `int &at(size_t)`) | The read, and beside it the store through the reference, the member's name and `_set`: `v.op_index_set(i, x)` for `v[i] = x`, `v.at_set(i, x)` for `v.at(i) = x`. None where a member of that name exists, and none for `const char *&` |
+| A result that is a reference to a number or a pointer (`int &operator[](size_t)`, `int &at(size_t)`) | The read, and beside it the address of the place, `ptr[T]`, the member's or the function's name and `_at`: `v.op_index_at(i)[0] = x` for `v[i] = x`, `v.at_at(i)[0] += x` for `v.at(i) += x`, `slot_at(i)[0] = x` for a function's `slot(i) = x`. None where a member or a function of that name exists, and none for `const char *&` |
 | A `std::nullptr_t` parameter (`int cleared(std::nullptr_t)`, `std::unique_ptr`'s `operator=(std::nullptr_t)`) | `None`'s type, given `None`, and C++ is given `nullptr`: `cleared(None)`, `u.op_assign_null(None)` |
 | A pointer parameter or result | Typed as C++ types it: `int *` is `ptr[i32]`, `napi_value` (`struct napi_value__ *`) `ptr[napi_value__]`, `X **` `ptr[ptr[X]]`; a C record no header of the module declares is declared by the interface (`obj napi_value__;`), one type across the program with C's |
 | A parameter that is a reference to a class (`const C&`, `C&`) | A borrow, `c: &C`: the Jac object is lent for the call, and an assignment through the reference is `op_assign` |
@@ -1575,8 +1575,8 @@ module's function gives is the string another's takes.
 - **A `std` class over a class of a C++ module is that module's** ([below](#a-std-class-over-a-modules-class)).
 - **Its members are bound as a C++ class's are**: overloads by their parameters' types, so a
   `std::vector`'s default constructor is `make_()`, which `std_vector[i32]()` calls; `at` past the
-  end raises `IndexError`, and `v.at_set(i, x)` and `v.op_index_set(i, x)` store as `v.at(i) = x`
-  and `v[i] = x` do.
+  end raises `IndexError`, and `v.at_at(i)[0] = x` and `v.op_index_at(i)[0] = x` store as
+  `v.at(i) = x` and `v[i] = x` do, through the address `at_at` and `op_index_at` give.
 - **A class whose destructor runs code is bound `own`** (below).
 - **A move assignment is `op_assign_move`**, beside the copy: `a = b` is `a.op_assign(b)`, or, where
   `operator=` has more overloads, the copy's name among them (`op_assign_std_string`), and
@@ -1679,7 +1679,7 @@ def main {
     v: own std_vector[i32] = std_vector[i32].make_();
     v.push_back(i32(42));
     v.push_back(i32(7));
-    v.at_set(u64(1), i32(8));
+    v.at_at(u64(1))[0] = i32(8);
     names: own std_vector[std_string] = std_vector[std_string]();
     mu: own std_mutex = std_mutex();
     print(v.size(), v.at(u64(1)), names.size(), guarded(&mu), mu.try_lock());
@@ -1850,7 +1850,7 @@ comparisons, however a reading reaches it: a header library's member whose resul
   `end()`, `find(k)`. Where the program names it nowhere, a call of the member is refused when the
   program compiles (E5133), and the reason says the type to write.
 - **An iterator is walked with its own members**, as C++ finds them: `op_ne` and `op_eq` compare
-  two (C++'s `!=` and `==`), `op_deref()` reads the item and `op_deref_set(x)` stores through it,
+  two (C++'s `!=` and `==`), `op_deref()` reads the item and `op_deref_at()[0] = x` stores through it,
   `op_inc()` steps. Jac's own `==` and `!=` of two values of C++ classes, iterators among them,
   are refused when the program compiles (E1624): they would compare the Jac objects, not the
   positions. Write `pos.op_ne(stop)`, or `a is b` to ask whether two are the same object.
@@ -1891,12 +1891,12 @@ def main {
     pos: std_vector_iterator[i32] = v.begin();
     stop: std_vector_iterator[i32] = v.end();
     while pos.op_ne(stop) {
-        pos.op_deref_set(pos.op_deref() * i32(10));
+        pos.op_deref_at()[0] = pos.op_deref() * i32(10);
         pos.op_inc();
     }
     print(summed(v), pos.op_eq(stop));
     ages: own std_unordered_map[i32, i32] = std_unordered_map[i32, i32]();
-    ages.op_index_set(i32(7), i32(70));
+    ages.op_index_at(i32(7))[0] = i32(70);
     found: std_unordered_map_iterator[i32, i32] = ages.find(i32(7));
     print(found.op_ne(ages.end_()), ages.find(i32(8)).op_eq(ages.end_()));
     hits: own std_atomic[i64] = std_atomic[i64]();

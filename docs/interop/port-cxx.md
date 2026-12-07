@@ -297,9 +297,11 @@ is given as its source, which the interface's shim copies. A function of the fil
 value takes its handle, as a function the library calls back does, and its caller makes the copy
 and owns it to the end of the call, as C++'s caller does, in a `do` block around the call:
 `bump_copy(given, 2)` is `do { was_1: own Counter = given.__copy__(); bump_copy(addressof(was_1), 2) }`.
-A store through the reference a member gives
-(`v[i] = x`, `v.at(i) = x`) is the store the interface binds beside it, `v.op_index_set(i, x)`,
-`v.at_set(i, x)`. A construction by a constructor template a call deduces a parameter of,
+A store through the reference a library's member or function gives (`v[i] = x`,
+`v.at(i) += x`, `m[k]++`, `slot(i) = x`) is a store through the address the interface binds
+beside it, the member's or the function's name and `_at`: `v.op_index_at(i)[0] = x`,
+`v.at_at(i)[0] += x`, `m.op_index_at(k)[0] += 1`, `slot_at(i)[0] = x`; a read stays the call
+that gives the value. A construction by a constructor template a call deduces a parameter of,
 of a class of a library's own, is that member template's instance, `make`, every template
 argument written: `v8::Global<v8::Object> g(isolate, o)` is
 `Global[Object].make[Object](isolate, o)`, and in a constructor's opening statement C++ makes
