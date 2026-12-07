@@ -425,7 +425,13 @@ file's module where that file declares it. Its constructor is its `init`, a base
 initializer `super.init(...)` (and `super.init()` where C++ runs the base's default
 constructor; a library's class as a base, one of the module's header or of a header library,
 is given its arguments by the name its interface gives the constructor, as the table says),
-and `new Square(2.0)` is `Square(2.0)`. Its destructor is `def destroy`, ending
+and `new Square(2.0)` is `Square(2.0)`. A constructor or an assignment declared `= delete`,
+and one declared `= default`, is none of the `obj`'s: C++ refuses the one, and makes the other
+as Jac makes the object, of its fields' values (`Counter() = default;` beside
+`Counter(const Counter &) = delete;` is an `obj Counter` with no `init`). Of two
+constructors a program runs (a `= default` one of no parameters is one), the second is
+refused.
+Its destructor is `def destroy`, ending
 with `super.destroy();` where a base declares one, and `delete s;` is `s.destroy();`: the
 destructors run where `delete` runs them, the subclass's first, and Jac frees the object when
 nothing holds it. A pure virtual function is `abst`, and `Base::area()` called on an object is
