@@ -1974,9 +1974,9 @@ MemoryError
 
 #### A `std` class over a module's class
 
-An instance of a `std` class template whose template arguments name, at any depth, a class or a
-C-like record of a header of a C++ module with sources (`std::list<duo::Rec>`,
-`std::set<node_module *>`, a class nested in another instance), or of another module than the
+An instance of a `std` class template whose template arguments name, at any depth, a class of a
+header of a C++ module with sources (`std::list<duo::Rec>`, `std::set<node_module *>`, a class
+nested in another instance), or of another module than the
 reading's own, is the program's, as any instance of a template over another module's type is
 ([Class templates](#class-templates)): one module for it, keyed by its C++ spelling, read
 through a unit that reaches the template and every argument's definition, its C++ compiled under
@@ -1987,6 +1987,14 @@ reading, which is the same for every program: `std::unordered_map<int, tally::Bo
 tally's. A program writes either with `libcxx`'s name, imported from `libcxx`:
 `std_unordered_map[i32, Box[i32]]`, its members those the instance's reading gives, a
 constructor template no call deduces (`std::unique_ptr`'s from a pointer, `make_Ag`) among them.
+
+A C record is no other module's type: every reading that reaches its header declares it whole,
+one type by its header. So an instance over a C record held by value (`std::vector<crec_t>`,
+`crec_t` an `extern "C"` struct of a header of the module) is read by the reading that declares
+the record, with the record's fields; a member that
+gives the record by reference binds its address beside the read (`v.op_index_at(2)[0].len = 5`).
+A C module's record is read so by a C++ reading of the C module's headers, and a record only a
+Jac `import from c` block declares by `libcxx`'s, given its fields.
 
 An instance binds whether the module's own C++ reaches it (one a function of its headers gives
 or takes) or only the program names it (`std_unordered_map[i32, Box[i16]]`), which its reading
