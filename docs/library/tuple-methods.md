@@ -10,7 +10,10 @@ passes to `__getitem__`.
 
 ## tuple
 
-A tuple's type lists its items' types: `(1, "a", 2.5)` is a `tuple[int, str, float]`.
+A tuple's type lists its items' types: `(1, "a", 2.5)` is a `tuple[int, str, float]`. A
+`tuple[int, ...]` is a tuple of ints of any length, which has the same operators and methods; each
+of its items is an `int`, and an index is not checked against a length at compile time, so one
+out of range raises `IndexError`.
 
 | Expression | Result |
 |---|---|

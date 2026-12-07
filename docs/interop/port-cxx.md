@@ -56,7 +56,7 @@ printed from the table the translation itself reads (`neojac port --mapping c++`
 | `span = tally::span_of(k);` of a record C could declare (`struct Span { double id; double trigger; };`), `p = q;` of a struct of the file that writes no `operator=`: the assignment C++ declares for the class | `self.span = span_of(k);`, `p = q;`: Jac's assignment, the value's copy; a class that stays C++'s is assigned by the `op_assign` its interface binds, the one C++ declares as one it declares itself |
 | `int()`, `bool()`, `double()`, `Mode()` of an enum; `return void();` | The type's zero, as an initializer C leaves out is: `0`, `False`, `0.0`, the enum's value 0. `void()` is `return;` where a function returns it and nothing as a statement; one used for a value is refused |
 | `NULL` where C++ takes it as the integer it is (an argument of `...`) | `0`, of the type C++ gives it; where it becomes a pointer, `None` or the null address as C's `NULL` is |
-| `u == nullptr` of a `std::unique_ptr`, `clear(nullptr)` of a parameter of `std::nullptr_t`, `reinterpret_cast<uint64_t>(nullptr)` | `None` where C++ takes `nullptr` as a `std::nullptr_t`, which is `None`'s type in a library's interface; `u64(0)` where C++ converts it to an integer |
+| `u == nullptr` of a `std::unique_ptr` libcxx makes, `clear(nullptr)` of a parameter of `std::nullptr_t`, `reinterpret_cast<uint64_t>(nullptr)` | `None` where C++ takes `nullptr` as a `std::nullptr_t`, which is `None`'s type in a library's interface; `u64(0)` where C++ converts it to an integer |
 | `tally::Shade dark = tally::darker(tally::Shade::Light);`, `static_cast<int>(dark)`, `static_cast<tally::Flag>(tally::FlagRead \| tally::FlagWrite)`, `dark < odd`, `switch (odd) { case tally::Shade::Dark: ... }` of a library's enum | `dark: Shade = darker(Shade.Light);`, `i32(dark.value)`, `Flag(i32.wrap(Flag.FlagRead.value) \| i32.wrap(Flag.FlagWrite.value))`, `dark.value < odd.value`, `switch odd { case Shade.Dark: ... default: }`: a library's enum is the open enum its interface declares, an enumerator its member, a conversion to an integer its `.value` and one from an integer `Shade(n)`, which holds a value no enumerator names; a `switch` over one has a `default` that does nothing where C++ has none, as C++ falls out of it for any other value. A `case` of a value no enumerator names, and an enum of the standard library, are refused |
 | `static_cast<Crate *>(l)`, `static_cast<const Crate &>(r)` of a library's `Label *l` and `const Shelf &r`, where `class Crate : public Shelf, public Label` | `held[Crate](l)`, `held[Crate](r)`: the handle of the derived class for the object the base's handle is a part of, which C++ finds at another address from a second base; where the derived class is one of the file, the Jac object that derives the base |
 | `reinterpret_cast<File *>(f)`, `reinterpret_cast<uintptr_t>(p)` | `ptr[File](f)`, `u64.wrap(int(p))`: C's cast of a pointer to another pointer or to an integer, and back; one of a reference or of a pointer to an object of a class with virtual functions is refused |
@@ -69,6 +69,9 @@ printed from the table the translation itself reads (`neojac port --mapping c++`
 | `template <class T, int (*method)(const Info &)> int checked(int n) { ... method(i) ... }`, `checked<Gauge, &Gauge::read>` | `def checked_Gauge_Gauge_read(n: i32) -> i32 { ... Gauge.read(i) ... }`, `checked_Gauge_Gauge_read`: a function template with a pointer to a function among its parameters is written once for each instance the program makes, as C++ makes it, named by the template and its arguments; each is a named function, which C may hold and call |
 | `template <class T> int witnessed(int k) { ... const Noted told = {#expr, __PRETTY_FUNCTION__}; ... }` (a `CHECK` macro's), `witnessed<Plain>(2)` | `def witnessed_Plain(k: i32) -> i32 { ... told: Noted = Noted(expr=ptr[i8]("k > 10"), where=ptr[i8]("int witnessed(int) [T = Plain]")); ... }`, `witnessed_Plain(2)`: a function template whose body names `__PRETTY_FUNCTION__`, `__func__` or their like, whose text differs by instance, is written once for each instance the program makes, named by the template and its arguments, each with its own text and with the braced lists Clang types in it |
 | `template <class Char> int fit(const Char *data, int n) { ... if (paired(data[0], data[1])) ... widths(data + 1, 1) ... }` of `paired(char16_t, char16_t)` and `paired(unsigned char, unsigned char)`, `fit(wide, 5)`, `fit(narrow, 4)` | `def fit_u16(data: ptr[u16], n: i32) -> i32 { ... if paired_u16_u16(data[0], data[1]) ... widths_ptr_u16_i32(data + 1, 1) ... }`, `def fit_u8(...)`, `fit_u16(wide, 5)`, `fit_u8(narrow, 4)`: a function template whose body calls a name C++ looks up for each instance (an overload set given a value of its type parameter) is written once for each instance the program makes, named by the template and its arguments, each calling the function its instance chose |
+| `template <bool only_count> int scan(const int *xs, int n) { ... if constexpr (only_count) { found++; } else { return xs[i] * 10; } ... }`, `template <int N> int times(int k) { return k * N; }`, `scan<true>(xs, 5)`, `times<-2>(5)` | `def scan_true(xs: ptr[i32], n: i32) -> i32 { ... found += 1; ... }`, `def times_m2(k: i32) -> i32 { return k * -2; }`, `scan_true(xs, 5)`, `times_m2(5)`: a function template with a value among its parameters is written once for each instance the program makes, named by the template and its arguments, each with the value in place and, of an `if constexpr`, only the branch its instance takes |
+| `template <class R> R refused_with();`, `template <> int refused_with() { return -22; }`, `template <class T> int weight(T v) { ... }`, `template <> int weight<short>(short v) { return 100 + v; }`, `refused_with<int>()`, `weight(1.5)`, `weight((short)7)` | `def refused_with_i32 -> i32 { return -22; }`, `def weight_i16(v: i16) -> i32 { return 100 + i32(v); }`, `def weight_f64(v: float) -> i32 { ... }`, `refused_with_i32()`, `weight_f64(1.5)`, `weight_i16(7)`: an explicit specialization of a function template is the instance it names, with its own body, and the template is written once for each instance the program makes, of its pattern or of a specialization, named by the template and its arguments |
+| `template <typename Resize> int grown(int n, Resize resize) { char *buf = resize(n); ... }`, `grown(3, [&asked](size_t size) { ... return store; })`, `grown(2, [later](size_t size) -> char * { ... })` | `def grown_Callable_u64_ptr_char(n: i32, resize: Callable[[u64], ptr[i8]]) -> i32 { buf: ptr[i8] = resize(u64.wrap(n)); ... }`, `grown_Callable_u64_ptr_char(3, lambda (size: u64) -> ptr[i8] { ... })`, and the same for the second lambda: a function template that calls a value of its type parameter is written once for each signature of the lambdas and functions given to it, named by the template and the Jac type of the parameter, plain `char` as `char` on every target, each lambda given at its call. Two instances of one name whose Jac differs (a lambda and a pointer to a function of one signature, `Callable[[u64], ptr[i8]]` and `Callable[[u64], ptr[i8]] \| None`) are refused |
 
 ## Overloads
 
@@ -236,10 +239,15 @@ the function keeps (one it binds a member, a reference or a pointer to, returns 
 address of, there or in a function it gives it to) alike. A reference parameter the function
 only uses is a borrow, lent for the call: `const C&` is `&C` and `C&` is `&mut C`
 (`const tally::Counter &c` is `c: &Counter`), but a lambda's, which is the handle, since a Jac
-closure takes no borrow. A pointer to one that starts null, is declared with no value, or that
-the run gives null or tests against null, is `T | None`, a global and a `static` local as a
-local (`static Agent *g_agent = nullptr;` is `glob g_agent: Agent | None = None;`, and
-`StatWatcher *wrap;` is `wrap: StatWatcher | None = None;`). `&x` of an owner
+closure takes no borrow. A pointer to one kept in a local, a `static` local among them, is
+`T | None`, as a field's, a parameter's and a result's is in the interface:
+`tally::Caption *cap = tally::caption();` is `cap: Caption | None = caption();`, and
+`StatWatcher *wrap;` is `wrap: StatWatcher | None = None;`; a use with no test,
+`cap->text()`, is the Jac member access `cap.text()`, an error at run time on `None`, where
+C++'s behaviour is undefined. One in a global, a field or a parameter of the file's is
+`T | None` where it starts null, is declared with no value, or the run gives it null or tests
+it against null (`static Agent *g_agent = nullptr;` is `glob g_agent: Agent | None = None;`).
+`&x` of an owner
 the file holds (a local or a
 field written `own`) is [`addressof(x)`](pointers-and-native-memory.md#addressof), its handle,
 which takes nothing from the owner, so the object ends where the owner's scope ends; `&x` of any
@@ -484,17 +492,22 @@ of a library class is its handle (above).
 ## What is refused
 
 Anything not in the table or in C's is refused with E4001: inheritance from a class port does
-not write as an `obj`, the file's own class templates, a function template with a value, a pack
-or a default among its parameters or whose body applies an operator to a value of its type
+not write as an `obj`, the file's own class templates, a function template with no value
+among its parameters and a pack of types or a default among them, or whose body applies an
+operator to a value of its type
 parameter, a header library's function template whose instance the call names by what is
 no class or number type, a
 standard library class the library keeps to itself (`std::__wrap_iter`) named but through a
 local a call gives it to, operators of the file's own classes but those the table maps,
-a non-member operator the library's interface does not bind, the destructor of a class
+a non-member operator the library's interface does not bind, among them an operator of the
+C++ standard library over an instance a header library's reading makes (`p == nullptr` of a
+`std::unique_ptr<tally::Counter>`), the destructor of a class
 port does not write as an `obj`, an rvalue reference to what is no class object, a reference
 to a number a field of an `obj` holds, a reference to a temporary made where C++ evaluates it
 only sometimes but one a parameter binds, a reference to a temporary a parameter binds where the
-call's object or callee has an effect, a member operator that takes a reference to what is no class object, lambdas,
+call's object or callee has an effect, but one made of constants alone
+(`.FromMaybe(false)`), whose making no effect can tell from C++'s order, a member operator
+that takes a reference to what is no class object, lambdas,
 a range `for` over an array whose variable is a reference to
 its item, a conversion to a virtual base, exceptions, a placement `new` (into storage the
 program gives) and an explicit destructor call (no Jac form keeps an object in raw memory), `new[]` and

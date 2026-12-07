@@ -101,6 +101,16 @@ A tuple cannot be changed (E1191 for an item assignment, E1030 for `append`). It
 type of each position, `tuple[int, str]`, or one type for any length, `tuple[int, ...]`. An index
 that is a constant is checked against the shape at compile time (E1174).
 
+A `tuple[T, ...]` is a tuple whose length is known only at run time: its items are read by an int
+index (a `T`), a slice of it is a `tuple[T, ...]`, `+` with another tuple gives a tuple of any
+length of the items' common type, and `*` by an int gives its own type. `len`, `in`, iteration,
+comparison and hashing are a tuple's, and its methods are `count` and `index`. A `tuple[A, B]` is
+given where a `tuple[T, ...]` is wanted when `A` and `B` fit `T`; a `tuple[T, ...]` is given only
+where a tuple of any length of a type `T` fits is wanted (E1001 elsewhere). What a tuple does not
+have is refused at compile time: a field or another method (E1030), an item assigned (E1191), an
+index that is not an int (E1001), and an operator or a comparison with a value that is no tuple
+(E1110).
+
 ```jac
 with entry {
     t = (1, "a", 2.5);

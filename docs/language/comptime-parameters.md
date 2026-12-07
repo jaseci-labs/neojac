@@ -396,7 +396,9 @@ with entry {
 - **It is found and handed on as any value parameter is**: from an
   argument's type (`handed` finds `F` from `m`), from a default (`applied`),
   and given on to another use (`applied[F]`).
-- **`F` is called, and is no value of the program**: `g = F` is E1245.
+- **`F` used as a value is that function's value**, as the def's own name
+  would be there: `g = F`, `return F`, and `F` given to a `Callable`
+  parameter.
 
 ## What is rejected
 
@@ -409,7 +411,6 @@ with entry {
 | E1126 | A value argument outside its type's range (`2 ** 63` for an `int`) |
 | E1053 | A type where a value parameter is (`scaled[int]`); an argument whose type disagrees with a value parameter found from another (`Vec[5]` where `Vec[N * 2]` is `Vec[6]`); a function that does not fit a function parameter's type |
 | E1649 | What a function parameter is given that is no module-level or imported function's name: a lambda, a method, a variable, a generic or `comptime` function, a number |
-| E1245 | A function parameter used as a value (`g = F`) |
 | E1163 | A value where a type parameter is (`Pair[3]`) |
 | E1194 | A value parameter that appears in the arguments' types only inside arithmetic, and the call does not write |
 | E1001 | One instance given for another (`Vec[3]` where `Vec[4]` is wanted) |
@@ -499,22 +500,13 @@ with entry {
 ```
 
 ```jac
-# expect: E1649 x3, E1053 x2, E1245, E1229
-def twice(x: int) -> int {
-    return x * 2;
-}
-
+# expect: E1649 x3, E1053 x2
 def added(x: int, y: int) -> int {
     return x + y;
 }
 
 def run[comptime F: Callable[[int], int]](x: int) -> int {
     return F(x);
-}
-
-def kept[comptime F: Callable[[int], int]](x: int) -> int {
-    g = F;
-    return g(x);
 }
 
 obj Box {
@@ -524,9 +516,9 @@ obj Box {
 }
 
 with entry {
-    g = twice;
+    g = added;
     print(run[g](1), run[lambda (x: int) -> int { return x; }](1), run[Box.m](1));
-    print(run[int](1), run[added](1), kept[twice](1));
+    print(run[int](1), run[added](1));
 }
 ```
 
