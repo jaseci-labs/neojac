@@ -632,6 +632,16 @@ with entry {
   further argument's impl of a type that conforms in its bases (E5090), an
   operator chosen so, `dyn` of each instance, a method read as a value, and a
   JS or a cpython space, where a class has one attribute of a name (E5090).
+- **A subscript is a call of `__getitem__`, and a store through one of
+  `__setitem__`**, so a type that conforms to an interface giving them at
+  several arguments (`impl Ticket(Lookup[int])` beside
+  `impl Ticket(Lookup[str])`) is subscripted by each: `t[2]` and `t['x']` take
+  the conformance the key's type decides, as a call does, and `t[3] = "c"` the
+  `__setitem__` the same way. A class's own `__getitem__` is found first.
+  Where no key's type is in hand (a slice `t[a:b]`, `reversed(t)`,
+  `t[k] += v`, `dict(t)`), the class's one conformance over an integer key is
+  taken, where it has exactly one. A list's, a dict's and a str's subscripts
+  are their own.
 - **A conformer at another argument than a bound's does not meet it** (E1283),
   and a method whose signature is not the interface's at the argument is
   E1282.

@@ -172,8 +172,11 @@ tick 0 42
 tick 1 42
 ```
 
-A module whose code awaits, started from inside a running event loop (a module a coroutine
-imports in a code body), raises `asyncio.run`'s `RuntimeError` there.
+A module whose start awaits, imported in a coroutine's body, is awaited there, on the loop that
+runs that coroutine ([Modules](modules.md#an-import-in-a-code-body)). Started inside a running
+event loop by a use that cannot await (a call of one of its functions from code that is not
+async), it raises `asyncio.run`'s `RuntimeError` there, as it does in a `cpython` space wherever a
+running loop starts it.
 
 - **On wasm32-wasi**, where asyncio cannot be loaded, the module's code runs on a driver of its
   one task, as asyncio's `Task` drives one: a bare yield is a turn. Nothing asyncio makes is

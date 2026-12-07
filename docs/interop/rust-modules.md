@@ -447,7 +447,10 @@ each call goes through a shim it compiles.
   it raises passes out through Rust to the Jac that called it. Its parameter is a `&Callable`:
   Rust borrows the closure for the call, so a closure that carries a borrow (one that names a
   struct the function borrows) is given to it, as to any `&Callable`
-  ([borrows](../language/ownership-borrows.md)).
+  ([borrows](../language/ownership-borrows.md)). A closure whose parameter is a reference to
+  another crate's value (`Option<&Ipv4Addr>`'s `is_some_and`) takes it as that borrow,
+  `lambda (f: &Ipv4Addr) -> bool { return f.is_private(); }`, lent for the call: kept or
+  returned from the lambda, it is E1306.
 - **A closure's result fixes the type parameter it is.** Where a method or a function is generic
   over what a closure it takes gives (`Option::map<U, F: FnOnce(T) -> U>`,
   `catch_with_exit_code<T: Termination>(f: impl FnOnce() -> T)`), its instance is the one the
@@ -694,12 +697,27 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
 
 ### Slices, iterators and generic methods
 
-- **A slice of numbers, `&[T]`, is `rust`'s `Slice[T]`**: `def total(s: Slice[u32])` takes one,
-  `v.as_slice()` gives a `Vec`'s, and `s.sub(a, b)` and `s.sub_from(a)` are `&s[a..b]` and
-  `&s[a..]`, which panic where Rust's ranges panic. `s[i]` reads an item by a `u64` index,
-  `s.len()`, `is_empty()` and `to_vec()` are `[T]`'s own; a slice is never written through. It
-  borrows what it is a slice of, so it is a value that borrows (below): a parameter or a local,
-  and its `Vec` is not changed while it is used (E1302). `Slice[u8]` names `&[u8]` as a type
+- **A slice, `&[T]`, is `rust`'s `Slice[T]`**, a borrowed run of the items of what it is a
+  slice of, from a start to an end. What it is depends on `T`:
+  - **of a number** (`Slice[u32]`), it is Rust's own `&[u32]`, the import's class of it;
+  - **of another crate's type** (`Slice[Ipv4Addr]`), it is Rust's own `&[Ipv4Addr]` too, and
+    `s[i]` lends the item, as a `Vec`'s does;
+  - **of a type Jac holds** (a `str`, a `bool`, a class or an enum of the program's, a tuple
+    of them and of numbers: `Slice[str]`, `Slice[Opt]`, `Slice[tuple[str, u32]]`), it is
+    `rust.jac`'s own class, which holds the Jac `list` and the start and the end, and copies
+    nothing: `Slice[str].of(names)` is the slice of the whole list, and every item it reads is
+    the list's own.
+
+  The methods are the same for all three: `s[i]` reads an item by a `u64` index, and
+  `s.len()`, `is_empty()`, `first()`, `last()`, `get(i)`, `contains(x)` and `to_vec()` are
+  `[T]`'s own; `s.sub(a, b)` and `s.sub_from(a)` are `&s[a..b]` and `&s[a..]`. Each panics
+  where Rust's panics, with Rust's message. `def total(s: Slice[u32])` takes one, and
+  `v.as_slice()` gives a `Vec`'s. A slice of what Jac holds is written through where Rust's
+  `&mut [T]` is: `s[i] = x` writes the list's item, and `s[i].x += 1` the item's field. A
+  slice of a number or of another crate's type borrows what it is a slice of, so it is a
+  value that borrows (below): a parameter or a local, and its `Vec` is not changed while it
+  is used (E1302). A slice of what Jac holds shares its list as any Jac object does, and
+  sees a change made to the list while it lives. `Slice[u8]` names `&[u8]` as a type
   argument; a parameter of type `&[u8]` takes a Jac `bytes`, and `bytes(s)` of a `Slice[u8]`
   copies its bytes out into a Jac `bytes`.
 - **A slice's methods are a `Vec`'s**, as Rust reaches them through `Deref`: `v.sort()`,
@@ -721,9 +739,12 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
 - **A method or a function that returns `impl Iterator<Item = T>` gives Rust's boxed
   `Box<dyn Iterator<Item = T>>`**, a class whose one method is `next()`: `steps = t.ids();` of
   `pub fn ids(&self) -> impl Iterator<Item = u32> + '_`, and `steps = evens(n);` of a free
-  function, are stepped as any iterator is. The import cannot tell whether the opaque type
-  borrows (rustc erases its `'static`), so it is always taken to borrow what the call was
-  given, as a method's `&` result does.
+  function, are stepped as any iterator is. What the result borrows is what its opaque type
+  captures: one that captures no lifetime (`fn evens(n: u32) -> impl Iterator<Item = u32>`, a
+  method's `-> impl Iterator<Item = u32> + use<>`) borrows nothing of the call, and one that
+  captures `&self`'s (`+ '_`) borrows the receiver, as a method's `&` result does. The class
+  is one that borrows either way (a local-only value): the trait object's own lifetime is
+  erased with the rest of the signature's.
 - **A `Vec` of another crate's values lends its item by index**: `v[i]` is Rust's `&v[i]`
   (`Index::index`, its panic past the end), a borrow of `v`, which is not changed while the item
   is used (E1302). A `Vec` of numbers gives the number.

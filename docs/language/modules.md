@@ -358,8 +358,15 @@ function is:
   its globals gets its value where the import runs, one made with no code (`glob seen: dict[str,
   int] = {};`) as much as one code makes, so a function of it called there finds every global
   made.
-- **It is synchronous on every host**: a JavaScript host starts the module at the statement, as
-  a native program and a `cpython` space do.
+- **It is done when the module's start is done, on every host.** A module's start awaits where
+  its code awaits, or where it imports a module whose start awaits, at its top or in its code's
+  body: an import is a start's wherever it is written. Such a start awaits the starts of the
+  modules it imports at its top before its own code runs. Where the start awaits, the import is
+  an await: in module code it makes that code a coroutine, as an `await` there does; in an
+  `async def` or an `async` ability it is awaited there; and in a function that is not async, a
+  lambda among them, it is E2352. Where the start does not await, the import is synchronous: a
+  JavaScript host starts the module at the statement, as a native program and a `cpython` space
+  do.
 - **A module the importing module also imports at its top** starts as a top-level import starts
   it, before the importing module's code; the import in the body binds its names there. Only a
   module that no top-level import names starts where a body's import runs. In module code,
@@ -591,18 +598,21 @@ uses it, and one the program never uses never starts: its code is not in the exe
 - **Modules that use each other:** a use of a module from inside that module's own starting code,
   on the same thread, goes ahead with the module as far as it has got, as a cycle of imports does
   in Python.
-- **An exception** from a module's code is raised at the use that started it. The module has not
-  started, and its next use runs its code again from the top.
+- **An exception** from a module's code is raised at the use that started it, an awaited start's
+  at the import that awaits it. The module has not started, and its next use runs its code again
+  from the top.
 - **Threads:** one thread runs a module's code. Another that uses the module meanwhile waits for
   it to end.
 - **Constant globals are there from the start.** A global whose value is a constant or a display
   of constants, functions and classes has its value before any code runs.
 - **Hosts:** this is how a native or wasm program and a JavaScript space start their modules. In a
-  JavaScript space, a module whose code awaits, and that is not imported in a body alone, starts
+  JavaScript space, a module whose start awaits, and that is not imported in a body alone, starts
   with the program, in the order of the imports: a use of it is no `await`, and no read of it is
   made one, so a use could not wait for its start; and a module that a JavaScript file of the
-  program imports starts where that file is loaded, in a browser space as in a node space. A
-  CPython space starts a module when it is imported, as that host does.
+  program imports starts where that file is loaded, in a browser space as in a node space. A JS
+  space loads its modules' host packages when the program loads, as a native program's libraries
+  are loaded with it; a module's own code runs where the module starts. A CPython space starts a
+  module when it is imported, as that host does.
 - **`with entry:__main__`** runs only when its module is the program's main module. It does not run
   when the module is imported, nor under `neojac test`.
 - **Names assigned in an entry block** are the module code's locals. Later entry blocks of the same

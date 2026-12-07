@@ -397,7 +397,10 @@ check makes and undoes. The runtime is claimed and journalled as a project is, i
 a run on any path of it that a kill stopped is undone by the next `neojac port` on a path of it,
 and until then `neojac check` and `neojac build` of its files refuse them (E4013). The runtime a
 release's store wrote out into the cache is never changed: a path in it is E4051, with
-`--check` too.
+`--check` too. Nor are the files neojac itself runs from the runtime of the store it runs on, its
+`rt/node/`, whose helpers read JavaScript, TypeScript and npm's locks for the very run: a path
+there is E4053, before anything is laid out, and they are ported with `NEOJAC_STORE` naming
+another store.
 
 ## Outside a project
 

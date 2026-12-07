@@ -129,6 +129,16 @@ moves.
 - **A borrowing parameter takes a borrow or a bare name**: `peek(&a)` and
   `peek(a)` both lend `a` to `def peek(b: &Buffer)`. Lending `&a` to a
   `&mut` parameter is E1328: write `&mut a`.
+- **A function value's parameter lends as a def's does**:
+  `lambda (x: &Buffer) -> int { ... }` takes `x` as `def f(x: &Buffer) -> int`
+  does, and its type is `Callable[[&Buffer], int]`; a lambda given where that
+  type is wanted takes its unannotated parameter the same way. A call through
+  a value of the type, `f(&b)` or `f(b)`, lends `b` for the call, and
+  `f(&mut b)` to a `Callable[[&mut Buffer], None]` lends it mutably (`f(&b)`
+  there is E1328). Kept or returned from the lambda, the parameter is E1306,
+  as from a def. A def with a `&` parameter is such a function value too; a
+  function that takes its argument by value is not (E1053), since it would
+  keep what is only lent.
 - **A shared borrow is not lent on mutably** (E1331): with `b: &Buffer`,
   `bump(&mut b)` and `bump(b)` to `def bump(b: &mut Buffer)` would change
   what `b` was lent to read.
