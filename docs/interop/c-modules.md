@@ -2195,6 +2195,20 @@ impl Stock.scaled(k: i32) -> i32 {
   source that stays C++). A name the header holds that `tag.jac` declares again is
   [E2036](../reference/diagnostics/e20-1.md#e2036). A header no other source includes is the
   source's own, and its classes are the source's.
+- **The kept header, `<stem>.kept.h` beside `<stem>.jac`, is a header of that module too**, as
+  its stem header is: [`neojac port`](port-cxx.md) writes it when a source defines a class it
+  does not write as a Jac class (more than one base, a base that is a class template's instance,
+  a member template), and keeps the class C++'s there. Only the module's shim includes it; no
+  other source does, so its classes stay private to the module as they were to the source. It
+  holds the source's own text, cut: the source's preprocessor lines, the namespaces around what
+  is kept, its `using` declarations, each class that stays with what it names of the file (an
+  enum, an alias, a constant, a class it needs complete, a class it names by pointer declared
+  ahead), and each member function's body cut to a `;`, which the module's `impl` defines as for
+  any class a header of the module declares. A template, a member a macro writes, and a
+  `constexpr`, `= default` or `= delete` member stay whole, in C++. A constant of a number at a
+  namespace's scope in a header of the module (`const int kBase = 2;`) is a global of its value
+  in the header's interface, as a C header's `static const` is, and the module binds it with
+  the header's classes.
 - **A function a header declares is defined in Jac by a `def` of a Jac module of the C module
   that gives it**: the module of the header's stem, or another of its `jac` list that defines a
   function of that name (`five.jac`'s `def fived(n: i32) -> i32` for `stock.h`'s

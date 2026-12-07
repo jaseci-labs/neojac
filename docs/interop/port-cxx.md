@@ -155,6 +155,24 @@ public Plank` in `pick.h`, which only `pick.cpp` includes) is the module's, whol
 another source included it: its classes stay C++'s, the members the file defines are their
 `impl`s (`impl ATraits.Parse(w: &Wrap_ATraits | None) -> i32`), and the header stays where it
 is.
+A class the file itself defines that port does not write as a Jac class (more than one base,
+a base that is a class template's instance or a CRTP base, `std::enable_shared_from_this`, a
+member template or a nested class template, more than one constructor a program runs) stays
+C++'s, declared in a header port makes beside the Jac module, `<stem>.kept.h`, which the
+module's shim alone includes: its declarations are the module's, as its stem header's are, and
+its members' bodies are the module's `impl`s. The kept header is the file's own text, cut, in
+the file's order: its preprocessor lines, the namespaces around what is kept, its `using`
+declarations and directives and namespace aliases, and each class that stays with what it names
+of the file: a class it needs complete stays with it; an enum, an alias and a constant
+(`constexpr`, or a `const` number with its value) are the header's, and port writes no Jac of
+them; a kept class it names by pointer is declared ahead. A member function's body is cut to a
+`;`, a constructor's initialisers with it. A template, a member a macro writes, and a
+`constexpr`, `= default` or `= delete` member stay whole, and port says each:
+`pr.cpp:14: Parser::twice (4 lines) stays C++, in duo/pr.kept.h`. A kept class that names by
+pointer a class port writes in Jac is refused at the member that names it, as is a member that
+stays whole naming a function or a variable port writes in Jac. Port then reads the file again
+with the kept text blanked, each line keeping its number, and the kept header included ahead
+of it, and ports it as a file whose header declares those classes.
 Such a header and the file of its stem are one module, `duo.tag`, before the port and after:
 the Jac the file ports to is the module's own declarations beside the header's classes, its
 `impl`s of their members need no wire, and port writes none to the module itself.
@@ -476,8 +494,9 @@ AttributeError where C++ would read through the null pointer.
 An object of such a class held by value where its destructor would run, copied, a pointer to
 one that may be null given to C as a `void *` or held by a C struct, a call
 of a member function on `this` in its constructor or destructor (C++ dispatches there as the
-class being made), an overloaded virtual function, more than one base or constructor and a
-`return` in its destructor are refused.
+class being made), an overloaded virtual function and a `return` in its destructor are
+refused; a class the file defines with more than one base or more than one constructor a
+program runs stays C++'s, in the kept header (above).
 
 A reference to an object of a class port writes as an `obj` is the object, and one to an object
 of a class whose objects have one owner a borrow of it (above). A reference to
