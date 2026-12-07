@@ -756,7 +756,10 @@ brackets as a member template's is: `kept_[Counter](c)` calls `kept<Counter>`.
   which makes the instance C++ deduces for the call and declares it as a function, and each
   template argument is written, a deduced one too. With `template <typename T> int doubled(T x)`
   in the module's header, `doubled(s.total()) + doubled(true)` is `doubled[i32](s.total()) +
-  doubled[bool](True)`. A pack's arguments are written in order, a forwarded local as `&mut T`
+  doubled[bool](True)`. A template of the header of the ported source's own stem is the
+  module's own name, with no wire, as the header's `static inline` function is: with `template
+  <typename T> int tripled(T x)` in `dial.h`, `dial.cpp`'s `tripled(k)` is `tripled[i32](k)` in
+  `duo.dial`. A pack's arguments are written in order, a forwarded local as `&mut T`
   and its address: with `template <typename... Args> int summed(int base, Args &&...args)`,
   `summed(1, u, 2.0)` of an `unsigned` local `u` is `summed[&mut u32, float](1, addressof(u),
   2.0)`, and `summed(k)`, which gives the pack nothing, is written plain. A pointer variable is
