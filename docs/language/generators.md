@@ -32,6 +32,11 @@ yielded value must be a `T` (E1001).
 3. When the body ends, or runs `return;`, the generator is exhausted: `next(g)` raises
    `StopIteration`, and a `for` loop over it ends.
 
+A `StopIteration` the body lets out (a `next` of another iterator that has ended, not caught) is
+not the generator's end: it leaves the generator as `RuntimeError: generator raised
+StopIteration`, whose `__cause__` it is, as Python's PEP 479 has it, on every host. So a `for`
+loop over the generator does not stop quietly at a mistake in its body.
+
 A generator can be iterated once. A second loop over an exhausted generator gets no items, and
 asking a finished generator again runs nothing: the code after its last `yield` has run once, and
 every later `next` only reports that it is finished.

@@ -61,6 +61,13 @@ A coroutine also has `throw(exc)` and `close()`:
 | `c.close()` | Finishes `c`: a paused one silently, one not yet started without running it |
 | `c.send(None)` on a finished or closed coroutine | Raises `RuntimeError: cannot reuse already awaited coroutine` |
 
+A `StopIteration` a coroutine's body lets out (a `next` of an iterator that has ended, not
+caught) is not read as the coroutine's end: it leaves the coroutine as `RuntimeError: coroutine
+raised StopIteration`, whose `__cause__` it is, as Python's PEP 479 has it, on every host. One an
+async generator's body lets out leaves it as `RuntimeError: async generator raised
+StopIteration`, and a `StopAsyncIteration` it raises as `RuntimeError: async generator raised
+StopAsyncIteration`, so an `async for` over it does not end quietly there.
+
 `str(c)` is `<coroutine object>`, and of an async generator `<async_generator object>`.
 
 ```jac
@@ -126,9 +133,12 @@ result 13
 A module's code may `await`, and use `async for` and `async with`, as an `async def` does. Such
 a module's code, all its `with entry` blocks in order, runs as one coroutine when the module
 starts, to its end, on an event loop of its own: natively and in a `cpython` space as
-`asyncio.run` runs one, and as the module's own asynchronous code on a JavaScript host. Its
-names are still the module code's (see [Modules](modules.md#module-code-with-entry)), and
-`return;` still ends it.
+`asyncio.run` runs one, and on a JavaScript host as the runtime drives every coroutine there, on
+the host's promise jobs. Its names are still the module code's (see
+[Modules](modules.md#module-code-with-entry)), and `return;` still ends it. A `StopIteration` it
+lets out ends the program as a coroutine's body does, as `RuntimeError: coroutine raised
+StopIteration`, whose `__cause__` it is; module code that does not await is no coroutine, and
+one it lets out ends the program as itself.
 
 ```jac
 import asyncio;

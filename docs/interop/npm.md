@@ -1,6 +1,6 @@
 ---
 description: Using npm packages and Node's built-in modules from a native Jac program - imports by quoted name, how their names are checked from TypeScript declarations, how values cross, Node's loop, and neojac node, npm and npx.
-keywords: npm, npm package, Node.js, JsObject, JsNull, js_error, js, node:, Node-API, TypeScript declarations, js_add, js_truthy, js_item, js_method, js_iter, js_unpack, js_array, js_invoke, js_with_length, js_promise, js_for_in, js_typeof, js_meta, js_global, js_mod, js_shl, js_band, js_new_target, js_rest, js_delete, js_prototype, js_as_method, js_async_generator, new.target, extends, CommonJS, require
+keywords: npm, npm package, Node.js, JsObject, JsNull, js_error, js, node:, Node-API, TypeScript declarations, js_add, js_truthy, js_item, js_method, js_iter, js_unpack, js_array, js_invoke, js_with_length, js_promise, js_for_in, js_typeof, js_meta, js_global, js_mod, js_shl, js_band, js_new_target, js_rest, js_delete, js_prototype, js_as_method, js_named, js_async_generator, new.target, extends, CommonJS, require
 ---
 # npm and Node
 
@@ -490,6 +490,7 @@ JavaScript's `null` itself.
 | `js_new_target()` | `new.target` of the call that reached the function it is written in: the function JavaScript called with `new`, else `None` ([below](#a-class-with-a-javascript-base)) |
 | `js_global(name)` | The global `name` read where the call is written |
 | `js_as_method(f, key)` | An object literal's method of `key` made of `f`, which takes the object, JavaScript's `this`, as its first parameter: `{ m(x) { ... } }` is `("m", js_as_method(m, "m"))` among `Object.fromEntries`' entries. Its `name` is the key's, JavaScript cannot construct it (`new o.m()` is a `TypeError`), and of a generator function it is a generator method |
+| `js_named(f, key, prefix = "")` | `f`, whose JavaScript `name` is the one JavaScript gives a function of the name or key `key`: a string the string, a symbol its description in brackets (`[Symbol.iterator]`), or nothing where it has none; with `prefix` `"get"` or `"set"`, an accessor's, `"get k"`. A Jac function has a JavaScript `name` where it crosses to JavaScript, and that is the name its face is given; a function JavaScript made is named in place |
 | `js_prototype(f)` | `f.prototype`: of a Jac function, that of the face JavaScript calls with `new` (JavaScript's `f.prototype.m = ...` is `js_prototype(f).m = ...`); on a JS host only, a `RuntimeError` natively |
 | `js_async_generator(g)` | A Jac async generator as JavaScript's own async generator, which JavaScript's `next`, `return` and `throw` drive ([above](#jacs-values-in-javascript)); anything else as it is |
 | `js_error(e)` | What JavaScript threw that the Jac exception `e` is |

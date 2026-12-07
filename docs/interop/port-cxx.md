@@ -325,7 +325,11 @@ template's argument `i8` is plain `char` (`Napi::Buffer<char>` is `Buffer[i8]`),
 instance made with `signed char` is refused; `void` is `None` (`v8::Maybe<void>` is
 `Maybe[None]`, `Nothing<void>()` is `Nothing[None]()`, `c.settled<void>(true)` is
 `c.settled[None](True)`); a pointer is `ptr[T]` (`std::vector<napi_value>`
-is `std_vector[ptr[napi_value__]]`). A value given to a parameter of an integer type is the
+is `std_vector[ptr[napi_value__]]`), and a pointer to `char`, `const` or not, `ptr[i8]`, one
+to `unsigned char` `ptr[u8]` (`tally::Box<const char *>` is `Box[ptr[i8]]`,
+`tally::Box<unsigned char *>` is `Box[ptr[u8]]`), the instance C++ names made as the source
+spells it; of two instances that differ in that `const` alone, the second has no Jac name,
+and a call of it is refused. A value given to a parameter of an integer type is the
 integer (`llvm::SmallVector<llvm::Value *, 8>` is `SmallVector[ptr[Value], 8]`), and one
 given to a `bool` is `True` or `False` (`tally::Flip<int, true>` is `Flip[i32, True]`). An
 argument C++ leaves to its parameter's default is left out as C++ leaves it

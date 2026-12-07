@@ -29,7 +29,7 @@ A program is a file, known by its extension, or a directory, known by the first 
 | Named | The program |
 |---|---|
 | `main.jac` | The Jac program that main module starts |
-| `hello.c`, `hello.cc`, `hello.cpp` | A C or C++ program of one file, built with its language's standard library ([C and C++](../interop/c-and-cpp.md)) |
+| `hello.c`, `hello.cc`, `hello.cpp` | A C or C++ program of one file, built with its language's standard library ([C and C++](../interop/c-and-cpp.md)); a file that a C module's table of its project lists builds that module's program, with the table's flags and the files it lists |
 | `hello.rs` | A Rust program of one file ([Rust](../interop/rust.md)) |
 | `hello.py` | A Python program of one file, built into the directory `-o` names: the program, the CPython it runs on with its standard library, and a launcher of the program's name |
 | A directory with a `jac.toml`, or an `archwire.jac` that declares spaces | The Jac project's apps ([Building apps](../apps/building.md)) |

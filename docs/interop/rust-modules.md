@@ -221,8 +221,15 @@ each call goes through a shim it compiles.
   a tuple struct's are read by position with a literal index, as a tuple's (`pinned[0]`; an index
   past its fields is E1174, one not known at compile time E0033), each through a shim. A field
   of a number, a `bool`, a `&str`, an array of numbers (an `array[u64, 2]`) or a `Copy` type is
-  given; a field of any other type, which a read would borrow or move, and a private field are
-  not. A field is not written: `pinned[0] = v` is E1191.
+  given, a copy at each read; a field of another type the import gives a class of is a borrow of
+  it, `&Vec[u32]`, which Rust lends from the struct for as long as the struct lives, as a
+  method's `&` result is. A field of a type the import gives no class of, which a read would
+  move, and a private field are not given. A class whose Rust type `Deref`s to a struct has that
+  struct's public fields too, read through `Deref` as Rust reads them (`r.start` of an
+  `Rc<Range<u32>>`), where the class has no field of the name itself. A field that is a shared
+  reference to a type the import gives a class of (`sess: &'a Session`) is that reference, a
+  `&Session`, which lives as long as what the struct borrows. A field is not written:
+  `pinned[0] = v` is E1191.
 - **A struct every field of which is public, and that is not `#[non_exhaustive]`, is made by
   calling its class with its fields**, by name, or a tuple struct's by position, as a crate
   outside it writes a literal of it: `Placed(at=Pins(u16(5), i64(6)), weight=u32(30),
@@ -249,9 +256,14 @@ each call goes through a shim it compiles.
   (`import from std.time { UNIX_EPOCH }`), each made once, as the program starts, from Rust's own
   value through a shim. Once is what Rust means by both: a constant's value is fixed, and Rust
   copies it at each use, as the import copies a `Copy` value wherever Rust takes one by value; and
-  a `static` of a `Copy` type holds no cell, so nothing changes it. One of a type that is not
-  `Copy` is left out with its reason, since Rust makes a constant of it anew at each use and only
-  lends such a static, and so is a `static mut`, which Rust's code may change at any time.
+  a `static` of a `Copy` type holds no cell, so nothing changes it. A type's own constant of a
+  type that is not `Copy`, which Rust makes anew at each use, is a static method of no parameters
+  that makes it the same way at each call: `Kind.PLAIN()` of
+  `impl Kind { pub const PLAIN: Kind = .. }`, a new `Kind` each time, which the caller owns. A
+  free constant that is not `Copy` is the module's function of no parameters that does the same:
+  `ORIGIN()` of `pub const ORIGIN: Kind = ..` (`import from dep { ORIGIN }`). One of a type the
+  import gives no class of, or that borrows, a `static` of such a type, which Rust only lends,
+  and a `static mut`, which Rust's code may change at any time, are left out with their reason.
   A constant or a static the import gives is not assigned to, by `=` or by an operator's `+=`:
   `ExitCode.SUCCESS = c` is E1191.
 - **An enum** whose variants hold nothing is a class whose variants are its values:
@@ -274,7 +286,12 @@ each call goes through a shim it compiles.
   named in a pattern through the bare generic, `case Bound.Included(k):` over a `Bound[u32]`,
   and the subject's instance resolves it, as a [generic sum's](../language/enums.md#generic-sums)
   is; it is made through the instance, `Bound[u32].Included(u32(3))`,
-  `Bound[u32].Unbounded()`. Such a sum is matched only where the subject is that sum: over an
+  `Bound[u32].Unbounded()`. A member of an enum whose value borrows is made the same way, and
+  the value holds what it is made from, as a result lent from an argument does:
+  `Option[&Ipv4Addr].Some(a)` holds `a` as long as it lives, and `Option[&Ipv4Addr].None()`
+  holds nothing. A member made from a borrow of a value Jac gives Rust as a copy made for the
+  call (a `Bound[&u32]` from a number) is not given, saying so: the value would outlive the
+  copy. Such a sum is matched only where the subject is that sum: over an
   `any`, or a value of another type, a case of it is E1184, and a subject that is `None` goes on
   to the next case. A `match` whose subject is a
   borrow (a `&IpAddr` parameter, a value a call lends) lends it to the statement, and a field a
@@ -701,6 +718,12 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   u32]`'s `(&u32, &u32)`), is copied to the numbers. A tuple holding a reference to another
   crate's value among them (a `HashMap[Vec[u8], u32]`'s item) is `tuple[&Vec[u8], u32]`: the
   `Vec` lent, the number copied, and each item unpacked from it borrows as the tuple does.
+- **A method or a function that returns `impl Iterator<Item = T>` gives Rust's boxed
+  `Box<dyn Iterator<Item = T>>`**, a class whose one method is `next()`: `steps = t.ids();` of
+  `pub fn ids(&self) -> impl Iterator<Item = u32> + '_`, and `steps = evens(n);` of a free
+  function, are stepped as any iterator is. The import cannot tell whether the opaque type
+  borrows (rustc erases its `'static`), so it is always taken to borrow what the call was
+  given, as a method's `&` result does.
 - **A `Vec` of another crate's values lends its item by index**: `v[i]` is Rust's `&v[i]`
   (`Index::index`, its panic past the end), a borrow of `v`, which is not changed while the item
   is used (E1302). A `Vec` of numbers gives the number.

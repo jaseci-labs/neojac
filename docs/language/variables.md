@@ -321,8 +321,8 @@ Three kinds of scope hold names: a module, a function, and a comprehension.
 
 | A name assigned in... | is... |
 |---|---|
-| a function, when the module has a global of that name | **that global**. The assignment rebinds it. |
-| a nested function, when an enclosing function has a local of that name | **that enclosing local**, shared with the enclosing function |
+| a nested function, when an enclosing function has a local of that name | **that enclosing local**, shared with the enclosing function, even where the module has a global of that name: the nearest wins, as it does for a read |
+| a function, when no enclosing function has a local of that name and the module has a global of that name | **that global**. The assignment rebinds it. |
 | a function, with an annotation (`count: str = "a"`) | a new local of that function, even where a global or an enclosing local has the name; those keep their values |
 | a function, otherwise | a local of that function, visible in all of it |
 | a `with entry` block, when the module has a global of that name | that global |
@@ -505,8 +505,9 @@ with entry {
 ## Differences from Python
 
 - **No `global` or `nonlocal`.** Assigning a global's name in a function assigns the global, and
-  assigning an enclosing function's local in a nested function assigns that local. To have a
-  local of a global's name instead, declare it with its type: `count: str = "a";`.
+  assigning an enclosing function's local in a nested function assigns that local, also where the
+  module has a global of that name. To have a local of a global's name instead, declare it with
+  its type: `count: str = "a";`.
 - **A local has one type** for its whole life; `x = 1; x = "a"` is an error.
 - **Unpacking needs parentheses**, on the target and on a tuple value: `(a, b) = (b, a);`.
 - **Module globals are declared** with `glob`. An assignment at a module's top level is not a
