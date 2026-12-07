@@ -374,7 +374,10 @@ the runtime calling what it makes Jac is refused, naming the caller and the name
 ported whole leaves no module of the runtime naming it: each wire from it and each import of it
 names the Jac module that now gives the name, and the modules that call it are checked with the
 port and say at each call what the C interface did, as a project's are
-([In a project](#in-a-project)).
+([In a project](#in-a-project)). A file of the runtime's JavaScript host that takes names from its
+core, `rt/hosts/js/core.js`, ports with the core or after it: what it takes is Jac's only where the
+core is Jac, so while the core is JavaScript and not in the run, the file is refused before it is
+lowered, naming `core.js` (E4012): `neojac port --check rt/hosts/js/lib/sys.js` alone is.
 
 Port writes in the runtime only where a directory `NEOJAC_STORE` names holds it, a checkout's:
 the Jac beside its source, the source set aside, the module's `cmodule.toml` and
