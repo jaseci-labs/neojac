@@ -729,14 +729,21 @@ brackets as a member template's is: `kept_[Counter](c)` calls `kept<Counter>`.
   parameters as the template writes them: `template <class T> Box<T> operator+(const Box<T> &,
   const T &)` is `op_add_tally_Box_T0`, and `box + 2` is `op_add_tally_Box_T0[i32](box, i32(2))`.
 - **Its type arguments are Jac types**, as a member template's are
-  ([above](#member-function-templates)), and **the program's build makes each instance it
-  names**, still in the reading of the library that declares the template.
+  ([above](#member-function-templates)), and **each instance is the module's that names it**,
+  made in that module's own unit, which includes what its source includes and so sees the
+  template and every type the instance names, the module's own among them: `boxed[ptr[Stock]]`
+  of a header library's `template <class T> Box<T> boxed(const T &t)` over the module's own
+  `Stock`. The standard library's function templates are still made in `libcxx`'s reading.
+- **A value parameter of an integer or bool type is written as its value**, a comptime
+  argument: with `template <int K, typename T> int scaled(T x)` and `template <bool B> int
+  signed_by(int x)`, `scaled[-2, float](2.5)` and `signed_by[False](k)` are `scaled<-2,
+  double>` and `signed_by<false>`. A value parameter of any other type is not bound.
 - **An instance of no template argument**, a pack the call leaves empty, is called by the
   template's name with no brackets: with `template <class... Rest> int counted_args(int first, Rest...
   rest)`, `counted_args(i32(10))` is `counted_args<>(10)`, the instance the library's own code
   makes where it calls `counted_args(5)`.
-- **A function template of a C++ module's own header** is called the same way, and **its instance
-  is the module's that names it**, as a member template's is
+- **A function template of a C++ module's own header** is called the same way, its instance
+  the module's that names it, as a member template's is
   ([above](#member-function-templates)): a ported source's call is asked of its module's unit,
   which makes the instance C++ deduces for the call and declares it as a function, and each
   template argument is written, a deduced one too. With `template <typename T> int doubled(T x)`
