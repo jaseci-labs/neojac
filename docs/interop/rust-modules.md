@@ -1100,6 +1100,37 @@ True False 4 4 None True None
 True 3
 ```
 
+Rust's `RefCell<T>` of what `neojac port` writes as Jac's own is `rust`'s `RefCell[T]`.
+`borrow()` gives a `Ref[T]` and `borrow_mut()` a `RefMut[T]`: a guard, which an `own` local holds
+until its scope ends, as Rust's does, and what it lends is `guard.cell.value`. A `borrow_mut()`
+while a guard of the cell lives, or a `borrow()` while a `RefMut` does, raises `RustPanic` with
+Rust's message. `replace(v)` is Rust's. A `RefCell` of what stays Rust's is the import's own.
+
+```jac
+import from rust { RefCell, RefMut, RustPanic }
+
+def bump(count: RefCell[int]) {
+    w: own RefMut[int] = count.borrow_mut();
+    w.cell.value += 4;
+    try {
+        count.borrow();
+    } except RustPanic as e {
+        print(e);
+    }
+}
+
+with entry {
+    count = RefCell[int](value=1);
+    bump(count);
+    print(count.replace(9), count.value);
+}
+```
+
+```output
+RefCell already mutably borrowed
+5 9
+```
+
 ### Values that borrow, and how a Rust value prints
 
 - **A Rust value that borrows** (a type with a lifetime: `Option<&Vec<u8>>`, an `Iter<'_, u32>`,

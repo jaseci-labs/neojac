@@ -1404,7 +1404,13 @@ though nothing in Jac names it, and ends when the last is destroyed, once.
   (`Pocket.make_move(p)`, the move constructor's binding, `p` left as C++ leaves it). A capture
   of an object by reference beside what the lambda owns is a borrow field, `&mut` where the body
   changes the object and `&` where it only reads it; such a closure is a view, held by a local
-  that is not `own`.
+  that is not `own`, unless it owns an object whose class has a destructor: then its local is
+  `own`, and it ends where its block ends, as C++'s closure does. A number or a pointer it
+  captures by reference is the local's address, a `ptr[T]` field, and the body reads and writes
+  it through that address. So is an object of a class port writes as a `struct`, plain data: the
+  field is its local's address, and the body changes the local through it. A struct that holds
+  what is no C plain data (a handle of an object, a library's object) is refused there, since
+  Jac takes no address of it.
 - Its arguments and its result are the library's types as the interface gives them anywhere: a
   class by reference is the object C++ holds, lent to the call, as for a pointer to a function
   ([above](#a-jac-function-c-calls-back)).
@@ -1420,10 +1426,29 @@ though nothing in Jac names it, and ends when the last is destroyed, once.
   that is a class or None (`Callable[[Environment | None], None]`, as Node's `SetImmediate`
   gives its callbacks an `Environment *`) is a pointer to the class in the instance,
   `std::function<void(Environment *)>`; a number or None there names no instance. What may be
-  given is what a `std::function` parameter takes: the template may keep it, so a closure that
-  borrows is E1306, also where the template only calls it. `neojac port` writes a C++ call that
-  gives a lambda to a member template as this call, at the lambda's Jac type. A class by
-  reference among the callable's parameters and a class template's argument are not done yet.
+  given, and what the instance may do with it, is said by its parameter's type, read from the
+  instance's body. Where every use of the callable is a call of it, or its giving on by
+  reference or forwarded to a function whose body is seen and that does the same (to a depth of
+  four calls), the instance only lends it, and the parameter is `&Callable[[A, ...], R]`
+  (`std::find_if`, `std::count_if`, a template that calls what it is given), which takes any
+  callable, a closure that borrows among them, as a `&Callable` parameter of Jac's does. Where
+  it is moved or copied into the object the instance returns and nowhere else, and that object's
+  class is an instance at the same `std::function`, the parameter is `&Callable[[A, ...], R]`
+  and the result holds what it was lent. Anywhere else (stored past the call, captured, given to
+  a function whose body is not seen, as `std::call_once` gives its callable, or given on by
+  value), and wherever the reading cannot tell, it is `Callable[[A, ...], R]`, which the library
+  may keep, so a closure that borrows is E1306 there. The C++ side is the same in all three: the
+  shim makes the `std::function` from the Jac callable for the call. `neojac port` writes a C++
+  call that gives a lambda to a member template, or to a function template, as this call, at the
+  lambda's Jac type: `std_find_if[std_vector_iterator[i32], Callable[[i32], bool]](v.begin(),
+  v.end(), lambda (x: i32) -> bool { return x > base; })`. A class template of a library whose
+  argument is a `std::function` (Node's `OnScopeLeaveImpl<std::function<void()>>`, which
+  `OnScopeLeave` returns holding the callable it is given) is read: its instance is named at the
+  callable's Jac type, `OnScopeLeaveImpl[Callable[[], None]]`, and holds what the callable
+  holds, so the value `OnScopeLeave[Callable[[], None]](...)` gives borrows what the closure it
+  was lent borrows. A standard library container of `std::function`s
+  (`std::vector<std::function<void()>>`) and a class by reference among the callable's
+  parameters are not done yet.
 - A `std::function` the library gives back, names as a class template's argument
   (`std::vector<std::function<void()>>`), or takes by a non-const reference to fill, is not bound:
   a call of such a member is [E5133](../reference/diagnostics/e51.md#e5133), saying which. One it

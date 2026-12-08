@@ -13,7 +13,9 @@ moves.
 ## Borrows
 
 - **A borrow lives while it is used.** An owner may be moved once its
-  borrows have ended, and is kept alive while a borrow of it lives.
+  borrows have ended, and is kept alive while a borrow of it lives. An
+  `own` view (one that owns what ends by running code, below) uses what it
+  borrows where its block ends.
 - **A borrow cannot outlive its owner** (E1304): the owner going out of
   scope or being moved while a borrow of it is used later. A value that
   carries a borrow borrows as the borrow does: the result of a call that
@@ -1330,7 +1332,10 @@ def moved_while_held {
 
 An object with a borrow field (`has position: &Position`) is a view. It
 carries what the field borrows, under the same rule, and is never bound
-`own` (E1315).
+`own` (E1315), unless it also owns a value whose end runs code: then an
+`own` local of it ends where its block ends, in the order of the block's
+`own` locals, and that end is a use of what it borrows, so its lender moved
+or deleted before the block's end is E1304.
 
 ```jac
 obj Position {
@@ -1598,7 +1603,7 @@ def cut_by_call(head: Link, other: Link) -> Link | None {
 | E1303 | The owner is changed while a shared borrow of it is live. |
 | E1304 | A borrow is used after its owner went out of scope, was moved or was deleted. |
 | E1306 | A value that carries a borrow reaches a place that outlives what it borrows: returned or yielded (but what it was lent, from a function whose result or items carry), stored outside its function's locals, or given to a parameter that may keep it. |
-| E1315 | A view is bound `own`. |
+| E1315 | A view that owns nothing whose end runs code is bound `own`. |
 | E1316 | An owned field is moved out without `take()`. |
 | E1317 | An owned container element is moved into another owner in place. |
 | E1318 | A method that changes its object is called through a shared borrow. |
