@@ -641,16 +641,18 @@ as a call of a Jac generic method may ([Generics](../language/generics.md)): `o.
   Given> static int made(int base, Given &&...given)`, `Setup.made[&mut Counter, i32](i32(1), c,
   i32(2))` is `made<Counter &, int>`, the instance C++ deduces for `Setup::made(1, c, 2)` with `c` a
   local.
-- **An instance is named by its template's arguments up to a last run of parameters that have a
-  default no call deduces**, a member template's as a free one's, and C++ takes those parameters'
-  defaults: libc++'s `template <class _Up = value_type, enable_if_t<..., int> = 0> optional
-  &operator=(_Up &&)` is named by `_Up` alone. **A template with no parameter left is named by
-  its name alone**, a function or a member as a plain one is, and its one instance is the
-  defaults', which every reading makes: with `template <class U = int> U widened() const`,
-  `c.widened()` is `widened<int>`, and with `template <class U = int> U hundredfold(int k)`,
-  `hundredfold(k)` is `hundredfold<int>`. A C++ source that writes an argument for such a
-  parameter (`c.widened<long>()`, `hundredfold<unsigned char>(k)`) is refused by
-  [`neojac port`](port-cxx.md) (E4048): Jac's name of the instance does not carry it.
+- **An instance is named by its template's arguments up to the last one that differs from its
+  parameter's default**, every template's alike, a class's (`std_vector[i32]`), a free
+  function's and a member's, and C++ fills the defaults left out: `g[i32](v)` of `template
+  <class T, class A = std::allocator<T>> int g(const std::vector<T, A> &)` is
+  `g<int, std::allocator<int>>`, and libc++'s `template <class _Up = value_type,
+  enable_if_t<..., int> = 0> optional &operator=(_Up &&)` writes `_Up` only where it is no
+  `value_type`, and never the parameter that only constrains. **An instance whose arguments are
+  all their defaults is named by the template's name alone**, a function or a member as a plain
+  one is, and every reading makes it: with `template <class U = int> U widened() const`,
+  `c.widened()` is `widened<int>`; with `template <class U = int> U hundredfold(int k)`,
+  `hundredfold(k)` is `hundredfold<int>` and `hundredfold[u8](k)` is
+  `hundredfold<unsigned char>`.
 - **A member template a base declares is called through the object**, a class template's base
   too: with `template <class T> class Global : public Handle<T> {}` and `Handle<T>` declaring
   `template <class S> void reset(const Box<S> &from)`, `g.reset[i32](b)` of a `Global[i32]` is
