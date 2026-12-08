@@ -114,7 +114,7 @@ the module `geom`.
 | `_Generic(x, int: abs, double: fabs, default: labs)(x)`, the tgmath macros | The association Clang chooses for the operand's type, on each target: `fabs(x)` of a `double` |
 | `__builtin_choose_expr(sizeof(long) == 8, a, b)` | The operand its constant chooses, on each target: `a` |
 | `__builtin_types_compatible_p(T, U)` | Its answer on each target, `1` or `0` |
-| `sizeof(int)`, `_Alignof(double)` | Its value on each target, `u64(4)`, `u64(8)`: every size and alignment C folds to a constant; one of no fixed size (a variable-length array's) is refused |
+| `sizeof(int)`, `_Alignof(double)`, `sizeof(ps) / sizeof(ps[0])` | Its value on each target, `u64(4)`, `u64(8)`, `u64(3)`: every size and alignment C folds to a constant, and `+ - * / %` or a shift of two such values its value, a division by zero left as written; one of no fixed size (a variable-length array's) is refused |
 | `offsetof(struct s, f)` | Its value on each target, `u64(8)` |
 
 ## What is refused
@@ -134,8 +134,14 @@ holds more than one dot, so that it is no module either, is refused at that use 
 writes no import of a C file's path. So is a
 construct in the table whose Jac would mean something else (E4005):
 
-- **A compound assignment, `++` or `--` used for its value whose target has side effects**
-  (`(*p++) += v` used for a value). Port would evaluate the target twice. A plain assignment of
+- **A compound assignment used for its value whose target has side effects** (`(*p++) += v`
+  used for a value), and `++` or `--` used for its value of such a target other than the two
+  below (`(*p++)++`). Port would evaluate the target twice. `++` and `--` of a member reached
+  through an object an expression with effects gives, and of what a library's call gives (a
+  map's `[]`), reach the place once: the object, or the address the interface binds beside the
+  call, is held first, `was_1: ptr[Strength] = strength_of(addressof(s)); was_2: u32 =
+  was_1[0].strong; was_1[0].strong +%= 1;` for `strength_of(&s)->strong++`, `was_4: ptr[int] =
+  m.op_index_at(3); was_4[0] -= 1;` for `--m[3]`, and the value is what C++ gives. A plain assignment of
   such a target, `*p++ = v` used for a value, reaches its place once, through a pointer port
   names, `was_1: ptr[i8] = p; p += 1; was_1[0] = v;`, and its value is what the place then holds,
   `was_1[0]`. Where C evaluates an assignment only sometimes (on
