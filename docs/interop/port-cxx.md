@@ -195,8 +195,10 @@ weight }`), a function the header declares from the header's module too, whichev
 the module defines it (`counted` and `weight` of `stock.h`, which `two.cpp` defines); a function
 only a source declares is wired from that source. A file that defines a function a header of
 the module declares (`int fived(int n)` of `stock.h`, in `five.cpp`) ports to the module's
-`def` of it, and the wire to a source that stays C++ (`duo.stock --> duo.one { ..., fived, ...
-}`) stays the header's: the header's module's shim defines the function for C++ as the call of that `def`
+`def` of it, which port wires into the header's module by the function's name (`duo.five -->
+duo.stock { fived }`), and the wire to a source that stays C++ (`duo.stock --> duo.one { ...,
+fived, ... }`) stays the header's: the header's module's shim defines the function for C++ as
+the call of that `def`
 ([C modules](c-modules.md#a-member-of-a-c-class-a-jac-module-defines)). Two files of the
 module ported, together or
 apart, bind one Jac class for each class of the header (`three.cpp`'s `peek` takes `one.cpp`'s
@@ -446,6 +448,16 @@ Clang lays the class out: `tally::Sized *sz = &item;` is
 `sz: Sized = Sized.__neojac_wrap(ptr(int(item.__neojac_part()) + 8), False);`. A conversion to
 a virtual base is refused.
 
+A pointer to a pointer to a library object is what the library's interface writes for one, `ptr[ptr]`:
+a place that holds the object's address. `Spot **p = new Spot *(&t);` is `p: ptr[ptr]` made by
+C++'s own `operator new` and given `addressof(t).__neojac_part()`; `*p` is the handle it holds,
+which owns nothing, `(None if p[0].is_null() else Spot.__neojac_wrap(p[0], False))`; `*p = e;`
+is `p[0] = e.__neojac_part();` (`p[0] = ptr();` for `nullptr`, and
+`(e.__neojac_part() if e is not None else ptr())` for an `e` that may be null); `delete p;` is
+`op_delete(ptr(p));`; and `p` is given as it is to a library's function
+that takes a `Spot **`. A `*p` of an expression with side effects is refused, as is the store
+through it of a pointer that may be null from one.
+
 An instance of a template of the C++ standard library over a library's type, a class, an enum
 or a typedef alike, is made in that library's reading, which the reader names by the headers
 that declare each type the instance names (`std::optional<llvm::Reloc::Model>` in LLVM's), and
@@ -599,7 +611,7 @@ reference a call gives to an object of a library's class or of a class port writ
 `noisy_pointer(c, "pointer")->add(noisy_value(c, "after"))` is `was_4: Counter | None =
 noisy_pointer(addressof(c), ptr[i8]("pointer"));` and
 `was_4.add_[i32](noisy_value(c, ptr[i8]("after")))` in a `do` block; an object that is a
-class value the effect makes, and a callee with an effect, are refused. `int &r = k;` is `r: ptr[i32] = addressof(k);`, `Counts &k = c->tally();`
+class value the effect makes, and a callee with an effect, are refused. The `->` of a `std::unique_ptr` over a class of the file reads the handle, which has no effect: `session->Name(std::move(name))` is `do { was_1: own std_string = std_string.make_move(name); session.Name(addressof(was_1)); }`. `int &r = k;` is `r: ptr[i32] = addressof(k);`, `Counts &k = c->tally();`
 is `k: ptr[Counts] = c.tally();`, `Counts &tally() { return counts; }` is
 `def tally -> ptr[Counts] { return addressof(self.counts); }`, `tally_at(1) = 20;` of a
 function giving `int &` is `tally_at(1)[0] = 20;`, and a member `int &at;` is
@@ -622,7 +634,7 @@ C++ standard library over an instance a header library's reading makes (`p == nu
 port does not write as an `obj`, an rvalue reference to what is no class object, a reference
 to a number a field of an `obj` holds, a reference to a temporary made where C++ evaluates it
 only sometimes but one a parameter binds, a reference to a temporary a parameter binds where the
-call's callee has an effect or its object is a class value an effect makes, but one made of
+call's callee has an effect (the `->` of a `std::unique_ptr` over a class of the file has none) or its object is a class value an effect makes, but one made of
 constants alone (`.FromMaybe(false)`), whose making no effect can tell from C++'s order, a
 member operator
 that takes a reference to what is no class object, lambdas,

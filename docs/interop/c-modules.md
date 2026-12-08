@@ -1193,6 +1193,13 @@ for that pointer type and that Jac function.
   function owns. A class the function gives back by value is given to C++ as a copy; a pointer
   or a reference to a class it gives back gives C++ the address of the object, and the null
   pointer for `None`, owning nothing.
+- **A record's field of that pointer type is the same pointer**, one word in the record, whatever
+  its function takes: `struct Hook { int version; int (*run)(Ticket ticket); };` is laid out,
+  its field `run: Callable[[Ticket], i32] | None`. A def given there by its name, where the
+  record is made (`Hook(version=6, run=ticket_run)`, at a module's top level as in a function),
+  or stored to the field (`h.run = ticket_run`), is given as the parameter's is: through the
+  function the interface writes for that pointer type and that def, or, for a function a header
+  declares, as that function. A lambda there is refused; the field is compared with `None`.
 - **A def or a static method, given by its name, or a lambda that captures nothing**: a def of
   the calling module (`bump_by`), a def another module gives (`jhelp_bump`), a static method by
   its class (`Bumper.by_ten`), or a lambda written where it is given
@@ -1667,6 +1674,13 @@ module's function gives is the string another's takes.
   `std::vector`'s default constructor is `make_()`, which `std_vector[i32]()` calls; `at` past the
   end raises `IndexError`, and `v.at_at(i)[0] = x` and `v.op_index_at(i)[0] = x` store as
   `v.at(i) = x` and `v[i] = x` do, through the address `at_at` and `op_index_at` give.
+- **Its members are those of the C++ standard of the module that asks**: libcxx is read in the
+  `-std=` of the C++ modules whose interfaces name its classes and of the module whose `jac` list
+  holds a Jac module that imports from it, and `neojac port` asks it in the ported file's module's
+  standard: `std::unordered_set<std::string>`'s `contains` and `std::ostringstream`'s
+  `str() const &` are bound where that module says `-std=c++20`. A Jac module in no C++ module
+  asks in Clang's own default. A program whose modules say two standards reads libcxx in the
+  last one its C++ modules give.
 - **A class whose destructor runs code is bound `own`** (below).
 - **A move assignment is `op_assign_move`**, beside the copy: `a = b` is `a.op_assign(b)`, or, where
   `operator=` has more overloads, the copy's name among them (`op_assign_std_string`), and
@@ -2322,11 +2336,16 @@ impl Stock.scaled(k: i32) -> i32 {
   namespace's scope in a header of the module (`const int kBase = 2;`) is a global of its value
   in the header's interface, as a C header's `static const` is, and the module binds it with
   the header's classes.
-- **A function a header declares is defined in Jac by a `def` of a Jac module of the C module
-  that gives it**: the module of the header's stem, or another of its `jac` list that defines a
-  function of that name (`five.jac`'s `def fived(n: i32) -> i32` for `stock.h`'s
-  `int fived(int n);`, while the wire into a source that calls it stays
-  `duo.stock --> duo.one { ..., fived, ... }`). The module's shim defines it
+- **A function a header declares is defined in Jac by a `def` that a wire names**: a `def` of a
+  Jac module of the C module's `jac` list that the archwire wires into the header's module, naming
+  the function (`duo.five --> duo.stock { fived }`: `five.jac`'s `def fived(n: i32) -> i32` is
+  `stock.h`'s `int fived(int n);`, while the wire into a source that calls it stays
+  `duo.stock --> duo.one { ..., fived, ... }`). The Jac module of the header's own stem
+  (`stock.jac` beside `stock.h`) is one module with it and needs no wire, for that header's own
+  declarations alone. A `def` of another module with no such wire defines nothing of the
+  header's, whatever its name. `neojac port` writes the wire when it ports a source that defines
+  a function a header of another stem declares; `neojac fmt --fix` does not add one. The
+  module's shim defines the function
   for C++ from the header's declaration (`int duo::fived(int a0) { ... }`), as the call of the Jac
   function through an entry of the interface's, as for a member: its namespace, its overloads
   (each defined by the `def` of its interface name, `twice_i32`), its default arguments and its
