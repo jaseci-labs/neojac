@@ -1963,8 +1963,12 @@ names the class anywhere: `s.insert("ab")` of a `std::unordered_set<std::string>
 is `std::pair<iterator, bool>`, is `s.insert_move(...)` in a program that never names
 `std_unordered_set_iterator[std_string]`.
 
-- **A member that gives an iterator is bound where the program names its type**: `begin()`,
-  `end()`, `find(k)`. Where the program names it nowhere, a call of the member is refused when the
+- **A member that gives an iterator is bound whether or not the program names its type**:
+  `m.find(k)`, `m.begin_()` and `m.end_()` of a `std_unordered_map[i32, i32]` give its iterator,
+  which `op_eq` and `op_ne` compare, in a program that imports only `std_unordered_map`. A program
+  imports the iterator's name (`std_unordered_map_iterator`) where it writes the type, for a
+  local's or a parameter's. A header's field, parameter or free function whose type is a
+  container's iterator, where nothing the program calls gives that iterator, is refused when the
   program compiles (E5133), and the reason says the type to write.
 - **An iterator is walked with its own members**, as C++ finds them: `op_ne` and `op_eq` compare
   two (C++'s `!=` and `==`), `op_deref()` reads the item and `op_deref_at()[0] = x` stores through it,

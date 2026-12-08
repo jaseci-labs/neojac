@@ -796,7 +796,9 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
 - **A function of another crate generic over its input is called both ways too**:
   `loudly("quiet")` gives a `pub fn loudly(s: impl AsRef<str>)` its `&str`, and
   `decode_last_utf8[Slice[u8]](b)` calls `bstr`'s
-  `decode_last_utf8::<&[u8]>`, and `size_of[u32]()` std's `size_of::<u32>`. A function's
+  `decode_last_utf8::<&[u8]>`, and `size_of[u32]()` std's `size_of::<u32>`. A parameter Rust
+  writes as `impl Trait` has no type argument in Jac, as it has none in Rust: its instance is
+  always the argument's type, and `loudly[str]("quiet")` is E1164. A function's
   instance names Rust's types as they are written, as a method's does: `str` is Rust's `str` and
   `&str` its borrow, so `var[&str](key)` is std's `env::var::<&str>`, and `size_of[&str]()` is 16
   on a 64-bit target; Rust's owned `String` is the import's class of that name (`import from
@@ -1158,7 +1160,14 @@ RefCell already mutably borrowed
   `&mut self`, and `def total(self: own Tray) -> u64` for `self` of a type that is not `Copy`. A
   call lends a `&` or `&mut` receiver as a written `&` does; a call of a method that takes
   `own self` moves the receiver into Rust, and a later use of it is a use after a move, as it
-  is in Rust. A `Copy` type's receiver is copied, and the caller keeps its value. A
+  is in Rust. A parameter Rust takes as `&T` of a type the import gives a class of is a borrow
+  for the call, `p: &Placed` for `fn placed_sum(p: &Placed) -> i64`, where nothing keeps it past
+  the call: the result does not borrow it and no other argument may keep it. A function of the
+  program can then give its own borrow on
+  (`def weighed(p: &Placed) -> int { return placed_sum(p); }`). A parameter that is kept
+  (`Option<&Vec<u8>>`'s `Some(v)`, whose result borrows `v`) is the plain class, which what keeps
+  it holds for as long as it lives. A `Copy` type's receiver is copied, and the caller keeps its
+  value. A
   `&T` result is a borrow of the Rust value
   (`got.unwrap()` above is a `&Vec[u8]`), and a `&mut self` method lends its receiver mutably for
   the call. A method that takes a borrowing receiver by value (`unwrap` of an
