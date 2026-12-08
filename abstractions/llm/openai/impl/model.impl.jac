@@ -22,7 +22,9 @@ impl api_messages(m: Message, pdf_part: str) -> list[dict[str, any]] {
         } elif p.kind == PartKind.MEDIA {
             url = "data:" + p.ctype + ";base64," + base64.b64encode(p.data).decode("ascii");
             shows = True;
-            if p.ctype == "application/pdf" and pdf_part == "file" {
+            if p.ctype.startswith("text/") or p.ctype in TEXT_APPS {
+                content.append({"type": "text", "text": p.data.decode("utf-8", errors="replace")});
+            } elif p.ctype == "application/pdf" and pdf_part == "file" {
                 content.append({
                     "type": "file",
                     "file": {"filename": (p.name or "file") + ".pdf", "file_data": url},
