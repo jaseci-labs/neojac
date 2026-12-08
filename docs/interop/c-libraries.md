@@ -67,6 +67,7 @@ A parameter, a result and a record field are written in these types. Anything el
 |---|---|
 | `int` | A 64-bit signed integer: `int64_t`, `long long`, `long` on Linux and macOS |
 | `i64`, `u64` | `int64_t`, `uint64_t` (`size_t` on 64-bit targets) |
+| `i128`, `u128` | `__int128`, `unsigned __int128`, by value as the target's C ABI passes them: on Linux, macOS and wasm32. On windows-x86_64, whose C ABI passes one through a pointer to a copy and returns one in a vector register, neojac refuses it (E5090) |
 | `i32`, `u32`, `i16`, `u16`, `i8`, `u8` | The integer of that width and sign (C's `int` is `i32`) |
 | `bool` | C's one-byte `bool` |
 | `float`, `f64` | `double` |
@@ -96,6 +97,11 @@ Jac function C calls) is extended to 32 bits as its type says, by its sign for `
 with zeros for `u8` and `u16`, as Clang has the caller extend it on x86_64 Linux, on Apple silicon
 and on wasm32, and one C gives is read by its own bits alone, as Windows and aarch64 Linux leave
 the rest to the reader.
+
+An `i128` or `u128` crosses whole, as Clang passes `__int128` for the target: as one 128-bit value
+on x86_64 and aarch64 Linux, on macOS and on wasm32. A C variadic argument of one is passed the
+same way. On windows-x86_64 a declaration that uses one is refused (E5090), and so is a variadic
+argument of one (E1157).
 
 The other way, the width is the library's, not the program's: an `int` given to a C function's
 sized-int parameter, or stored in a C record's sized-int field, narrows to that type, and a

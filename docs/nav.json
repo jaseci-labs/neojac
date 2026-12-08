@@ -1004,7 +1004,7 @@
               "page": "reference/diagnostics/e22-3.md"
             },
             {
-              "title": "E2240 to E2352: imports in code, a place's plugins, defaults, JavaScript classes, unions, bit-fields, crates, comptime if, Python names, quoted paths, JavaScript's faces, classes over values, TypeScript faces, C tags, C++ bases, async generators, a package's browser spaces, a name used without its wire, the facts a C header states, thread-locals' values, values of the build, a C++ member defined twice, a field's default in the cpython runtime's plain class and imports that await",
+              "title": "E2240 to E2353: imports in code, a place's plugins, defaults, JavaScript classes, unions, bit-fields, crates, comptime if, Python names, quoted paths, JavaScript's faces, classes over values, TypeScript faces, C tags, C++ bases, async generators, a package's browser spaces, a name used without its wire, the facts a C header states, thread-locals' values, values of the build, a C++ member defined twice, a field's default in the cpython runtime's plain class, imports that await and a global defined in an import from a module",
               "page": "reference/diagnostics/e22-4.md"
             },
             {

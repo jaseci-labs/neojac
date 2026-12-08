@@ -798,7 +798,10 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   `decode_last_utf8[Slice[u8]](b)` calls `bstr`'s
   `decode_last_utf8::<&[u8]>`, and `size_of[u32]()` std's `size_of::<u32>`. A parameter Rust
   writes as `impl Trait` has no type argument in Jac, as it has none in Rust: its instance is
-  always the argument's type, and `loudly[str]("quiet")` is E1164. A function's
+  always the argument's type, and `loudly[str]("quiet")` is E1040, as a type argument given to any
+  function that takes none is. A function with written type parameters and an `impl Trait` one
+  takes its written ones alone: `mixed[u32, u32](..)` of
+  `fn mixed<T: Copy + Into<u32>>(a: T, b: impl Into<u32>)` is E1164. A function's
   instance names Rust's types as they are written, as a method's does: `str` is Rust's `str` and
   `&str` its borrow, so `var[&str](key)` is std's `env::var::<&str>`, and `size_of[&str]()` is 16
   on a 64-bit target; Rust's owned `String` is the import's class of that name (`import from

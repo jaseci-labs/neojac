@@ -2543,7 +2543,11 @@ double shapes_jac_scaled(double x, int32_t *calls) {
 
 A `glob` a Jac module declares in `import from c` is C data of the program, and a wire gives it to
 C as it gives a function: `jac/<module>.h` declares it `extern`, and the C files read and assign
-the one variable the Jac module does.
+the one variable the Jac module does. It is declared there whichever header of a C module declares
+it `extern` too (`import from c { glob ninefold: i32 = 9; }` for `duo/stock.h`'s
+`extern int ninefold;`, with the wire `duo.other --> duo.stock { ninefold }`): a `glob` with a
+value in an import from any other module is
+[E2353](../reference/diagnostics/e22-4.md#e2353), since an import takes a name its module defines.
 
 <!-- example: not checked: needs the C module calc and the archwire.jac that wires knobs into it -->
 ```jac
@@ -2734,6 +2738,7 @@ with entry {
 | E1001 | A C record given where another module's record of its tag, with other fields, is expected |
 | E1237 | C data a Jac module gives C of a type C cannot read |
 | E2347 | A decorator of the program's own on a declaration a wire gives C, where the header needs the facts as themselves |
+| E2353 | A `glob` with a value in an import from a module other than `c`: a global a Jac module defines for C is declared in `import from c` |
 | E1637 | A C++ value whose destructor runs code, taken from a managed place into an `own` binding |
 | E1639 | What is given for a C++ pointer to a function is no def given by its name, or lambda that captures nothing, of exactly its signature: a lambda that captures, a bound method, another signature |
 | E1334 | `held[D](b)` of a handle of a class `D` does not derive |
