@@ -21,6 +21,7 @@ printed from the table the translation itself reads (`neojac port --mapping c++`
 | `int C::get() { return n; }`, defined outside its class | `def get -> i32;` in the struct, and `impl C.get -> i32 { return self.n; }` |
 | `Bin::Bin(int n) : room(n) { }`, a constructor defined outside its class | `static def make(n: i32) -> Bin;` in the struct and `impl Bin.make(n: i32) -> Bin { ... }`; of a class written as an `obj`, `def init(n: i32);` and `impl Bin.init(n: i32) { ... }` |
 | `Money operator+(Money o) const`, `bool operator==(Money o) const`, `int operator[](int i) const`, `int operator()(int k) const`, `explicit operator bool() const`, of a class of the file; `a + b`, `-a`, `a == b`, `b < a`, `c[0]`, `a(3)`, `if (a)` | `def __add__(o: Money) -> Money`, `def __eq__(o: Money) -> bool`, `def __getitem__(i: i32) -> i32`, `def __call__(k: i32) -> i32`, `def __bool__ -> bool`; `a + b`, `-a`, `a == b`, `b < a`, `c[0]`, `a(3)`, `if bool(a)`: a member operator is the Jac operator method of its meaning (`+ - * / %`, `== != < <= > >=`, `& \| ^ << >>`, unary `- + ~`, `[]`, `()`, `bool`). One whose result is a reference a caller may write through, one the class overloads, and `->`, unary `*` and `&`, `=`, `++`, `--`, `!`, `+=` and the other compound assignments, a conversion to what is no `bool` and `new` are refused |
+| `inline constexpr Opt operator\|(Opt a, Opt b) { ... }` and `static Pt operator+(Pt a, Pt b)` outside any class, of the file; `o \| Opt::Wide`, `a + b` | `def op_or_u32_u32(a: u32, b: u32) -> u32 { ... }`, `def op_add_Pt_Pt(a: Pt, b: Pt) -> Pt`; `op_or_u32_u32(o, Wide)`, `op_add_Pt_Pt(a, b)`: an operator that is no member is a function, named as the interface names a library's operator, `op_` and the operator's word, then each parameter's type, and each use of it a call; one a header of the module defines, which stays C++, is called by the name its interface binds |
 | `if (Item *it = find(k)) { ... }`, `if (int n = count(); n > 2) { ... }`, `switch (int s = next(); s) { ... }`, `while (int v = next()) { ... }` | `do { it: Item \| None = find(k); if it is not None { ... } }`, `do { n: i32 = count(); if n > 2 { ... } }`, `do { s: i32 = next(); switch s { ... } }`: what the statement declares, in a block of its own around it that ends where the statement ends, as C++ ends its scope; a `while`'s, in the loop's block, made again on each pass, `while True { v: i32 = next(); if not v != 0 { break; } ... }` |
 | `auto [a, b] = s;`, `auto &[x, y] = s;` of a struct, `for (auto &[k, v] : pairs)` over `std::pair`s | `a_b: Corner = s;` and `a_b.x` wherever `a` is named, `x_y: ptr[Corner] = addressof(s);` and `x_y[0].y` for `y`, `k_v: std_pair[i32, i32] = __begin1.op_deref();` and `k_v.first`, `k_v.second`: a structured binding is a variable, named by its names, of what C++ binds, and each name the member it binds, as C++ names it, so a write through one reaches the variable. Of a class C++ reads by `get<N>` other than `std::pair`, it is refused |
 | `for (int sq : tally::Steps(3)) { ... }` over a library's class whose iterator is a class, `for (const int &v : row) { ... }` over one whose `begin()` and `end()` are pointers | `__range1: Steps = ...; __begin1: own iterator = __range1.begin(); __end1: own iterator = __range1.end(); for __begin1 = __begin1 while __begin1.op_ne(__end1) with __begin1.op_inc() { sq: i32 = __begin1.op_deref(); ... }` and `__end1: ptr[i32] = __range1.end(); for __begin1 = __range1.begin() while __begin1 != __end1 with __begin1 += 1 { v: ptr[i32] = __begin1; ... }`: the loop C++ defines a range `for` as, the range bound once, its begin and end, owners of a library's iterator class, the iterator's own `!=`, `*` and `++` as the interface binds them, or a pointer's; a range port writes as a list or an array is the loop above |
@@ -232,10 +233,13 @@ member that gives back a class by value
 is `-> own T` (`impl Stock.lotted(l: &Lot) -> own Lot`), the object made in the place C++'s
 caller gives, as C++ makes it: `return Ticket(n);` is `return Ticket.make(n);`, made there by
 the constructor; `return ticket_of(n);`, a call of C++'s that gives the class by value, made
-there by it, unless it is of a virtual member; `return t;` and `return std::move(t);` of a
+there by it, unless it is of a virtual member; `return ok ? Ticket(n) : ticket_of(n);`, a
+conditional whose two arms are each made there, `return Ticket.make(n) if ok else
+ticket_of(n);`, the arm C++ takes made there; `return t;` and `return std::move(t);` of a
 local, `return Ticket.make_move(t);`, moved there, the locals ended after, in C++'s order. A
-`return` of anything else in such a
-member, of a class whose copy, move or end the program defines, is refused saying which. One
+`return` of anything else in such a member, of a class whose copy, move or end the program
+defines, a conditional with an arm that is a local among them (C++ copies or moves it out),
+is refused saying which. One
 that gives back a pointer to a class
 `-> T | None` and one that gives back a reference to one `-> T`: `Lot *Stock::spare_lot() {
 return &spare; }` is `impl Stock.spare_lot -> Lot | None { return self.spare; }`,
@@ -268,7 +272,10 @@ refused, with the interface's reason. A pointer or a reference to an object of s
 for a `C *`, which does not own the object: a local, a field (`ASTContext &ctx;` is
 `has ctx: ASTContext`, with no default, which the constructor sets), a result, and a parameter
 the function keeps (one it binds a member, a reference or a pointer to, returns or takes the
-address of, there or in a function it gives it to) alike. A reference parameter the function
+address of, there or in a function it gives it to) alike, a member of a class that stays
+C++'s that the file defines among them: `void Link::link(Peer *p) { peer_ = p; }` is `impl
+Link.link(p: Peer | None)`, which the interface then declares so to every caller, and a
+ported caller gives it a handle (`l.link(addressof(p))`). A reference parameter the function
 only uses is a borrow, lent for the call: `const C&` is `&C` and `C&` is `&mut C`
 (`const tally::Counter &c` is `c: &Counter`), a lambda's as a function's (`[](tally::Counter
 &k, int step)` is `lambda (k: &mut Counter, step: i32)`). One rule says what a pointer to an
@@ -335,7 +342,12 @@ template does not make: `o.Set("k", fn)` is `o.Set_ptr_i8[Function]("k", fn)`. A
 parameter of an integer or `bool` type is given its value, as a function template's is,
 whether the source writes it or C++ deduces it: `Box::lit("abc")`, of
 `template <int N> static int lit(const char (&)[N])`, is
-`Box.lit[4](ptr[array[i8, 4]]("abc"))`. The program's build makes each instance it names.
+`Box.lit[4](ptr[array[i8, 4]]("abc"))`. An operator template of a class is a member
+template named as an operator template that is no member is, `op_`, the operator's word and
+the pieces of its parameters' types as the template writes them: `b = 3.5`, of
+`template <class U> Box &operator=(const U &)`, is `b.op_assign_T0[float](3.5)`. A
+conversion template (`template <class T> operator T *()`) is refused. The program's build
+makes each instance it names.
 
 An instance of a header library's class template is named by its template form, its arguments
 Jac types: `Napi::Reference<Napi::String>` is `Reference[String]`, `tally::Box<int>` is

@@ -114,7 +114,7 @@ the module `geom`.
 | `_Generic(x, int: abs, double: fabs, default: labs)(x)`, the tgmath macros | The association Clang chooses for the operand's type, on each target: `fabs(x)` of a `double` |
 | `__builtin_choose_expr(sizeof(long) == 8, a, b)` | The operand its constant chooses, on each target: `a` |
 | `__builtin_types_compatible_p(T, U)` | Its answer on each target, `1` or `0` |
-| `sizeof(int)`, `_Alignof(double)`, `sizeof(ps) / sizeof(ps[0])` | Its value on each target, `u64(4)`, `u64(8)`, `u64(3)`: every size and alignment C folds to a constant, and `+ - * / %` or a shift of two such values its value, a division by zero left as written; one of no fixed size (a variable-length array's) is refused |
+| `sizeof(int)`, `_Alignof(double)`, `sizeof(ps) / sizeof(ps[0])`, `(int)(sizeof(ps) / sizeof(ps[0]))` | Its value on each target, `u64(4)`, `u64(8)`, `u64(3)`, `i32(3)`: every size and alignment C folds to a constant, `+ - * / %` or a shift of two such values its value, and a cast of that arithmetic its value at the cast's type where the type holds it; a division by zero left as written; one of no fixed size (a variable-length array's) is refused |
 | `offsetof(struct s, f)` | Its value on each target, `u64(8)` |
 
 ## What is refused

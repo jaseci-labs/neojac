@@ -2162,8 +2162,11 @@ impl Stock.scaled(k: i32) -> i32 {
   makes it, with no move and no second end: each `return` gives an object made there, by a
   constructor (`impl Stock.lotted(l: &Lot) -> own Lot { return Lot.make(self.total() + l.n); }`
   makes one `Lot`, in C++'s result) or by a call that gives the class by value, other than a
-  virtual member's, or it gives an owned local, which the class's move constructor moves there
-  and which then ends as the member's other locals do. A `return` of anything else is
+  virtual member's, or by a conditional whose two arms are each one (`return Lot.make(1) if ok
+  else Lot.make(2);`, the arm taken made there), or it gives an owned local, which the class's
+  move constructor moves there; every local of the member, the one moved from among them, then
+  ends as C++ ends them, in the reverse of the order they were declared in. A `return` of
+  anything else is
   [E5277](../reference/diagnostics/e51-2.md#e5277) where it stands. The
   interface declares a member that gives back a class by value `-> own T`, whichever side
   defines it, since a Jac caller cannot tell which, and the `impl` restates it (W3010
