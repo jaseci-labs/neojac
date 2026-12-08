@@ -473,10 +473,14 @@ A member that has both a form taking a class by `const T&` (or by value) and one
 `a.op_assign_move(b)`, which leaves `b` as the class's move leaves it, and `v.push_back(p)` of
 a temporary is `v.push_back_move(p)`. A constructor that has both forms is named so too:
 `std::ostringstream url(s)` calls `make_std_string_u32`, `std::ostringstream
-url(std::move(s))` calls `make_std_string_u32_move`; and where the program also makes
-`std::filesystem::path r(q)`, an instance of the template constructor taking `const
-Source&` (`make[std_string, None](q, ...)`), `std::filesystem::path p(std::string("a/bc"))`
-calls `make_std_string_format_move` with the temporary. An argument a call of a library's
+url(std::move(s))` calls `make_std_string_u32_move`. A member template, or a template
+constructor, of the same name and as many parameters counts as the first form, whether or not
+the program makes an instance of it, so the name is the class's alone and never what else the
+program makes: `std::filesystem::path` declares a template constructor taking `const
+Source&` (`make[std_string, None](q, ...)` where a program writes `std::filesystem::path
+r(q)`), and `std::filesystem::path p(std::string("a/bc"))` calls
+`make_std_string_format_move` with the temporary in every program.
+An argument a call of a library's
 member or constructor leaves to its parameter's default is left out, as the interface gives
 the default: `std::ostringstream url(std::move(s))`, whose mode is `std::ios_base::out` by
 default, is `std_basic_ostringstream[i8].make_std_string_u32_move(s)`.
