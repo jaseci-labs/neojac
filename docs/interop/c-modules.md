@@ -641,8 +641,16 @@ as a call of a Jac generic method may ([Generics](../language/generics.md)): `o.
   Given> static int made(int base, Given &&...given)`, `Setup.made[&mut Counter, i32](i32(1), c,
   i32(2))` is `made<Counter &, int>`, the instance C++ deduces for `Setup::made(1, c, 2)` with `c` a
   local.
-- **Every argument of the instance is written**, one C++ takes from its default too: with
-  `template <class U = int> U widened() const`, `c.widened()` is `c.widened[i32]()`.
+- **An instance is named by its template's arguments up to a last run of parameters that have a
+  default no call deduces**, a member template's as a free one's, and C++ takes those parameters'
+  defaults: libc++'s `template <class _Up = value_type, enable_if_t<..., int> = 0> optional
+  &operator=(_Up &&)` is named by `_Up` alone. **A template with no parameter left is named by
+  its name alone**, a function or a member as a plain one is, and its one instance is the
+  defaults', which every reading makes: with `template <class U = int> U widened() const`,
+  `c.widened()` is `widened<int>`, and with `template <class U = int> U hundredfold(int k)`,
+  `hundredfold(k)` is `hundredfold<int>`. A C++ source that writes an argument for such a
+  parameter (`c.widened<long>()`, `hundredfold<unsigned char>(k)`) is refused by
+  [`neojac port`](port-cxx.md) (E4048): Jac's name of the instance does not carry it.
 - **A member template a base declares is called through the object**, a class template's base
   too: with `template <class T> class Global : public Handle<T> {}` and `Handle<T>` declaring
   `template <class S> void reset(const Box<S> &from)`, `g.reset[i32](b)` of a `Global[i32]` is
@@ -1365,7 +1373,10 @@ though nothing in Jac names it, and ends when the last is destroyed, once.
   captures an `own` local or a `&` parameter, or a `&Callable` parameter given on, would be
   called after what it borrows has ended: it is
   [E1306](../reference/diagnostics/e13-1.md#e1306), as given to `hold`. A closure over managed
-  values, which it holds, and a def are given.
+  values, which it holds, and a def are given. A bound method is given as any callable is, and
+  the object it is bound to, with its fields, stays while the library keeps a copy:
+  `keeper.keep(Kept(s=s.copy()).call)`; `neojac port` writes a C++ lambda that owns what it
+  captures as such an object ([Porting C++](port-cxx.md)).
 - Its arguments and its result are the library's types as the interface gives them anywhere: a
   class by reference is the object C++ holds, lent to the call, as for a pointer to a function
   ([above](#a-jac-function-c-calls-back)).
