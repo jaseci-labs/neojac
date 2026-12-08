@@ -365,6 +365,16 @@ was lent to the generator ([What a generator yields](#what-a-generator-yields)).
 Each of the cases above (a borrow of a local, a closure, an iterator, a `&`
 parameter, a borrowed result) is that rule.
 
+A function that stores what one parameter lends in another parameter's container or field
+(`def keep(d: &mut VecDeque[&Ipv4Addr], a: &Ipv4Addr) { d.push_back(a); }`) keeps that borrow in
+the other parameter, and says so to its callers, whatever crate or module they are in: a call of it
+is judged as the store itself would be where the call stands. `keep(d, &a)` is E1306 at the call
+when `a` ends before `d` does (an `own` local of the caller, given to a `d` the caller was lent), and
+is no error when `d` lives no longer than `a`. A function that keeps it by calling another that
+keeps it (to any depth, through a ring of functions that call each other too) keeps it the same
+way. A method reached through a virtual call does not say so, since its caller cannot know which
+override runs: its body is judged as any other's, and a store there is E1306.
+
 A closure is to what it captures what a function is to its arguments. One
 that captures a value that carries may return it where its result's type
 carries (`lambda -> Lens { return l; }`), and a call of a closure that carries

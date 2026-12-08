@@ -1057,6 +1057,39 @@ with entry {
 called `Result::unwrap()` on an `Err` value: ParseIntError { kind: InvalidDigit }
 ```
 
+Rust's `Option<T>` of a generic function's own `T` is `rust`'s `Option[T]`: whether it holds a
+value (`some`) and the value. Its `Some` and its `None` stay apart whatever `T` is, so an
+`Option<()>` and an `Option<Option<u32>>` keep their meaning, which `T | None` does not
+(`Some(None)` and `None` are one value there). `held()` gives `T | None`, `of(x)` makes one from
+it, and `unwrap`, `expect`, `unwrap_or`, `is_some` and `is_none` are Rust's. `neojac port` writes
+`fn on<T>(..) -> Option<T>` as `def on[T](..) -> Option[T]`, and a call of it gives the caller the
+`Option` the caller writes for the type it gives `T`.
+
+```jac
+import from rust { Option }
+
+def on[T](v: T, k: int) -> Option[T] {
+    if k > 5 {
+        return Option[T].Some(v);
+    }
+    return Option[T].None();
+}
+
+with entry {
+    a = on[None](None, 7);
+    b = on[None](None, 3);
+    c = on[int](4, 7);
+    d = on[int | None](None, 7);
+    print(a.is_some(), b.is_some(), c.unwrap(), c.held(), b.held(), d.is_some(), d.unwrap());
+    print(Option[int].of(None).is_none(), Option[int].of(3).unwrap_or(9));
+}
+```
+
+```output
+True False 4 4 None True None
+True 3
+```
+
 ### Values that borrow, and how a Rust value prints
 
 - **A Rust value that borrows** (a type with a lifetime: `Option<&Vec<u8>>`, an `Iter<'_, u32>`,
@@ -1071,7 +1104,10 @@ called `Result::unwrap()` on an `Err` value: ParseIntError { kind: InvalidDigit 
   it is used its owner may not be changed, moved or dropped (E1302, E1303, E1304), as Rust's
   borrow checker holds it. A value that borrows keeps what it borrows alive, as a Jac object
   keeps any object it refers to: `v = t.view(); it = t.evens(); t = Tray.new(u32(2));` still
-  reads the first tray through `v` and `it`, which hold it until they end. A method's receiver
+  reads the first tray through `v` and `it`, which hold it until they end. Kept in another Rust
+  value (`views.push(t.view())` of a `Vec<View<'_>>`), it is kept with what it holds: the `Vec`
+  holds the tray until the `Vec` ends, though the local that owned the tray ended first. A
+  method's receiver
   is the one Rust takes: `def view(self: &Tray) -> TrayView` for `&self`, `self: &mut Tray` for
   `&mut self`, and `def total(self: own Tray) -> u64` for `self` of a type that is not `Copy`. A
   call lends a `&` or `&mut` receiver as a written `&` does; a call of a method that takes

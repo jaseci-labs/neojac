@@ -629,6 +629,12 @@ as a call of a Jac generic method may ([Generics](../language/generics.md)): `o.
   for a `const` string. A number given by reference is its place, a `ptr`:
   `duos.emplace_back[&mut i32, &mut i32](addressof(a), addressof(b))` takes the addresses of
   two `i32` locals, as port writes an `int` local whose address C++ takes.
+- **A `const` in a type argument is written `const[T]`**, there and nowhere else
+  ([E1652](../reference/diagnostics/e16.md#e1652)), and names another instance, as in C++:
+  `b.data[const[i8]]()` is `data<const char>`, `b.data[i8]()` is `data<char>`. What the instance
+  gives is typed as Jac types it, `ptr[i8]` for a `const char *`. A type argument whose const
+  the interface cannot place (`const void *`) names no instance, and a class template's argument
+  is not told apart by its const yet.
 - **A template is named by its C++ name** where the class has one template of that name. Templates
   of one name are named as an overload set's members are, by the types of the parameters that do
   not name the template's own: `add(const T &)` is `add_`, `add(const char *, const T &)` is
@@ -1384,7 +1390,12 @@ though nothing in Jac names it, and ends when the last is destroyed, once.
   stays the caller's; given as `std::move(f)`, it is the local's bound method
   (`keeper.keep(f.call)`), which moves the object to what keeps it. `this` captured beside what
   the lambda owns, in a member of a class port writes as an `obj`, is a field of the closure, the
-  object's handle.
+  object's handle. A capture that makes a variable of its own (`[q = std::move(p)]`,
+  `[c = tally::Copied(k)]`) is a field made by what C++ initializes it with
+  (`Pocket.make_move(p)`, the move constructor's binding, `p` left as C++ leaves it). A capture
+  of an object by reference beside what the lambda owns is a borrow field, `&mut` where the body
+  changes the object and `&` where it only reads it; such a closure is a view, held by a local
+  that is not `own`.
 - Its arguments and its result are the library's types as the interface gives them anywhere: a
   class by reference is the object C++ holds, lent to the call, as for a pointer to a function
   ([above](#a-jac-function-c-calls-back)).
@@ -1396,11 +1407,14 @@ though nothing in Jac names it, and ends when the last is destroyed, once.
   the instance whose argument is the callable's type, written as any type argument is:
   `s.later[Callable[[i32], None]](lambda (k: i32) -> None { say(k); })` is
   `later<std::function<void(int32_t)>>`, the `std::function` the callable crosses as, made in
-  the asking module's unit as every instance is. Two signatures are two instances. What may be
+  the asking module's unit as every instance is. Two signatures are two instances. A parameter
+  that is a class or None (`Callable[[Environment | None], None]`, as Node's `SetImmediate`
+  gives its callbacks an `Environment *`) is a pointer to the class in the instance,
+  `std::function<void(Environment *)>`; a number or None there names no instance. What may be
   given is what a `std::function` parameter takes: the template may keep it, so a closure that
-  borrows is E1306, also where the template only calls it. A class by reference among the
-  callable's parameters, a class template's argument and `neojac port`'s writing of such a call
-  are not done yet.
+  borrows is E1306, also where the template only calls it. `neojac port` writes a C++ call that
+  gives a lambda to a member template as this call, at the lambda's Jac type. A class by
+  reference among the callable's parameters and a class template's argument are not done yet.
 - A `std::function` the library gives back, names as a class template's argument
   (`std::vector<std::function<void()>>`), or takes by a non-const reference to fill, is not bound:
   a call of such a member is [E5133](../reference/diagnostics/e51.md#e5133), saying which. One it
@@ -2162,7 +2176,9 @@ impl Stock.scaled(k: i32) -> i32 {
   value there and nowhere else: an assignment to either in the rest is
   [E1005](../reference/diagnostics/e10-1.md#e1005). An argument the crossing cannot carry is E5133
   where the `impl` stands, saying which initialiser. More than one base given arguments and a
-  virtual base are refused.
+  virtual base are refused. A constructor of an abstract class is defined the same way, by the
+  name a Jac class deriving it calls it (`init`, or `init_<types>` beside another): C++'s derived
+  constructors run it, and nothing makes an object of the class alone.
 - **A constructor that delegates to another of its class opens with `self.init_X(args)`**, the
   class's own constructor by the name its `impl` has, as `super.init_X(args)` is a base's:
   `Pack::Pack(double scale) : Pack(static_cast<int>(scale * 3), 7) { w += 1; }` is
