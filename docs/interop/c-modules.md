@@ -1957,7 +1957,11 @@ the container's name, `_`, and the member type, with the container's arguments.
 `std_unordered_map_iterator[i32, i32]`, each imported from `libcxx`. It has that name, and its
 comparisons, however a reading reaches it: a header library's member whose result is
 `std::pair<std::unordered_map<int, Cell<int>>::iterator, bool>` gives its `.first` as a
-`std_unordered_map_iterator[i32, Cell[i32]]`, which `op_eq` and `op_ne` compare.
+`std_unordered_map_iterator[i32, Cell[i32]]`, which `op_eq` and `op_ne` compare. A member a
+program calls by its name whose result names such a class is bound whether or not the program
+names the class anywhere: `s.insert("ab")` of a `std::unordered_set<std::string>`, whose result
+is `std::pair<iterator, bool>`, is `s.insert_move(...)` in a program that never names
+`std_unordered_set_iterator[std_string]`.
 
 - **A member that gives an iterator is bound where the program names its type**: `begin()`,
   `end()`, `find(k)`. Where the program names it nowhere, a call of the member is refused when the

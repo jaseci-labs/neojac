@@ -103,6 +103,17 @@ header's module names it, by the member Clang resolved: beside `int poke(int, in
 `poke(5)` is `poke_i32(5)`, and port's wire names each member the file calls
 (`shop.poke ++> shop.user { poke_i32 }`).
 
+Functions of one name in different scopes that a file calls from different modules, or one
+beside the file's own function of that name, are each imported under a name of its own: its
+innermost namespace's name, `_` and its name, and one namespace further out on both where two
+are still one name. Beside the header library meter's `meter::AES::Initialize(3)`, which is
+`meter_AES_Initialize(3)`, `duo::crypto::AES::Initialize(2)` is `crypto_AES_Initialize(2)`
+(`import from .aes { Initialize as crypto_AES_Initialize }`), and port's wire names it by its
+module's name (`duo.aes ++> duo.one { Initialize as crypto_AES_Initialize }`). The file's own
+function keeps its name, and so does every function whose name no other function the file
+calls has. Functions of one name and one signature in different scopes of one C++ module are
+one name in the module's interface, which binds the first: a call of another is refused.
+
 ## Static members
 
 A static member function is a `static def` of its struct (`static def boxes(n: i32) -> i32`), or
@@ -149,7 +160,9 @@ struct, is bound `own`, whatever its destructor: the object ends where its owner
 as C++ ends it, and its address may be kept until then. Port reads a library's interface for what
 the source names, its classes and the members its calls name, from the library's headers
 parsed once ([C modules](c-modules.md#what-a-program-binds-of-a-c-module)); and the source
-for the platforms the library's archives are built for.
+for the platforms the library's archives are built for. The C++ standard library is read in
+the standard of the ported file's module, and for a file in no module in the default one,
+whichever files the same run ported before it.
 
 A class of another header of the file's own C module, one whose table lists sources (Node's
 `env.h` to `node_realm.cc`), is to the file what a library's class is: every header of the
@@ -209,7 +222,13 @@ the module declares (`int fived(int n)` of `stock.h`, in `five.cpp`) ports to th
 duo.stock { fived }`), and the wire to a source that stays C++ (`duo.stock --> duo.one { ...,
 fived, ... }`) stays the header's: the header's module's shim defines the function for C++ as
 the call of that `def`
-([C modules](c-modules.md#a-member-of-a-c-class-a-jac-module-defines)). Two files of the
+([C modules](c-modules.md#a-member-of-a-c-class-a-jac-module-defines)). A file that defines a
+function only a source staying C++ declares, for itself (`namespace duo { int sixfold(int n);
+}` in `one.cpp`, `int sixfold(int n)` in `six.cpp`), ports to the module's `def` of it, which
+port wires into that source's module (`duo.six --> duo.one { sixfold }`): the module's shim
+writes the source's declaration, in its namespaces, after the headers the source includes, and
+defines the function for C++ as the call of that `def`. A declaration of C's linkage (`extern
+"C" int sevenfold(int n);`) has no shim: the `def` is given by its C name. Two files of the
 module ported, together or
 apart, bind one Jac class for each class of the header (`three.cpp`'s `peek` takes `one.cpp`'s
 `Stock` and `Pair<int>`); a file whose translation unit reads one of them differently from the
@@ -452,7 +471,16 @@ A member that has both a form taking a class by `const T&` (or by value) and one
 `T&&` gives the second as `<name>_move`: `a = b` is `a.op_assign(b)` (or the copy's name among
 `operator=`'s overloads, such as `op_assign_std_string`), `a = std::move(b)` is
 `a.op_assign_move(b)`, which leaves `b` as the class's move leaves it, and `v.push_back(p)` of
-a temporary is `v.push_back_move(p)`. A class's move constructor is its `make_move`:
+a temporary is `v.push_back_move(p)`. A constructor that has both forms is named so too:
+`std::ostringstream url(s)` calls `make_std_string_u32`, `std::ostringstream
+url(std::move(s))` calls `make_std_string_u32_move`; and where the program also makes
+`std::filesystem::path r(q)`, an instance of the template constructor taking `const
+Source&` (`make[std_string, None](q, ...)`), `std::filesystem::path p(std::string("a/bc"))`
+calls `make_std_string_format_move` with the temporary. An argument a call of a library's
+member or constructor leaves to its parameter's default is left out, as the interface gives
+the default: `std::ostringstream url(std::move(s))`, whose mode is `std::ios_base::out` by
+default, is `std_basic_ostringstream[i8].make_std_string_u32_move(s)`.
+A class's move constructor is its `make_move`:
 `tally::Pocket q = std::move(p);` is `q: Pocket = Pocket.make_move(p);`, and `p` stays its owner,
 dropped where its scope ends, as C++ destroys what it moved from. `std::move(x)` and
 `std::forward<T>(x)` are nothing by themselves: they are `x`, and where C++ then calls a move
