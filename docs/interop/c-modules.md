@@ -589,7 +589,7 @@ Nothing needs to be `extern "C"`.
 | A record C could declare (a C struct, or a record of an `extern "C"` block), by value, by const or rvalue reference, or by pointer | The C record, one type across the program by its tag and members, given and taken by value as C passes it, and `ptr[R]` by pointer. By non-const reference it is not bound: Jac would copy it, where C++ writes through |
 | A pointer to a function of C++ types (`int (*f)(Counter &, int)`) | Its Jac form, `Callable[[Counter, i32], i32]`, given a def or a static method by its name, for a member's parameter or a free function's ([below](#a-jac-function-c-calls-back)); a pointer to a function of C types (`int (*f)(int)`) the same, `h.scaled(plus_one, i32(5))`, and one whose result is a pointer (Node-API's `napi_callback`, `napi_value (*)(napi_env, napi_callback_info)`) gives C the pointer the def returns, `Callable[[ptr[napi_env__], ptr[napi_callback_info__]], ptr[napi_value__]]` |
 | A pointer to a member function of the class a Jac class derives (`int (T::*m)(int)`) | A method of the Jac class by its class, `Drop.plus_size` ([below](#a-jac-method-c-calls-through-a-pointer-to-a-member-function)) |
-| A `std::function<R(A...)>` parameter, by value, by `const &` or by `&&` (`void keep(std::function<int(Counter &, int)> &&f)`) | `Callable[[A, ...], R]`, `Callable[[Counter, i32], i32]`, which takes any Jac callable, a closure among them, kept by the library for as long as it keeps the `std::function` ([below](#a-callable-c-keeps-in-a-stdfunction)); `Callable[[A, ...], R] \| None = None` where C++ defaults it to `nullptr` or to an empty function. One that is a result or a template's argument, or that is taken by a non-const reference, is not bound (E5133), and a field of one is not given (E1030) |
+| A `std::function<R(A...)>` parameter, by value, by `const &` or by `&&` (`void keep(std::function<int(Counter &, int)> &&f)`) | `Callable[[A, ...], R]`, `Callable[[Counter, i32], i32]`, which takes any Jac callable, a closure among them, kept by the library for as long as it keeps the `std::function` ([below](#a-callable-c-keeps-in-a-stdfunction)); `Callable[[A, ...], R] \| None = None` where C++ defaults it to `nullptr` or to an empty function. One that is a result or a class template's argument, or that is taken by a non-const reference, is not bound (E5133), and a field of one is not given (E1030); one that is a function or member template's argument is the instance at a callable's type ([below](#a-callable-c-keeps-in-a-stdfunction)) |
 | `std::initializer_list<E>`, by value or `const &` | A Jac list, `list[E]`, its items made into `E`s one by one as braces make them: `total(std::initializer_list<int>)` is `total([i32(1), i32(2)])`, and one of the library's enum takes its open enum's values, `shades_weight([Shade.Light, Shade.Dark])`. Where `E`'s constructors, copy and move aside, are exactly one, public and no template, from one class or C record, the list holds those (`list[R]`); an `explicit` one raises `ValueError` when the call runs. Any other class's list holds its own objects, a standard container's constructor from a list among them: `std::vector<std::string> args = {"node"}` is `std_vector[std_string].make_list([std_string.make_ptr_i8(ptr[i8]("node"))])`. The overload is named `list` among its set's (`define_ptr_i8_list_ptr`). A `const std::vector<E> &` stays `&std_vector[E]` |
 | A pointer to a record no header gives the members of (`napi_value`) | C's opaque handle, as a C function's is ([above](#what-jac-binds-from-the-headers)): a member taking or giving one is bound |
 | `std::string`, `std::vector<int>`, `std::lock_guard<std::mutex>` | `std_string`, `std_vector[i32]`, `std_lock_guard[std_mutex]`: libc++'s classes, of the module `libcxx` ([below](#the-c-standard-librarys-classes)) |
@@ -1378,14 +1378,30 @@ though nothing in Jac names it, and ends when the last is destroyed, once.
   values, which it holds, and a def are given. A bound method is given as any callable is, and
   the object it is bound to, with its fields, stays while the library keeps a copy:
   `keeper.keep(Kept(s=s.copy()).call)`; `neojac port` writes a C++ lambda that owns what it
-  captures as such an object ([Porting C++](port-cxx.md)).
+  captures as such an object ([Porting C++](port-cxx.md)); a lambda held in a local is the
+  object, an owned local that ends where its block ends, and the local given on by its name is
+  the copy C++ makes of the closure, made field by field, and its bound method, while the local
+  stays the caller's; given as `std::move(f)`, it is the local's bound method
+  (`keeper.keep(f.call)`), which moves the object to what keeps it. `this` captured beside what
+  the lambda owns, in a member of a class port writes as an `obj`, is a field of the closure, the
+  object's handle.
 - Its arguments and its result are the library's types as the interface gives them anywhere: a
   class by reference is the object C++ holds, lent to the call, as for a pointer to a function
   ([above](#a-jac-function-c-calls-back)).
 - A parameter C++ defaults to `nullptr` or to an empty function is `Callable[[A, ...], R] | None =
   None`: left out, or given `None`, the library gets an empty `std::function`.
 - An exception the callable raises crosses C++ as one through a pointer to a function does.
-- A `std::function` the library gives back, names as a template's argument
+- **A template whose type parameter C++ deduces from the callable it is given** (`template
+  <class Fn> void later(Fn &&cb)`, as Node's `SetImmediate` and `OnScopeLeave` are) is called at
+  the instance whose argument is the callable's type, written as any type argument is:
+  `s.later[Callable[[i32], None]](lambda (k: i32) -> None { say(k); })` is
+  `later<std::function<void(int32_t)>>`, the `std::function` the callable crosses as, made in
+  the asking module's unit as every instance is. Two signatures are two instances. What may be
+  given is what a `std::function` parameter takes: the template may keep it, so a closure that
+  borrows is E1306, also where the template only calls it. A class by reference among the
+  callable's parameters, a class template's argument and `neojac port`'s writing of such a call
+  are not done yet.
+- A `std::function` the library gives back, names as a class template's argument
   (`std::vector<std::function<void()>>`), or takes by a non-const reference to fill, is not bound:
   a call of such a member is [E5133](../reference/diagnostics/e51.md#e5133), saying which. One it
   holds in a public field is no field of the class's interface (E1030).

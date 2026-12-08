@@ -34,7 +34,7 @@ A program is a file, known by its extension, or a directory, known by the first 
 | `hello.py` | A Python program of one file, built into the directory `-o` names: the program, the CPython it runs on with its standard library, and a launcher of the program's name |
 | A directory with a `jac.toml`, or an `archwire.jac` that declares spaces | The Jac project's apps ([Building apps](../apps/building.md)) |
 | A directory with a `Cargo.toml` | The Rust package |
-| A directory with a `cmodule.toml` | The C module, whose sources define `main` |
+| A directory with a `cmodule.toml` | The C module, whose sources define `main`, with the project's C modules `archwire.jac` wires its files to; an extension built from the module links those too |
 
 A manifest named itself (`app/Cargo.toml`) is the program of its directory. `-o` and `--release` are every program's options, and `--target` a C program's and a C module's too ([C modules](../interop/c-modules.md#building)); the others are a Jac program's.
 
