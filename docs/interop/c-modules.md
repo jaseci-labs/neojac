@@ -639,6 +639,15 @@ as a call of a Jac generic method may ([Generics](../language/generics.md)): `o.
   gives is typed as Jac types it, `ptr[i8]` for a `const char *`. A type argument whose const
   the interface cannot place (`const void *`) names no instance. A class template's argument is
   written so too ([Class templates](#class-templates)).
+- **A C number type Jac's numbers do not name is written by its C name**, there and nowhere else
+  ([E1653](../reference/diagnostics/e16.md#e1653)): `c_schar` (`signed char`), `c_char8`,
+  `c_char16`, `c_char32`, `c_wchar`, `c_long`, `c_ulong`, `c_longlong`, `c_ulonglong` and `c_size`
+  (`size_t`). Where on a target a C name's type is the type of a Jac number, the two are one name
+  there: on Linux `c_long` is `int` and `c_ulong` and `c_size` are `u64`, so `std_vector[c_long]` is
+  `std_vector[int]`, and `c_longlong` is its own instance beside them; on macOS `c_longlong` is
+  `i64` and `c_size` is `c_ulong`. A value of the instance's members is the Jac number the target
+  gives the C type. A declaration of the program's own of one of these names is that declaration,
+  as a class named `ptr` is.
 - **A template is named by its C++ name** where the class has one template of that name. Templates
   of one name are named as an overload set's members are, by the types of the parameters that do
   not name the template's own: `add(const T &)` is `add_`, `add(const char *, const T &)` is
@@ -836,6 +845,14 @@ map's `std::pair<const K, V>` is `std_pair[const[K], V]`, and a pointer to a con
 typed as Jac types it (`Box[const[i32]]`'s `get()` gives an `i32`). An argument whose const the
 interface has no place for (`const void *`) names no class: one the module's C++ reaches is left
 out of its interface, saying so.
+
+An interface names a class template's number argument, for its target, by `int` where the type
+is `intptr_t`'s, else by the width name whose type it is, else by the C name of the builtin type
+itself ([Member function templates](#member-function-templates)): on Linux `std::vector<long>`
+is `std_vector[int]` and `std::vector<long long>` `std_vector[c_longlong]`, on macOS
+`std_vector[int]` and `std_vector[i64]`; `Buffer<char16_t, 64>` is `Buffer[c_char16, 64]`
+everywhere, beside `Buffer[u16, 64]`, which is `Buffer<unsigned short, 64>`. Two C++ instances
+are never one Jac class.
 
 With `tally/tally.h` holding
 
@@ -2508,8 +2525,9 @@ double shapes_jac_scaled(double x, int32_t *calls) {
 
 - **The named functions are C functions of the program** of those names, as a wire into a crate
   makes them. A C file's use of one is held to its wires as any import of C is (E1575, E1147).
-- **A function C calls takes and gives** `int`, `i8` to `u64`, `float`, `f32` and `ptr[...]` (a
-  pointer to anything but a number is `void *` in the header), and a C record or union of a
+- **A function C calls takes and gives** `int`, `i8` to `u64`, `i128` and `u128`, `float`, `f32`
+  and `ptr[...]` (a pointer to anything but a number is `void *` in the header), and a C record
+  or union of a
   tag by value, `struct <tag>` in the header, passed as the target's C calling convention
   passes it (`def:pub moved(p: point, step: float) -> point` is
   `struct point moved(struct point, double);`), and is neither generic nor
@@ -2517,7 +2535,12 @@ double shapes_jac_scaled(double x, int32_t *calls) {
   `def:pub twice_with(f: Callable[[int], int], x: int) -> int` is
   `int64_t twice_with(int64_t (*)(int64_t), int64_t);` in the header, and calls what C passed
   as C's function, `f(f(x))`. `ptr(f)` is the address C passed (see
-  [Callbacks](c-libraries.md#callbacks)).
+  [Callbacks](c-libraries.md#callbacks)). An `i128` or a `u128` is `__int128` or
+  `unsigned __int128` in the header, passed whole as the target's C calling convention passes it
+  (`def:pub tripled(x: u128) -> u128` is `unsigned __int128 tripled(unsigned __int128);`); on
+  windows-x86_64, whose C interface carries no 128-bit integer, such a function is E5090. C data
+  a wire gives C is not of either: Jac holds a 128-bit integer in a cell of its own, which C
+  cannot read in its place (E1237).
 - **The header of a Jac module that replaces a C source** (one a C module's table lists under
   `jac`) declares only what no header of its C module declares, whether or not the source
   included that header: those headers are what the module's C goes on including, and they
