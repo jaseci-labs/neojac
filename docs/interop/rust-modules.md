@@ -1059,8 +1059,11 @@ called `Result::unwrap()` on an `Err` value: ParseIntError { kind: InvalidDigit 
   borrow checker holds it. A value that borrows keeps what it borrows alive, as a Jac object
   keeps any object it refers to: `v = t.view(); it = t.evens(); t = Tray.new(u32(2));` still
   reads the first tray through `v` and `it`, which hold it until they end. A method's receiver
-  is the one Rust takes, `def view(self: &Tray) -> TrayView` for `&self` and `self: &mut Tray`
-  for `&mut self`, so a call lends the receiver as a written `&` does and never moves it. A
+  is the one Rust takes: `def view(self: &Tray) -> TrayView` for `&self`, `self: &mut Tray` for
+  `&mut self`, and `def total(self: own Tray) -> u64` for `self` of a type that is not `Copy`. A
+  call lends a `&` or `&mut` receiver as a written `&` does; a call of a method that takes
+  `own self` moves the receiver into Rust, and a later use of it is a use after a move, as it
+  is in Rust. A `Copy` type's receiver is copied, and the caller keeps its value. A
   `&T` result is a borrow of the Rust value
   (`got.unwrap()` above is a `&Vec[u8]`), and a `&mut self` method lends its receiver mutably for
   the call. A method that takes a borrowing receiver by value (`unwrap` of an
@@ -1186,6 +1189,11 @@ The four naps take the time of one. `gate.pass` returns once another thread has 
 - **`flow f(a)` runs on a thread of the program's pool, and `wait flow f(a)` on the thread that
   waits**: a loop that must stay on the thread that started the program, and still let the
   others run, is `wait flow app.run()`.
+- **The waiting form of a `&self` method of a type Rust shares among threads (`Sync`) takes its
+  receiver as `self: &X`**, as every other `&self` method does: the tasks that wait on one value
+  at a time are counted in the module's own table, and nothing is written to the value, so
+  while any of them waits, a `&mut self` method or a move of the value panics as a change
+  through a shared reference does.
 - **A Jac function Rust calls back while it waits** (a callback, a closure) takes the lock for the
   call, and gives it up again as it returns.
 - **An `extern "C"` function is given only what no other thread can change meanwhile**: a number,
