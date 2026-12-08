@@ -258,7 +258,12 @@ fmt: ptr[i8], ap: VaList) -> i32;` takes the list a function of C's `...` is giv
 A Jac function defined with `*args: VaList` last takes C's variadic arguments by the C ABI: it
 is compiled once, as the C function `int32_t say(const char *fmt, ...)` is, so C calls it through
 its module's face ([Calling Jac from C](c-modules.md#calling-jac-from-c)) and Jac calls it as an
-imported variadic function, with the same promotions (E1157). In its body `args` is the list:
+imported variadic function, with the same promotions (E1157). Its result is what any function C
+calls gives ([Calling Jac from C](c-modules.md#calling-jac-from-c)), an `i128` or a `u128` among
+them, given whole as the target's C calling convention gives one
+(`def:pub summed(n: int, *rest: VaList) -> u128`, called from C as
+`summed(2, (uint64_t)3, (uint64_t)4)`); on windows-x86_64, whose C interface carries no 128-bit
+integer, such a function is E5090. In its body `args` is the list:
 
 - `args.next[T]()` reads the next argument as `T`, as C's `va_arg` does. `T` is what C's `...`
   carries after its promotions: `i32`, `u32`, `i64`, `u64`, `int` (C's word), `float` (a

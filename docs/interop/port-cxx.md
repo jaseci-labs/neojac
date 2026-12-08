@@ -412,7 +412,13 @@ Jac types: `Napi::Reference<Napi::String>` is `Reference[String]`, `tally::Box<i
 `Box[i32]`, and a member template's argument may be one (`v.As<Napi::Buffer<char>>()` is
 `v.As[Buffer[i8]]()`); the program's build makes each instance the library does not. As a
 template's argument `i8` is plain `char` (`Napi::Buffer<char>` is `Buffer[i8]`), and an
-instance made with `signed char` is refused; `void` is `None` (`v8::Maybe<void>` is
+instance made with `signed char` is refused; `long`, `long long`, their unsigned types,
+`char8_t`, `char16_t`, `char32_t` and `wchar_t` are written by their C names, the one name
+each has on every target (`std::vector<long>` is `std_vector[c_long]` beside
+`std::vector<long long>`'s `std_vector[c_longlong]`, `std::vector<char16_t>` is
+`std_vector[c_char16]`), and a typedef of one by the C name of the type it is on each target
+(`std::vector<int64_t>` is `std_vector[c_long]` on Linux and `std_vector[c_longlong]` on
+macOS and Windows); `void` is `None` (`v8::Maybe<void>` is
 `Maybe[None]`, `Nothing<void>()` is `Nothing[None]()`, `c.settled<void>(true)` is
 `c.settled[None](True)`); a pointer is `ptr[T]` (`std::vector<napi_value>`
 is `std_vector[ptr[napi_value__]]`), a pointer to `char` `ptr[i8]` and one to `unsigned char`
