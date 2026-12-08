@@ -194,7 +194,9 @@ each call goes through a shim it compiles.
   that crate can. Two crates of one name (two versions of one package) give two types.
 - **A generic is instantiated by its arguments**: `Vec[u32].new()`, `Stack[u32]`,
   `Option[Ordering].Some(o)`. An argument is a Rust type, a number type, a tuple of numbers
-  (`Vec[tuple[u64, u32]]`, which crosses as a Jac tuple), a struct of the program whose fields
+  (`Vec[tuple[u64, u32]]`, which crosses as a Jac tuple), a tuple of numbers and values of Rust
+  types by value (`Option[tuple[Clause, u32]]`, which crosses as a Jac tuple whose Rust values
+  are owned objects), a struct of the program whose fields
   are all numbers, which Rust sees as a `#[repr(C)]` copy of it, or `None`, Rust's `()`:
   `HashMap[u32, None]` is a set of `u32`, whose `insert(u32(4), None)` gives an `Option[None]`,
   and a `()` crosses as nothing.
@@ -207,7 +209,7 @@ each call goes through a shim it compiles.
 - **What crosses**: numbers and `bool` as they are; a `char` as a `str` of one code point (a
   surrogate given where Rust takes one is a panic, `RustPanic`), `Option<char>` as `str | None`;
   a tuple result may hold chars and `Option`s of numbers and chars (`(Option<char>, usize)` is
-  `tuple[str | None, u64]`); `&str` as a `str`, whole, a NUL in it included (a `&str` a
+  `tuple[str | None, u64]`), and values of Rust types by value, each an owned object; `&str` as a `str`, whole, a NUL in it included (a `&str` a
   function returns that holds `"a\0b"` is `'a\x00b'`, of length 3), `&[u8]` as `bytes`; Rust's
   own values (`String`, `Vec`, a crate's struct) as owned Jac objects, which Rust drops when Jac
   lets them go. A parameter Rust takes by value moves the object, and leaves the Jac object
@@ -218,6 +220,10 @@ each call goes through a shim it compiles.
   (E1504), so `e = v[i]; e.x = 1; v[i] = e;`.
 - **A type that implements `Default`** has `default()`, its static: `String.default()`,
   `HashMap[K, V, S].default()` for a map with a hasher of its own, which has no `new`.
+- **A type whose `Deref` gives a struct, an enum or a union** has `deref()`, which lends what
+  it derefs to from the value: `adt.deref().adt_def` reads the field of the `AdtExpr` a
+  `Box<AdtExpr>` holds, and `size(thir.deref())` gives a function that takes the `&Thir` what
+  Rust's own coercion gives it.
 - **A struct's public fields** are read-only attributes of their names (`at.x`, `at.label`), and
   a tuple struct's are read by position with a literal index, as a tuple's (`pinned[0]`; an index
   past its fields is E1174, one not known at compile time E0033), each through a shim. A field
@@ -451,7 +457,9 @@ each call goes through a shim it compiles.
   ([borrows](../language/ownership-borrows.md)). A closure whose parameter is a reference to
   another crate's value (`Option<&Ipv4Addr>`'s `is_some_and`) takes it as that borrow,
   `lambda (f: &Ipv4Addr) -> bool { return f.is_private(); }`, lent for the call: kept or
-  returned from the lambda, it is E1306.
+  returned from the lambda, it is E1306. One whose parameter is a reference to a number or a
+  `bool` (`Vec<u32>`'s `retain`, whose closure takes a `&u32`) takes the number, as a
+  function's `&u32` parameter is: `own.retain(lambda (i: u32) -> bool { return i != skip; })`.
 - **A closure's result fixes the type parameter it is.** Where a method or a function is generic
   over what a closure it takes gives (`Option::map<U, F: FnOnce(T) -> U>`,
   `catch_with_exit_code<T: Termination>(f: impl FnOnce() -> T)`), its instance is the one the
@@ -746,6 +754,11 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   u32]`'s `(&u32, &u32)`), is copied to the numbers. A tuple holding a reference to another
   crate's value among them (a `HashMap[Vec[u8], u32]`'s item) is `tuple[&Vec[u8], u32]`: the
   `Vec` lent, the number copied, and each item unpacked from it borrows as the tuple does.
+  A Rust type that makes an iterator and is none (an `IntoIterator` that is no `Iterator`, as
+  rustc's `InstantiatedPredicates` is) has `into_iter()`, which gives the iterator it makes:
+  `steps = preds.into_iter();`, stepped by `next()`. An item that is a tuple of numbers and
+  another crate's values by value (`(Clause, u32)`) is `tuple[Clause, u32]`, each value an
+  owned object.
 - **A method or a function that returns `impl Iterator<Item = T>` gives Rust's boxed
   `Box<dyn Iterator<Item = T>>`**, a class whose one method is `next()`: `steps = t.ids();` of
   `pub fn ids(&self) -> impl Iterator<Item = u32> + '_`, and `steps = evens(n);` of a free

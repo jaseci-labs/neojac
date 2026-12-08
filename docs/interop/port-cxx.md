@@ -12,7 +12,7 @@ printed from the table the translation itself reads (`neojac port --mapping c++`
 | C++ | Jac |
 |---|---|
 | `std::set<Peg *, ByRank> pegs;` and `std::vector<Peg *> loose;` of the file's own classes, `ByRank` a comparator class: `pegs.insert(p)`, `pegs.insert(pegs.end(), p)`, `pegs.erase(p)`, `pegs.find(p) != pegs.end()`, `pegs.count(p)`, `loose.push_back(p)`, `size()`, `empty()`, `clear()`, `new std::vector<Peg *>()` | A Jac list, `has pegs: list[Peg] = [];`; a set's list kept sorted by its comparator's function, its uses the module's own functions over it (`sorted_put(self.pegs, p, ByRank);`, `sorted_drop`, `sorted_has`), a vector's the list's own (`loose.append(p)`, `len(loose)`, `loose.clear()`); a pointer or a reference to one is the list. An iterator of a set used other than against `end()`, a copy, and every other member are refused |
-| `std::vector<Entry> es;` of a class of the file held by value: `es.push_back(Entry(3))`, `es.push_back(std::move(e))`, `es[0].key`, `for (Entry &e : es)`, `es.size()` | The class is an `obj` of the run and the vector a list of its objects, `es: list[Entry] = [];`; `es.append(Entry(3))` where the object is made as it is added, `es.append(e)` where a local is moved in and the function does not read it again, `es[0].key`, `for e in es`, `len(es)`. A local moved in and read after the move, an item added other than as an object made there or a local moved there, a loop variable that copies the item, `std::find` over it and a copy of the vector are refused |
+| `std::vector<Entry> es;` of a class of the file held by value: `es.push_back(Entry(3))`, `ms.push_back({"ab", 3})`, `es.push_back(std::move(e))`, `es[0].key`, `for (Entry &e : es)`, `es.size()` | The class is an `obj` of the run and the vector a list of its objects, `es: list[Entry] = [];`; `es.append(Entry(3))` where the object is made as it is added, a braced list that initialises a record of the file as an aggregate or names a constructor that is not `explicit` included (`ms.append(Mark(tag=std_string.make_ptr_i8(ptr[i8]("ab")), key=3, on=True))` of `struct Mark { std::string tag; int key; bool on = true; }`, a member the list leaves out given its initializer), `es.append(e)` where a local is moved in and the function does not read it again, `es[0].key`, `for e in es`, `len(es)`. A local moved in and read after the move, an item added other than as an object made there or a local moved there, any other braced list, a loop variable that copies the item, `std::find` over it and a copy of the vector are refused |
 | `std::deque<Turn> ts;` of a class of the file, as a vector of them: `ts.push_front(Turn("c", 3))`, `ts.front()`, `ts.back()`, `ts.pop_front()`, `ts.pop_back()`, `other.swap(ts)` | A list, as a vector's: `ts.insert(0, Turn(ptr[i8]("c"), 3));`, `ts[0]`, `ts[len(ts) - 1]`, `ts.pop(0);`, `ts.pop();`, `swap(&mut other, &mut ts);`; the vector's members as the vector's rows say. `front` and `back` of a list an expression with side effects gives, and a swap in a file that names `swap`, are refused |
 | `std::vector<Peg *>::iterator it = std::find(v.begin(), v.end(), p); if (it != v.end()) v.erase(it);` | The iterator is an index found by identity, `it: int = found_at(v, p); if it != len(v) { v.pop(it); }`: it names the element the iterator does wherever C++ keeps the iterator valid |
 | `std::unique_ptr<Lot> a = std::make_unique<Lot>(k);` of a class of the file whose objects each have one owner: `a->count()`, `(*a).n`, `a.reset()`, `a.reset(new Lot(4))`, `a == nullptr`, `if (a)`, `Lot *seen = a.get();`, `std::move(b.lot)`, `std::unique_ptr<Lot> d(c.lot.release());`, a member `std::unique_ptr<Lot> lot;`, a parameter `const std::unique_ptr<Lot> &p`, `std::unique_ptr<Lot> &p` and `std::unique_ptr<Lot> p`, a result `std::unique_ptr<Lot>` | The object's one owner or None, `a: own Lot \| None = Lot.make(k);`: `a.count()`, `a.n`, `a = None;`, `a = Lot.make(4);`, `a is None`, `if a is not None`, `seen: &mut Lot \| None = &mut a;` (a borrow, which owns nothing), `take(b.lot)` (which leaves None), `d: own Lot \| None = take(c.lot);`, `has lot: own Lot \| None = None;`, `p: &Lot \| None`, `p: &mut Lot \| None` (given `&b.lot`, `&mut b.lot`) and `p: own Lot \| None`, `-> Lot \| None`. A deleter of its own, one given to a function that stays C++, one a reference parameter reaches moved, released, assigned or reset (the owner is the caller's), `swap`, `get_deleter`, `release()` whose pointer no `std::unique_ptr` takes, and an assignment, a comparison or a `reset` other than those are refused |
@@ -28,7 +28,7 @@ printed from the table the translation itself reads (`neojac port --mapping c++`
 | `tally::Peg ps[3] = {tally::Peg(1), tally::Peg(2), tally::Peg(3)};`, `ps[1] = tally::Peg(5);`, `tally::Peg one = ps[2];`, `tally::Maybe<int> ms[3] = {tally::Maybe<int>(true)};`, `ms[i].IsJust()`, of a library's class C++ copies and ends as plain bytes (trivially copyable and trivially destructible, as `v8::Local<v8::Value>` is) | `ps: array[Peg, 3] = array[Peg, 3](Peg.make(1), Peg.make(2), Peg.make(3));`, `ps[1] = Peg.make(5);`, `one: own Peg = ps[2].__copy__();`, `ms: array[Maybe[i32], 3] = array[Maybe[i32], 3](Maybe[i32].make_bool(True), Maybe[i32](), Maybe[i32]());`, `ms[i].IsJust()`: the objects' bytes held in place, as C++ lays them out; an item read is a copy of its bytes, a store copies the object's bytes in, and an item the source leaves to the default constructor is made by it |
 | `tally::pegs_raise(&ps[1], 1, 10);`, `tally::pegs_raise(ps, 3, 1);`, `tally::pegs_total(3, ps)`, `tally::pegs_total(1, &ps[2])`, of an array of a library's class C++ copies and ends as plain bytes, where the library's function takes `Peg *` (`pegs_raise`) or `const Peg *` (`pegs_total`) | `pegs_raise(&mut ps[1], 1, 10);`, `pegs_raise(&mut ps[0], 3, 1);`, `pegs_total(3, &ps[0])`, `pegs_total(1, &ps[2])`: the address an array decays to is a borrow of its first item, and an item's address a borrow of that item, `&` where the pointer is to `const` and `&mut` otherwise; a borrow of an item is the object where it lies, with no copy, so the library reads the items that follow it and what it writes is in the array |
 | `std::size(ps)`, `tally::count_of(ps)` of a library's `template <class T, unsigned long N> constexpr unsigned long count_of(const T (&)[N])`, node's `arraysize(argv)`: a call Clang folds to an integer, given an array | `u64(3)`: the number at the call's type, as a folded `sizeof` is, and nothing of the call asked of the library's interface; a call Clang folds that is given no array, `f(2)`, stays the call |
-| `namespace geo { int sides(); }`, a namespace with no name, `using namespace geo;` | `def sides -> i32`: a namespace's declarations are the module's own names, as Clang resolved each use; `using` writes nothing, and two declarations of one name in different namespaces are refused |
+| `namespace geo { int sides(); }`, a namespace with no name, `using namespace geo;` | `def sides -> i32`: a namespace's declarations are the module's own names, as Clang resolved each use; `using` writes nothing, and two declarations of one name in different namespaces are refused. The definition of a variable of a namespace with a name that other C++ sources may read (`int total = 4;` in `namespace gauge`, neither `static` nor in a namespace with no name, and a `const` one only where an `extern` declares it) is refused, and so is the definition of a static data member of a class that stays C++'s (`int Poly::made = 0;`): C++ reads each at its own symbol, where its definition must stay |
 | `using Count = long;`, `using Held = Tally;`, at file scope or in a function | The type it names, as a typedef's: `Held t = {i};` is `t: Tally = Tally(count=i);`, and `Count total = 0;` is `total` of `long`'s type; the alias itself writes nothing |
 | `struct Totals { struct Line { int count; }; };`, a nested class | `struct Line { ... }` before `struct Totals { ... }`: a record of the module by its own name |
 | `friend class Statement;` | Nothing: a Jac module's classes reach each other's members |
@@ -225,8 +225,18 @@ caller's argument, so it is the callee's own, and the body changes it as C++'s d
 it or a field of it, calls a member that is not `const` on it), the caller's object untouched:
 `int Tag::tilt(Stock s)` is `impl Tag.tilt(s: &mut Stock) -> i32`, and the constructor
 `Tag::Tag(Stock s, int k)` is `impl Tag.init_Stock_i32(s: &mut Stock, k: i32)`. A
+parameter `T&&` is lent `&mut T` the same way: C++ gives the callee the object to change,
+and what is left of it is the caller's to end: `Span2::Span2(Span2 &&o) noexcept` is
+`impl Span2.init_move(o: &mut Span2)`, whose `o.owned = ptr();` C++'s caller sees. A
 member that gives back a class by value
-is `-> own T` (`impl Stock.lotted(l: &Lot) -> own Lot`), one that gives back a pointer to a class
+is `-> own T` (`impl Stock.lotted(l: &Lot) -> own Lot`), the object made in the place C++'s
+caller gives, as C++ makes it: `return Ticket(n);` is `return Ticket.make(n);`, made there by
+the constructor; `return ticket_of(n);`, a call of C++'s that gives the class by value, made
+there by it, unless it is of a virtual member; `return t;` and `return std::move(t);` of a
+local, `return Ticket.make_move(t);`, moved there, the locals ended after, in C++'s order. A
+`return` of anything else in such a
+member, of a class whose copy, move or end the program defines, is refused saying which. One
+that gives back a pointer to a class
 `-> T | None` and one that gives back a reference to one `-> T`: `Lot *Stock::spare_lot() {
 return &spare; }` is `impl Stock.spare_lot -> Lot | None { return self.spare; }`,
 `Stock &Stock::again() { return *this; }` is `impl Stock.again -> Stock { return self; }`, and
@@ -310,16 +320,22 @@ of a class of a library's own, is that member template's instance, `make`, every
 argument written: `v8::Global<v8::Object> g(isolate, o)` is
 `Global[Object].make[Object](isolate, o)`, and in a constructor's opening statement C++ makes
 the member from it in place. Any other construction by a constructor template is the instance
-the library's reading makes for it, named by its parameters as any constructor:
-`std::string s(p)` is `std_string.make_ptr_i8(p)`. A class made with `signed char` is
+the library's reading makes for it, named by its parameters, `make_` and their pieces, even
+where it is the class's one constructor: `std::string s(p)` is `std_string.make_ptr_i8(p)`.
+The constructors the class declares are named among themselves, whatever instances of its
+constructor templates a reading makes, so a plain constructor has one name in every reading:
+`make` where the class declares one. A class made with `signed char` is
 refused: as a template's
 argument Jac's `i8` is plain `char`.
 
 A call of a library class's member template names the instance by its type arguments, as Jac
 types: `v.As<Napi::Object>()` is `v.As[Object]()`, `c.to<double>()` is `c.to[float]()`. Member
 templates of one name are named as an overload set is, by the types of the parameters the
-template does not make: `o.Set("k", fn)` is `o.Set_ptr_i8[Function]("k", fn)`. The program's
-build makes each instance it names.
+template does not make: `o.Set("k", fn)` is `o.Set_ptr_i8[Function]("k", fn)`. A value
+parameter of an integer or `bool` type is given its value, as a function template's is,
+whether the source writes it or C++ deduces it: `Box::lit("abc")`, of
+`template <int N> static int lit(const char (&)[N])`, is
+`Box.lit[4](ptr[array[i8, 4]]("abc"))`. The program's build makes each instance it names.
 
 An instance of a header library's class template is named by its template form, its arguments
 Jac types: `Napi::Reference<Napi::String>` is `Reference[String]`, `tally::Box<int>` is

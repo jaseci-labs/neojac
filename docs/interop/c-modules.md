@@ -569,7 +569,7 @@ Nothing needs to be `extern "C"`.
 | A class | An `obj`, its methods called as Jac's: `r.area()`, `Figure.alive()` for a static one |
 | A constructor | `C.make(args)`; a class that declares none has `make()`. A class with a static method `make` of its own keeps that name for the method, and names its constructors by their parameters, always: `make_()` for the default one, `make_i32(n)` for `C(int)`. `C()` is the default constructor, where the class has one the interface binds, one C++ declares as a template whose parameters all have defaults among them (`std_unique_ptr[C]()` is an empty one); a call of the class with arguments, or of one with no default constructor, is E1621 |
 | A constructor template a call deduces a parameter of, of a class of a library's own | A member template named `make` (named by its parameters' pattern where the class has several), its how `c`: a program writes its instance with every template argument, `Global[Object].make[Object](isolate, o)`, which the asking module's unit declares as a function that gives `own Global[Object]`, made by `new` from the arguments; in a constructor's opening statement (`self.f = Global[Object].make[Object](...)`) the unit that defines the constructor's shim makes the member from the arguments in place, C++ choosing the instance |
-| Any other constructor template | Each instance the program's C++ or its port names, a constructor named by its parameters as any other: `std::string s(p)` is `std_string.make_ptr_i8(p)` |
+| Any other constructor template | Each instance the program's C++ or its port names, a constructor named by its parameters, `make_` and their pieces, even where it is the class's one constructor: `std::string s(p)` is `std_string.make_ptr_i8(p)`; the constructors the class declares are named among themselves, so an instance a reading makes changes none of their names |
 | A move constructor C++ declares for a class that declares none | `make_move`, as a declared one is, whether or not the program's code has made C++ declare it yet: `return p;` of a local `tally::Plain` is `return Plain.make_move(p);` |
 | A copy, a destructor | `v.__copy__()`. An object whose destructor runs code is destroyed where its `own` owner's scope ends ([below](#c-values-whose-destructor-runs-code)); any other by `__del__`, when the Jac object is freed |
 | Single inheritance | The Jac classes derive each other: a `Rect` is a `Figure`, and a virtual call runs C++'s final overrider |
@@ -2156,9 +2156,15 @@ impl Stock.scaled(k: i32) -> i32 {
   of the handle's object, and `None` is the null pointer. It owns nothing, as in the C++.
   An enum, scoped or not, of the module's headers or of a library's, is its integer made the
   open enum (`impl Stock.regrade(g: Grade) -> Grade` is C++'s
-  `Grade Stock::regrade(Grade g) const`). A class by value is moved into C++'s result once and
-  the Jac side's object then ends, as there: `impl Stock.lotted(l: &Lot) -> own Lot { return
-  Lot.make(self.total() + l.n); }` makes one `Lot`, which C++'s result is moved from. The
+  `Grade Stock::regrade(Grade g) const`). A class by value that C++ copies and ends as plain
+  bytes is moved into C++'s result once and the Jac side's object then ends. Any other, a class
+  whose copy, move or end the program defines, is made in the place C++'s caller gives, as C++
+  makes it, with no move and no second end: each `return` gives an object made there, by a
+  constructor (`impl Stock.lotted(l: &Lot) -> own Lot { return Lot.make(self.total() + l.n); }`
+  makes one `Lot`, in C++'s result) or by a call that gives the class by value, other than a
+  virtual member's, or it gives an owned local, which the class's move constructor moves there
+  and which then ends as the member's other locals do. A `return` of anything else is
+  [E5277](../reference/diagnostics/e51-2.md#e5277) where it stands. The
   interface declares a member that gives back a class by value `-> own T`, whichever side
   defines it, since a Jac caller cannot tell which, and the `impl` restates it (W3010
   otherwise), as a Jac override of such a virtual member does
@@ -2169,7 +2175,9 @@ impl Stock.scaled(k: i32) -> i32 {
   declaration and in the `impl` (`impl Tag.tilt(s: &mut Stock) -> i32` is C++'s
   `int Tag::tilt(Stock s)`): C++ made that object from the caller's argument and ends it, so it
   is the member's own for the call, and the body may change it as a C++ body may, the caller's
-  object untouched. A member with any other type, or whose result is a class that can be neither
+  object untouched. A `T&&` parameter is lent the same way, `&mut T`
+  (`Span2::Span2(Span2 &&o) noexcept` is `impl Span2.init_move(o: &mut Span2)`): the body may
+  change it, and what is left of it is the caller's to end. A member with any other type, or whose result is a class that can be neither
   moved nor copied, is E5133 where its `impl` stands, saying the type.
 - **A `const char *` parameter is `ptr[i8]`**, in the member's declaration and in its `impl`:
   the pointer C++ passed, alive as long as C++ keeps it so. Nothing is copied on the way in, so
