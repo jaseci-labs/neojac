@@ -112,8 +112,12 @@ are still one name. Beside the header library meter's `meter::AES::Initialize(3)
 (`import from .aes { Initialize as crypto_AES_Initialize }`), and port's wire names it by its
 module's name (`duo.aes ++> duo.one { Initialize as crypto_AES_Initialize }`). The file's own
 function keeps its name, and so does every function whose name no other function the file
-calls has. Functions of one name and one signature in different scopes of one C++ module are
-one name in the module's interface, which binds the first: a call of another is refused.
+calls has. A function whose name a function of another scope of its C++ module has is named
+in the module's interface by its scope, whatever the two signatures, as two classes of one
+name are (overloads within one scope keep their parameters' tail under that name), and port
+imports each by that name: beside `duo::crypto::AES::Initialize`, the call
+`duo::tls::AES::Initialize(3)` is `duo_tls_AES_Initialize(3)`
+(`import from .tls { duo_tls_AES_Initialize }`).
 
 ## Static members
 

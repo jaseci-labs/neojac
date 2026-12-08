@@ -211,6 +211,11 @@ each call goes through a shim it compiles.
   u32)>` is `Vec[tuple[usize, u32]]`. A value that crosses for one is the target's word, `u64` or
   `u32` (`Result[usize, Error].Ok(u64(3))`, `.unwrap()` a `u64`). The name stands only as a type
   argument of a Rust type: anywhere else, `n: usize`, `list[usize]` or `usize(3)`, it is E1291.
+- **A `u128` and an `i128` cross as Jac's `u128` and `i128`** on every target whose C interface
+  carries a 128-bit integer ([C libraries](c-libraries.md)). On windows-x86_64, where the C
+  calling convention passes one through memory and returns it in a vector register, they do not
+  cross: a function or a method that takes or gives one, or a reference to one, is not bound, and
+  a call of it is E5138, which says so; the rest of the crate is bound as on any other target.
 - **What crosses**: numbers and `bool` as they are; a `char` as a `str` of one code point (a
   surrogate given where Rust takes one is a panic, `RustPanic`), `Option<char>` as `str | None`;
   a tuple result may hold chars and `Option`s of numbers and chars (`(Option<char>, usize)` is
