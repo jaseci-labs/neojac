@@ -193,13 +193,18 @@ each call goes through a shim it compiles.
   neojac names such a type by its public path in its own crate, `dep::Tint`, as code outside
   that crate can. Two crates of one name (two versions of one package) give two types.
 - **A generic is instantiated by its arguments**: `Vec[u32].new()`, `Stack[u32]`,
-  `Option[Ordering].Some(o)`. An argument is a Rust type, a number type, a tuple of numbers
-  (`Vec[tuple[u64, u32]]`, which crosses as a Jac tuple), a tuple of numbers and values of Rust
-  types by value (`Option[tuple[Clause, u32]]`, which crosses as a Jac tuple whose Rust values
-  are owned objects), a struct of the program whose fields
-  are all numbers, which Rust sees as a `#[repr(C)]` copy of it, or `None`, Rust's `()`:
+  `Option[Ordering].Some(o)`. An argument is a Rust type, a number type, a tuple of numbers and
+  `bool`s (`Vec[tuple[u64, u32]]`, `HashMap[u32, tuple[bool, u32]]`, which crosses as a Jac
+  tuple), a tuple of numbers, `bool`s and values of Rust types by value
+  (`Option[tuple[Clause, u32]]`, `HashMap[DefId, tuple[DefId, String]]`, which crosses as a Jac
+  tuple whose Rust values are owned objects: given as a parameter, each is moved into Rust, or
+  copied where its type is `Copy`, as a parameter of one is), a struct of the program whose
+  fields are all numbers, which Rust sees as a `#[repr(C)]` copy of it, or `None`, Rust's `()`:
   `HashMap[u32, None]` is a set of `u32`, whose `insert(u32(4), None)` gives an `Option[None]`,
-  and a `()` crosses as nothing.
+  and a `()` crosses as nothing. A reference to a tuple of numbers, `bool`s and Rust values (what
+  `get` of a `HashMap[u32, tuple[String, bool]]` holds) is read as a row of what it holds,
+  `tuple[&String, bool]`: each Rust value lent, each number and `bool` copied, the row borrowing
+  what it was read from.
 - **Rust's `usize` and `isize` as a type argument are the names the import gives for them**,
   `import from std.primitive { usize, isize }`, Rust's own path: `io::Result<usize>` is
   `Result[usize, Error]`, another type than `Result[u64, Error]`, as in Rust, and `Vec<(usize,
@@ -986,7 +991,12 @@ Std's `Result` and `Option` are Rust's own where they hold Rust's types. Where w
 Jac's (a crate's own type once it is ported, a tuple), a `Result` is `rust`'s `Result[T, E]`, a Jac
 class with std's meaning: `Ok` and `Err` to make one, and `is_ok`, `is_err`, `ok`, `err`, `unwrap`,
 `unwrap_err`, `expect` and `unwrap_or`, which panic (`RustPanic`) with Rust's messages, the value
-printed by its `repr`, as Rust prints it by `Debug`. An `Option` of a Jac type is `T | None`.
+printed by its `repr`, as Rust prints it by `Debug`; `ok()` and `err()` give `rust`'s `Option`, as
+Rust's give an `Option`. An `Option` of a Jac type is `T | None`, but where its `T` can itself be
+`None` (Rust's `()`, an `Option`, a type parameter), which `T | None` cannot tell from no value:
+there it is `rust`'s `Option[T]`, whose `Some` and `None` stay apart whatever `T` is
+(`Option<()>` is `Option[None]`, `Option<Option<u32>>` is `Option[u32 | None]`), with `Some`,
+`None`, `is_some`, `is_none`, `unwrap`, `expect`, `unwrap_or`, and `held()`, its `T | None`.
 Rust's unit as a type argument of a Rust type is `None`: `Result<(), Error>` is `Result[None, Error]`.
 `neojac port` writes these for a crate's `Result`s
 ([Porting Rust](port-rust.md)), with a `Display` impl as `__str__` and a derived `Debug` as
@@ -1012,7 +1022,7 @@ def halves(n: int) -> Result[tuple[int, int], Fault] {
 
 with entry {
     r = halves(8);
-    print(r.is_ok(), r.unwrap(), halves(3).err().code, halves(3).unwrap_or((0, 0)));
+    print(r.is_ok(), r.unwrap(), halves(3).err().unwrap().code, halves(3).unwrap_or((0, 0)));
     try {
         halves(5).unwrap();
     } except RustPanic as e {
@@ -1043,7 +1053,7 @@ def parsed(text: str) -> Result[int, DynError] {
 }
 
 with entry {
-    print(parsed("42").unwrap(), parsed("4x").err());
+    print(parsed("42").unwrap(), parsed("4x").err().unwrap());
     try {
         parsed("4x").unwrap();
     } except RustPanic as e {

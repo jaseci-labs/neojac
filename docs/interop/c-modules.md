@@ -633,8 +633,8 @@ as a call of a Jac generic method may ([Generics](../language/generics.md)): `o.
   ([E1652](../reference/diagnostics/e16.md#e1652)), and names another instance, as in C++:
   `b.data[const[i8]]()` is `data<const char>`, `b.data[i8]()` is `data<char>`. What the instance
   gives is typed as Jac types it, `ptr[i8]` for a `const char *`. A type argument whose const
-  the interface cannot place (`const void *`) names no instance, and a class template's argument
-  is not told apart by its const yet.
+  the interface cannot place (`const void *`) names no instance. A class template's argument is
+  written so too ([Class templates](#class-templates)).
 - **A template is named by its C++ name** where the class has one template of that name. Templates
   of one name are named as an overload set's members are, by the types of the parameters that do
   not name the template's own: `add(const T &)` is `add_`, `add(const char *, const T &)` is
@@ -816,6 +816,15 @@ Jac types as the interface writes C++ types (a class of the module, a `libcxx` c
 type, or `None` for `void`: v8's `Maybe<void>` is `Maybe[None]`). It is the module's own class, the same Jac class its functions take and give, with its
 constructors, methods and operators bound as any class's are. The program's build makes each
 instance the program names, whether or not the module's C++ reaches it.
+
+A `const` at any depth of an argument is written `const[T]`, as C++ tells the instances apart
+by it: `Box<const int>` is `Box[const[i32]]` beside `Box<int>`'s `Box[i32]`,
+`std::vector<const char *>` is `std_vector[ptr[const[i8]]]` beside `std_vector[ptr[i8]]`, a
+map's `std::pair<const K, V>` is `std_pair[const[K], V]`, and a pointer to a const class
+`ptr[const[Counter]]`. Each is a class of its own, with its own members. What a member gives is
+typed as Jac types it (`Box[const[i32]]`'s `get()` gives an `i32`). An argument whose const the
+interface has no place for (`const void *`) names no class: one the module's C++ reaches is left
+out of its interface, saying so.
 
 With `tally/tally.h` holding
 
