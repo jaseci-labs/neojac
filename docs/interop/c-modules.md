@@ -1199,7 +1199,12 @@ for that pointer type and that Jac function.
   record is made (`Hook(version=6, run=ticket_run)`, at a module's top level as in a function),
   or stored to the field (`h.run = ticket_run`), is given as the parameter's is: through the
   function the interface writes for that pointer type and that def, or, for a function a header
-  declares, as that function. A lambda there is refused; the field is compared with `None`.
+  declares, as that function. A lambda there is refused; the field is compared with `None`
+  (`hook.run is not None`). Calling the field from Jac is not yet supported, and neither is
+  reading it but to compare it with `None` (`later = hook.run`, which a call could then be made
+  through): each is [E5090](../reference/diagnostics/e50.md#e5090), naming the field and its C++
+  type, since its function takes or gives what C++ passes otherwise than C. C++ calls it
+  (`linked(hook)`).
 - **A def or a static method, given by its name, or a lambda that captures nothing**: a def of
   the calling module (`bump_by`), a def another module gives (`jhelp_bump`), a static method by
   its class (`Bumper.by_ten`), or a lambda written where it is given

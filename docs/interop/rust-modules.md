@@ -763,11 +763,16 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   rustc's `InstantiatedPredicates` is) has `into_iter()`, which gives the iterator it makes:
   `steps = preds.into_iter();`, stepped by `next()`. An item that is a tuple of numbers and
   another crate's values by value (`(Clause, u32)`) is `tuple[Clause, u32]`, each value an
-  owned object.
+  owned object. A collection of `std` (`Vec`, `HashMap`, `HashSet`, `BTreeMap`, `String`) has
+  `extend[I](items)` for an `I` that is the collection's own type or an iterator, each
+  instance named at the call as a generic method's is: `out.extend[Vec[Region]](held(k))`
+  is Rust's `Extend::extend`, `held(k)` moved into it.
 - **A method or a function that returns `impl Iterator<Item = T>` gives Rust's boxed
-  `Box<dyn Iterator<Item = T>>`**, a class whose one method is `next()`: `steps = t.ids();` of
-  `pub fn ids(&self) -> impl Iterator<Item = u32> + '_`, and `steps = evens(n);` of a free
-  function, are stepped as any iterator is. What the result borrows is what its opaque type
+  `Box<dyn Iterator<Item = T>>`**, a class whose methods are `next()`, and `nth(n)` where the
+  program calls it: `steps = t.ids();` of `pub fn ids(&self) -> impl Iterator<Item = u32> + '_`,
+  and `steps = evens(n);` of a free function, are stepped as any iterator is, and
+  `it = walk(n); first = it.next(); third = it.nth(1);` step it by Rust's own `next` and `nth`.
+  What the result borrows is what its opaque type
   captures: one that captures no lifetime (`fn evens(n: u32) -> impl Iterator<Item = u32>`, a
   method's `-> impl Iterator<Item = u32> + use<>`) borrows nothing of the call, and one that
   captures `&self`'s (`+ '_`) borrows the receiver, as a method's `&` result does. The class
@@ -1159,7 +1164,12 @@ RefCell already mutably borrowed
   the call. A method that takes a borrowing receiver by value (`unwrap` of an
   `Option[&Vec[u8]]`) gives a result that borrows what the receiver borrowed, not the receiver,
   as Rust's signature says: an item taken out of a lending iterator's `Option` outlives the
-  `Option`, and holds the iterator's owner.
+  `Option`, and holds the iterator's owner. A result borrows what its type holds a reference
+  of wherever in the type the reference stands: bare, in a tuple, in an `Option`, in a
+  `Result`'s `Ok` or `Err`, one inside another. `r = t.slot(u32(2))` gives a
+  `Result[tuple[&Slot, u32], String]` that holds the tray, and what is taken out of it holds
+  the tray too, the `Result` gone: `t = Tray.new(u32(2)); got = r.unwrap();` reads the first
+  tray's slot through `got[0]`, as does `t.slot(u32(1)).ok().unwrap()[0]`.
 - **A value lent by a `str` or `bytes` argument keeps it.** `from_utf8(b)` gives a
   `Result[&str, Utf8Error]` that borrows the bytes made of `b` for the call: the value holds them
   for as long as it lives, and what it lends on (`decoded.ok()`, `unwrap()`) holds them too. A

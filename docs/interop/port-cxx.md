@@ -185,6 +185,14 @@ pointer a class port writes in Jac is refused at the member that names it, as is
 stays whole naming a function or a variable port writes in Jac. Port then reads the file again
 with the kept text blanked, each line keeping its number, and the kept header included ahead
 of it, and ports it as a file whose header declares those classes.
+A class the file defines that a class of the module's headers holds whole, by value or
+through a library's class that owns it, at any depth (`Sess`, of which `Server`'s
+`std::map<int, std::pair<std::string, std::unique_ptr<Sess>>> sessions_` holds objects), stays
+C++'s too, kept in the kept header with its members' bodies the module's `impl`s: C++ makes,
+moves and ends its objects as it does its holder's, and the header's module, read with the
+kept header, then reads it whole and makes the library's classes over it. So does a class
+such a class holds the same way. A file compiled as part of another keeps no header of its
+own, and port refuses such a class there, once, naming the field that holds it.
 Such a header and the file of its stem are one module, `duo.tag`, before the port and after:
 the Jac the file ports to is the module's own declarations beside the header's classes, its
 `impl`s of their members need no wire, and port writes none to the module itself.
@@ -590,7 +598,8 @@ one that may be null given to C as a `void *` or held by a C struct, a call
 of a member function on `this` in its constructor or destructor (C++ dispatches there as the
 class being made), an overloaded virtual function and a `return` in its destructor are
 refused; a class the file defines with more than one base or more than one constructor a
-program runs stays C++'s, in the kept header (above).
+program runs, or that a class of the module's headers holds whole, stays C++'s, in the kept
+header (above).
 
 A reference to an object of a class port writes as an `obj` is the object, and one to an object
 of a class whose objects have one owner a borrow of it (above). A reference to
