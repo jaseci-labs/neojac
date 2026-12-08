@@ -2352,8 +2352,15 @@ impl Stock.scaled(k: i32) -> i32 {
   `duo.stock --> duo.one { ..., fived, ... }`). The Jac module of the header's own stem
   (`stock.jac` beside `stock.h`) is one module with it and needs no wire, for that header's own
   declarations alone. A `def` of another module with no such wire defines nothing of the
-  header's, whatever its name. `neojac port` writes the wire when it ports a source that defines
-  a function a header of another stem declares; `neojac fmt --fix` does not add one. The
+  header's, whatever its name; and a wire from a Jac module none of whose files defines the name
+  it gives binds nothing and is unused, as any other wire whose name the module does not use
+  (E1147). A function that only a source staying C++ declares, for itself (`namespace duo { int
+  sixfold(int n); }` in `one.cpp`), is defined the same way, by the wire into that source's
+  module (`duo.six --> duo.one { sixfold }`): the C module's shim writes the source's
+  declaration, in its namespaces, after the headers the source includes, and defines the
+  function for C++ as the call of that `def`. `neojac port` writes the wire when it ports a
+  source that defines a function a header of another stem, or a source that stays C++,
+  declares; `neojac fmt --fix` does not add one. The
   module's shim defines the function
   for C++ from the header's declaration (`int duo::fived(int a0) { ... }`), as the call of the Jac
   function through an entry of the interface's, as for a member: its namespace, its overloads

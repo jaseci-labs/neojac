@@ -12,7 +12,7 @@ locals and no `global` or `nonlocal` statement.
 ## Assignment
 
 ```ebnf
-assignment ::= (":" ownership_prefix pipe)? ("=" value_or_yield ("=" value_or_yield)* | ("+=" | "-=" | "*=" | "/=" | "//=" | "%=" | "**=" | "@=" | "&=" | "|=" | "^=" | "<<=" | ">>=" | "+%=" | "-%=" | "*%=" | "+|=" | "-|=" | "*|=") value_or_yield)? ";"?
+assignment ::= (":" (ownership_prefix pipe | "own" | "lin"))? ("=" value_or_yield ("=" value_or_yield)* | ("+=" | "-=" | "*=" | "/=" | "//=" | "%=" | "**=" | "@=" | "&=" | "|=" | "^=" | "<<=" | ">>=" | "+%=" | "-%=" | "*%=" | "+|=" | "-|=" | "*|=") value_or_yield)? ";"?
 
 value_or_yield ::= yield_expr | expression
 ```
@@ -24,6 +24,7 @@ An assignment statement is an expression (the target) followed by `assignment`.
 | `x = e;` | Bind `x` to the value of `e` |
 | `x: T = e;` | The same, and declare that `x` has type `T` |
 | `x: T;` | Declare `x`'s type without binding it |
+| `x: own = e;` | Bind `x` as the owner of the value of `e`, its type the value's (`lin` likewise): see [Ownership](ownership.md#syntax) |
 | `a = b = e;` | Evaluate `e` once and bind every target to that one value |
 | `(a, b) = e;` | Unpack: bind `a` and `b` to the two items of `e` |
 | `obj.field = e;` | Set a field |
@@ -202,7 +203,7 @@ list, a tuple, an object or an item, and in what order the target is evaluated, 
 ```ebnf
 global_vars ::= decorators "glob" access_tag global_var ("," global_var)* ";"
 
-global_var ::= NAME (":" ownership_prefix pipe)? ("=" expression ("=" expression)*)?
+global_var ::= NAME (":" (ownership_prefix pipe | "own" | "lin"))? ("=" expression ("=" expression)*)?
 ```
 
 `glob` declares module globals, at the top level of a module. Each has a type, a value or both

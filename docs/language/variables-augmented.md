@@ -5,7 +5,7 @@ keywords: augmented assignment, +=, -=, *=, /=, //=, %=, **=, @=, &=, |=, ^=, <<
 # Augmented assignment
 
 ```ebnf
-assignment ::= (":" ownership_prefix pipe)? ("=" value_or_yield ("=" value_or_yield)* | ("+=" | "-=" | "*=" | "/=" | "//=" | "%=" | "**=" | "@=" | "&=" | "|=" | "^=" | "<<=" | ">>=" | "+%=" | "-%=" | "*%=" | "+|=" | "-|=" | "*|=") value_or_yield)? ";"?
+assignment ::= (":" (ownership_prefix pipe | "own" | "lin"))? ("=" value_or_yield ("=" value_or_yield)* | ("+=" | "-=" | "*=" | "/=" | "//=" | "%=" | "**=" | "@=" | "&=" | "|=" | "^=" | "<<=" | ">>=" | "+%=" | "-%=" | "*%=" | "+|=" | "-|=" | "*|=") value_or_yield)? ";"?
 ```
 
 `x op= e` computes `x op e` and assigns the result to `x`. The target is a name, a field or an

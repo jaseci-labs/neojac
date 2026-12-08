@@ -190,9 +190,11 @@ through a library's class that owns it, at any depth (`Sess`, of which `Server`'
 `std::map<int, std::pair<std::string, std::unique_ptr<Sess>>> sessions_` holds objects), stays
 C++'s too, kept in the kept header with its members' bodies the module's `impl`s: C++ makes,
 moves and ends its objects as it does its holder's, and the header's module, read with the
-kept header, then reads it whole and makes the library's classes over it. So does a class
-such a class holds the same way. A file compiled as part of another keeps no header of its
-own, and port refuses such a class there, once, naming the field that holds it.
+kept header, then reads it whole and makes the library's classes over it: an instance the
+holder's field names and one a local of the file names (`std::unique_ptr<Sess> session`) are
+one class, made there. A class such a class holds the same way stays C++'s too. A file
+compiled as part of another keeps no header of its own, and port refuses such a class there,
+once, naming the field that holds it.
 Such a header and the file of its stem are one module, `duo.tag`, before the port and after:
 the Jac the file ports to is the module's own declarations beside the header's classes, its
 `impl`s of their members need no wire, and port writes none to the module itself.
@@ -494,6 +496,11 @@ gives by reference is (`slot().len = k;` is `slot_at()[0].len = u64.wrap(k);`).
 A record a system header declares that C could declare too (`struct stat`,
 `napi_property_descriptor`, `sqlite3_module`) is C's, as in a C file: the file's import block
 binds it with its fields, and a local of it C++ leaves unset (`struct stat st;`) is made zeroed.
+A record a header of the file's own module declares that C could declare too (an `extern
+"C"` block's `rec_t`, or a class with no base, no virtual function and no member C lacks)
+is the plain record the module's interface binds it as, and port makes, copies and stores it
+as it does a system header's: `rec_t r;` is made zeroed, and a constructor's `zero_(rec_t())`
+and `copy_(given)` store the zeroed record and the copy.
 
 ## A unity build
 

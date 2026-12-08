@@ -128,7 +128,7 @@ func_signature ::= ("(" func_params ")")? ("->" pipe)?
 
 expression ::= lambda_expr | concurrent ("if" expression "else" expression)?
 
-global_var ::= NAME (":" ownership_prefix pipe)? ("=" expression ("=" expression)*)?
+global_var ::= NAME (":" (ownership_prefix pipe | "own" | "lin"))? ("=" expression ("=" expression)*)?
 
 comptime_decls ::= "comptime" "if" expression decls_block ("elif" expression decls_block)* ("else" decls_block)?
 
@@ -326,7 +326,7 @@ visit_stmt ::= "visit" (":" expression ":")? expression (else_stmt | ";")
 
 report_stmt ::= "report" expression ";"
 
-assignment ::= (":" ownership_prefix pipe)? ("=" value_or_yield ("=" value_or_yield)* | ("+=" | "-=" | "*=" | "/=" | "//=" | "%=" | "**=" | "@=" | "&=" | "|=" | "^=" | "<<=" | ">>=" | "+%=" | "-%=" | "*%=" | "+|=" | "-|=" | "*|=") value_or_yield)? ";"?
+assignment ::= (":" (ownership_prefix pipe | "own" | "lin"))? ("=" value_or_yield ("=" value_or_yield)* | ("+=" | "-=" | "*=" | "/=" | "//=" | "%=" | "**=" | "@=" | "&=" | "|=" | "^=" | "<<=" | ">>=" | "+%=" | "-%=" | "*%=" | "+|=" | "-|=" | "*|=") value_or_yield)? ";"?
 
 graph_expr ::= "graph" "{" (expression ";")* "}"
 

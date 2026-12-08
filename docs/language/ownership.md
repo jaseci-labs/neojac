@@ -66,6 +66,31 @@ global:
 ownership_prefix ::= ("own" | "lin" | "imm" | "&" "mut"?)?
 ```
 
+An owner's type may be left to its value. Where a binding's type may be left
+out (a local or a global given a value), `own` or `lin` may be written alone,
+and the binding's type is then its value's:
+
+```jac
+obj Tag {
+    has n: int = 0;
+}
+
+with entry {
+    t: own = Tag(n=1);
+    print(t.n);
+}
+```
+
+`t: own = Tag(n=1);` is the owner `t: own Tag = Tag(n=1);` is, and
+everything an `own Tag` is follows: the moves, the drop where its last use or
+its scope ends, E1507 for a struct's value, E1637 for a managed place's. A
+borrow and a frozen value need no such form, since `&x`, `&mut x` and `imm x`
+are expressions whose type says the state: `&`, `&mut` and `imm` are always
+written with a type (`r: & = a;` is a syntax error, E0005). A parameter, a
+field and a result write their types. An owner given neither a type nor a
+value (`x: own;`) is E2118, as a global given neither is. The rules are
+`assignment` and `global_var` of [Variables](variables.md).
+
 In an expression, `&x` and `&mut x` lend a value, `imm x` freezes one, and
 `own (x)` makes an owner of a value leaving a region (see
 [Regions](memory-regions.md)):
