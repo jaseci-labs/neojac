@@ -743,7 +743,14 @@ brackets as a member template's is: `kept_[Counter](c)` calls `kept<Counter>`.
   both.
 - **A non-member operator template** is named `op_`, the operator's word and the types of its
   parameters as the template writes them: `template <class T> Box<T> operator+(const Box<T> &,
-  const T &)` is `op_add_tally_Box_T0`, and `box + 2` is `op_add_tally_Box_T0[i32](box, i32(2))`.
+  const T &)` is `op_add_tally_Box_T0`, and `box + 2` is `op_add_tally_Box_T0[i32](box, i32(2))`. Two operator
+  templates whose parameters are written alike but for a class's template arguments, as the
+  standard library's `operator<<` of a `basic_ostream<C, T>` and of a `basic_ostream<char, T>`
+  with a C string are, are each named with the class's arguments: with
+  `Sink<C, T> &operator<<(Sink<C, T> &, const char *)` and
+  `Sink<char, T> &operator<<(Sink<char, T> &, const char *)`, `s << "ab"` over a
+  `Sink<char, int>` is `op_shl_duo_Sink_char_T0_ptr_char[i32](s, ptr[i8]("ab"))`, and over a
+  `Sink<int, int>` `op_shl_duo_Sink_T0_T1_ptr_char[i32, i32](w, ptr[i8]("ab"))`.
 - **Its type arguments are Jac types**, as a member template's are
   ([above](#member-function-templates)), and **each instance is the module's that names it**,
   made in that module's own unit, which includes what its source includes and so sees the
@@ -1428,16 +1435,20 @@ though nothing in Jac names it, and ends when the last is destroyed, once.
   `std::function<void(Environment *)>`; a number or None there names no instance. What may be
   given, and what the instance may do with it, is said by its parameter's type, read from the
   instance's body. Where every use of the callable is a call of it, or its giving on by
-  reference or forwarded to a function whose body is seen and that does the same (to a depth of
-  four calls), the instance only lends it, and the parameter is `&Callable[[A, ...], R]`
+  reference, forwarded or by value to a function whose body is seen and that does the same (to
+  a depth of four calls; the copy C++ makes for a call by value ends with that call), the
+  instance only lends it, and the parameter is `&Callable[[A, ...], R]`
   (`std::find_if`, `std::count_if`, a template that calls what it is given), which takes any
   callable, a closure that borrows among them, as a `&Callable` parameter of Jac's does. Where
   it is moved or copied into the object the instance returns and nowhere else, and that object's
-  class is an instance at the same `std::function`, the parameter is `&Callable[[A, ...], R]`
-  and the result holds what it was lent. Anywhere else (stored past the call, captured, given to
-  a function whose body is not seen, as `std::call_once` gives its callable, or given on by
-  value), and wherever the reading cannot tell, it is `Callable[[A, ...], R]`, which the library
-  may keep, so a closure that borrows is E1306 there. The C++ side is the same in all three: the
+  class is an instance at the same `std::function`, the parameter is `Callable[[A, ...], R]`:
+  the object keeps it, the `std::function` holding the Jac callable for as long as the object
+  lives, and the result holds what the callable holds, so a closure that borrows may be given
+  there, and the value the call gives borrows what the closure borrows (`OnScopeLeave`).
+  Anywhere else (stored past the call, captured, given to a function whose body is not seen, as
+  `std::call_once` gives its callable, or copied into a temporary bound to a reference), and
+  wherever the reading cannot tell, it is `Callable[[A, ...], R]`, which the library may keep,
+  so a closure that borrows is E1306 there. The C++ side is the same in all three: the
   shim makes the `std::function` from the Jac callable for the call. `neojac port` writes a C++
   call that gives a lambda to a member template, or to a function template, as this call, at the
   lambda's Jac type: `std_find_if[std_vector_iterator[i32], Callable[[i32], bool]](v.begin(),
@@ -1446,7 +1457,9 @@ though nothing in Jac names it, and ends when the last is destroyed, once.
   `OnScopeLeave` returns holding the callable it is given) is read: its instance is named at the
   callable's Jac type, `OnScopeLeaveImpl[Callable[[], None]]`, and holds what the callable
   holds, so the value `OnScopeLeave[Callable[[], None]](...)` gives borrows what the closure it
-  was lent borrows. A standard library container of `std::function`s
+  keeps borrows: a local that owns it ends where its block ends, and what the closure borrows
+  may not be moved or deleted before then
+  ([E1304](../reference/diagnostics/e13-1.md#e1304)). A standard library container of `std::function`s
   (`std::vector<std::function<void()>>`) and a class by reference among the callable's
   parameters are not done yet.
 - A `std::function` the library gives back, names as a class template's argument

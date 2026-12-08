@@ -615,7 +615,7 @@ operator to a value of its type
 parameter, a header library's function template whose instance the call names by what is
 no class or number type, a
 standard library class the library keeps to itself (`std::__wrap_iter`) named but through a
-local a call gives it to, operators of the file's own classes but those the table maps,
+local a call gives it to, a `std::bind` (refused once, at the bind: what its object is given to, held as or called as says nothing more), operators of the file's own classes but those the table maps,
 a non-member operator the library's interface does not bind, among them an operator of the
 C++ standard library over an instance a header library's reading makes (`p == nullptr` of a
 `std::unique_ptr<tally::Counter>`), the destructor of a class
