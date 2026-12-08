@@ -237,7 +237,14 @@ the `init` a Jac class deriving it calls, by that name (`Face::Face(int v) : v(v
 a member of a class
 given arguments is that class made by the constructor they name, `self.a = Tick.make_i32(k);`, and
 one given an object of its own class is that object (`a(t)` is `self.a = t;`); a `const` member and
-a reference member are given their value the same way (`r(t)` is `self.r = t;`). A parameter that
+a reference member are given their value the same way (`r(t)` is `self.r = t;`). In a
+constructor of a class that stays C++'s, a member of a C record (no constructor, destructor,
+base or virtual member) that the initialiser value-initialises is the zeroed record, and one
+it copies a record into is a copy of it, each stored at the top of the body in the order the
+class declares its members (`Hold(kit_buf_t given) : zero_(kit_buf_t()), copy_(given) {}` is
+`self.zero_ = kit_buf(); self.copy_ = kit_buf(base=given.base, len=given.len);`); any other
+member of a class type there is refused, saying what its initialiser does (value-initialises
+it, copies an object into it, gives it N arguments). A parameter that
 takes a library's class by reference is a borrow of it, as the interface declares it: `int
 Ag::Total(const std::vector<int> &v) const` is `impl Ag.Total(v: &std_vector[i32]) -> i32`. A
 `const char *` parameter is `ptr[i8]`, the pointer C++ passed: `void Tag::relabel(const char

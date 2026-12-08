@@ -532,7 +532,11 @@ of it.
   name, as C links it.
 - **A reading of a module's unit gives private and protected members of the module's own
   classes alone**: a library's class the unit reaches is read as the library's own reading reads
-  it, and the library's headers the unit includes are read for nothing else.
+  it, and the library's headers the unit includes are read for nothing else. A class template's
+  instance over a class another class keeps to itself (`std::list<Environment::ExitCallback>`,
+  `ExitCallback` a private struct of `Environment`) is no class of any reading, the module's own
+  too: no code outside that class may name it, so a field, a parameter or a result of its type
+  is not bound, and the reason says the class that keeps it.
 - **Clang parses a library's headers once** for a target: the parse is kept in the build cache,
   keyed by the library (its headers and its flags), and every reading of the library starts from
   it. What a reading binds is kept keyed by the library and what the program named of its
