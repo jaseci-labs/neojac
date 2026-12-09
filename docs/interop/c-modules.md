@@ -1067,7 +1067,8 @@ A C++ class whose destructor is not trivial (`std::string`, `std::vector`, a cla
 that frees what it holds) is a scoped [owned value](../language/ownership.md): a local declared
 `own` holds it as its one owner, and the C++ object is destroyed where that owner's scope ends, as
 C++ destroys it. A local or a field with no ownership annotation is a managed place: it holds one
-counted, and destroys it when its last reference goes, or at `del o.f`. An `own` binding takes
+counted, and destroys it when its last reference goes, or where a `T | None` field is given
+`None`. An `own` binding takes
 one only from where it is made, not from a managed place (E1637). A Jac class deriving such a
 class is one too.
 
