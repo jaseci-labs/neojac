@@ -163,8 +163,13 @@ library, and nothing it declares is asked of the library's module. A
 member the library defines in its headers (inline, or a template's) is called through the
 interface's shim, and one it defines out of line at its symbol in its archives. A class of
 the C++ standard library is libcxx's, by its template form: `std::vector<int>` is
-`std_vector[i32]`, `std::lock_guard<std::mutex>` is `std_lock_guard[std_mutex]`, `std::string`
-is `std_string`, and a value given to a parameter of an integer or `bool` type is the value,
+`std_vector[i32]`, `std::lock_guard<std::mutex>` is `std_lock_guard[std_mutex]`, an instance
+the standard names once at namespace std is that name however the source reached it
+(`std::basic_string<char>` is `std_string`, `std::basic_string_view<char>` `std_string_view`,
+`std::basic_string<char32_t>` `std_u32string`, `std::basic_ostringstream<char>`
+`std_ostringstream`: the string and string view families, and the streams and their buffers
+over `char` and `wchar_t`), and a value given to a parameter of an integer or `bool` type is
+the value,
 as a header library's class is written (`std::array<int, 3>` is `std_array[i32, 3]`). A local of one held by value, and a member of one in a class port writes as a
 struct, is bound `own`, whatever its destructor: the object ends where its owner's scope ends,
 as C++ ends it, and its address may be kept until then. Port reads a library's interface for what
@@ -437,7 +442,11 @@ an argument is written `const[T]`, as C++ tells the instances apart by it
 `std_vector[ptr[const[i8]]]`); an argument whose const the interface has no place for
 (`const void *`) is refused. An array is `array[T, N]`, and one of no length `array[T]`
 (`tally::width<char[4]>()` is `width[array[i8, 4]]()`, `std::unique_ptr<char[]>` is
-`std_unique_ptr[array[i8]]`). A value given to a parameter of an integer type is the
+`std_unique_ptr[array[i8]]`); a const array's const is its item's, as in C++
+(`width<const char[2]>()` is `width[array[const[i8], 2]]()`), and the instances of a
+function template of the program's own module keep the const as a library's do
+(`cw<const int>()` is `cw[const[i32]]()` beside `cw<int>()`'s `cw[i32]()`). A value given
+to a parameter of an integer type is the
 integer (`llvm::SmallVector<llvm::Value *, 8>` is `SmallVector[ptr[Value], 8]`), and one
 given to a `bool` is `True` or `False` (`tally::Flip<int, true>` is `Flip[i32, True]`). An
 argument C++ leaves to its parameter's default is left out as C++ leaves it
@@ -511,7 +520,7 @@ r(q)`), and `std::filesystem::path p(std::string("a/bc"))` calls
 An argument a call of a library's
 member or constructor leaves to its parameter's default is left out, as the interface gives
 the default: `std::ostringstream url(std::move(s))`, whose mode is `std::ios_base::out` by
-default, is `std_basic_ostringstream[i8].make_std_string_u32_move(s)`.
+default, is `std_ostringstream.make_std_string_u32_move(s)`.
 A class's move constructor is its `make_move`:
 `tally::Pocket q = std::move(p);` is `q: Pocket = Pocket.make_move(p);`, and `p` stays its owner,
 dropped where its scope ends, as C++ destroys what it moved from. `std::move(x)` and

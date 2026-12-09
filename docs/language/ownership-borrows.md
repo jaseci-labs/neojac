@@ -49,7 +49,15 @@ moves.
   (`lend_back(lend_back(&p))`), a method whose receiver is lent
   (`return d.get()` with `def get(self: &mut Den) -> &mut Bag`), and the
   result held in a local first. A function lent `x` may return
-  `lend_back(x)` or `x.get()`: what it lends on, it was lent.
+  `lend_back(x)` or `x.get()`: what it lends on, it was lent. Which
+  arguments lend a call's result is a fact of the function called: for
+  one with a Jac body, its receiver and every parameter whose mode is `&`
+  or `&mut` or whose type carries a borrow; for one a
+  [Rust crate](../interop/rust-modules.md) gives, the inputs whose
+  lifetimes the result's are, as rustc resolved the signature
+  (`get(&self, k: &Did) -> Option<&V>` by the receiver alone,
+  `out_of<'a>(&self, of: &'a Table<V>, k: &Did) -> Option<&'a V>` by `of`
+  alone).
 - **A borrow starts at a local, a parameter, `self` or another borrow**,
   never at a temporary, which ends with its statement, nor at a module's
   `glob` that is not `comptime`, which anything may assign (E1323). The
@@ -103,7 +111,11 @@ moves.
   A call that may write that field is E1322. What a function writes is
   found from its body and the functions it calls; a call through a
   `Callable` may write anything, and a builtin method that removes items
-  (`pop`) writes them.
+  (`pop`) writes them: the items of the container it is given, by that
+  container's type. A borrow read through an item of another container
+  is written by it only where the two containers' types can be one
+  container's (the same type, or either `any`, a union that holds the
+  other, or a type parameter).
 - **Borrows split by field**: while `&p.name` is held, `p.score` may be
   written.
 - **A borrow may walk through managed values**: `cur = &cur.next` in a

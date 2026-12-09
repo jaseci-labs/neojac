@@ -1192,11 +1192,14 @@ RefCell already mutably borrowed
   tray's slot through `got[0]`, as does `t.slot(u32(1)).ok().unwrap()[0]`.
 - **A value lent by a `str` or `bytes` argument keeps it.** `from_utf8(b)` gives a
   `Result[&str, Utf8Error]` that borrows the bytes made of `b` for the call: the value holds them
-  for as long as it lives, and what it lends on (`decoded.ok()`, `unwrap()`) holds them too. A
-  result that borrows several of its inputs is lent by each.
-- **What is not offered**: a function or method whose result borrows an argument other than its
-  receiver and its `str` and `bytes` arguments (a Rust value it is given by `&`), a reference
-  into the bytes it is given, and one that may keep a borrow of an
+  for as long as it lives, and what it lends on (`decoded.ok()`, `unwrap()`) holds them too.
+- **A result is lent by the inputs whose lifetimes its own are**, as rustc resolved the
+  signature: `get(&self, k: &Did) -> Option<&V>` by the receiver alone,
+  `out_of<'a>(&self, of: &'a Table<V>, k: &Did) -> Option<&'a V>` by `of` alone, and one that
+  borrows several of its inputs by each.
+- **What is not offered**: a function or method whose result borrows its receiver taken by value
+  or by `&mut`, or an argument Jac gives Rust as a copy made for the call (a number, a char, an
+  enum's value), a reference into the bytes it is given, and one that may keep a borrow of an
   argument (`HashSet<&str>::insert`): a Jac `str` or `bytes` is otherwise lent to Rust only for
   the call.
 - **A Rust value prints as Rust shows it**: `repr()` is its `Debug` (`{:?}`), and `str()` and
