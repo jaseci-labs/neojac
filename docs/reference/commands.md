@@ -120,6 +120,7 @@ neojac build [<app>...] [<option>...]
 neojac build [<package>...]
 neojac build <directory>/pyproject.toml
 neojac build <directory>/package.json
+neojac build --carried [--target <platform>] [--cpu <processor>] [--memory <profile>]
 ```
 
 | Option | What it does |
@@ -136,7 +137,8 @@ neojac build <directory>/package.json
 | `--monitor` | Have a program using Python fire sys.monitoring's events, for profilers and coverage |
 | `--memory <profile>` | The memory profile: managed, rc or nogc (default: jac.toml's [memory] profile, else managed) |
 | `--emit-ir <file>` | Also write the program's LLVM IR |
-| `--verify-reuse` | Compile every module, and check each one an earlier build made against what its sources make now |
+| `--explain` | Say what the build made and what it took from the store, and why: a line for each unit and each part of code |
+| `--carried` | Make what a build takes of what neojac carries, for these settings, into the store, and no program |
 | `--profile <profile>` | Build the apps as the archwire's profile of that name arranges them |
 | `--place <directory>` | The place the program is for: the directory whose jac.toml provides the plugin of each abstraction the project leaves open (default: this machine, each abstraction's standard plugin) |
 | `--under <path>` | Build the pages of an app of pages alone, and no program, for the path another program serves them under: each page the app serves is served below it |
@@ -157,6 +159,10 @@ A Python project the project holds ([pypi."<directory>"]), named by its pyprojec
 A program is built for a place, which provides a plugin for each of the language's abstractions the project leaves open: this machine, each abstraction's standard plugin, unless --place names the directory of another, whose jac.toml says `kind = "place"` and, in [provides], the plugin of each abstraction there. A plugin the project names itself is the project's choice wherever it is built.
 
 A build compiles each module on its own and keeps what it compiles in the store (NEOJAC_STORE_DIR, else neojac/ in your cache directory), so an edit recompiles only what it touched, and a build with nothing changed does nothing.
+
+--explain ends a program's build by printing on stdout what it made and why, a line each. A unit is a module, or the modules that import each other, named by their keys joined with `+`. `unit <unit> took <whence>` is a unit taken from the store: an entry this project's builds made (here), one another project or working tree made (elsewhere), or one this neojac carries (carried). `unit <unit> made <wave>: <cause>` is a unit made, in the wave it was made in, for its cause: `no entry`; `file <path> changed`, `added` or `removed`; `settings changed`; `read <item> <aspect> <was> <now>`, what it read of another unit that moved, with the first digits of each fingerprint; `entry lacks <digest>`, an entry whose content the store lost; `entry from a check`, which holds no code; or why the program is made whole. Under it, `part <part> compiled` or `found` for each part of its code. Then `program made` with the program's own parts, `oversized <part> <instructions> <function> <instructions>` for a part one function keeps larger than a part is meant to be, and `units <units> made <made> waves <waves>`. A build with nothing to do prints `unchanged <out>`.
+
+`build --carried` makes, into the store, what any program's build takes of what neojac carries: the units of every module of its runtime, its standard library, stdjac and the standard plugins that a program on the platform can import, for the settings given, and the TypeScript that reads a JS space's packages. A release carries them made for its platform, managed memory and its baseline processor; a build with another setting makes them the first time it needs them, and this makes them ahead of it.
 
 | Example | What it does |
 |---|---|
@@ -316,6 +322,7 @@ neojac check [<app>] --space <space> [<option>...]
 | `--profile <profile>` | Check the apps as the archwire's profile of that name arranges them |
 | `--place <directory>` | The place the program is for: the directory whose jac.toml provides the plugin of each abstraction the project leaves open (default: this machine, each abstraction's standard plugin) |
 | `--diagnostics <form>` | How diagnostics are written on stderr: human (the default), or json, one record a line |
+| `--explain` | Say which units it checked and which it took from the store, and why, as `build --explain` does |
 
 Runs everything a build checks (syntax, names, types, ownership, the memory profile's contract) and reports every error it finds, the tests of the modules it checks among them. Exits with status 1 when there are any.
 
@@ -763,7 +770,7 @@ neojac query index <program> [--no-lint]
 
 `arch` prints, as JSON, the architecture picture the file is in, as `neojac arch --json` does: a module's file gives its module, the line of a layer in archwire.jac that layer, and anywhere else there the project.
 
-`index` prints, as JSON, what the language server keeps of a whole program for the answers that reach across programs: its files, the diagnostics of each, the names it declares, and every reference by what it refers to. The program is its main module, or `archwire.jac#<space>` for a space of a project. The language server runs it for each program of a workspace, several at a time, and keeps what it prints in the store.
+`index` prints, as JSON, what the language server keeps of a whole program for the answers that reach across programs: its files, the diagnostics of each, the names it declares, and every reference by what it refers to. The program is its main module, or `archwire.jac#<space>` for a space of a project. The language server makes the same index of each program of a workspace while it waits, and both keep it in the project's .jac/state/index with the digest of every file it was made from, which a server that starts again checks before it takes it.
 
 | Example | What it does |
 |---|---|
@@ -1071,9 +1078,9 @@ neojac store
 neojac store collect
 ```
 
-neojac keeps what it compiles, fetches and links in one store of the user's, shared by every project and every neojac: each thing under the digest of its content, never replaced, and found again by a digest of what it was made from, so another working tree, a copy of a project or a CI runner with the same store makes nothing that is there. NEOJAC_STORE_DIR names where it is.
+neojac keeps what it compiles, fetches and links in one store of the user's, shared by every project and every neojac: each thing under the digest of its content, never replaced, and found again by a digest of what it was made from, so another working tree, a copy of a project or a CI runner with the same store makes nothing that is there. NEOJAC_STORE_DIR names where it is; without it, it is neojac/ in the platform's cache directory.
 
-A thing in the store is kept while something holds it: a project's latest builds, which the project's .jac/roots names; a neojac that stands as it was, for what it wrote out of itself or linked; a program built with a path into the store, while it stands as it was built; a command running now. Nothing is kept or taken out for its size or its age, and nothing is collected while a build runs. A thing that is missing or is not whole is made again.
+A thing in the store is kept while something holds it: a project's latest builds and checks, its virtual environments and what the last successful run of each other command in it used or made, which the project's .jac/roots names; the browser, the agents and the JDK neojac fetched for the user, and what the last successful run of each command outside a project used or made; a neojac that stands as it was, for what it wrote out of itself or linked; a program built with a path into the store, while it stands as it was built; a command running now, for what it has used or made so far. Nothing is kept or taken out for its size or its age. A collection can run while builds and other commands do, and takes nothing they have used or made so far. A thing that is missing or is not whole is made again.
 
 Alone, says where the store is and which projects hold what is in it. `collect` takes out what nothing holds, and says how much; a neojac run for the first time starts that by itself, apart from its work, where the store holds anything of another.
 
