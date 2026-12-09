@@ -69,7 +69,7 @@ A module is checked as its own program so that an edit to it costs a check of wh
 The server has every program of the workspace folders indexed once: each main module nothing else reaches, leaving out what `jac.toml`'s `[check] exclude` leaves out, and each space of an archwire that declares spaces. The index of a program is its files, its diagnostics, the names it declares and a table of its references. It is what makes references, rename and workspace symbols reach files that are not open, and what tells the server that the program of `main.jac` holds `core/clock.jac`.
 
 - **Each program is indexed by a process of its own,** a [`neojac query index`](#query) the server starts, as many at a time as half the machine's processors. The server goes on answering meanwhile, and what a process checked is given back when it ends.
-- **What a process found is kept in the [store](store.md),** with the size and time of every file the program read. A server started again takes each index whose files are as they were, and runs nothing for it.
+- **What a process found is kept in the project's `.jac/state/`** ([The store](store.md#what-a-project-keeps)), with the size and time of every file the program read. A server started again takes each index whose files are as they were, and runs nothing for it.
 - **The index is of what is saved.** A program is indexed again when a file of it changes on disk. A document being edited is answered from the check of its own program, and what the index says of that file is left out until it is saved.
 - **The main modules and the spaces go first,** and the other files after them, so that a file a program already holds is not indexed as a program of its own.
 
@@ -160,7 +160,7 @@ The server reads the `neojac` section of the editor's settings, through `workspa
 
 | Command | Arguments | Does |
 |---|---|---|
-| `neojac.test` | The file | `neojac test <file>` in the workspace folder, in the background; its output is logged and its result shown when it ends |
+| `neojac.test` | The file | `neojac test <file>` in the workspace folder, in the background; its output is logged in the project's `.jac/lsp/` and its result shown when it ends |
 | `neojac.run` | The file | `neojac run <file>`, the same way |
 | `neojac.bring` | The file, a name, the module that declares it | Wires or imports the name, through `workspace/applyEdit` |
 

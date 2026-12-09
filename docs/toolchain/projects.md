@@ -223,6 +223,9 @@ A module may have a file for each platform it differs on, `fs.linux.jac`, `fs.da
 | Where | What | Written by |
 |---|---|---|
 | `.jac/build/` | One record for each output a build or check made, of what it read ([The store](store.md#when-a-build-has-nothing-to-do)); each app's build directory; `logs/`, what each program an app's build ran printed | `build`, `check`, `run`, `emit-js`, `emit-py` |
+| `.jac/roots/` | One file for each output a command made, naming what of the store it was made of, which the store keeps while the file stands ([The store](store.md#what-holds-a-thing)) | `build`, `check`, `run`, `emit-js`, `emit-py`, `install` |
+| `.jac/state/` | What tools keep and change as the project is worked on: rustc's incremental sessions, cargo's plans, build scripts' output, the records builds take modules by, the language server's index ([The store](store.md#what-a-project-keeps)) | `build`, `check`, `lsp` |
+| `.jac/lsp/` | What each `neojac run` and `neojac test` the language server started printed | `lsp` ([lsp](lsp.md#commands)) |
 | `.jac/test/<platform>/` | The test runners, at their modules' paths, each with its `.build.log` and `.log` | `test` |
 | `.jac/venv/` | The project's Python virtual environment | `install` |
 | `.jac/data/<app>/` | An app's graph, accounts and jobs, when it runs on this machine | the app ([Apps](../apps/data.md)) |
@@ -231,7 +234,7 @@ A module may have a file for each platform it differs on, `fs.linux.jac`, `fs.da
 | `dist/` | Each app's artifact | `build` of an app with no `-o` ([Building apps](../apps/building.md)) |
 | `-o <out>` | The program, wherever `-o` names | `build` |
 
-`.jac/`, `dist/` and what neojac writes under `eco/` are made again by the commands that wrote them, so they do not belong in version control. `jac.lock` does. The compiled code itself is not in the project: it is in the [store](store.md), shared by every project.
+`.jac/`, `dist/` and what neojac writes under `eco/` are made again by the commands that wrote them, so they do not belong in version control. `jac.lock` does. The compiled code itself is not in the project: it is in the [store](store.md), shared by every project. Removing a project's `.jac/` lets the store take out what only that project held, at its next collection.
 
 ```text
 .jac/
