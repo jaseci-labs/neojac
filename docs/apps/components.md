@@ -169,9 +169,10 @@ tag is checked as a call is:
 
 What is written between a component's tags is its `children` parameter.
 
-Props keep their Jac types: a `dict` passed as a prop is a `dict` in the component, not a
-JavaScript object. What a `dict` becomes where it crosses into JavaScript is in [JavaScript in a
-browser space](browser-js.md#what-a-dict-and-a-list-become). A function passed as a prop is one JavaScript can call too (a library that
+Props keep their Jac types: a `dict` passed as a prop is a `dict` in the component, since
+between Jac and Jac nothing is handed over. A component an npm package gives is JavaScript's, and
+its props are handed to it as an argument is, a `dict` as a plain object
+([JavaScript in a browser space](browser-js.md#what-is-handed-to-the-browser)). A function passed as a prop is one JavaScript can call too (a library that
 calls what it finds on an element calls it), and an `async` one passed where
 `Callable[[str], Coroutine[any, any, None]]` is declared runs its coroutine when called.
 
@@ -369,6 +370,10 @@ The host's globals are typed from its declarations: `document`, `window`, `setTi
 reported as an error ([Pages](pages.md#npm-packages-and-style-sheets)). `new(cls, *args)` is JavaScript's `new`: `new(Date, 86400000).toISOString()` gives
 `"1970-01-02T00:00:00.000Z"`. An npm package's functions are imported by its name in a string
 ([Pages](pages.md#npm-packages-and-style-sheets)).
+
+[JavaScript in a browser space](browser-js.md) (`neojac docs apps/browser-js`) is the browser
+from a module: what a `dict` becomes where it is handed over, `window`, `math`, promises and
+`asyncio`, a frame loop and listeners.
 
 `print` writes to the browser's console.
 

@@ -273,6 +273,10 @@ JavaScript object, by an attribute (`window.state = {"score": 3};`), an item (`o
 object JavaScript holds. Between Jac and Jac nothing crosses, so a component's props keep their
 Jac types ([Components](../apps/components.md)).
 
+An array that is JavaScript's own (one JavaScript gave, or `js_array` made) is such an object:
+held as an `any`, what is put into it is handed over likewise, by JavaScript's `push`, by
+`append`, `insert` and `extend`, and by an item set (`xs[0] = d;`).
+
 A Jac function or object stays one JavaScript value for as long as JavaScript holds it, and comes
 back to Jac as itself: `ee.off("x", cb)` removes the listener `ee.on("x", cb)` added.
 
