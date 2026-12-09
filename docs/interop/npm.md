@@ -266,10 +266,12 @@ objects with the same properties are not equal. `copy.copy` of one is that same 
 | any other Jac object | a JavaScript object wrapping it |
 | a `JsObject` | what it holds |
 
-In a browser space, a `dict` set as a property of a JavaScript object (`js_set_item(o, "d", d)`,
-or `o.d = d;`) is not made a plain object: the property holds the Jac `Dict`, with no own
-properties. A `list` set so is an array. [JavaScript in a browser
-space](../apps/browser-js.md#what-a-dict-and-a-list-become) says what to write instead.
+The table holds wherever a Jac value is handed to JavaScript, on every host: as an argument of a
+JavaScript function, as what a Jac function JavaScript calls returns, and as what is stored on a
+JavaScript object, by an attribute (`window.state = {"score": 3};`), an item (`o["d"] = d;`) or
+`js_set_item`. What is handed over is a copy: a change to the dict afterwards is not seen in the
+object JavaScript holds. Between Jac and Jac nothing crosses, so a component's props keep their
+Jac types ([Components](../apps/components.md)).
 
 A Jac function or object stays one JavaScript value for as long as JavaScript holds it, and comes
 back to Jac as itself: `ee.off("x", cb)` removes the listener `ee.on("x", cb)` added.
