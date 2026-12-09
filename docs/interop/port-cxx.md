@@ -455,7 +455,15 @@ computes the default from the other arguments, which the interface does not stat
 writes the value Clang computed (`tally::Wide<double>` is `Wide[float, True]`). A free function of
 the library is named as its interface names it (an overload set's member by its parameters,
 `twice_i32`), wherever in the library's directory it is defined, and the wire names the set by
-its C++ name (`tally.tally ++> app.use { twice }`). An operator that is no member is the
+its C++ name (`tally.tally ++> app.use { twice }`). A class of the library is named as its
+library's interface names it, but where the ported file's own module has a class of that name:
+there it is the name the module's interface binds it by, its qualified spelling, and the wire
+gives it that name (`kit::Des::Delegate` beside `duo::Sock::Delegate` is
+`"kit/kit-c/des" ++> duo.sock { Delegate as kit_Des_Delegate }`). A C record of the
+library is named as its interface names it, by the library's own names, and the wire names
+it so: `kit::Data` is `struct_Data` where the library holds a function `Data`, whatever the
+ported file reaches, and a pointer to it `ptr[struct_Data]`
+(`"kit/kit-c/data" ++> duo.rec { struct_Data }`). An operator that is no member is the
 function the interface binds for it, `op_`, the operator's name and its parameters' types,
 called with its operands, and the wire names it by its operator's name (`op_sub`):
 `c - 2` of `tally::operator-(const Counter &, int)` is `op_sub_Counter_i32(c, 2)`, and `"<" + s` of the
