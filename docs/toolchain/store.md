@@ -58,7 +58,7 @@ The store is /home/me/.cache/neojac.
 | `projects/` | The path of each project whose builds hold things here, so a collection can tell one that is gone |
 | `kept/` | What holds things for you rather than for a project: the browser `neojac browse` drives, each agent fetched from the registry |
 | `runs/` | A directory for each command running now: a lock it holds, what it has named in the store, and its scratch. It is removed as the command ends |
-| `claims/` | An empty file for each Rust crate and build script's run being made, which the build making it holds a lock on ([below](#builds-running-at-once)) |
+| `claims/` | An empty file for each Rust crate and build script's run being made, and for each project whose wiring is being judged, which the command doing it holds a lock on ([below](#builds-running-at-once)) |
 | `collect.lock` | The lock a collection holds alone ([below](#builds-running-at-once)) |
 | `user/` | What changes over time and so has no digest: the Android SDK `sdkmanager` keeps ([Expo](../apps/ui-bindings.md#expo)), the agents' registry as last fetched. A collection never touches it |
 
@@ -146,7 +146,7 @@ Collected 1834 entries of the store /home/me/.cache/neojac, 912.4 MB, and forgot
 - Nothing is taken out from under a command: a collection keeps everything a running command has named, and a command names a thing before it looks for it or makes it.
 - A thing that a build needs and a collection took out is made again by that build, or fetched again.
 
-A neojac run for the first time (a new release, or one built again) starts a collection by itself where the store holds anything of another neojac, of a project or of yours. It runs in the background, apart from the command's own work, which waits for none of it. That is the only collection that happens without `neojac store collect`: between collections the store keeps what builds left behind, and each new neojac's first run takes out what nothing holds any more.
+A neojac run for the first time (a new release, or one built again) starts a collection by itself where the store holds anything that is not its own: another neojac's, a project's, a program's or yours. It runs in the background, apart from the command's own work, which waits for none of it. That is the only collection that happens without `neojac store collect`: between collections the store keeps what builds left behind, and each new neojac's first run takes out what nothing holds any more.
 
 Deleting the whole store when no command is running is safe too: the next command makes it again, and compiles everything once more. A program that reads from the store (above) does not start until it is built again.
 
