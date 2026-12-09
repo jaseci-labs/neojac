@@ -177,7 +177,7 @@ That file is the install. Installing another version replaces it, so one version
 
 Four more places are written when neojac runs, not when it is installed:
 
-- Its cache, in your per-user cache directory (`~/Library/Caches/neojac` on macOS, `$XDG_CACHE_HOME/neojac` or `~/.cache/neojac` on Linux): what builds keep, and what neojac writes out of itself the first time a tool has to read it as a file. All of it is made again when it is missing. See [The build cache](../toolchain/cache.md).
+- Its cache, in your per-user cache directory (`~/Library/Caches/neojac` on macOS, `$XDG_CACHE_HOME/neojac` or `~/.cache/neojac` on Linux): what builds keep, and what neojac writes out of itself the first time a tool has to read it as a file. All of it is made again when it is missing. See [The store](../toolchain/store.md).
 - A `.jac/` directory in each project you build or test. See [Projects](../toolchain/projects.md).
 - `~/.neojac/telemetry/`, what is recorded of neojac's use and whether recording is on. See [telemetry](../toolchain/telemetry.md#where-it-is-kept).
 - `~/.neojac/update/`, which neojac follows the releases and when it last asked for the newest; and `.neojac.next` beside neojac, a release that is ready to take its place. See [update](../toolchain/update.md#where-it-is-kept).

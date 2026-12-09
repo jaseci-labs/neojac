@@ -44,7 +44,7 @@ A page that renders in JavaScript shows nothing to `curl`. `snapshot` shows what
 
 ## The browser
 
-The browser is Chrome's headless shell, the build Google publishes for testing. neojac fetches it the first time `open` runs and keeps it beside the [build cache](cache.md), in `fetched/`; a release does not hold it. That first `open` needs the network, and says `fetching Chrome <version>'s headless shell`.
+The browser is Chrome's headless shell, the build Google publishes for testing. neojac fetches it the first time `open` runs and keeps it beside the [store](store.md), in `fetched/`; a release does not hold it. That first `open` needs the network, and says `fetching Chrome <version>'s headless shell`.
 
 - **It is pinned.** A release names one version of the browser and the sha256 of every file in it (`lib/browser/<platform>/`), and each file is checked as it is fetched. What `snapshot` prints is therefore the same on every machine.
 - **neojac never looks for an installed browser.** A browser of your own is one you name:

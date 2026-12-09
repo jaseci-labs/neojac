@@ -743,7 +743,7 @@ neojac npx tsc --version
   itself. The release's build links it, so nothing is linked on your machine. neojac runs it as
   a part of itself, in its own process, and a Jac program that imports from npm links the same
   library and has a copy beside it
-  ([The build cache](../toolchain/cache.md#what-neojac-writes-out-of-itself)). Its
+  ([The store](../toolchain/store.md#what-neojac-writes-out-of-itself)). Its
   built-in modules are all there, `node:worker_threads`,
   `node:zlib`'s Brotli and `node:sqlite`'s sessions among them, and so is `Temporal` (dates,
   durations, time zones' rules and other calendars).

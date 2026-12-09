@@ -139,7 +139,7 @@ neojac docs search build cache -n 3
 toolchain/cache: The build cache
     line 3: A build compiles each module on its own and keeps what it compiles in the build cache: a directory of your own, shared by every build you run. A rebuild compiles only what an edit changed, and a build with nothing changed does nothing at all.
 toolchain/build: build
-    line 24 (under "What a build does"): 3. Generates code, compiles each module on its own (reusing what the [build cache](cache.md) holds), and links.
+    line 24 (under "What a build does"): 3. Generates code, compiles each module on its own (reusing what the [store](store.md) holds), and links.
 
 `neojac docs <page>` prints one of them.
 ```
@@ -248,7 +248,7 @@ The pages are Markdown files in a directory `docs/`, which neojac finds as it fi
 
 | neojac | Its pages |
 |---|---|
-| A release | Inside it, and written out as `store/<id>/docs/` in its cache the first time a command reads them ([The build cache](cache.md#what-neojac-writes-out-of-itself)) |
+| A release | Inside it, and written out as `store/<id>/docs/` in its cache the first time a command reads them ([The store](store.md#what-neojac-writes-out-of-itself)) |
 | Built in a checkout, run with `NEOJAC_STORE=build/store` | The checkout's `docs/` |
 
 `neojac docs --path` prints the directory, for tools that read the files themselves:

@@ -87,7 +87,7 @@ neojac build: a crate's build takes -o and --release, and '--target' is an optio
 - The tools are part of neojac, on every platform: `neojac rustc`, `neojac rustdoc` and
   `neojac cargo` run them, and what starts one by its name (cargo starting `rustc`, a build script
   starting `cargo`) starts a link to neojac in its cache, which runs as the tool it is named
-  ([The build cache](../toolchain/cache.md#what-neojac-writes-out-of-itself)). On Windows a name is
+  ([The store](../toolchain/store.md#what-neojac-writes-out-of-itself)). On Windows a name is
   a small launcher in place of a link, which runs the neojac that made it.
 - `neojac rustc -vV` prints rustc's version, and two lines of 64 hex digits each, which are how
   cargo tells one build of the toolchain from another. `neojac-build:` names the build of rustc.

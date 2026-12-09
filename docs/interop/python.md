@@ -222,7 +222,7 @@ CPython is built from source by neojac, and neojac carries it once, as the libra
 using Python links. neojac runs it as a part of itself, in its own process: the first time Python
 is needed (`neojac python`, an install, a build that reads a package), it links that library into
 a shared library in its cache, says `building this neojac's CPython`, and loads it
-([The build cache](../toolchain/cache.md#what-neojac-writes-out-of-itself)). `python3.15` is a name
+([The store](../toolchain/store.md#what-neojac-writes-out-of-itself)). `python3.15` is a name
 in the cache, a small program that becomes neojac, which started through it is that Python.
 
 | In the cache | What it is |
