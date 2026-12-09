@@ -1,14 +1,14 @@
 ---
-description: The browser from a browser space - its globals by name, constructing with new, what a dict, a list and a function become where they are handed to it, exporting to window, math and numbers, awaiting a promise, sleeping and starting a coroutine from a callback with asyncio, a frame loop and listeners as an effect, and None, JsNull and undefined.
+description: The browser from a browser space - its globals by name, constructing with new, what a dict, a list, an object and a function become where they are handed to it, what it gives taken as a typed object with decode or as a dict or a list, exporting to window, math and numbers, awaiting a promise, sleeping and starting a coroutine from a callback with asyncio, a frame loop and listeners as an effect, and None, JsNull and undefined.
 keywords: window.game, globalThis, plain object, JSON.stringify, setTimeout, setInterval, sleep in a page, requestAnimationFrame, frame loop, addEventListener, removeEventListener, keydown, undefined, Math
 ---
 # JavaScript in a browser space
 
 A browser space's modules run in the page. The browser is a library such a module calls: its
-globals are names, what it gives is held as `any`, and what a module hands it is made
-JavaScript's where it is handed over. The module's own values stay Jac's, as on every host: a
-`dict` is a `dict`, numbers are the language's and `math`'s, and waiting is `await` and
-`asyncio`.
+globals are names, what a module hands it is made JavaScript's where it is handed over, and
+what it gives is taken as a type where it arrives. The module's own values stay Jac's, as on
+every host: an object is of its class, a `dict` is a `dict`, numbers are the language's and
+`math`'s, and waiting is `await` and `asyncio`.
 
 [Values both ways](../interop/npm.md#jacs-values-in-javascript) is the full table of what
 crosses, and [Hosts](hosts.md) says what each host provides.
@@ -29,6 +29,7 @@ A Jac value handed to JavaScript becomes JavaScript's there:
 
 | Jac | JavaScript |
 |---|---|
+| An object of a class | Itself: its fields are its properties, and it comes back the same object |
 | A `dict` | A plain object, each value made the same way |
 | A `list` | An array, each item made the same way |
 | A function or a lambda | A function JavaScript calls |
@@ -52,16 +53,66 @@ async def save(score: int) -> int {
 `window.state` is then `{score: 3, tags: ["new", "best"]}` to a script, and `fetch` is given an
 object of options.
 
-- **What is handed over is a copy.** A change to the dict afterwards is not seen in the object
-  JavaScript holds; store it again.
+- **A dict or a list handed over is a copy.** A change to the dict afterwards is not seen in the
+  object JavaScript holds; store it again. An object of a class is not copied: JavaScript reads
+  and sets the fields of the one the module holds.
 - **Between Jac and Jac nothing is handed over.** A component's props, a function's arguments
   and an object's fields keep their Jac types ([Components](components.md#props)).
 - **An array JavaScript gave is JavaScript's own.** Held as `any`, it is the same array each
   time it goes back, and what is put into it (`xs.push(d)`, `xs.append(d)`, `xs[0] = d`) is
   handed over as above. `js_array(items)`, of `js`, makes such an array of a list's items; a
-  list itself is handed over as a new array each time. Declared a `list[...]`, JavaScript's array
-  is used as one of Jac's with no copy, and what is appended through that name is not handed
-  over: hold it as `any` for as long as JavaScript keeps it.
+  list itself is handed over as a new array each time. Declared a `list[...]`, it is copied into
+  a list of Jac's ([below](#what-the-browser-gives)): hold it as `any` for as long as JavaScript
+  keeps it.
+
+## What the browser gives
+
+What JavaScript gives is held as `any`: the value JavaScript holds, its properties read by name
+(`r.status`, `e.key`). Where it is data, take it as a type where it arrives, and the rest of the
+module is checked against that type:
+
+| Taken as | What JavaScript's value becomes |
+|---|---|
+| `decode[T](v)` | An object of the class `T`: each field checked and converted by its type |
+| `dict[str, T]`, `dict[str, any]` | A dict: a copy of a plain object's own properties, made deeply |
+| `list[T]`, `list[any]` | A list: a copy of an array's items, made deeply |
+| `int`, `float`, `str`, `bool` | The value |
+| `any` | The value itself, JavaScript's |
+
+<!-- example: not checked: a module of a browser space -->
+```jac
+import from stdjac { decode }
+
+obj Player {
+    has name: str,
+        score: int = 0,
+        tags: list[str] = [];
+}
+
+async def load(id: str) -> Player {
+    r: any = await fetch(f"/api/players/{id}");
+    return decode[Player](await r.json());
+}
+
+async def scores -> dict[str, int] {
+    r: any = await fetch("/api/scores");
+    table: dict[str, int] = await r.json();
+    return table;
+}
+```
+
+`load` gives a `Player`: `p.score + 1` is checked, and `p.scroe` is an error where it is
+written.
+
+- **What does not fit is an error where it is taken.** `decode` raises `CodecError`, which names
+  the field (`.score: expected an int, got 'high'`); a `dict`, a `list` or a scalar annotation
+  raises `TypeError` (`expected int, found str`).
+- **`decode` is what makes an object of a class.** A plain object is not one: `p: Player = v` of
+  what JavaScript gave is a `TypeError`, as it is of a dict on every host.
+- **The copy is the module's own.** JavaScript does not see a change to it. Hand it back, or
+  hold the value as `any`, to change what JavaScript holds.
+- **The way out is the object itself, or `encode(p)`** (of `stdjac`): a dict of its fields,
+  where plain data is wanted. `JSON.stringify` writes either.
 
 ## Exporting to `window`
 

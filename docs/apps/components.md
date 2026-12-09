@@ -325,7 +325,9 @@ def:pub page -> JsxPage {
 }
 ```
 
-What a ref holds is dynamic (`current` is an `any`).
+`current` is a `T | None`: `runs.current = "x";` is E1001 for a `Ref[int]`, and a `Ref()` made
+with no value holds `None` until one is set, as a ref an element fills does
+(`has box: Ref[HTMLDivElement] = Ref();`, `<div ref={box}>`). A `Ref[any]` holds anything.
 
 ## Hooks
 
