@@ -428,7 +428,8 @@ an argument is written `const[T]`, as C++ tells the instances apart by it
 (`tally::Box<const char *>` is `Box[ptr[const[i8]]]` beside `Box[ptr[i8]]`,
 `tally::Box<const int>` is `Box[const[i32]]`, `std::vector<const char *>` is
 `std_vector[ptr[const[i8]]]`); an argument whose const the interface has no place for
-(`const void *`) is refused. A value given to a parameter of an integer type is the
+(`const void *`) is refused. An array of no length is `array[T]` (`std::unique_ptr<char[]>`
+is `std_unique_ptr[array[i8]]`). A value given to a parameter of an integer type is the
 integer (`llvm::SmallVector<llvm::Value *, 8>` is `SmallVector[ptr[Value], 8]`), and one
 given to a `bool` is `True` or `False` (`tally::Flip<int, true>` is `Flip[i32, True]`). An
 argument C++ leaves to its parameter's default is left out as C++ leaves it

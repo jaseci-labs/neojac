@@ -155,7 +155,7 @@ IndexError: array index out of range
 
 `array[T]`, with no length, is C's array whose declaration gives none: an
 `extern const char doc[];` another file defines, and a record's last member
-`double sizes[];`, C's flexible array member. It stands in two places, and
+`double sizes[];`, C's flexible array member. It stands in three places, and
 anywhere else is `E1647`:
 
 - the type of a `glob` an `import from c` block binds with no value, which
@@ -165,6 +165,8 @@ anywhere else is `E1647`:
   its items do, so the record's size and alignment are C's, and its items
   are the memory past the record's end. The record is made without it, and
   a copy of the record copies the fields before it, as C's assignment does.
+- an argument of a C++ template's instance, where it names the C++ type
+  `T[]`: `std_unique_ptr[array[i8]]` is `std::unique_ptr<char[]>`.
 
 Such an array is indexed as C indexes it, `a[i]`, read and written with no
 check, since nothing gives its length; `addressof(a)` is its first item's
