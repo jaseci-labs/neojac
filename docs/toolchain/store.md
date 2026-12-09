@@ -129,7 +129,7 @@ A neojac built from source reads what it carries from the directory [`NEOJAC_CAR
 
 ### Units
 
-A program's modules are grouped into units: each module is a unit of its own, except that modules that import each other, directly or through others, are one unit together. A unit is named by its modules' keys joined with `+`. The runtime's and the standard library's modules are units like a program's.
+A program's modules are grouped into units: each module is a unit of its own, except that modules that import each other, directly or through others, are one unit together. A module imports, for this, what its source imports and what the compiler makes it depend on without an import in the source: the runtime's own modules, which every module's code calls into, so the runtime's innermost modules, which call into each other that way, are one unit. A unit is named by its modules' keys joined with `+`. The runtime's and the standard library's modules are units like a program's.
 
 A build makes a program in three steps:
 
@@ -198,7 +198,7 @@ A unit taken from the store reports again what it reported when it was made, so 
 
 ## What `--explain` says
 
-`neojac build --explain` and `neojac check --explain` end by printing, on stdout, what was made and why, one line each:
+`neojac build --explain` and `neojac check --explain` end by printing, on stdout, what was made and why, one line each. First, sorted, a line for each thing of C or Rust the build made or found in the store ([below](#c-and-rust-in-the-report)); then the units:
 
 | Line | Says |
 |---|---|
@@ -213,7 +213,7 @@ A unit taken from the store reports again what it reported when it was made, so 
 | `units <units> made <made> waves <waves>` | How many units the program has, how many were made, in how many waves |
 | `unchanged <out>` | The build had nothing to do ([below](#when-a-build-has-nothing-to-do)), and printed nothing else |
 
-A check prints no `part` line: it compiles nothing. A unit is made for one of these causes:
+A check prints no `part` line: it compiles no Jac. A unit is made for one of these causes:
 
 | Cause | What it means |
 |---|---|
@@ -225,6 +225,28 @@ A check prints no `part` line: it compiles nothing. A unit is made for one of th
 | `entry from a check` | The entry was made by a check or the language server, and holds no code |
 | `holds a kernel`, `holds a function that asks the whole program` | The unit holds what is made on every build ([above](#what-a-unit-reads-of-another)) |
 | Why the program is made whole | `a --release build optimizes the whole program`, `the memory contract is judged over the whole program`, `this program is analysed whole: it is bare, not native, or not managed`, `a space that runs on <host> is made whole`, `the program's IR is written whole` |
+
+### C and Rust in the report
+
+Each thing of another language a build makes through the store, or finds there, is one line, `<what> <name> <made>` or `<what> <name> found`, before the units' lines and sorted, so that compiles finishing in another order print the same report. A thing looked up twice in one build is one line, made if either lookup made it. A program of C or Rust alone, which has no units, prints these lines alone, or `unchanged <out>` when it is up to date.
+
+| Line | What it is |
+|---|---|
+| `c <module>/<file> compiled` | A C or C++ source of a C module, or one neojac writes for it |
+| `source <module>/<file> made` | The C neojac writes for a C module (`neojac-inline.c`) |
+| `interface <module> read` | What Clang or rustdoc reads of a C module, a Rust module, or of the C++ standard library (`libcxx`) |
+| `uses <module>/<file>:<platform> read` | What Clang reads of what a C file of the project uses of the others |
+| `host <file> linked` | The CPython or Node neojac links for a program |
+| `std <target> compiled` | Rust's standard library for a target |
+| `crate <package> compiled` | A crate; `<package>.build` is its build script, `<package>.<name>` a program or another target of it, `<package>@host` the crate compiled for this machine, for a build script or a procedural macro |
+| `script <package> ran` | What its build script wrote |
+| `rust <module> planned` | A Rust module that cargo planned; `found` where it stands as its last build left it |
+| `archive <module> made` | The archive a Rust module is linked from; `archive std`, its standard library's |
+| `library <file> linked` | The shared library a plain build's Rust is ([build](build.md#--release)) |
+
+Each is `found` in place of the verb when the store held it already.
+
+### An edit, and what it reports
 
 What a build makes, for a program of four modules: `shapes.jac` declares `obj Point { has x: int = 1; }` and `def scale(n: int) -> int`, `uses.jac` reads `Point`'s field in `def shown(p: Point) -> int`, `far.jac` calls `scale` in `def grown(n: int) -> int { return scale(n) + 1; }`, and `main.jac` prints `shown(Point())` and `grown(2)`.
 

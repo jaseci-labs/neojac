@@ -100,7 +100,7 @@ The exit status is 0 when the output was built or was up to date, and 1 otherwis
 | `--monitor` | Have a program using Python fire `sys.monitoring`'s events, for profilers and coverage |
 | `--memory <profile>` | The memory profile: `managed`, `rc` or `nogc` |
 | `--emit-ir <file>` | Also write the program's LLVM IR |
-| `--explain` | Say what the build made and what it took from the store, and why: a line for each unit and each part of code ([the store](store.md#what---explain-says)) |
+| `--explain` | Say what the build made and what it took from the store, and why: a line for each unit, each part of code, and each thing of C or Rust ([the store](store.md#what---explain-says)) |
 | `--carried` | Make what a build takes of what neojac carries, for these settings, into the store, and no program ([the store](store.md#what-a-release-carries-made)) |
 | `--diagnostics <form>` | How diagnostics are written on stderr: `human` (the default), or `json`, one record a line ([check](check.md#diagnostics-as-json)) |
 | `--profile <profile>` | For app builds only: see [Building apps](../apps/building.md) |
@@ -423,7 +423,7 @@ neojac build main.jac --c-archive -o libadder.a
 - `--monitor` makes a program that uses Python fire the events of Python's `sys.monitoring` from its own Jac functions and module code, which is what Python's profilers and coverage tools listen to. The standard library's functions fire them too, as CPython's Python modules do, but for `_thread`'s, which CPython writes in C and which fire none.
 - `--memory managed|rc|nogc` picks the memory profile. Without it the project's `jac.toml` decides (`[memory] profile`), and `managed` is the default. See [Memory](../language/memory.md) (`neojac docs memory`). A value that is none of the three is an error.
 - `--emit-ir <file>` also writes the whole program's LLVM IR as text, as generated and before optimization. A build with `--emit-ir` always runs, even when the output is up to date, and makes every unit: it takes none as an earlier build made it, since what the store holds of a unit is its compiled code and not this. The module carries its target's `target datalayout`; a function is named `j.<module>.<function>` (`j.tries.fast`), and a kernel's copy for the processor `k.j.<module>.<function>`. The decorators of [jaclang.comptime](../language/decorators.md) show as LLVM's attributes: `@inline` as `alwaysinline`, `@noinline` as `noinline`, `@cold` as `cold noinline`, and `@align(64)` as `align 64` on what is laid out.
-- `--explain` ends the build by printing on stdout what it made and what it took from the store, and why: a line for each unit, each part of its code compiled or found, the program's own unit, and a count, or `unchanged <out>` when there was nothing to do. See [What `--explain` says](store.md#what---explain-says).
+- `--explain` ends the build by printing on stdout what it made and what it took from the store, and why: a line for each thing of C or Rust it compiled or found, then for each unit, each part of its code compiled or found, the program's own unit, and a count, or `unchanged <out>` when there was nothing to do. A program of C or Rust alone prints the lines of C and Rust alone. See [What `--explain` says](store.md#what---explain-says).
 
 What a build takes from the store is what it would make: the same sources built into an empty store, and into one any earlier builds and edits left, are the same bytes ([The same bytes](store.md#the-same-bytes)).
 

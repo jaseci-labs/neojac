@@ -66,7 +66,7 @@ A program of another language is refused (E5090): its own compiler checks it whe
 | `--profile <profile>` | Check the apps as the archwire's profile of that name arranges them |
 | `--place <directory>` | Check the program as a build for that place compiles it, with the plugins it provides ([Plugins](../apps/plugins.md#the-place-a-program-is-built-for)) |
 | `--diagnostics <form>` | How diagnostics are written on stderr: `human` (the default), or `json`, one record a line ([Diagnostics as JSON](#diagnostics-as-json)) |
-| `--explain` | Say which units it checked and which it took from the store, and why, as `build --explain` does ([The store](store.md#what---explain-says)) |
+| `--explain` | Say which units it checked and which it took from the store, and what of C or Rust it read, compiled or found, and why, as `build --explain` does ([The store](store.md#what---explain-says)) |
 
 `check` takes one program. It checks that main module and every module it imports; there is no need to name the others, and naming two is an error. `--target`, `--memory` and `--lib` are options of one program's check: a main module's, or a space's named with `--space`.
 
