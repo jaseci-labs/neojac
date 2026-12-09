@@ -119,7 +119,7 @@ For each app, from its archwire:
 
 The work in between is in `.jac/build/<app>/` in the project, and a JavaScript space's in its npm
 tree's, `.jac/build/<app>/` in the tree's directory; compiled modules are in neojac's
-build cache, shared by every project (see [build](../toolchain/build.md)).
+[store](../toolchain/store.md), shared by every project.
 
 ### What of an app can be called
 

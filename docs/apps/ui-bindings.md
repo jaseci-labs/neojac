@@ -383,7 +383,7 @@ directory's `android/`) built by Gradle with the bundle inside, so it needs no d
 server, and signed with the project's development key.
 
 - **The SDK** is the one `ANDROID_HOME` names, or the one neojac fetched: `neojac install`
-  fetches it into neojac's cache once `jac.toml` accepts its licenses, and the build fetches the
+  fetches it into neojac's [store](../toolchain/store.md) once `jac.toml` accepts its licenses, and the build fetches the
   platform, build tools and NDK the app asks for. It is built with a JDK: the one `JAVA_HOME`
   names, or the one `neojac install` fetches with the SDK (Eclipse Temurin 21). Both are pinned
   releases, checked against their digests. With no SDK the build makes the bundles alone, and

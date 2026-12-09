@@ -156,7 +156,7 @@ A Python project the project holds ([pypi."<directory>"]), named by its pyprojec
 
 A program is built for a place, which provides a plugin for each of the language's abstractions the project leaves open: this machine, each abstraction's standard plugin, unless --place names the directory of another, whose jac.toml says `kind = "place"` and, in [provides], the plugin of each abstraction there. A plugin the project names itself is the project's choice wherever it is built.
 
-A build compiles each module on its own and keeps what it compiles in a cache (NEOJAC_CACHE_DIR, else neojac/ in your cache directory), so an edit recompiles only what it touched, and a build with nothing changed does nothing.
+A build compiles each module on its own and keeps what it compiles in the store (NEOJAC_STORE_DIR, else neojac/ in your cache directory), so an edit recompiles only what it touched, and a build with nothing changed does nothing.
 
 | Example | What it does |
 |---|---|
@@ -521,7 +521,7 @@ neojac install --npm <package>... [--tree <directory>]
 
 Installs what jac.toml lists and records in jac.lock exactly what was installed. A package jac.toml declares by a repository ([packages]) is fetched into eco/jac/<name>. jac.lock pins every package installed there, whoever installed it, and a package declared by its version that is not there stops the install. What the project's libraries and plugins need of PyPI and npm is installed with the project's own. PyPI packages ([dependencies.pypi]) go into the project's virtual environment (.jac/venv), on neojac's CPython. Each npm tree ([npm."<directory>"], which is the package.json of that directory) is installed by neojac's npm in its directory, where neojac writes its package.json and package-lock.json from jac.toml and jac.lock.
 
-Where jac.toml has an [android] table, what a phone app's Android build is made with is fetched into neojac's cache, once the table accepts the Android SDK's licenses (`licenses = "accepted"`): the SDK unless ANDROID_HOME names one, a JDK unless JAVA_HOME names one, and an emulator where the table says `emulator = true`. Each is a pinned release, checked against its digest.
+Where jac.toml has an [android] table, what a phone app's Android build is made with is fetched into neojac's store, once the table accepts the Android SDK's licenses (`licenses = "accepted"`): the SDK unless ANDROID_HOME names one, a JDK unless JAVA_HOME names one, and an emulator where the table says `emulator = true`. Each is a pinned release, checked against its digest.
 
 | Example | What it does |
 |---|---|
@@ -763,7 +763,7 @@ neojac query index <program> [--no-lint]
 
 `arch` prints, as JSON, the architecture picture the file is in, as `neojac arch --json` does: a module's file gives its module, the line of a layer in archwire.jac that layer, and anywhere else there the project.
 
-`index` prints, as JSON, what the language server keeps of a whole program for the answers that reach across programs: its files, the diagnostics of each, the names it declares, and every reference by what it refers to. The program is its main module, or `archwire.jac#<space>` for a space of a project. The language server runs it for each program of a workspace, several at a time, and keeps what it prints in the build cache.
+`index` prints, as JSON, what the language server keeps of a whole program for the answers that reach across programs: its files, the diagnostics of each, the names it declares, and every reference by what it refers to. The program is its main module, or `archwire.jac#<space>` for a space of a project. The language server runs it for each program of a workspace, several at a time, and keeps what it prints in the store.
 
 | Example | What it does |
 |---|---|
@@ -839,7 +839,7 @@ neojac browse serve [--no-sandbox] [--chrome <path> | --cdp <address>]
 | `--secure` | cookies set: sent only over HTTPS |
 | `--httponly` | cookies set: kept from the page's scripts |
 
-A session is a browser a background process holds: `open` starts one, the commands after it act on its page, and `close` ends it. The browser is Chrome's headless shell, which neojac fetches the first time and keeps beside its build cache; nothing is installed.
+A session is a browser a background process holds: `open` starts one, the commands after it act on its page, and `close` ends it. The browser is Chrome's headless shell, which neojac fetches the first time and keeps in its store; nothing is installed.
 
 `snapshot` prints the page as its accessibility outline, each thing that can be acted on with a ref (`[ref=e3]`). An <element> is a ref of the last snapshot, written `@e3`, or a CSS selector. A command that acts on an element waits until it is visible, enabled, still, and not covered, then sends the browser real input.
 
@@ -1061,6 +1061,28 @@ neojac version
 ```
 
 Prints the release's version, the platform it runs on and the commit it was built from; `neojac --version` and `neojac -V` do the same. A neojac built from source says so.
+
+### `neojac store`
+
+Show where neojac keeps what it makes and fetches, or collect what nothing holds.
+
+```sh
+neojac store
+neojac store collect
+```
+
+neojac keeps what it compiles, fetches and links in one store of the user's, shared by every project and every neojac: each thing under the digest of its content, never replaced, and found again by a digest of what it was made from, so another working tree, a copy of a project or a CI runner with the same store makes nothing that is there. NEOJAC_STORE_DIR names where it is.
+
+A thing in the store is kept while something holds it: a project's latest builds, which the project's .jac/roots names; a neojac that stands as it was, for what it wrote out of itself or linked; a program built with a path into the store, while it stands as it was built; a command running now. Nothing is kept or taken out for its size or its age, and nothing is collected while a build runs. A thing that is missing or is not whole is made again.
+
+Alone, says where the store is and which projects hold what is in it. `collect` takes out what nothing holds, and says how much; a neojac run for the first time starts that by itself, apart from its work, where the store holds anything of another.
+
+| Example | What it does |
+|---|---|
+| `neojac store` | Where the store is, and what holds it |
+| `neojac store collect` | Take out what nothing holds |
+
+Its guide: [toolchain/store](../toolchain/store.md) (`neojac docs toolchain/store`).
 
 ### `neojac update`
 
