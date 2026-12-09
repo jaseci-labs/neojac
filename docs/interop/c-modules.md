@@ -575,7 +575,7 @@ Nothing needs to be `extern "C"`.
 | A constructor template a call deduces a parameter of, of a class of a library's own | A member template named `make` (named by its parameters' pattern where the class has several), its how `c`: a program writes its instance with every template argument, `Global[Object].make[Object](isolate, o)`, which the asking module's unit declares as a function that gives `own Global[Object]`, made by `new` from the arguments; in a constructor's opening statement (`self.f = Global[Object].make[Object](...)`) the unit that defines the constructor's shim makes the member from the arguments in place, C++ choosing the instance |
 | Any other constructor template | Each instance the program's C++ or its port names, a constructor named by its parameters, `make_` and their pieces, even where it is the class's one constructor: `std::string s(p)` is `std_string.make_ptr_i8(p)`; the constructors the class declares are named among themselves, so an instance a reading makes changes none of their names |
 | A move constructor C++ declares for a class that declares none | `make_move`, as a declared one is, whether or not the program's code has made C++ declare it yet: `return p;` of a local `tally::Plain` is `return Plain.make_move(p);` |
-| A copy, a destructor | `v.__copy__()`. An object whose destructor runs code is destroyed where its `own` owner's scope ends ([below](#c-values-whose-destructor-runs-code)); any other by `__del__`, when the Jac object is freed. A class whose destructor is not public has its constructor as `make` too, but only as `disown(Cls.make(...))`: the program has the handle and the class's own code ends the object (E1335) |
+| A copy, a destructor | `v.__copy__()`. An object whose destructor runs code is destroyed where its `own` owner's scope ends ([below](#c-values-whose-destructor-runs-code)); any other by `__del__`, when the Jac object is freed. A class whose destructor is not public has its constructor as `make` too, but only as `disown(Cls.make(...))`: the program has the handle and the class's own code ends the object (E1335). A parameter that takes such an object (a `std::unique_ptr`'s constructor) takes its handle: `std_unique_ptr[Sock, Closer].make_Sock(disown(Sock.make(k)))` |
 | Single inheritance | The Jac classes derive each other: a `Rect` is a `Figure`, and a virtual call runs C++'s final overrider |
 | A second base, and more | The Jac class derives the first. The methods of another base, and of that base's own first bases, are the class's own (`d.speak()` of a `Dog` whose second base `Named` declares `speak`), called on the object as C++ calls them, except a name the class or its first bases declare, one two of its other bases both give (C++ finds no one member there), a constructor or a destructor, and a virtual method where a Jac class derives the class. A handle of another base, a function's `Named *` of a `Dog`, is of the same object, which C++ holds at another address; `held[Dog](n)` is the handle of the whole object, as `static_cast<Dog *>(n)` is, and `held[D](b)` of a base's handle where `D` is a Jac class deriving the C++ class is that Jac object ([a derived class's handle from a base's](pointers-and-native-memory.md#a-derived-classs-handle-from-a-bases)) |
 | A virtual base | No base the Jac class derives: its public methods, and those of its own first bases, are the class's own, as a second base's are (`url.good()` of a `std::ostringstream`, whose `std::basic_ostream` has the virtual base `std::basic_ios`), each called on the object through C++, which finds the base wherever the object holds it. A class whose Jac base already has the virtual base's methods has them through that base. A virtual base no public path of inheritance reaches is none, as a private base is none. Nothing converts a handle to a virtual base or from one: C++ places that part at no fixed address, and port refuses such a conversion |
@@ -1884,7 +1884,7 @@ with entry {
     );
     tail: own std_string = other.substr(u64(1));
     print(told.c_str(), str(tail.c_str()), tail.data() == tail.c_str());
-    print(told == other, other == ptr[i8]("421"));
+    print(told == other, other == "421");
     print(std_min_T0_T0[i32](i32(3), i32(7)), std_max_T0_T0[f64](2.5, 0.5));
 }
 ```
@@ -1924,8 +1924,9 @@ the example takes it after the vector has its size.
   one, `compare_std_string`. The bare `told.compare(other)` is E5133, whose reason lists the
   overloads by their names.
 - **C++'s `==` of two strings is C++'s**: `told == other` is the comparison C++ makes of two
-  strings, and `other == ptr[i8]("421")` the one it makes of a string and a C string, each a free
-  function template of `std` that the program neither imports nor names. Its `+` is one too,
+  strings, and `other == "421"` the one it makes of a string and a C string (the `str` crosses as
+  the `const char *`, as it does to any C++ parameter of that type), each a free function template
+  of `std` that the program neither imports nor names. Its `+` is one too,
   `op_add`: `import from libcxx { op_add }` gives each of the set's templates, named by their
   parameters, the string as `std_basic_string` and the character pointer as `ptr_T0`, and called
   with `std::basic_string`'s type arguments.

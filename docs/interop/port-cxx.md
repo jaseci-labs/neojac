@@ -444,7 +444,11 @@ an argument is written `const[T]`, as C++ tells the instances apart by it
 (`const void *`) is refused. An array is `array[T, N]`, and one of no length `array[T]`
 (`tally::width<char[4]>()` is `width[array[i8, 4]]()`, `std::unique_ptr<char[]>` is
 `std_unique_ptr[array[i8]]`); a const array's const is its item's, as in C++
-(`width<const char[2]>()` is `width[array[const[i8], 2]]()`), and the instances of a
+(`width<const char[2]>()` is `width[array[const[i8], 2]]()`); a reference to an array is the
+reference of the array, `&array[const[T], N]` for `const T (&)[N]` and `&mut array[T, N]` for
+`T (&)[N]` (`seen("abc")` of `template <class T> int seen(T &&)` is
+`seen[&array[const[i8], 4]](...)`, and `seen(buf)` of a `char buf[4]` is
+`seen[&mut array[i8, 4]](...)`), and the instances of a
 function template of the program's own module keep the const as a library's do
 (`cw<const int>()` is `cw[const[i32]]()` beside `cw<int>()`'s `cw[i32]()`). A value given
 to a parameter of an integer type is the
