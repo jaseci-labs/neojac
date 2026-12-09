@@ -542,6 +542,11 @@ uses it, and one the program never uses never starts: its code is not in the exe
   its globals, or making an instance of one of its classes (or of a class derived from one).
   Importing it at the top level does not; an import in a code body does, where it runs. Its code
   then runs once, before that use goes ahead.
+- **Reading an enum's member does not start its module**, whatever the member's value type:
+  `palette.Color.RED` is a constant of the enum's declaration. What reads the enum's tables does
+  start it, as a read of a global does: a member's `.name`, the `.value` of a member of an enum
+  with no value type, `Color["RED"]`, `Color(v)`, and a loop over `Color`
+  ([Enums](enums.md)).
 - **Order within a module:** globals are given their values in the order written, and `with entry`
   blocks run in the order written. Declare a global above the entry blocks that read it.
 - **A module imported for what its code does** is started by calling a function of it. The
