@@ -85,7 +85,6 @@ builds a program, and takes its options:
 | `--target <platform>` | Build the program for another platform, into `dist/<app>-<platform>`; a desktop app, what that platform installs, which for macOS is built on a Mac ([Installing a desktop app](installing.md)) |
 | `--cpu`, `--memory`, `--gui`, `--monitor` | As a program's build takes them |
 | `--emit-ir <file>` | Also write the program's LLVM IR. One app's |
-| `--verify-reuse` | Check each module an earlier build made against what its sources make now |
 
 `neojac run <app>` takes those a program's run takes: `-o`, `--release`, `--cpu`, `--gui`,
 `--monitor` and `--memory`. `--lib` and `--c-archive` make a library of one module, and are no

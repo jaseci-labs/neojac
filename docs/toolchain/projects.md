@@ -223,8 +223,8 @@ A module may have a file for each platform it differs on, `fs.linux.jac`, `fs.da
 | Where | What | Written by |
 |---|---|---|
 | `.jac/build/` | One record for each output a build or check made, of what it read ([The store](store.md#when-a-build-has-nothing-to-do)); each app's build directory; `logs/`, what each program an app's build ran printed | `build`, `check`, `run`, `emit-js`, `emit-py` |
-| `.jac/roots/` | One file for each output a command made, naming what of the store it was made of, which the store keeps while the file stands ([The store](store.md#what-holds-a-thing)) | `build`, `check`, `run`, `emit-js`, `emit-py`, `install` |
-| `.jac/state/` | What tools keep and change as the project is worked on: rustc's incremental sessions, cargo's plans, build scripts' output, the records builds take modules by, the language server's index ([The store](store.md#what-a-project-keeps)) | `build`, `check`, `lsp` |
+| `.jac/roots/` | One file for each output a command made, and for the last successful run of each other command, naming what of the store it used or made, which the store keeps while the file stands ([The store](store.md#what-holds-a-thing)) | Every command that succeeds in the project, and `lsp` |
+| `.jac/state/` | What tools keep and change as the project is worked on: rustc's incremental sessions, cargo's plans, build scripts' output, the units' plan (`units/`), the language server's index (`index/`) ([The store](store.md#what-a-project-keeps)) | `build`, `check`, `lsp`, `query` |
 | `.jac/lsp/` | What each `neojac run` and `neojac test` the language server started printed | `lsp` ([lsp](lsp.md#commands)) |
 | `.jac/test/<platform>/` | The test runners, at their modules' paths, each with its `.build.log` and `.log` | `test` |
 | `.jac/venv/` | The project's Python virtual environment | `install` |

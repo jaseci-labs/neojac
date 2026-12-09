@@ -79,7 +79,7 @@ An app's program takes this page's options but `--lib` and `--c-archive` ([Build
 
 1. Loads the main module and everything it imports, with their annexes ([Projects](projects.md)).
 2. Checks the whole program: syntax, names, types, ownership, the memory profile's contract, and the [lint rules](lint.md) the project keeps, so a comment in one of the project's modules stops the build. Any error stops the build, after every error of that phase is reported ([check](check.md)). A build does not check `test` blocks; `neojac check` does.
-3. Generates code, compiles each module on its own (reusing what the [store](store.md) holds), and links.
+3. Makes again only the units an edit changed, or that read something of them that changed, takes every other from the [store](store.md#how-a-build-decides-what-to-make-again) as an earlier build made it, and links.
 
 On a terminal it shows the step it is at and ends with `✓ Built hello in 1.94s`. Run again with nothing changed, it does nothing and says `✓ hello is up to date`. Not on a terminal, a build that succeeds prints nothing ([Projects](projects.md#what-neojac-shows-while-it-works)).
 
@@ -100,7 +100,8 @@ The exit status is 0 when the output was built or was up to date, and 1 otherwis
 | `--monitor` | Have a program using Python fire `sys.monitoring`'s events, for profilers and coverage |
 | `--memory <profile>` | The memory profile: `managed`, `rc` or `nogc` |
 | `--emit-ir <file>` | Also write the program's LLVM IR |
-| `--verify-reuse` | Compile every module, and check each one an earlier build made against what its sources make now ([the store](store.md#modules-taken-from-an-earlier-build)) |
+| `--explain` | Say what the build made and what it took from the store, and why: a line for each unit and each part of code ([the store](store.md#what---explain-says)) |
+| `--carried` | Make what a build takes of what neojac carries, for these settings, into the store, and no program ([the store](store.md#what-a-release-carries-made)) |
 | `--diagnostics <form>` | How diagnostics are written on stderr: `human` (the default), or `json`, one record a line ([check](check.md#diagnostics-as-json)) |
 | `--profile <profile>` | For app builds only: see [Building apps](../apps/building.md) |
 | `--place <directory>` | The place the program is built for, which provides a plugin for each abstraction the project leaves open: see [Plugins](../apps/plugins.md#the-place-a-program-is-built-for) |
@@ -111,7 +112,11 @@ An option that takes a value takes it as the next argument, or, spelled with `--
 neojac build: it has no option '--relese' (did you mean '--release'?)
 
 Usage: neojac build [<program>...] -o <out> [<option>...]
-       neojac build [<app>...] [--profile <profile>] [--place <directory>]
+       neojac build [<app>...] [<option>...]
+       neojac build [<package>...]
+       neojac build <directory>/pyproject.toml
+       neojac build <directory>/package.json
+       neojac build --carried [--target <platform>] [--cpu <processor>] [--memory <profile>]
 
 Run `neojac help build` for what it takes.
 ```
@@ -141,16 +146,18 @@ A module's own code runs at the module's first use ([Modules](../language/module
 
 ## --release
 
-Each module is compiled as a unit of its own, and a unit may take in a copy of a function of another unit to inline it.
+Each module is compiled as a unit of its own, with the modules it imports and that import it, where there are such ([The store](store.md#units)), and a unit may take in a copy of a function of another unit to inline it.
 
-A plain build compiles a module as the module and what it imports make it, whatever else the program holds. The unit is then the same in every program that uses the module, so a build finds in the [store](store.md) what any other program's build compiled: the runtime and the standard library are compiled once, not once for each program, and adding a class or a module to a program compiles only what was added. Such a unit takes in:
+A plain build compiles a module as the module and what it imports make it, whatever else the program holds. The unit is then the same in every program that uses the module, so a build finds in the [store](store.md) what any other program's build compiled: the runtime and the standard library are compiled once, not once for each program, and adding a class or a module to a program compiles only what was added. Such a unit takes in only what is made for its use:
 
-- small functions of the modules it imports;
+- an instance of a generic function or class, for the types it gives it, and a function specialized for the compile-time arguments it gives it;
 - a function marked `@inline`, which is inlined at every call, in every unit ([Decorators](../language/decorators.md)).
 
-What a class is, is compiled with the class, in its module's unit: its name and its ancestors, which a test of whether a value is of a class reads, its members, and the table a call of a method goes through. So a class of the program that derives one of a library's, and overrides its methods, changes none of the library's code. What is left to the whole program is kept in a unit of the program's own, which every build of it compiles: where the fields of its classes lie (the classes of a family with more than one base are laid out as one), the order its modules start in, and its entry.
+It takes in no other function of another unit, whatever its size: a call into another unit is a call, so an edit to a function's body compiles no other unit's code.
 
-`--release` compiles the units for this one program. A unit takes in larger functions too, and a function only one other unit calls, which is compiled into that unit and inlined there whatever its size; what the program never uses is dropped before it is compiled, a class's members that no code names and its methods that no call reaches among it; and each unit holds what the program's unit says of where fields lie, so a field is read at a fixed place. The program runs faster and the build takes longer: it shares little with another program's build, and an edit to one module recompiles more of the others.
+What a class is, is compiled with the class, in its module's unit: its name and its ancestors, which a test of whether a value is of a class reads, its members, and the table a call of a method goes through. So a class of the program that derives one of a library's, and overrides its methods, changes none of the library's code. What is left to the whole program is kept in a unit of the program's own, which every build of it makes: where the fields of its classes lie (the classes of a family with more than one base are laid out as one), the order its modules start in, its entry, its kernels, and the functions that ask a question of the whole program at compile time (`subclasses()`).
+
+`--release` compiles the units for this one program. A unit takes in a copy of each function of another unit that is small enough to inline, and a function only one other unit calls, which is compiled into that unit and inlined there whatever its size; what the program never uses is dropped before it is compiled, a class's members that no code names and its methods that no call reaches among it; and each unit holds what the program's unit says of where fields lie, so a field is read at a fixed place. The program runs faster and the build takes longer: it shares little with another program's build, and an edit to one module recompiles more of the others.
 
 A plain build also links less:
 
@@ -409,14 +416,16 @@ Name the output as the platform names libraries (`lib<name>.dylib`, `lib<name>.s
 neojac build main.jac --c-archive -o libadder.a
 ```
 
-## --gui, --icon, --monitor, --memory, --emit-ir, --verify-reuse
+## --gui, --icon, --monitor, --memory, --emit-ir, --explain
 
 - `--gui` builds a Windows program of the GUI subsystem, which starts without a console window. It is refused for any other target, for `--lib`, and for a test runner.
 - `--icon <png>` gives a Windows program its icon, which Explorer, the taskbar and its windows show: a square PNG of at least 512 pixels a side, made into each size Windows shows and linked into the program as a resource, as a desktop app's icon is ([The icon](../apps/installing.md#the-icon)). A file that is no PNG neojac can read is [E2360](../reference/diagnostics/e22-4.md#e2360), one that is not square or is smaller [E2361](../reference/diagnostics/e22-4.md#e2361). The icon is read as the program is built, so a changed icon builds it again. It is refused for any other target, for `--lib` and for a test runner, as `--gui` is, and for an app's program, whose icon is its `[apps.<app>]` `icon` in `jac.toml`.
 - `--monitor` makes a program that uses Python fire the events of Python's `sys.monitoring` from its own Jac functions and module code, which is what Python's profilers and coverage tools listen to. The standard library's functions fire them too, as CPython's Python modules do, but for `_thread`'s, which CPython writes in C and which fire none.
 - `--memory managed|rc|nogc` picks the memory profile. Without it the project's `jac.toml` decides (`[memory] profile`), and `managed` is the default. See [Memory](../language/memory.md) (`neojac docs memory`). A value that is none of the three is an error.
-- `--emit-ir <file>` also writes the whole program's LLVM IR as text, as generated and before optimization. A build with `--emit-ir` always runs, even when the output is up to date, and generates every module's code: it takes none as an earlier build made it, since what the store holds of a module is its compiled code and not this. The module carries its target's `target datalayout`; a function is named `j.<module>.<function>` (`j.tries.fast`), and a kernel's copy for the processor `k.j.<module>.<function>`. The decorators of [jaclang.comptime](../language/decorators.md) show as LLVM's attributes: `@inline` as `alwaysinline`, `@noinline` as `noinline`, `@cold` as `cold noinline`, and `@align(64)` as `align 64` on what is laid out.
-- `--verify-reuse` checks what the build takes from the store: it generates every module's code, whatever an earlier build recorded of it, and fails if a module it would have taken as that build made it is not what its sources make now. It always runs, and is for a plain build: a `--release` build takes no module from the store. See [the store](store.md#modules-taken-from-an-earlier-build).
+- `--emit-ir <file>` also writes the whole program's LLVM IR as text, as generated and before optimization. A build with `--emit-ir` always runs, even when the output is up to date, and makes every unit: it takes none as an earlier build made it, since what the store holds of a unit is its compiled code and not this. The module carries its target's `target datalayout`; a function is named `j.<module>.<function>` (`j.tries.fast`), and a kernel's copy for the processor `k.j.<module>.<function>`. The decorators of [jaclang.comptime](../language/decorators.md) show as LLVM's attributes: `@inline` as `alwaysinline`, `@noinline` as `noinline`, `@cold` as `cold noinline`, and `@align(64)` as `align 64` on what is laid out.
+- `--explain` ends the build by printing on stdout what it made and what it took from the store, and why: a line for each unit, each part of its code compiled or found, the program's own unit, and a count, or `unchanged <out>` when there was nothing to do. See [What `--explain` says](store.md#what---explain-says).
+
+What a build takes from the store is what it would make: the same sources built into an empty store, and into one any earlier builds and edits left, are the same bytes ([The same bytes](store.md#the-same-bytes)).
 
 ## How the runtime is found
 
