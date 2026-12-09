@@ -609,6 +609,9 @@ it is imported from `stdjac`: `Effort`, `Message`, `IterationAction`,
 Which model answers is not said in source. `llm` is an abstraction, and what
 speaks to a model is the project's `llm` [plugin](../apps/plugins.md), named
 in `jac.toml`: a function written `by llm()` is the same function under each.
+A program whose user picks the model while it runs passes the model's ID as
+data, `by llm(model=picked)`: the plugin, its address and its key are still the
+project's.
 
 ```jac
 import from stdjac { ByError }
@@ -650,6 +653,7 @@ with entry {
 | `conversation` | `None` | A `list[Message]`: the turns before this call ([below](#conversations)) |
 | `select` | 1 | For `visit ... by`: how many of the nodes to choose, a number or a `(least, most)` pair |
 | `intent` | `""` | For `visit ... by`: what the choice is for, said to the model |
+| `model` | `""` | The model to ask, as its provider names it, in place of the plugin's `model` setting; `""` is the plugin's own. A model the provider does not serve raises `ByError` |
 
 A call raises `ByError` when the model's provider cannot be reached or
 answers with an error, when every model declines the request, and when the
@@ -701,7 +705,7 @@ Both take these settings, in `[llm.anthropic]` or `[llm.openai]`, and `pdf_part`
 
 | Setting | Type | `anthropic`'s default | `openai`'s default | Meaning |
 |---|---|---|---|---|
-| `model` | `str` | `claude-sonnet-5-5` | `gpt-5-mini` | The model that answers, as its provider names it. `JAC_LLM_MODEL` where the program runs |
+| `model` | `str` | `claude-sonnet-5-5` | `gpt-5-mini` | The model that answers, as its provider names it, unless a call passes `llm`'s `model`. `JAC_LLM_MODEL` where the program runs |
 | `address` | `str` | `https://api.anthropic.com` | `https://api.openai.com/v1` | Where the API is, or a gateway to it: requests go to `<address>/v1/messages` for `anthropic` and `<address>/chat/completions` for `openai`. `JAC_LLM_ADDRESS` |
 | `timeout` | `int` | 60 | 60 | Seconds one request may take |
 | `retries` | `int` | 0 | 0 | How many times a request the API refuses for load (408, 409, 429, 5xx) or cannot be reached with is made again, after 2, 4, 8 ... seconds |
@@ -763,7 +767,7 @@ too.
 
 | Type | Holds |
 |---|---|
-| `ModelRequest` | `system`, the instructions; `messages: list[Message]`; `tools: list[ModelTool]` (each a `name`, a `doc` and a JSON `schema`); `result_schema`, which the answer must fit (`None` for text); `max_tokens`; `effort`; `answer_now`, when the model may call no more tools; `live`, when the answer is wanted as it is written |
+| `ModelRequest` | `system`, the instructions; `messages: list[Message]`; `tools: list[ModelTool]` (each a `name`, a `doc` and a JSON `schema`); `result_schema`, which the answer must fit (`None` for text); `max_tokens`; `effort`; `answer_now`, when the model may call no more tools; `live`, when the answer is wanted as it is written; `model`, the model to ask in place of the plugin's own, or `""` |
 | `ModelReply` | `message`, the model's (`TEXT` parts, `TOOL_CALL` parts, and `KEPT` parts for what only the provider reads back); `stop`, a `Stop` (`END`, `TOOLS`, `MAX_TOKENS`, `REFUSED`); `usage`, a `ByUsage` |
 
 The text of a reply asked to fit a schema is the JSON value itself.
@@ -1042,7 +1046,8 @@ with entry {
   decoded and checked as the declared type.
 - **Here `llm` is built in**, and any class conforming to
   `By` may answer a `by` function. Which model `llm()` asks is the project's
-  `llm` plugin, in `jac.toml`, where the reference design's byllm names a model in source.
+  `llm` plugin, in `jac.toml`, where the reference design's byllm names a model in source;
+  a call may pass a model's ID as data (`model`), on that plugin.
 - **In the reference design a tool is a function named in `tools=[...]`, and
   byllm's `mark_serialize` and `parallelize` say how a round's calls run;
   here a tool is a `ByTool` value** made of a function or a method wherever
