@@ -734,7 +734,10 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
     of them and of numbers: `Slice[str]`, `Slice[Opt]`, `Slice[tuple[str, u32]]`), it is
     `rust.jac`'s own class, which holds the Jac `list` and the start and the end, and copies
     nothing: `Slice[str].of(names)` is the slice of the whole list, and every item it reads is
-    the list's own.
+    the list's own. Another crate's call whose result is a slice of tuples of numbers, `bool`s
+    and the `Copy` values the import gives (`&[(Id, Span)]`) gives this class too,
+    `Slice[tuple[Id, Span]]`, of the items' copies, made as the call returns: it holds
+    nothing of the receiver.
 
   The methods are the same for all three: `s[i]` reads an item by a `u64` index, and
   `s.len()`, `is_empty()`, `first()`, `last()`, `get(i)`, `contains(x)` and `to_vec()` are

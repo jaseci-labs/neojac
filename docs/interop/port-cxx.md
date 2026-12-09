@@ -322,7 +322,9 @@ interface binds for that very declaration, by the name the interface gives it, o
 `op_to_` and its type (`int n = c;` is `n: i32 = c.op_to_i32();`). A member the interface binds
 under another's name stands for it where their parameters are the same to Jac
 (`push_back(const int&)` and `push_back(int&&)`); a member the interface does not bind is
-refused, with the interface's reason. A pointer or a reference to an object of such a class
+refused, with the interface's reason, and so is a call through a field the interface does
+not bind (`r.run({5})`, where `int (*run)(Hidden);` names a class `Runner` keeps to itself).
+A pointer or a reference to an object of such a class
 (`C *`, `const C&`, `C&`, `C&&`) is the class's handle, the Jac object a library's function gives
 for a `C *`, which does not own the object: a local, a field (`ASTContext &ctx;` is
 `has ctx: ASTContext`, with no default, which the constructor sets), a result, and a parameter
@@ -405,8 +407,9 @@ whether the source writes it or C++ deduces it: `Box::lit("abc")`, of
 template named as an operator template that is no member is, `op_`, the operator's word and
 the pieces of its parameters' types as the template writes them: `b = 3.5`, of
 `template <class U> Box &operator=(const U &)`, is `b.op_assign_T0[float](3.5)`. A
-conversion template (`template <class T> operator T *()`) is refused. The program's build
-makes each instance it names.
+conversion template (`template <class T> operator T *()`) is refused. A C record, of a system
+header or of a C library, is its Jac record there: `Slots::year_of(&t)`, over a `struct tm`,
+is `Slots.year_of[tm](addressof(t))`. The program's build makes each instance it names.
 
 An instance of a header library's class template is named by its template form, its arguments
 Jac types: `Napi::Reference<Napi::String>` is `Reference[String]`, `tally::Box<int>` is
