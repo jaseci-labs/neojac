@@ -112,11 +112,12 @@ are still one name. Beside the header library meter's `meter::AES::Initialize(3)
 (`import from .aes { Initialize as crypto_AES_Initialize }`), and port's wire names it by its
 module's name (`duo.aes ++> duo.one { Initialize as crypto_AES_Initialize }`). The file's own
 function keeps its name, and so does every function whose name no other function the file
-calls has. A function whose name a function of another scope of its C++ module has is named
-in the module's interface by its scope, whatever the two signatures, as two classes of one
-name are (overloads within one scope keep their parameters' tail under that name), and port
-imports each by that name: beside `duo::crypto::AES::Initialize`, the call
-`duo::tls::AES::Initialize(3)` is `duo_tls_AES_Initialize(3)`
+calls has. A function whose name a function of another scope of its C++ module has (in the
+headers of any source or Jac file of the module) is named by its scope in every reading of
+the module's interface, whatever headers the reading has and whatever the two signatures
+(overloads within one scope keep their parameters' tail under that name), and port imports
+each by that name: beside `duo::crypto::AES::Initialize`,
+the call `duo::tls::AES::Initialize(3)` is `duo_tls_AES_Initialize(3)`
 (`import from .tls { duo_tls_AES_Initialize }`).
 
 ## Static members
@@ -477,6 +478,13 @@ taken by reference (`const char (&)[N]`) is the array's place, a `ptr[array[T, N
 string literal given to it is the address of its bytes: `duo::firsts("ab")` is
 `firsts(ptr[array[i8, 3]]("ab"))`, and `duo::lettered("name")` of `template <unsigned
 long N> int lettered(const char (&s)[N])` is `lettered[5](ptr[array[i8, 5]]("name"))`.
+A number among a function template's or a member template's arguments is named for each
+target as a class template's is: `int` where it is the type `intptr_t` is, else its width's
+name, else its C name, so `long` and `long long` name two instances on every target:
+`duo::twice<long>(k)` is `twice[int](int(k))` on Linux and macOS and `twice[c_long](k)` on
+Windows, `duo::twice<long long>(k)` is `twice[c_longlong](int(k))` on Linux,
+`twice[i64](int(k))` on macOS and `twice[int](int(k))` on Windows, and `s.by<long long>(3)`
+of a member template is `s.by[c_longlong](3)` on Linux.
 
 A member that has both a form taking a class by `const T&` (or by value) and one taking it by
 `T&&` gives the second as `<name>_move`: `a = b` is `a.op_assign(b)` (or the copy's name among
@@ -506,7 +514,9 @@ is its class's first, as its interface derives it (`tally::Named *nm = &item;` i
 `nm: Named = item;`), and otherwise the object's address moved by where that base lies in it, as
 Clang lays the class out: `tally::Sized *sz = &item;` is
 `sz: Sized = Sized.__neojac_wrap(ptr(int(item.__neojac_part()) + 8), False);`. A conversion to
-a virtual base is refused.
+a virtual base is refused. A member function of a virtual base is called on the object itself,
+which the interface gives it as its class's own, and C++ finds the base where the object holds
+it: `url.good()` of a `std::ostringstream url` is `url.good()`.
 
 A pointer to a pointer to a library object is what the library's interface writes for one, `ptr[ptr]`:
 a place that holds the object's address. `Spot **p = new Spot *(&t);` is `p: ptr[ptr]` made by
@@ -535,6 +545,10 @@ where the C module's does, and by libcxx's, given the record's fields, where onl
 import block does. A store into what its `operator[]` gives goes through the record's address:
 `v[2].len = 5;` is `v.op_index_at(2)[0].len = 5;`, as a store into a C record any function
 gives by reference is (`slot().len = k;` is `slot_at()[0].len = u64.wrap(k);`).
+An instance of a module's own class template over another module's C record (`FSReq`'s base
+`ReqWrap<cbuf_s>`, `cbuf_s` a C module's) is the template's module's class, whichever header
+reads it first: that module's reading is given the record's header and makes it, and every
+other reading of the module houses it there.
 
 A record a system header declares that C could declare too (`struct stat`,
 `napi_property_descriptor`, `sqlite3_module`) is C's, as in a C file: the file's import block
@@ -717,4 +731,12 @@ declares that C could not declare.
 A `static` local whose initializer runs code (`static int first = made_once();`,
 `static std::string name = label(2);`) is refused with E4048: C++ makes it where its
 declaration is first reached, once, and Jac has no form for that. One a constant initializes
-is a global beside its function, as C's is.
+is a global beside its function, as C's is, and so is one whose initializer calls nothing and
+reads only constant data: literals, arithmetic on them, enumerators and the elements and
+fields of `const` objects of the file whose own initializers are of that kind, made at
+program start, where nothing can tell when it was made: `static const size_t
+kDecompressedSize = PROTOCOL_JSON[0] * 0x10000u + PROTOCOL_JSON[1] * 0x100u +
+PROTOCOL_JSON[2];` in `parse_run`, of a `static const unsigned char PROTOCOL_JSON[]`, is
+`glob parse_run_kDecompressedSize: u64 = u64(u32(PROTOCOL_JSON[0]) *% 65536 +%
+u32(PROTOCOL_JSON[1]) *% 256 +% u32(PROTOCOL_JSON[2]));`. One that reads a `volatile`
+object is refused with E4048, as a read at program start may give another value.
