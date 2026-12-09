@@ -785,12 +785,16 @@ A generator holds what its call lends it: a generator function or method
 called with `&p` (or on an owner `p`, its receiver lent), and a call through
 a function value whose result is a generator or an iterator, holds the loan
 of `p` for as long as the generator is used, whatever it yields. A generator
-expression that reads an owner borrows it as a closure does. So while the
-generator is still used, moving or deleting the owner is E1304 and writing it
-E1303 (E1302 for a generator lent `&mut p`), and the generator never outlives
-the owner (E1306). A `for` over such a generator holds its loan for the
-loop. A generator's body is checked as any function's: a borrow held across a
-`yield` stays held, and moving its owner meanwhile is E1304.
+expression that reads an owner borrows it as a closure does. An iterator a
+builtin makes of an owner (`iter(xs)`, `enumerate(xs)`, `zip(xs, ys)`,
+`map(f, xs)`, `filter(f, xs)`), a generator expression over one
+(`(x * 2 for x in xs)`) and a `memoryview(b)` of one borrow it the same way,
+as `&xs` would. So while the generator is still used, moving or deleting the
+owner is E1304 and writing it E1303 (E1302 for a generator lent `&mut p`),
+and the generator never outlives the owner (E1306). A `for` over such a
+generator holds its loan for the loop. A generator's body is checked as any
+function's: a borrow held across a `yield` stays held, and moving its owner
+meanwhile is E1304.
 
 ```jac
 obj Spot {

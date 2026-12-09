@@ -955,7 +955,9 @@ b'\x03\x07\t' 17
 A `Vec` of numbers (an integer of up to 64 bits, `f32` or `f64`) has Python's buffer protocol:
 `memoryview(v)` views its items in place, with no copy, one dimension, read-only, its format the
 item's (`u32` is `I`, `f64` is `d`, `usize` the target's word), and `bytes(m)` and `m.tolist()`
-read the `Vec`'s own memory. A view holds the `Vec` it views, which lives as long as the view does.
+read the `Vec`'s own memory. A view holds the `Vec` it views, which lives as long as the view does; a view of an
+`own` `Vec` borrows it instead, as a view of any owner does, and is refused where it would outlive
+the owner (E1306).
 
 - **A call that may resize the `Vec` while a view is out raises `BufferError`**, as a
   `bytearray`'s does: each method that takes it `&mut` (`push`, `clear`, `reserve`) or by value,
