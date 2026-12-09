@@ -14,9 +14,9 @@ neojac needs no environment variable: a release carries its runtime, its toolcha
 | `NEOJAC_STORE_DIR` | Every command | The store's directory, instead of `neojac/` in the per-user cache directory: what neojac compiles, fetches and writes out of itself, for every project ([The store](../toolchain/store.md)) |
 | `XDG_CACHE_HOME` | The same, on Linux | Where the per-user cache directory is, when `NEOJAC_STORE_DIR` is unset (else `~/.cache`) |
 | `LOCALAPPDATA` | The same, on Windows | Where the per-user cache directory is, when `NEOJAC_STORE_DIR` is unset |
-| `NEOJAC_CONFIG_DIR` | `launch` | The directory the session `neojac launch login` keeps is in, instead of the per-user configuration directory ([launch](../toolchain/launch.md#signing-in)) |
-| `XDG_CONFIG_HOME` | `launch`, on Linux | Where the per-user configuration directory is, when `NEOJAC_CONFIG_DIR` is unset (else `~/.config`) |
-| `APPDATA` | `launch`, on Windows | Where it is there (else `~\AppData\Roaming`) |
+| `NEOJAC_CONFIG_DIR` | `launch`, `agent`, `code` | neojac's configuration directory, instead of `neojac/` in the per-user configuration directory: the session `neojac launch login` keeps ([launch](../toolchain/launch.md#signing-in)), the agents you added ([code](../toolchain/code.md#working-with-an-agent)), and the projects `neojac code` has opened |
+| `XDG_CONFIG_HOME` | The same, on Linux | Where the per-user configuration directory is, when `NEOJAC_CONFIG_DIR` is unset (else `~/.config`) |
+| `APPDATA` | The same, on Windows | Where it is there (else `~\AppData\Roaming`) |
 | `NEOJAC_TELEMETRY` | Every command | `off` (or `0`, `false`, `no`): the run records nothing of its use, sends nothing, prints no notice about it and writes nothing, whatever `neojac telemetry on` chose ([telemetry](../toolchain/telemetry.md#turning-it-off)) |
 | `NEOJAC_TELEMETRY_URL` | `build`, `test`, `install`, `dev` | The address a week's report of usage statistics is posted to, instead of the collector at `telemetry.neojac.dev` ([telemetry](../toolchain/telemetry.md#sending)) |
 | `DO_NOT_TRACK` | Every command | Set to anything but empty, `0` or `false`: the same as `NEOJAC_TELEMETRY=off` |
