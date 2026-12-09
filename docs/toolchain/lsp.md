@@ -66,30 +66,33 @@ A module is checked as its own program so that an edit to it costs a check of wh
 - **Its uses.** References, rename, implementations, and the call and type hierarchies are answered from the largest program the server knows that holds the module. That program is checked when one of them is asked for, and the index answers for the programs beyond it.
 - **Its diagnostics.** What the check of a larger program finds in the file comes from the index, of the file as saved.
 
-The server has every program of the workspace folders indexed once: each main module nothing else reaches, leaving out what `jac.toml`'s `[check] exclude` leaves out, and each space of an archwire that declares spaces. The index of a program is its files, its diagnostics, the names it declares and a table of its references. It is what makes references, rename and workspace symbols reach files that are not open, and what tells the server that the program of `main.jac` holds `core/clock.jac`.
+The server indexes every program of the workspace folders: each main module nothing else reaches, leaving out what `jac.toml`'s `[check] exclude` leaves out, and each space of an archwire that declares spaces. The index of a program is its files, its diagnostics, the names it declares and a table of its references. It is what makes references, rename and workspace symbols reach files that are not open, and what tells the server that the program of `main.jac` holds `core/clock.jac`.
 
-- **Each program is indexed by a process of its own,** a [`neojac query index`](#query) the server starts, as many at a time as half the machine's processors. The server goes on answering meanwhile, and what a process checked is given back when it ends.
-- **What a process found is kept in the project's `.jac/state/`** ([The store](store.md#what-a-project-keeps)), with the size and time of every file the program read. A server started again takes each index whose files are as they were, and runs nothing for it.
-- **The index is of what is saved.** A program is indexed again when a file of it changes on disk. A document being edited is answered from the check of its own program, and what the index says of that file is left out until it is saved.
+- **The server makes each index itself, while it waits:** one program at a time, when no document is owed a check, and it gives one up as soon as any message arrives, to make it again later. It is the index [`neojac query index`](#query) prints: every unit of the project's own modules checked, with the runtime's taken from the [store](store.md#how-a-build-decides-what-to-make-again).
+- **An index is kept in the project's `.jac/state/index/`** ([The store](store.md#what-a-project-keeps)), with the digest of the content of every file the program read. A server started again takes each index whose files hold what they held, and makes nothing for it.
+- **A program is indexed again when a file of it is saved, or changes on disk.** A document being edited is answered from the check of its own program, and what the index says of that file is left out while it differs from its saved file.
 - **The main modules and the spaces go first,** and the other files after them, so that a file a program already holds is not indexed as a program of its own.
 
-- **The server checks names and types, as the text is typed.** Its own check of a program reads every module and settles every declaration, with the documents as the editor holds them, and checks the bodies of functions as they are needed: the function a hover or a definition is asked in, at once; the other bodies of the open documents when the server is next idle, or when another answer needs them; those of another file when an answer needs them (a reference into it, a parameter of one of its functions). That is what hover, completion, navigation and the diagnostics of syntax, names and types are answered from.
-- **The later phases are found of the program as it is saved.** Ownership, what a place provides, the lint rules and the other whole-program judgments are the full check's, which the process that indexes a program runs. Their diagnostics are published when that process ends: after a file is opened, and again each time one is saved. While a document differs from its saved file, the saved file's findings are not shown for it.
-- **An edit inside function bodies is answered from the check the server holds.** When what changed in a file is the bodies of its functions and nothing else, the file is read again, the bodies that changed are put in place of the old ones and checked, and the rest of the program stands: tens of milliseconds, whatever the program's size. An edit that changes a declaration, an import, or a body the compiler runs or copies (a `comptime` function, a generic one, a kernel) is a check of the program again.
+## How an edit is checked
+
+The server is one process. It keeps each program it checked, made as a build makes it ([The store](store.md#how-a-build-decides-what-to-make-again)), with the digest of the content of every file the program read: the text the editor holds for an open document, saved or not, and the file on disk for the rest. An edit is new content, so a program whose files hold what they held when it was checked stands, and an edit undone marks nothing.
+
+- **An edit inside function bodies is made in the program the server holds.** When nothing the declaration phase read of the file moved (the tokens outside the bodies that changed, what the file says to the loader, every name the declarations asked of it), the new text is parsed and paired with the old, node for node, the bodies that changed are put in place of the old ones, and those functions are checked. Names and types are answered at once, whatever the program's size.
+- **The other phases follow once typing stops.** Ownership, what each function can raise and needs of the place it runs, and the lint rules are not run on a body made in place: when no edit has come for the `settle` delay (150 ms by default), the program is made again, as below, and every unit whose read of what changed moved is checked with it. When the check of an edited function decides something new for its callers (that it borrows, that it is a generator), the program is made again at once.
+- **Not made in place:** a body the compiler copies or runs as it compiles (a generic function, a method of a generic class, an `@inline` one, a `comptime` one, a kernel, a lambda, one that asks a question of the whole program), a body that holds an import or declares a class, an edit in a module whose unit declares a class with type parameters, and an edit whose text does not lex.
+- **Any other edit makes the program as `neojac check` does:** every module loaded, the declaration phase over the whole program, then its units decided against the store's entries and made in waves, every unit that holds an open document among them, since an answer about a place in it needs its checked bodies. Every phase runs on what is made, so the editor shows what a build would show, in every module that read what changed. An edit to a declaration costs the declaration phase over the whole program.
+- **What the server makes is a check's, and a check's is the server's.** It keeps the entries of the units it made in the store, held by the project's root file `editor` ([What holds a thing](store.md#what-holds-a-thing)), written after each program it makes, so the next `neojac check`, and the server started again, take them, and it takes what a check or a build made. A build makes again a unit only the server made: its entry holds no code.
+- **A file's tokens are kept between programs**, by the digest of its text, from a lex that found nothing wrong, so a program made again lexes no file it lexed before.
 - **A check gives way to typing.** A check is abandoned when a newer edit arrives, and starts again once the edits pause (150 ms by default).
-- **The server is two processes, and a third that waits.** The one an editor starts keeps the documents, the workspace's index and every file of the checked program parsed and untouched. It forks a second, which checks the program and answers; a fork shares the first's memory until it writes to it, so the second starts with those trees at no cost and changes only its own copy. When it is idle it forks a standby as well: a process that reads, declares and settles everything the module last edited imports, and then waits.
-- **An edit that needs the program checked again is taken by the standby.** It has what the module imports settled already, so it parses the module's own files again and checks them: the edit costs the module, not the program. The process that answered before ends, and the memory of its check goes with it: there is no pause while it is freed. A request that was waiting is asked again of the new one, and a standby that is called leaves another waiting in its place.
-- **Where no standby fits, a process is forked that checks the program from the start.** That is the first edit to a module, a module of a space, an edit made after a file the standby read has changed, and a module that has to be settled together with what it imports (such as one that gives another module's declaration its body, declares a class with several bases, imports Python, or imports a C++ module or a Rust crate). Nothing is read or parsed again but the files that changed.
-- **When a check stands that the edit did not touch, or a command the server started is still running,** the program is checked again in the same process instead, and the superseded check is freed when the server is idle (0.4 s after the last message; when two wait, before the next check). On Windows, where a process is not forked, this is every edit.
 - **A check keeps going past errors.** `neojac check` stops at the first phase that finds errors; the server reports every phase's, so a syntax error in one file does not hide a type error in another. Inside a statement the parser had to skip, only the syntax error is reported.
 - **A check runs what a build's check runs.** A program with C or Rust modules has them compiled the first time, from the [store](store.md) afterwards.
-- **At most four checked programs are kept** in memory, the least recently used let go first.
+- **What it holds in memory is bounded by the programs it keeps:** at most four checked programs (the `programs` setting), the least recently used let go first, and one index made at a time. Tokens no kept program read are let go.
 
 ## What it answers
 
 | Request | Answer |
 |---|---|
-| Diagnostics, pushed or pulled, for a document and for the workspace | Every error and warning, in every file of a checked program, with its code linked to its page of the reference: those of syntax, names and types as the text is typed, those of the later phases as the file is saved |
+| Diagnostics, pushed or pulled, for a document and for the workspace | Every error and warning, in every file of a checked program, with its code linked to its page of the reference: those of syntax, names and types as the text is typed, and every other phase's once typing stops |
 | Definition | Where the name is defined: for a declaration with an `impl`, the `impl`; in an [asm body](../language/impl.md#asm-bodies), the label an operand names, and the asm template a statement expands |
 | Declaration | The declaration itself: the `def` in the module |
 | Implementation | A function's `impl`; the overrides below a method; the subclasses of a class; for a walker, `spawn` or `visit`, the abilities that fire; for a node or an edge, the abilities it triggers |
@@ -150,9 +153,9 @@ The server reads the `neojac` section of the editor's settings, through `workspa
 | Key | Default | Meaning |
 |---|---|---|
 | `lint` | `true` | Check the lint rules the project keeps |
-| `index` | `true` | Check the programs of the workspace that are not open |
+| `index` | `true` | Index the programs of the workspace, while the server waits |
 | `programs` | `4` | How many checked programs are kept in memory |
-| `settle` | `150` | Milliseconds without an edit before a check starts |
+| `settle` | `150` | Milliseconds without an edit before a check starts, and before the phases a body edit left are run |
 
 ## Commands
 
@@ -189,7 +192,7 @@ A program's index holds:
 | Member | What it is |
 |---|---|
 | `main` | The program |
-| `stamps` | Every file the program read, with its size and time: the index stands while they do |
+| `digests` | Every file the program read, with the digest of its content: the index stands while each file holds what it held |
 | `files`, `owned` | The files of the program, and those of them that are its own |
 | `found` | Each file's diagnostics |
 | `names` | What a reference can be to, each as `<kind>:<file>:<line>:<column>` of its declaration |
