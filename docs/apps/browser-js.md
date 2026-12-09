@@ -59,7 +59,9 @@ object of options.
 - **An array JavaScript gave is JavaScript's own.** Held as `any`, it is the same array each
   time it goes back, and what is put into it (`xs.push(d)`, `xs.append(d)`, `xs[0] = d`) is
   handed over as above. `js_array(items)`, of `js`, makes such an array of a list's items; a
-  list itself is handed over as a new array each time.
+  list itself is handed over as a new array each time. Declared a `list[...]`, JavaScript's array
+  is used as one of Jac's with no copy, and what is appended through that name is not handed
+  over: hold it as `any` for as long as JavaScript keeps it.
 
 ## Exporting to `window`
 
