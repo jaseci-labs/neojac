@@ -118,7 +118,11 @@ the module's interface, whatever headers the reading has and whatever the two si
 (overloads within one scope keep their parameters' tail under that name), and port imports
 each by that name: beside `duo::crypto::AES::Initialize`,
 the call `duo::tls::AES::Initialize(3)` is `duo_tls_AES_Initialize(3)`
-(`import from .tls { duo_tls_AES_Initialize }`).
+(`import from .tls { duo_tls_AES_Initialize }`). A class is named by the same rule: one
+whose name a class of another scope of its module has is named by its scope in every reading
+of the module's interface, a reading whose headers declare it alone too, so beside
+`duo::crypto::Key`, `duo::tls::Key k(4);` is `k: own duo_tls_Key = duo_tls_Key.make(4);`
+in every file that names it.
 
 ## Static members
 
@@ -431,8 +435,9 @@ an argument is written `const[T]`, as C++ tells the instances apart by it
 (`tally::Box<const char *>` is `Box[ptr[const[i8]]]` beside `Box[ptr[i8]]`,
 `tally::Box<const int>` is `Box[const[i32]]`, `std::vector<const char *>` is
 `std_vector[ptr[const[i8]]]`); an argument whose const the interface has no place for
-(`const void *`) is refused. An array of no length is `array[T]` (`std::unique_ptr<char[]>`
-is `std_unique_ptr[array[i8]]`). A value given to a parameter of an integer type is the
+(`const void *`) is refused. An array is `array[T, N]`, and one of no length `array[T]`
+(`tally::width<char[4]>()` is `width[array[i8, 4]]()`, `std::unique_ptr<char[]>` is
+`std_unique_ptr[array[i8]]`). A value given to a parameter of an integer type is the
 integer (`llvm::SmallVector<llvm::Value *, 8>` is `SmallVector[ptr[Value], 8]`), and one
 given to a `bool` is `True` or `False` (`tally::Flip<int, true>` is `Flip[i32, True]`). An
 argument C++ leaves to its parameter's default is left out as C++ leaves it
