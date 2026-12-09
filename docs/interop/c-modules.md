@@ -581,7 +581,7 @@ Nothing needs to be `extern "C"`.
 | A virtual base | No base the Jac class derives: its public methods, and those of its own first bases, are the class's own, as a second base's are (`url.good()` of a `std::ostringstream`, whose `std::basic_ostream` has the virtual base `std::basic_ios`), each called on the object through C++, which finds the base wherever the object holds it. A class whose Jac base already has the virtual base's methods has them through that base. A virtual base no public path of inheritance reaches is none, as a private base is none. Nothing converts a handle to a virtual base or from one: C++ places that part at no fixed address, and port refuses such a conversion |
 | An overload set | One function a member, named by its parameters' interface types: `scaled(double)` is `scaled_f64`, `scaled(int, int)` `scaled_i32_i32`, a second constructor `make_i32`; a name the namespace or the class declares once keeps it. A name declared more than once is named so whether or not the interface binds every one: `std::lock_guard`'s constructor from a mutex is `make_std_mutex`, though the one that also takes an `adopt_lock_t` is not bound. A member's bare name where it is overloaded (`s.compare(t)`) is E5133, whose reason lists the overloads by their names |
 | A method that hides a base's method of its Jac name, with other parameters | Named by its parameters, as an overload is, so that the base's stays reachable: `Rect`'s copy assignment, which hides `Figure`'s, is `r.op_assign_Rect(other)` beside the inherited `op_assign`; one of no parameters is named `_none` |
-| An operator, a conversion | A method named `op_` and the operator's word: `c[i]` is `c.op_index(i)`, `a == b` `a.op_eq(b)`, `s += t` `s.op_iadd(t)`, `c = d` `c.op_assign(d)`; a conversion `op_to_` and its type, `operator int()` `c.op_to_i32()`. Overloads are named apart as any member's. A class with a copy and a move assignment binds the move beside the copy as `op_assign_move`: `a = std::move(b)` is `a.op_assign_move(b)`. Jac's own `a == b` or `a != b` of two values of C++ classes is E1624: it would compare the Jac objects |
+| An operator, a conversion | A method named `op_` and the operator's word: `c[i]` is `c.op_index(i)`, `s += t` `s.op_iadd(t)`, `c = d` `c.op_assign(d)`; a conversion `op_to_` and its type, `operator int()` `c.op_to_i32()`. Overloads are named apart as any member's. A class with a copy and a move assignment binds the move beside the copy as `op_assign_move`: `a = std::move(b)` is `a.op_assign_move(b)`. A comparison is the operator itself: `a == b`, `a != b`, `a < b`, `a <= b`, `a > b`, `a >= b` of a value of a C++ class is the comparison C++ makes of the two (E1624 where C++ has none), and its function's name is no name a program calls (E1654 for `a.op_eq(b)`) |
 | An overload taking `T&&` beside one taking `const T&` | The rvalue one is the member's name and `_move`, the other keeps the name: `v.push_back(x)` copies `x`, `v.push_back_move(x)` moves it, as `a = std::move(b)` is `op_assign_move` |
 | A non-member operator template | A function of the module named `op_`, the operator's word and the types of its parameters as the template writes them, its instance named at the call ([below](#function-templates)): `box + 2` is `op_add_tally_Box_T0[i32](box, 2)`. A non-member operator that is no template is a function named so too, always by its parameters' types, since argument lookup finds it beside every other operator of its word: `c - 2` of `operator-(const Counter &, int)` is `op_sub_Counter_i32(c, 2)`. A wire names either by its operator's name (`op_sub`) |
 | A parameter whose default is a constant | Optional to a Jac caller, the default C++'s: `s.find_i8_uword(c)` is `s.find(c)` from position 0, and `s.substr(u64(1))` leaves `substr`'s `n = npos` to the member. A pointer's `nullptr`, or a value-initialized pointer (`pointer()`, `std::unique_ptr`'s `reset(pointer p = pointer())`), is a null pointer, `ptr[i32]()`, and `None` for a pointer to a class, so `u.reset()` empties a `std_unique_ptr[C]`: a header library's `int stepped(int by = 1, const int *extra = nullptr)` is `c.stepped()`, `c.stepped(i32(4))` or `c.stepped(i32(4), addressof(extra))`. Only a trailing run of such parameters; a default that is no constant (`int then = seed()`) leaves its parameter, and those before it, required |
@@ -1853,9 +1853,6 @@ with entry {
 
 ```jac
 import from libcxx {
-    op_eq,
-    std_allocator,
-    std_char_traits,
     std_max,
     std_memory_order_relaxed,
     std_min,
@@ -1887,12 +1884,7 @@ with entry {
     );
     tail: own std_string = other.substr(u64(1));
     print(told.c_str(), str(tail.c_str()), tail.data() == tail.c_str());
-    print(
-        op_eq_std_basic_string_std_basic_string[i8, std_char_traits[i8], std_allocator[i8]](
-            told, other
-        ),
-        op_eq_std_basic_string_ptr_T0[i8, std_char_traits[i8], std_allocator[i8]](other, "421"),
-    );
+    print(told == other, other == ptr[i8]("421"));
     print(std_min_T0_T0[i32](i32(3), i32(7)), std_max_T0_T0[f64](2.5, 0.5));
 }
 ```
@@ -1931,11 +1923,12 @@ the example takes it after the vector has its size.
 - **`compare` is an overload set**, so a string is compared with another by the member that takes
   one, `compare_std_string`. The bare `told.compare(other)` is E5133, whose reason lists the
   overloads by their names.
-- **C++'s `==` of two strings is a free function template of `std`**, as is its `+` (`op_add`):
-  `import from libcxx { op_eq }` gives each of the set's templates, named by their
+- **C++'s `==` of two strings is C++'s**: `told == other` is the comparison C++ makes of two
+  strings, and `other == ptr[i8]("421")` the one it makes of a string and a C string, each a free
+  function template of `std` that the program neither imports nor names. Its `+` is one too,
+  `op_add`: `import from libcxx { op_add }` gives each of the set's templates, named by their
   parameters, the string as `std_basic_string` and the character pointer as `ptr_T0`, and called
-  with `std::basic_string`'s type arguments. Jac's own `told == other` is E1624, whose fix names
-  them.
+  with `std::basic_string`'s type arguments.
 
 ```jac
 import from libcxx { std_random_device, std_string, std_to_string, std_vector }
@@ -1975,7 +1968,7 @@ the container's name, `_`, and the member type, with the container's arguments.
 `std_unordered_map_iterator[i32, i32]`, each imported from `libcxx`. It has that name, and its
 comparisons, however a reading reaches it: a header library's member whose result is
 `std::pair<std::unordered_map<int, Cell<int>>::iterator, bool>` gives its `.first` as a
-`std_unordered_map_iterator[i32, Cell[i32]]`, which `op_eq` and `op_ne` compare. A member a
+`std_unordered_map_iterator[i32, Cell[i32]]`, which `==` and `!=` compare as C++ does. A member a
 program calls by its name whose result names such a class is bound whether or not the program
 names the class anywhere: `s.insert("ab")` of a `std::unordered_set<std::string>`, whose result
 is `std::pair<iterator, bool>`, is `s.insert_move(...)` in a program that never names
@@ -1983,16 +1976,15 @@ is `std::pair<iterator, bool>`, is `s.insert_move(...)` in a program that never 
 
 - **A member that gives an iterator is bound whether or not the program names its type**:
   `m.find(k)`, `m.begin_()` and `m.end_()` of a `std_unordered_map[i32, i32]` give its iterator,
-  which `op_eq` and `op_ne` compare, in a program that imports only `std_unordered_map`. A program
+  which `==` and `!=` compare as C++ does, in a program that imports only `std_unordered_map`. A program
   imports the iterator's name (`std_unordered_map_iterator`) where it writes the type, for a
   local's or a parameter's. A header's field, parameter or free function whose type is a
   container's iterator, where nothing the program calls gives that iterator, is refused when the
   program compiles (E5133), and the reason says the type to write.
-- **An iterator is walked with its own members**, as C++ finds them: `op_ne` and `op_eq` compare
-  two (C++'s `!=` and `==`), `op_deref()` reads the item and `op_deref_at()[0] = x` stores through it,
-  `op_inc()` steps. Jac's own `==` and `!=` of two values of C++ classes, iterators among them,
-  are refused when the program compiles (E1624): they would compare the Jac objects, not the
-  positions. Write `pos.op_ne(stop)`, or `a is b` to ask whether two are the same object.
+- **An iterator is walked with its own members**, as C++ finds them: `pos != stop` and
+  `pos == stop` compare two as C++ does, `op_deref()` reads the item and `op_deref_at()[0] = x`
+  stores through it, `op_inc()` steps. A comparison's function is no name a program calls
+  (E1654 for `pos.op_ne(stop)`); `a is b` asks whether two are the same object.
 - **An overload set is named as any member's**: `std::unordered_map`'s `begin()` and `end()` have
   a bucket's overload beside them, so the container's are `begin_()` and `end_()`.
 - **`std::atomic<T>` is `std_atomic[T]`**, its members C++'s: `store`, `load`, `fetch_add` and the
@@ -2015,7 +2007,7 @@ import from libcxx {
 def summed(v: &std_vector[i32]) -> int {
     total = 0;
     pos: std_vector_const_iterator[i32] = v.cbegin();
-    while pos.op_ne(v.cend()) {
+    while pos != v.cend() {
         total += int(pos.op_deref());
         pos.op_inc();
     }
@@ -2029,15 +2021,15 @@ def main {
     }
     pos: std_vector_iterator[i32] = v.begin();
     stop: std_vector_iterator[i32] = v.end();
-    while pos.op_ne(stop) {
+    while pos != stop {
         pos.op_deref_at()[0] = pos.op_deref() * i32(10);
         pos.op_inc();
     }
-    print(summed(v), pos.op_eq(stop));
+    print(summed(v), pos == stop);
     ages: own std_unordered_map[i32, i32] = std_unordered_map[i32, i32]();
     ages.op_index_at(i32(7))[0] = i32(70);
     found: std_unordered_map_iterator[i32, i32] = ages.find(i32(7));
-    print(found.op_ne(ages.end_()), ages.find(i32(8)).op_eq(ages.end_()));
+    print(found != ages.end_(), ages.find(i32(8)) == ages.end_());
     hits: own std_atomic[i64] = std_atomic[i64]();
     seq_cst = std_memory_order(5);
     hits.store(i64(1), seq_cst);
@@ -2058,8 +2050,8 @@ True True
 **A class the library keeps to itself that a class of `std` names by a public member type** is
 that name, `std_` and the class's and the member's names: libc++'s `std::__thread_id` is
 `std::thread::id`, `std_thread_id`, however it is reached (`std::this_thread::get_id()`, which
-`std_this_thread_get_id` is, gives one). Its comparisons are its members, as an iterator's are:
-`a.op_eq(b)` and `a.op_ne(b)` are C++'s `a == b` and `a != b`. A function of a namespace inside
+`std_this_thread_get_id` is, gives one). Its comparisons are the operators, as an iterator's are:
+`a == b` and `a != b` are C++'s. A function of a namespace inside
 `std` is named by its path, each `::` as `_`.
 
 ```jac
@@ -2068,10 +2060,10 @@ import from libcxx { std_thread_id, std_this_thread_get_id }
 with entry {
     me: own std_thread_id = std_this_thread_get_id();
     none: own std_thread_id = std_thread_id();
-    print(me.op_eq(std_this_thread_get_id()), me.op_ne(none), none.op_eq(std_thread_id()));
+    print(me == std_this_thread_get_id(), me != none, none == std_thread_id());
     kept: own std_thread_id = std_thread_id();
     kept.op_assign(me);
-    print(kept.op_eq(me));
+    print(kept == me);
 }
 ```
 
@@ -2153,7 +2145,7 @@ with entry {
     m.emplace[i32, Box[i32]](i32(2), Box[i32].make(i32(20)));
     m.emplace[&mut i32, Box[i32]](addressof(key), Box[i32].make(i32(30)));
     found: std_unordered_map_iterator[i32, Box[i32]] = m.find(i32(3));
-    print(m.size(), fresh.size(), found.op_ne(m.end_()), found.op_deref().second.get());
+    print(m.size(), fresh.size(), found != m.end_(), found.op_deref().second.get());
     small: own std_unordered_map[i32, Box[i16]] = std_unordered_map[i32, Box[i16]]();
     small.emplace[i32, Box[i16]](i32(1), Box[i16].make(i16(5)));
     print(small.size(), small.at(i32(1)).get());
