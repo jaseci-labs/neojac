@@ -143,7 +143,7 @@ the project it opened last.
   The app starts your shell as a terminal does (a login, interactive one), takes the environment
   it ends up with, and runs its server, its agents, its builds and its apps with that.
 - **`neojac` is on that `PATH`.** Where your shell finds no `neojac`, the app adds its own to the
-  end of `PATH`, by a link in neojac's cache, so that an agent that runs `neojac check` or
+  end of `PATH`, by a link in neojac's store, so that an agent that runs `neojac check` or
   `neojac build` runs the app's program. A `neojac` your shell does find is left the one it finds.
 - **What its server says is kept** in `app.log` in neojac's configuration directory, written anew
   each time the app starts. A project that cannot be opened is said in the window.
@@ -605,7 +605,7 @@ serves its own page, to its own key.
 
 ### The page apart from its server
 
-The page is the files neojac carries in its store under `lib/viewers/code/`, and a host serves
+The page is the files neojac carries under `lib/viewers/code/`, and a host serves
 them at any path it likes: `index.html` at an address that ends in `/`, and the rest under
 `page/` beside it. Every address in the page is relative to where it was loaded from, so a host
 serves one page for each release of neojac it holds, each at its own path

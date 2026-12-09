@@ -263,7 +263,7 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   `[target.darwin]`. At the top level it
   is refused (E5132, `macOS's go in [target.darwin]`) in a build for another operating system.
 - `{lib}` in a path is the toolchain's `lib/`, which neojac carries inside itself and writes out
-  into its cache as a build needs it, and `{platform}` the program's platform (`linux-x86_64`,
+  into its store as a build needs it, and `{platform}` the program's platform (`linux-x86_64`,
   `macos-aarch64`, `windows-x86_64`, ...). So a module builds on the C libraries the toolchain
   has for each platform, another platform's fetched with that platform's neojac the first time
   ([build](../toolchain/build.md#--target-building-for-another-platform)):
@@ -1792,7 +1792,7 @@ freestanding C, compiled into it:
 
 - Each source compiles with the Clang in neojac to an object the link takes, as a C build compiles
   it, for the program's target.
-- Clang's output is cached under a key of what alone decides it: the Clang version, the command
+- Clang's output is kept in the [store](../toolchain/store.md) under a key of what alone decides it: the Clang version, the command
   line and the content of every file the compilation read. The toolchain's and the project's
   directories enter the key as what they are, not where they are. So an unchanged file compiles
   once, for every neojac with the same Clang, every install of the toolchain and every copy of the
