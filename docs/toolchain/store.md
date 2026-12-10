@@ -1,6 +1,6 @@
 ---
-description: The store - where neojac keeps what it compiles, fetches and writes out of itself, what holds each thing there and collecting what nothing holds, NEOJAC_STORE_DIR, neojac store, a project's .jac/roots and .jac/state, units and what a unit reads of another, build --explain and check --explain, build --carried and what a release carries made, builds running at once, and exactly when a build or a unit is made again.
-keywords: store, neojac store, store collect, collect, NEOJAC_STORE_DIR, CACHEDIR.TAG, roots, .jac/roots, .jac/state, carried, build --carried, unit, units, entry, wave, --explain, explain, up to date, incremental build, rebuild, build cache, cache
+description: The store - where neojac keeps what it compiles, fetches and writes out of itself, what holds each thing there and collecting what nothing holds, NEOJAC_STORE_DIR, neojac store, a project's .jac/roots and .jac/state, units and what a unit reads of another, the program's own unit, what asks the whole program, kernels, build --explain and check --explain for a program, a project and an app, build --carried and what a release carries made, builds running at once, and exactly when a build or a unit is made again.
+keywords: store, neojac store, store collect, collect, NEOJAC_STORE_DIR, CACHEDIR.TAG, roots, .jac/roots, .jac/state, carried, build --carried, unit, units, entry, wave, aspect, program's unit, program took, program made, subclasses, noted, holds, --explain, explain, up to date, incremental build, rebuild, build cache, cache
 ---
 # The store
 
@@ -129,25 +129,29 @@ A neojac built from source reads what it carries from the directory [`NEOJAC_CAR
 
 ### Units
 
-A program's modules are grouped into units: each module is a unit of its own, except that modules that import each other, directly or through others, are one unit together. A module imports, for this, what its source imports and what the compiler makes it depend on without an import in the source: the runtime's own modules, which every module's code calls into, so the runtime's innermost modules, which call into each other that way, are one unit. A unit is named by its modules' keys joined with `+`. The runtime's and the standard library's modules are units like a program's.
+A program's modules are grouped into units: each module is a unit of its own, except that modules that depend on each other, directly or through others, are one unit together. A module depends, for this, on what its source imports and on every module the compiler makes it depend on without an import in the source: the runtime's modules whose functions every module's code calls (allocation, lists, strings), the modules that hold the classes the compiler names itself, the modules it loads for a feature the module uses, and the modules of stdjac that hold the words a program says without importing them (`llm`, `@job`). So the runtime's innermost modules, which call into each other that way, are one unit. A unit is named by its modules' keys joined with `+`. The runtime's and the standard library's modules are units like a program's.
+
+The units are in one order, the same in every build: a unit comes after every unit it depends on. A unit reads only units that come before it in that order, so everything a unit was made from is decided before it is, and what one unit decides for another flows one way.
 
 A build makes a program in three steps:
 
 1. **The declaration phase, over the whole program.** Every module is loaded and its declarations settled: names, imports, classes, the signatures of functions. This runs on every build, and is what the rest decides by.
-2. **The units, in waves.** Each unit is either taken from the store, as an earlier build made it, or made: its bodies checked (types, ownership, what each function can raise and what it needs of the place it runs, the lint rules) and its code generated. A unit that is taken is read only as far as its declarations: an annex that holds nothing but the bodies of its module's functions is not even read, when no file of the module changed since the project's last build.
-3. **The program's step.** What is the whole program's (its kernels, that the place it runs provides what its functions need, its walkers' plans, the order its modules start in, its entry) is worked out and made into the program's own unit, which the build makes every time.
+2. **The units, in waves.** Each unit is either taken from the store, as an earlier build made it, or made: its bodies checked (types, ownership, what each function can raise and what it needs of the place it runs, the lint rules), the kernels its code asks for checked ([below](#kernels)), and its code generated. A unit that is taken is read only as far as its declarations: an annex that holds nothing but the bodies of its module's functions is not even read, when no file of the module changed since the project's last build.
+3. **The program's step.** What only the whole program decides (the order its modules start in, its walkers' plans, where the fields of its classes lie, its entry), and the code that asks a question of the whole program ([below](#what-asks-the-whole-program)), are made into the program's own unit. It is a unit like the others: taken from the store while nothing it is made from moved ([below](#the-programs-unit)).
 
 A unit's code is compiled in parts: its module's code, split into numbered parts when it is large (`shapes`, or `shapes.0`, `shapes.1`, ...), and its source positions, the files, lines and columns its tracebacks print, in a part of their own that holds no code (`shapes@positions`). Each part is compiled once and found in the store from then on, wherever its code is the same.
 
 ### A unit's entry
 
-A unit made is kept in the store as an entry, under the unit's key: a digest of the compiler, the build's settings (the platform, the processor, the memory profile, `--monitor`, `--lib`, `--release`), and, for each of its modules, its files' content and the modules its imports resolve to. The entry holds:
+A unit made is kept in the store as an entry, under the unit's key: a digest of the compiler, the build's settings (the platform, the processor and its features, the memory profile, `--monitor`, `--lib`, `--release`, and whether the program is built apart), and, for each of its modules, its files' content, the modules it depends on ([above](#units)), and, where the [lint](lint.md) judges the module, the rules in force. The main module's unit is keyed also on whether the program is a test runner, and the unit of the module whose tests a check reads on that ([below](#check-build-and-the-editor)). The runtime's modules and a package's are not the lint's, so a project's `[check.lint]` changes none of their units. The entry holds:
 
 - **what the unit read of other units**, each read with the fingerprint it had then ([below](#what-a-unit-reads-of-another));
-- **its facts**: what its analysis decided that other units read (its summaries, [below](#what-a-unit-reads-of-another)), and which of its modules' files hold only bodies;
+- **its facts**: what its analysis decided that other units read (its summaries, [below](#what-a-unit-reads-of-another)), which of its modules' files hold only bodies, and what it asks of the program's unit ([below](#what-asks-the-whole-program));
 - **what it reported**: its warnings, with their places named from the project's top or the runtime's, which a build that takes the unit reports again;
 - **its objects**, each part's by its digest and size;
-- **the fingerprint of each summary it defines**, which another unit's read is compared with.
+- **the fingerprint of each summary it defines**, which another unit's read is compared with, and the fingerprint of each of its bodies that an annex holds, so that a unit that read such a body is judged without reading the annex.
+
+A unit made with an error of its own is not kept, so the next build makes it again and reports the error again. A unit with no error of its own that imports one with errors is kept: what it read of that unit moves when the error is mended.
 
 A unit is made again only when its own source, the settings or something it read changed:
 
@@ -158,23 +162,61 @@ Each key keeps up to eight entries, the newest first, each for what it read: a u
 
 ### What a unit reads of another
 
-A unit's code and its analysis read other units through what they declare and decide, and each read is recorded, with its fingerprint, as one of these:
+A unit's code and its analysis read other units through what they declare and decide. Each read is of one item (a function, a class, one member of a class, a global, a module, a name) and one aspect of it, and is recorded with the aspect's fingerprint. `--explain` names the aspect by its word ([below](#what---explain-says)):
 
-| A read of | Its fingerprint, which a change to it changes |
+| Aspect | A read of | Its fingerprint, which a change to it changes |
+|---|---|---|
+| `decl` | A declaration | A function's: its parameters' names, kinds, types and defaults, its result's type. A class's head: its declaration up to its first member, what the compiler records of the class itself, and its constructor, its special methods (`__eq__` and the rest) and its abilities, with their signatures. One member of a class, as the class or its nearest base declares it: a field with its type, a method's signature, a static's type. A global's, with its type. That a name is not declared at all. The text is taken word by word, so a line moved or a layout changed is no change. A declaration that asks a question of the whole program holds the answer ([below](#what-asks-the-whole-program)) |
+| `name` | A name of a module | What one name of a module is: the item it names, an alias with what it names, or nothing |
+| `names` | All of a module's names | A star import, a set of overloads and a name looked up among the builtins read every name of a module at once |
+| `fields` | A class's fields | Each field's declaration, in order, along the class's bases. A constructor reads them, and so does code that reaches a field by its place in the class rather than by its name |
+| `members` | A class's members | Its methods, properties and statics, each as declared: what code that goes through every member of a class reads |
+| `layout` | Where a struct's or a C record's fields lie | Its fields, its size and alignment, its packing, and the layout of each struct it holds in place |
+| `vtab` | The table a method call goes through | The class's slots in order: one for each method, along its bases, and one for each of a method's parameter defaults |
+| `value` | An enum's values | Its members in their order, for a loop over the enum or `members()`; one member's written value |
+| `sum` | A summary | What a function's body decides for its callers: what its check found (whether it is a generator, borrows, mutates `self`), what it owns and writes, whether it can raise, what it needs of the place it runs. Whether a global's value is inert. Whether a module starts on its first use. A body edit that leaves these as they were changes no reader |
+| `share` | What a function shares | What a parallel loop may share with it, and what `@reads` allows ([Parallel loops](../language/flow-for.md#what-the-body-may-touch)). Apart from `sum`, so that an edit that changes what a function calls moves no other read of it |
+| `subs` | Who derives from a class | The classes that derive from it, or every class of a kind, each with its head, its fields and its members: for `visit ... by`, a walker's `report`, `callable()`, an attribute looked up as the program runs, a call dispatched among them, and a declaration that asks `subclasses()` |
+| `holds` | What `holds()` answered | Whether a value of one type may hold a value of another, as a declaration asked it ([below](#what-asks-the-whole-program)) |
+| `rc` | How a class is counted | Its reference-counting facts |
+| `body` | A body | The text of a function's body that a unit copies or runs: a generic function, or every method of a generic class it makes an instance of, an `@inline` function it calls, a `comptime` function it runs as it compiles, a function a kernel it asks for reaches |
+| `input` | A file read at compile time | Its content; an app's plan, which the archwire and `jac.toml` make, is one |
+| `face` | All of another unit | Its declaration files and every summary it defines: what a kernel's unit reads of the unit of a function the kernel reaches, when both are made in one build ([below](#kernels)) |
+
+So an edit inside one function's body makes that function's unit again, and no other unit, unless the edit changes what the body decides for its callers, or the function is one another unit copies or runs (a generic one, an `@inline` one, a `comptime` one, one a kernel reaches). A function added that nothing reads makes its own unit alone.
+
+A class's members are items of their own. A field added to a class makes the unit that declares it, and the units that construct the class or reach its fields by their place; a unit that reads one field of a plain class by its name reads that field alone, and is taken. One that reads a field of a struct or a C record, which is held in place, reads where its fields lie too, which the field added moves. A plain class's field is reached through a symbol of its own, which the program's unit defines, so a field added changes no reader's code either. A method added to a class makes its own unit, and of the units that read the class only those that read that name of it, every member of it, or the table its method calls go through.
+
+A generic function's or class's instance, and an `@inline` function, are copied into each unit that uses them. An instance reads what it is made from (the template's head, its fields, its members and its methods' bodies, and the declaration and layout of each class it is made for), and every unit that uses it reads all of that: so a field added to a generic struct makes the units that make an instance of it, wherever in a body they make it.
+
+### The program's unit
+
+The program's own unit is kept in the store as any unit is, under a key of its own: the compiler and the build's settings, the main module, whether the program is a test runner, the app's plan, what the program exports to C or to Python, the programs it holds when several are built into [one executable](build.md#several-programs-in-one-executable), the text of what each plugin offers, and the face of every unit: the content of each of its files that declares, and every summary it defines. Its entry holds its objects, what the code it compiles for the whole program read, with each read's fingerprint ([below](#what-asks-the-whole-program)), and what that code reported.
+
+- **It stands while what it is made from does.** An edit inside a body, in an annex that holds nothing but the bodies of its module's functions (none of them one another unit copies or runs), that changes no summary, moves none of it: the program's unit is taken (`program took`), and its objects are linked as the store holds them.
+- **Anything else it is made from makes it again**: an edit to a file that declares (a module's own file is one, whatever the edit), a summary that moved, a unit added or removed. Of its code, it compiles only the parts that changed, as any unit does.
+
+### What asks the whole program
+
+`subclasses()`, `noted()` and `holds()` ([Reflection](../language/reflection.md#as-the-program-compiles)) are answered as the program compiles, over every class of the program. So code that asks one depends on modules that may come after its own unit, and what is made again when the answer can move depends on where it is asked:
+
+| Asked in | What is made again when a class is added that derives from the class asked about |
 |---|---|
-| A declaration | A function's signature with its parameters' and result's types; a class's declaration with its fields' types and its ancestors, but not its methods' bodies; a global's declaration with its type; that an enum's member exists; that a name is not declared at all. The text is taken word by word, so a line moved or a layout changed is no change |
-| A name of a module | What one name of a module is: the item it names, an alias with what it names, or nothing. A star import, a set of overloads and a name looked up among the builtins read all of a module's names at once |
-| A value | An enum's members in their order, for a loop over the enum or `members()`; a member's written value |
-| A summary | What a function's body decides for its callers: what its check found (whether it is a generator, borrows, mutates `self`), what it owns and writes, whether it can raise, what it needs of the place it runs; whether a global's value is inert; whether a module starts on its first use. A body edit that leaves these as they were changes no reader |
-| What a function shares | What a parallel loop may share with it, and what `@reads` allows ([Parallel loops](../language/flow-for.md#what-the-body-may-touch)) |
-| Who derives from a class | The classes that derive from it, or every class of a kind, for `visit ... by`, a walker's `report`, `callable()`, an attribute looked up as the program runs, and a call dispatched among them |
-| How a class is counted | Its reference-counting facts |
-| A file read at compile time | Its content; an app's plan, which the archwire and `jac.toml` make, is one |
-| A body | The body of a function a unit copies or runs: a generic function or class it makes an instance of, an `@inline` function it calls, a `comptime` function it runs as it compiles |
+| A function's body, or a module's code (`with entry`) | The program's unit, which checks and compiles that code with the whole program's answer. The unit that holds the code stands like any other, and is taken |
+| A global whose value the answer decides: its value asks, or it is a `comptime` global whose value asks, or its value reads such a global | The program's unit, which holds the global; its module's unit only declares it. Code that folds the global's value as it compiles (a `comptime` global's) asks the whole program itself |
+| An instance of a generic function or class, made in a body | The program's unit, which makes the instance again from what the unit that made it asked for, as its entry says it: the template and what the instance is made for, by name |
+| A declaration: a type (`has items: array[i32, N];`, where `comptime N: int = len(subclasses(Shape));`), a parameter's default, a decorator's argument | The unit that declares it, for its read of the answer (`subs` for `subclasses()`, `holds` for `holds()`), and the units that read the declaration |
+| An `@inline` function, or an instance made for a kernel's type or for a function made in a body | The unit that makes the copy, on every build, since nothing in its entry can name the copy for the program's unit to make: `made a copy that asks the whole program and that no request can name` |
 
-So an edit inside one function's body makes that function's unit again, and no other unit, unless the edit changes what the body decides for its callers, or the function is one another unit copies or runs (a generic one, an `@inline` one, a `comptime` one). A function added that nothing reads makes its own unit alone. A field added to a class makes the units that read the class.
+`noted()` is not asked in a declaration: it is read where a function's body is checked, once every decorator has run.
 
-A generic function's instance, and an `@inline` function, are copied into each unit that uses them, and their reads are that unit's. A function whose check asks a question of the whole program (`subclasses()`, `noted()`, `holds()`), and a kernel, are the program's, so the unit that holds one is made on every build.
+Other units read a promise of such code in place of its summary, one that holds whatever the answer is: that it may raise, that it needs everything a place can lack, and that it shares what it is given and may change its receiver. So the units that call it stand when the answer moves. A kernel that calls such code is refused, and a parallel loop's threads do not run it ([What code needs from the place it runs](../accel/requirements.md)); what it really needs is checked against the place the program runs, with the program's unit. Whether such a function is a generator is decided by its source: it is one when its body holds a `yield` of its own, whichever branches of its compile-time code the answer keeps, so one whose every `yield` sits in a `comptime` branch the answer drops yields nothing.
+
+### Kernels
+
+A [kernel](../accel/kernels.md) is the unit's that asks for it: the unit whose code names it in `kernel(f)` checks it for the device and holds its code, for the processor and for an accelerator, and what is wrong in it is that unit's to report, again whenever the unit is taken. Two units that ask for one kernel each check it, and a mistake in it is shown once. An `@inline` function that asks for a kernel asks for it in the unit that declares the function.
+
+The asking unit reads the declaration, the summary and the body of every function the kernel reaches, and what those bodies read: an edit to a helper the kernel calls, in any module, or to a constant the helper reads, makes the asking unit again, and an edit to anything the kernel does not reach leaves it standing. Where a function the kernel reaches is in a unit made in the same build, the asking unit reads all that unit read, and its face.
 
 ### Waves
 
@@ -182,23 +224,23 @@ A unit cannot be judged against a summary whose unit is being made: what it read
 
 ### What makes every unit
 
-A build that cannot keep a unit's analysis apart from the rest makes every unit, and keeps no entries: its parts are still found in the store wherever their code is the same.
+A program whose analysis cannot be kept apart unit by unit is made whole: every unit is made, and none is taken from the store. A build of it keeps no entries, and its parts are still found in the store wherever their code is the same.
 
 - **`--release`**, which optimizes the whole program ([build](build.md#--release));
 - **a memory contract** judged over the whole program: `--memory nogc`, or `jac.toml`'s `[memory] enforce` ([Memory](../language/memory.md));
 - **a program not built apart**: a bare program, one for WASI or for UEFI;
-- **a space that is not native** (JavaScript, CPython);
+- **a space that is not native** (wasm, JavaScript, CPython), so `neojac emit-js` and `emit-py` make every unit of the space they write;
 - **`--emit-ir`**, which writes the whole program's IR.
 
 ### Check, build and the editor
 
-`neojac check` decides as a build does and keeps what it made as entries in the store, so a check after a build takes what the build made, and the language server, which keeps entries the same way, takes what both made ([lsp](lsp.md#how-an-edit-is-checked)). A check's entry holds no code, so a build makes again a unit only a check made. A check of a main module reads that module's tests, which a build does not, so the unit of the main module is the check's own.
+Every command that analyses a program decides its units this way and keeps what it made as entries in the store: a build, `build --carried`, a check of a program, of a space or of a project's app, a test module's runner, `neojac precommit`'s checks, the checks `neojac fmt --fix` makes, `emit-js` and `emit-py`, `neojac port`, `neojac query` and the language server. So a check after a build takes what the build made, and the language server takes what both made ([lsp](lsp.md#how-an-edit-is-checked)). A check's entry holds no code, so a build makes again a unit only a check made (`entry from a check`). A check of a main module reads that module's tests, which a build does not, so the unit of the main module is the check's own.
 
-A unit taken from the store reports again what it reported when it was made, so a warning is shown by every build that takes it, as by the one that made it.
+A unit taken from the store reports again what it reported when it was made, so a warning is shown by every command that takes it, as by the one that made it. A diagnostic that two units report at one place (two units that ask for one kernel with a mistake in it) is kept by each, and shown once.
 
 ## What `--explain` says
 
-`neojac build --explain` and `neojac check --explain` end by printing, on stdout, what was made and why, one line each. First, sorted, a line for each thing of C or Rust the build made or found in the store ([below](#c-and-rust-in-the-report)); then the units:
+`neojac build --explain` and `neojac check --explain` end by printing, on stdout, what was made and why, one line each; so do `neojac emit-js` and `emit-py` with `--explain`, and `neojac test <file> -o <runner> --explain` for the runner's build. First, sorted, a line for each thing of C or Rust the build made or found in the store ([below](#c-and-rust-in-the-report)); then the units, in their order:
 
 | Line | Says |
 |---|---|
@@ -208,23 +250,52 @@ A unit taken from the store reports again what it reported when it was made, so 
 | `unit <unit> made <wave>: <cause>` | The unit was made, in that wave, for that cause (below) |
 | `part <part> compiled` | Under a unit made: a part of its code that the store did not hold, compiled now |
 | `part <part> found` | A part of its code that the store held already |
-| `program made` | The program's own unit, with its parts under it |
+| `program took` | The program's own unit was taken from the store: nothing it is made from moved ([above](#the-programs-unit)) |
+| `program made: <cause>` | The program's own unit was made, for that cause (below), with its parts under it |
+| `program made` | The program's own unit, with its parts under it, in a build that takes no program's unit from the store: a program made whole ([above](#what-makes-every-unit)), or `build --carried` |
 | `oversized <part> <instructions> <function> <instructions>` | A part one function keeps larger than a part is meant to be: the part's size, and the function's |
-| `units <units> made <made> waves <waves>` | How many units the program has, how many were made, in how many waves |
+| `units <units> made <made> waves <waves>` | How many units the program has, how many were made, in how many waves, the program's own unit apart |
 | `unchanged <out>` | The build had nothing to do ([below](#when-a-build-has-nothing-to-do)), and printed nothing else |
 
-A check prints no `part` line: it compiles no Jac. A unit is made for one of these causes:
+A check, `emit-js` and `emit-py` print no `part` line and no `program` line: they compile no Jac to code here. A unit is made for one of these causes:
 
 | Cause | What it means |
 |---|---|
-| `no entry` | The store holds nothing for the unit's key: it was never made with these files and settings |
-| `file <path> changed`, `added` or `removed` | A file of the unit is not what it was at the project's last build |
+| `no entry` | The store holds nothing for the unit's key: it was never made with these files, settings and lint rules |
+| `file <path> changed`, `added` or `removed` | A file of the unit is not what it was at the project's last build; the path is from the directory the command runs in |
 | `settings changed` | The build's settings are not those of the project's last build |
-| `read <item> <aspect> <was> <now>` | What the unit read of another unit moved: the item, the aspect of it read (`decl`, `name`, `names`, `value`, `sum`, `share`, `subs`, `rc`, `input`, `body`), and the first digits of the fingerprint it had and has now |
+| `read <item> <aspect> <was> <now>` | What the unit read of another unit moved: the item, the aspect of it read ([above](#what-a-unit-reads-of-another)), and the first digits of the fingerprint it had and has now (`absent` where there was, or is, no such item) |
 | `entry lacks <digest>` | The entry names content the store no longer holds whole ([Nothing taken on trust](#nothing-taken-on-trust)) |
 | `entry from a check` | The entry was made by a check or the language server, and holds no code |
-| `holds a kernel`, `holds a function that asks the whole program` | The unit holds what is made on every build ([above](#what-a-unit-reads-of-another)) |
-| Why the program is made whole | `a --release build optimizes the whole program`, `the memory contract is judged over the whole program`, `this program is analysed whole: it is bare, not native, or not managed`, `a space that runs on <host> is made whole`, `the program's IR is written whole` |
+| `made a copy that asks the whole program and that no request can name` | The unit holds an `@inline` function that asks a question of the whole program, or made an instance that asks one for a kernel's type or a function made in a body: it is made on every build ([above](#what-asks-the-whole-program)) |
+| Why every unit is made | `a --release build optimizes the whole program`; `the memory contract is judged over the whole program`; `a bare program is not built apart, and is made whole`, `a program for WASI is not built apart, and is made whole` or `UEFI`; `a space that runs on <host> is not built apart, and is made whole`; `the program's IR is written whole` ([above](#what-makes-every-unit)) |
+
+The program's own unit is made for one of these:
+
+| Cause | What it means |
+|---|---|
+| `no entry` | The store holds nothing for the program's key: something it is made from changed ([above](#the-programs-unit)) |
+| `entry lacks <digest>` | Its entry names content the store no longer holds whole |
+| `read <item> <aspect> <was> <now>` | What the code it compiles for the whole program read of a unit moved |
+| `unit <unit> holds its copy <function> and was made` | A unit that holds a function that asks a question of the whole program was made in this build, so the program's unit checks the function again |
+| `unit <unit> holds its copy of <module>'s code and was made` | The same, for a module's code that asks one |
+| `an instance <function> that asks the whole program was made` | A body checked in this build made an instance of a generic that asks one |
+
+### A project's and an app's report
+
+A project's or an app's build prints, after the paths of what it built, a block for each program it builds, in the order it builds them: a line `build <program> <out>`, then that program's lines as above. `<program>` is one of these:
+
+| Program | What it is |
+|---|---|
+| `<app>` | The app's own program, which holds its native spaces |
+| `<app>.<space>` | A space of it compiled to JavaScript or Python, or a wasm space's module |
+| `<app>.<package>` | The pages of a package the app's pages hold |
+| `<app>@runner` | The CPython or Node an app of a hosted space runs on |
+| `<app>@setup` | A Windows app's setup program |
+
+A program whose build had nothing to do has `unchanged <out>` alone in its block. A package's wheel has no block. A project's or an app's check heads each block `check <program>`, with no `<out>`, where `<program>` may also be a space no app holds, by its name, or a module no space holds, by its path. Each program is built or checked by a command of its own, which writes its lines to a file the build names to it ([`NEOJAC_EXPLAIN_TO`](../reference/environment.md)), and the build prints them.
+
+`neojac test <file> -o <runner> --explain` explains the runner's build, which is a program's build. A test run that builds runners to run them refuses the option.
 
 ### C and Rust in the report
 
@@ -266,18 +337,20 @@ unit far made 1: file far.jac changed
 part far compiled
 part far@positions found
 unit main took here
-program made
+program made: no entry
 ...
 ```
 
-It ends with `units <units> made 1 waves 1`. The edit moved no line, so `far`'s positions are found; a line added above `grown` would have compiled `far@positions` alone, and found `far`'s code. Undoing the edit makes nothing: `unit far took here`, from the entry the first build made.
+It ends with `units <units> made 1 waves 1`. The edit moved no line, so `far`'s positions are found; a line added above `grown` would have compiled `far@positions` alone, and found `far`'s code. The program's unit is made again because `far.jac`, which declares `grown`, is one of the files it is made from; its parts are found. Had `grown`'s body been in an annex, `far.impl.jac`, that holds nothing else, the program's unit would have been taken: `program took`. Undoing the edit makes nothing: `unit far took here`, from the entry the first build made.
 
-Adding a field to `Point` (`has x: int = 1, y: int = 2;`) makes `shapes` for its file, and the units that read `Point`, each for what it read: `unit uses made 1: read shapes.Point decl <was> <now>`, and `main`, which makes a `Point`. `far` reads only `scale`, and is taken.
+Adding a field to `Point` (`has x: int = 1, y: int = 2;`) makes `shapes` for its file, and `main`, which constructs a `Point`, for what it read of `Point`'s fields: `unit main made 1: read shapes.Point fields <was> <now>`. `uses` reads the field `x` alone, which is as it was, and is taken, and so is `far`, which reads only `scale`. Adding a method to `Point` makes `shapes` alone.
+
+Had `shapes.jac` also declared `obj Shape` and a fifth module asked `subclasses(Shape)` in a function's body, a class added to `shapes.jac` that derives from `Shape` would make `shapes`, for its file, and the program's unit, which compiles that function with the new answer (`program made: no entry`), and would take the unit that holds the function.
 
 ## What an edit compiles again
 
-- An edit makes again the units it changed and the units whose reads of them moved ([above](#what-a-unit-reads-of-another)), and the program's own unit; of what those make, it compiles only the parts whose code changed.
-- A plain build copies into a unit only what is made for its use: a generic function's or class's instance, a function specialized for the compile-time arguments the unit gives it, and an `@inline` function ([build](build.md#--release)). So an edit to a function's body compiles no other unit's code unless the function is one of those. A `--release` build also copies functions small enough to inline.
+- An edit makes again the units it changed and the units whose reads of them moved ([above](#what-a-unit-reads-of-another)), and the program's own unit where what it is made from moved ([above](#the-programs-unit)); of what those make, it compiles only the parts whose code changed.
+- A plain build copies into a unit only what is made for its use: a generic function's or class's instance, a function specialized for the compile-time arguments the unit gives it, and an `@inline` function ([build](build.md#--release)). So an edit to a function's body compiles no other unit's code unless the function is one of those, or one that a kernel another unit asks for reaches ([above](#kernels)). A `--release` build also copies functions small enough to inline.
 - A unit's source positions are a part of their own. A line added above a function compiles that part again, and none of the unit's code: every part of code is found in the store. A traceback prints the path the build was given for the file, as before.
 - An enum's members are read through the enum's own unit, so a member added or a `str` member's text edited compiles no reader's code; a written member of an `int` enum is a constant in its reader, and an edit to its value makes its readers again.
 - A plain build's unit of a module is the same in every program that imports the module, so one program's build takes what another's made: the runtime and the standard library are made once for all of them.
@@ -290,7 +363,7 @@ Apps follow the same rule, step by step: a space is compiled again only when som
 
 A thing in the store is kept while something holds it, and by nothing else:
 
-- **A project's latest builds and checks, and the last successful run of each other command in it.** When a command succeeds in a project, it writes one file in the project's `.jac/roots/`, named by what it made (`build <out>`, `build --carried`, `check <program>`, `editor` for the language server's programs) or, for any other command, by the command alone, naming everything of the store it took or made. It replaces the file the last such command wrote, whichever neojac ran it: a `--release` build of `-o main` replaces what a plain build of `-o main` held, and the TypeScript a `neojac port` fetched is held by the project's file for `port`, which the next `port` there replaces. A command that fails leaves the last one's file as it was.
+- **A project's latest builds and checks, and the last successful run of each other command in it.** When a command succeeds in a project, it writes one file in the project's `.jac/roots/`, named by what it made (`build <out>`, `build --carried`, `check <program>`, `emit-js <dir>` and `emit-py <dir>`, `editor` for the language server's programs) or, for any other command, by the command alone, naming everything of the store it took or made. It replaces the file the last such command wrote, whichever neojac ran it: a `--release` build of `-o main` replaces what a plain build of `-o main` held, and the TypeScript a `neojac port` fetched is held by the project's file for `port`, which the next `port` there replaces. A command that fails leaves the last one's file as it was.
 - **You.** The browser `neojac browse` drives, each agent fetched from the registry and the JDK an Android build fetched are held in `kept/`, for whichever project uses them; removing an agent lets it go. So is what the last successful run of each command outside a project used or made.
 - **A neojac that stands as it was.** Each neojac holds what it wrote out of itself (`carried/<id>/`), its `names/<id>/`, the store it carries, which it wrote into yours, and the CPython and Node it linked of its parts. Replaced (by `neojac update`, or an install over it) or deleted, it holds nothing.
 - **A program built with a path into the store, while it stands as it was built**, by its size and time: a plain build's program that loads its Rust modules' library from the store ([build](build.md#--release)), and one that reads Python's standard library where neojac wrote it out. Deleting the program, or building another over it, lets them go. A copy of the program, or the program moved elsewhere, holds nothing: once what it reads is collected it does not start until it is built again. A program built with `--release` or for a place holds what it needs itself, and reads nothing here.
@@ -335,7 +408,7 @@ Builds share the store, and no command holds a lock on it for the time it runs: 
 A build also records what it read, in the project's `.jac/build/` ([Projects](projects.md)), one record for each output. The next build of that output has nothing to do, and does not touch the output, when all of these are as they were:
 
 - the compiler: the same neojac executable, by whatever name it was run, with the same toolchain (what it carries, or what `NEOJAC_CARRIED` names);
-- the command line: the same arguments, with the paths in it made absolute;
+- the command line: the same arguments, with the paths in it made absolute, but `--diagnostics` and `--explain`, which change nothing a build makes;
 - the output: as the last build left it;
 - every file the build read: each module, annex, `jac.toml`, C source and header, package declaration;
 - every path the build looked for and did not find: a platform variant (`main.linux.jac`) or an annex that did not exist then makes the build stale once it does;
