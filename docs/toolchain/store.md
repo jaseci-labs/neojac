@@ -35,6 +35,8 @@ The store keeps more than compiled code: what neojac fetches (a target's Rust st
 NEOJAC_STORE_DIR=/tmp/jacstore neojac build main.jac -o main
 ```
 
+A store may be placed inside a project. It is never taken for the project's source: a directory that holds `CACHEDIR.TAG` ([below](#what-it-keeps)) is left out by everything that walks a project's files, as loading modules, judging `archwire.jac`, `neojac fmt` and `neojac test` do.
+
 `neojac store` says where the store is, and which projects hold what is in it:
 
 ```text
@@ -131,9 +133,9 @@ A neojac built from source reads what it carries from the directory [`NEOJAC_CAR
 
 ### Units
 
-A program's modules are grouped into units: each module is a unit of its own, except that modules that depend on each other, directly or through others, are one unit together. A module depends, for this, on what its source imports and on every module the compiler makes it depend on without an import in the source: the runtime's modules whose functions every module's code calls (allocation, lists, strings), the modules that hold the classes the compiler names itself, the modules it loads for a feature the module uses, and the modules of stdjac that hold the words a program says without importing them (`llm`, `@job`). So the runtime's innermost modules, which call into each other that way, are one unit. A unit is named by its modules' keys joined with `+`. The runtime's and the standard library's modules are units like a program's.
+A program's modules are grouped into units: each module is a unit of its own, except that modules that depend on each other, directly or through others, are one unit together. A module depends, for this, on what its source imports and on every module the compiler has it import, the same in every program that holds it: the runtime's modules whose functions every module's code calls (allocation, lists, strings), the modules that hold the classes the compiler names itself, the module that carries a feature the module uses (`io` for one that opens a file, the threads runtime for one that holds a parallel loop, the runtimes of tasks, awaits, markup and `by`, a crossing's remote module), and the modules of stdjac that hold the words a program says without importing them (`llm`, `@job`). So the runtime's innermost modules, which call into each other that way, are one unit. A module that would bring a whole subsystem into every program that holds its dependent (the Python bridge, the codec registry, what `input()` reads from) is never a dependency: the dependent declares a hook, and that module, where a program holds it, fills the hook as it starts. A unit is named by its modules' keys joined with `+`. The runtime's and the standard library's modules are units like a program's.
 
-The units are in one order, the same in every build: a unit comes after every unit it depends on. A unit reads only units that come before it in that order, so everything a unit was made from is decided before it is, and what one unit decides for another flows one way.
+The units are in one order, the same in every build: a unit comes after every unit it depends on. A unit reads only the units its modules reach through their dependencies, directly or through others, so everything a unit was made from is decided before it is, what one unit decides for another flows one way, and a unit is the same in every program that holds its modules. A read of any other unit is an internal error of the compiler's, which names the chain of uses that led to it.
 
 A build makes a program in three steps:
 
@@ -194,10 +196,10 @@ A generic function's or class's instance, and an `@inline` function, are copied 
 
 ### The program's unit
 
-The program's own unit is kept in the store as any unit is, under a key of its own: the compiler and the build's settings, the main module, whether the program is a test runner, the app's plan, what the program exports to C or to Python, the programs it holds when several are built into [one executable](build.md#several-programs-in-one-executable), the text of what each plugin offers, and the face of every unit: the content of each of its files that declares, and every summary it defines. Its entry holds its objects, what the code it compiles for the whole program read, with each read's fingerprint ([below](#what-asks-the-whole-program)), and what that code reported.
+The program's own unit is kept in the store as any unit is, under a key of its own: the compiler and the build's settings, the main module, whether the program is a test runner, the app's plan, what the program exports to C or to Python, the programs it holds when several are built into [one executable](build.md#several-programs-in-one-executable), the text of what each plugin offers, the modules it loads, and the face of every unit: its modules, each with what it depends on and the names of its files; the declaration of each of its classes, with where its fields lie and its members, and of each of its globals; the declaration of each of its functions that the program's own code names (the runtime's, a test, a function exported to C, a copy the program's unit holds); and the summaries of those. Its entry holds its objects, what the code it compiles for the whole program read, with each read's fingerprint ([below](#what-asks-the-whole-program)), and what that code reported.
 
-- **It stands while what it is made from does.** An edit inside a body, in an annex that holds nothing but the bodies of its module's functions (none of them one another unit copies or runs), that changes no summary, moves none of it: the program's unit is taken (`program took`), and its objects are linked as the store holds them.
-- **Anything else it is made from makes it again**: an edit to a file that declares (a module's own file is one, whatever the edit), a summary that moved, a unit added or removed. Of its code, it compiles only the parts that changed, as any unit does.
+- **It stands while what it is made from does.** An edit inside a body that changes no summary of those moves none of it, in whichever file the body is, and so does a function added that nothing of the program's own code names: the program's unit is taken (`program took`), and its objects are linked as the store holds them.
+- **Anything else it is made from makes it again**: a class's declaration, fields or members, a global's declaration, a module's dependencies, a file added to a module or removed from it, a summary of those that moved, a unit added or removed. Of its code, it compiles only the parts that changed, as any unit does.
 
 ### What asks the whole program
 
@@ -302,7 +304,7 @@ A program whose build had nothing to do has `unchanged <out>` alone in its block
 
 ### C and Rust in the report
 
-Each thing of another language a build makes through the store, or finds there, is one line, `<what> <name> <made>` or `<what> <name> found`, before the units' lines and sorted, so that compiles finishing in another order print the same report. A thing looked up twice in one build is one line, made if either lookup made it. A program of C or Rust alone, which has no units, prints these lines alone, or `unchanged <out>` when it is up to date.
+Each thing of another language a build makes through the store, or finds there, is one line, `<what> <name> <made>` or `<what> <name> found`, before the units' lines and sorted, so that compiles finishing in another order print the same report. A thing looked up twice in one build is one line, made if either lookup made it. A program of C, C++ or Rust alone, which has no units, prints these lines alone, or `unchanged <out>` when it is up to date.
 
 | Line | What it is |
 |---|---|
@@ -340,13 +342,13 @@ unit far made 1: file far.jac changed
 part far compiled
 part far@positions found
 unit main took here
-program made: no entry
+program took
 ...
 ```
 
-It ends with `units <units> made 1 waves 1`. The edit moved no line, so `far`'s positions are found; a line added above `grown` would have compiled `far@positions` alone, and found `far`'s code. The program's unit is made again because `far.jac`, which declares `grown`, is one of the files it is made from; its parts are found. Had `grown`'s body been in an annex, `far.impl.jac`, that holds nothing else, the program's unit would have been taken: `program took`. Undoing the edit makes nothing: `unit far took here`, from the entry the first build made.
+It ends with `units <units> made 1 waves 1`. The edit moved no line, so `far`'s positions are found; a line added above `grown` would have compiled `far@positions` alone, and found `far`'s code. The program's unit is taken: a body is not among what it is made from, and nothing `grown` decides for its callers moved. Undoing the edit makes nothing: `unit far took here`, from the entry the first build made.
 
-Adding a field to `Point` (`has x: int = 1, y: int = 2;`) makes `shapes` for its file, and `main`, which constructs a `Point`, for what it read of `Point`'s fields: `unit main made 1: read shapes.Point fields <was> <now>`. `uses` reads the field `x` alone, which is as it was, and is taken, and so is `far`, which reads only `scale`. Adding a method to `Point` makes `shapes` alone.
+Adding a field to `Point` (`has x: int = 1, y: int = 2;`) makes `shapes` for its file, and `main`, which constructs a `Point`, for what it read of `Point`'s fields: `unit main made 1: read shapes.Point fields <was> <now>`. `uses` reads the field `x` alone, which is as it was, and is taken, and so is `far`, which reads only `scale`. The program's unit is made too, since the class's fields are among what it is made from: `program made: no entry`. Adding a method to `Point` makes `shapes` alone among the units.
 
 Had `shapes.jac` also declared `obj Shape` and a fifth module asked `subclasses(Shape)` in a function's body, a class added to `shapes.jac` that derives from `Shape` would make `shapes`, for its file, and the program's unit, which compiles that function with the new answer (`program made: no entry`), and would take the unit that holds the function.
 
