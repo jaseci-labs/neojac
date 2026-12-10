@@ -1195,7 +1195,10 @@ RefCell already mutably borrowed
   pointer or a function item holds what it captures, never what its calls take and give: a
   method given a closure whose parameters or result name the lifetime a handle carries
   (`Total::picked(cx, n, |ar| ar.base * 2)` with `F: FnMut(&'a Arena) -> u32`) gives a result
-  that borrows through the handle alone. A closure that captures a borrow still lends it.
+  that borrows through the handle alone. A closure that captures a borrow carries it: the call's
+  result borrows what the closure's captures borrow
+  (`Total::counted(a.ctx(), n, |p| p.index + d.index)` is held no longer than `d`), never the
+  closure itself, which may be a copy made for the call.
 - **A value lent by a `str` or `bytes` argument keeps it.** `from_utf8(b)` gives a
   `Result[&str, Utf8Error]` that borrows the bytes made of `b` for the call: the value holds them
   for as long as it lives, and what it lends on (`decoded.ok()`, `unwrap()`) holds them too.

@@ -6,7 +6,7 @@ grammar: type_params, type_param
 # Compile-time parameters
 
 A parameter in brackets written `comptime`, with an `int`, `bool` or `str`
-type (`[comptime N: int]`), or a `Callable` one
+type or a sized integer type (`[comptime N: int]`, `[comptime N: u64]`), or a `Callable` one
 ([Function parameters](#function-parameters)), is a **value parameter**: it
 stands for a value known at compile time, which each use gives. A function, a method or an
 archetype may have them, beside or instead of
@@ -60,8 +60,14 @@ type_param ::= "*" NAME | "comptime"? NAME (":" pipe)? ("=" pipe)?
   type parameter (`[comptime T]`) it is an error (E1479), since a type
   parameter is compile-time already, and a value parameter's type written
   without it (`[N: int]`) is too (E1480).
-- `: int`, `: bool` or `: str` is the value's type, and `: Callable[[P, ...], R]`
-  makes it a function parameter.
+- `: int`, `: bool`, `: str` or a sized integer type (`: u8`, `: i32`, `: u64`, ...) is the
+  value's type, and `: Callable[[P, ...], R]` makes it a function parameter. A value of a sized
+  type is ranged by it where it is given (`lettered[18446744073709551615]` fits a `u64`, and
+  `lettered[-1]` is E1126, as a literal out of its type's range is); in the body the parameter
+  is a value of that type, as a `glob N: u64` would be. The argument is a literal or a
+  compile-time value of that type (`lettered[u8(3)]` for a `u64` parameter is E1053). Two uses
+  that give the same number name one instance, however the number is written (`lettered[3]`,
+  `lettered[0x3]`).
 - `= default` gives a value parameter a default, which may use the
   parameters before it (`[comptime N: int, comptime M: int = N * 2]`).
 
@@ -106,7 +112,7 @@ with entry {
 A value argument is known at compile time: a literal, a
 [`comptime`](compile-time.md) global or parameter, `+ - * // %` of those, or
 a `comptime def`'s call. A value known only as the program runs is E0033.
-A type's value argument (`Vec[...]`) is an `int`, a `bool` or a `str`.
+A type's value argument (`Vec[...]`) is an `int`, a sized integer, a `bool` or a `str`.
 
 **A value parameter is found from an argument's type** where it is the
 whole value argument there (`a: Vec[N]`). Once found, the other arguments'

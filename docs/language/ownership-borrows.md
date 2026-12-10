@@ -25,6 +25,12 @@ moves.
   what it was lent, and each item unpacked from it that the annotation
   marks `&` borrows (`(k, n) = pick(&a)`, then `finish(a)` while `k` is
   used later is E1304).
+- **A borrow local holds the object it refers to for as long as it lives.** A value no place
+  holds, such as what a property's getter makes (a C++ class's field read through its getter is
+  a new handle of the field each time), is kept by the borrow, not dropped at the end of its
+  statement: `r: &Position = c.made;` holds the `Position` the getter made, and
+  `r: &std_vector[i32] = shelf.items;` the handle of the C++ field. The borrow's loans are
+  judged as any borrow's.
 - **`del` of an owner ends it as a move does.** While a borrow of it is
   held (by a local, a closure that captures it, a struct or a view made from
   it, a task it was lent to), `del p` is E1304, and reading `p` after it is
@@ -1291,9 +1297,15 @@ A list, a dict, a tuple or an optional of such structs carries what its
 items carry, under the same rule: `cs: list[Cursor]` is held in a local,
 grown, iterated and lent, and a function lent `text` returns
 `[Cursor(src=text)]` as a `list[Cursor]`; extending a global list with it, or
-putting one in a global dict or tuple, is E1306. A container of bare borrows
-(`xs: list[&Buf] = [a, b]` of `&` parameters) is not built yet: each item is
-refused as a borrow put in a container is (E1306).
+putting one in a global dict or tuple, is E1306. A container of bare borrows is a type
+of its own: `list[&Buf]`, `dict[str, &Buf]`, `set[&Buf]` and `tuple[&Buf, int]` hold borrows, and
+carry what they borrow as a struct with a borrow field does. `xs: list[&Buf] = [a, b]` of `&`
+parameters, a field `bufs: list[&Buf]` grown by a callee lent the owner, and a local list grown
+and walked are each held no longer than their lenders (E1304 where the owner ends first, E1306
+where the list is returned or kept past it). An item read from one is the value it borrows
+(`xs[0].n`, `for b in xs`). A `list[Buf]` is given or assigned where a `list[&Buf]` is declared
+(its values are lent); a `list[&Buf]` given or assigned where a `list[Buf]` is declared is
+E1306. A generic over each is two instances (`first(xs)` is `first[&Buf]`).
 
 What it borrows bounds where it goes, as for any borrow: the owner is not
 moved or changed while it is used (E1304, E1302, E1303), and it is not kept
