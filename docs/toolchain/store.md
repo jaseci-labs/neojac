@@ -257,7 +257,7 @@ A unit taken from the store reports again what it reported when it was made, so 
 | `units <units> made <made> waves <waves>` | How many units the program has, how many were made, in how many waves, the program's own unit apart |
 | `unchanged <out>` | The build had nothing to do ([below](#when-a-build-has-nothing-to-do)), and printed nothing else |
 
-A check, `emit-js` and `emit-py` print no `part` line and no `program` line: they compile no Jac to code here. A unit is made for one of these causes:
+A check, `emit-js` and `emit-py` print no `part` line and no `program` line: they compile nothing to machine code. A unit is made for one of these causes:
 
 | Cause | What it means |
 |---|---|
