@@ -1,6 +1,6 @@
 ---
-description: What a program can ask about types and values, as it runs (type, isinstance, getattr, hasattr, setattr, vars, dir) and as it compiles (jaclang.comptime's fields, params, returns, kind, type_args, members, get_field, set_field, restore, args_type, apply).
-keywords: reflection, introspection, jaclang.comptime, Kind, kind, type_args, params, returns, members, get_field, set_field, restore, args_type, apply
+description: What a program can ask about types and values, as it runs (type, isinstance, getattr, hasattr, setattr, vars, dir) and as it compiles (jaclang.comptime's fields, params, returns, kind, type_args, members, get_field, set_field, restore, args_type, apply, subclasses, noted, holds), and what asking the whole program costs a rebuild.
+keywords: reflection, introspection, jaclang.comptime, Kind, kind, type_args, params, returns, members, get_field, set_field, restore, args_type, apply, subclasses, noted, holds
 ---
 # Reflection
 
@@ -220,6 +220,7 @@ Author Guest | Post
 | `sendable(T)` | Whether a value of `T` may be sent to another thread or space; see [Crossing](../accel/crossing.md) |
 | `only_reads(f)` | Whether the function `f` was declared [`@reads`](decorators.md#the-facts): calls of it may run at the same time as one another. It is read where a function's body is checked, once every decorator has run |
 | `nullable(T)` | Whether `None` is a value of `T`, as the checker has it where `None` is given for a `T`: a str, bytes, a list, a set, a dict and a class (whose types `\| None` adds nothing to), a union one of whose members is `None` or one of those, and `None`'s own type. Never an int, a float, a bool, an enum's, a struct's or a tuple's |
+| `noted(name)` | The functions a decorator marked with `note(f, name, value)` under that name, in the order the program declares them ([Decorators](decorators.md#writing-your-own)): records with `decl` (the function, as `params()` takes it), `value` (what the decorator gave), `name` and `module`. It is read where a function's body is checked, once every decorator has run, and not in a declaration (E0108). It is how stdjac finds the functions its `@job` marks |
 | `holds(T, U)` | Whether a value of `T` may hold a value of `U`: `T` is `U`, or one of `T`'s fields, items, keys, values or members may hold one, or a class that derives from `T` may. What a walk over a value's parts is written with, so that it is no code for a type that holds nothing it looks for |
 | `target()` | What the build targets: its `os`, `arch` and `device`; see [Compile-time values](compile-time-values.md) |
 
@@ -253,6 +254,15 @@ How the results are used:
 - **A function that reflects on its type parameter is compiled for each
   type** it is called with, and checked in each copy (see
   [Generics](generics.md)).
+- **`subclasses()`, `noted()` and `holds()` ask the whole program.** Their
+  answers depend on every class and every decorator of the program, so a
+  function or a module's code that asks one is compiled with the program, in
+  the program's own unit, and not with its module: a class added that
+  derives from the one asked about makes the program's unit again, and not
+  the module that asks. Asked in a declaration (a field's type, a
+  parameter's default), the answer is the declaring module's, which is made
+  again with what reads the declaration
+  ([The store](../toolchain/store.md#what-asks-the-whole-program)).
 
 ### Reading and filling objects
 
