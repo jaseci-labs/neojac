@@ -1,6 +1,6 @@
 ---
 description: Decorators, compile-time calls that record facts on the declaration they precede; the facts jaclang.comptime provides (inline, noinline, cold, align, packed, fast_math, reads), writing your own and noting what it marks (note, noted), and what replaces a run-time wrapper, @staticmethod and @property.
-keywords: decorator, decorators, @, inline, noinline, cold, align, packed, fast_math, fast-math, reads, only_reads, note, noted
+keywords: decorator, decorators, @, inline, noinline, cold, align, packed, fast_math, fast-math, reads, only_reads
 grammar: decorators, decorated
 ---
 # Decorators

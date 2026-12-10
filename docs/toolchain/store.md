@@ -1,6 +1,6 @@
 ---
 description: The store - where neojac keeps what it compiles, fetches and writes out of itself, what holds each thing there and collecting what nothing holds, NEOJAC_STORE_DIR, neojac store, a project's .jac/roots and the state each neojac keeps in .jac/build/<builder>, units and what a unit reads of another, the program's own unit, what asks the whole program, kernels, build --explain and check --explain for a program, a project and an app, build --carried and what a release carries made, builds running at once, and exactly when a build or a unit is made again.
-keywords: store, neojac store, store collect, collect, NEOJAC_STORE_DIR, CACHEDIR.TAG, roots, .jac/roots, .jac/build, builder, state, carried, build --carried, unit, units, entry, wave, aspect, program's unit, program took, program made, subclasses, noted, holds, --explain, explain, up to date, incremental build, rebuild, build cache, cache
+keywords: neojac store, store collect, collect, CACHEDIR.TAG, roots, .jac/roots, builder, carried, build --carried, unit, units, wave, aspect, program's unit, program took, program made, --explain, explain, up to date, incremental build, rebuild, build cache, cache
 ---
 # The store
 

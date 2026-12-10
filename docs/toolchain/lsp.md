@@ -1,6 +1,6 @@
 ---
 description: neojac lsp, the language server an editor runs - setting an editor up, which program a file is checked in, the index and how it is made, the process that holds each program and how an edit is checked, which diagnostics are shown, what the server answers (diagnostics, navigation, hover, completion, rename, formatting, code actions), its settings and commands, and neojac query for the same answers from the command line.
-keywords: language server, LSP, editor, IDE, neojac lsp --program, host, index, neojac query index, go to definition, find references, hover, completion, rename, code action, quick fix, semantic tokens, inlay hints, neojac query, neojac.lint, neojac.index
+keywords: language server, LSP, editor, IDE, neojac lsp --program, neojac query index, go to definition, find references, hover, completion, rename, code action, quick fix, semantic tokens, inlay hints, neojac query, neojac.lint, neojac.index
 ---
 # lsp and query
 
