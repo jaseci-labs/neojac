@@ -905,6 +905,12 @@ refused by name.
   parameter**: `template <class T, int N> class Ring` is `obj Ring[T, comptime N: int]` in the
   interface, and `Ring<int, 3>` is `Ring[i32, 3]`; `template <class T, bool Neg = false> class
   Flip` is `obj Flip[T, comptime Neg: bool = False]`, and `Flip<int, true>` is `Flip[i32, True]`.
+- **A class template whose parameter is a pointer to a data member** (`template <typename T,
+  Link<T> T::*M> class List`, node's `ListHead`) is given the member named by its class:
+  `List[Item, Item.link]` is C++'s `List<Item, &Item::link>`. It names a field, not a value a
+  program computes, and is taken only where the C++ parameter is a pointer to a data member:
+  anywhere else `Item.link` as a template's argument is refused (E5090). A pointer to a member
+  function as a template's argument is not bound.
 - **A parameter's default is the generic's default**, where it is a type the interface can
   say over the parameters before it and the module's class templates, or a value no parameter
   decides: `template <class T, class Step = Plus<T>> class Keyed` is

@@ -473,7 +473,10 @@ address, as to any `T &` parameter (`id(k)` of a `std::identity id` and an `int 
 `id.op_call_mv_T0[&mut i32](addressof(k))`). A value given
 to a parameter of an integer type is the
 integer (`llvm::SmallVector<llvm::Value *, 8>` is `SmallVector[ptr[Value], 8]`), and one
-given to a `bool` is `True` or `False` (`tally::Flip<int, true>` is `Flip[i32, True]`). An
+given to a `bool` is `True` or `False` (`tally::Flip<int, true>` is `Flip[i32, True]`). A
+data member given to a pointer-to-data-member parameter is the member named by its class
+(`tally::Chain42<Bead42, &Bead42::link>` is `Chain42[Bead42, Bead42.link]`), and only there
+is a class's member a template's argument. An
 argument C++ leaves to its parameter's default is left out as C++ leaves it
 (`tally::Keyed<int>` is `Keyed[i32]`, `tally::Flip<int>` is `Flip[i32]`), but where C++
 computes the default from the other arguments, which the interface does not state: there port

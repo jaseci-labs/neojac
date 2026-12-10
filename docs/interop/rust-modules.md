@@ -372,6 +372,13 @@ each call goes through a shim it compiles.
 - **A `Box<dyn Trait>` parameter** takes such an object too: `run_boxed(Given(..))`. The import
   gives Rust the object's face boxed, holding a reference to the object of its own, which the
   box's drop lets go, so the object lives as long as either side holds it.
+- **A `&mut dyn Trait` parameter, and the `&mut T` of an instance at such a class**, take the
+  object lent mutably: `walk_dyn(&mut c)`, `walk_all[Count](&mut c)`. The import lends Rust the
+  object for the call, and what Rust's calls of its `&mut self` methods change is the object's.
+  A call given the object so and the same object another way beside it (shared, by value, boxed
+  or in a list) is refused when it is made, as Rust refuses a value borrowed mutably while it is
+  borrowed; the import asks it of the object itself, whatever form the program gives it in, and
+  a refused call holds nothing of what it was given.
 - **A parameter written `impl Trait`** is one of the function's type parameters, named at the
   call like the others, after them: `run_impl[Given](g)` of `fn run_impl(p: impl Put)`. Rust
   deduces it, so the call the import makes leaves it out of its turbofish. A class of the
@@ -542,7 +549,9 @@ each call goes through a shim it compiles.
 - **A panic** is the Jac exception `RustPanic`, of `import from rust { RustPanic }`.
 - **A call that Rust could not have written is refused before Rust runs**, with `RustPanic`:
   a value borrowed mutably while the call borrows it another way (`given(&mut c, c)`, `a
-  value is borrowed mutably while it is borrowed`), and a value of a class the import gives
+  value is borrowed mutably while it is borrowed`; a Jac `obj` that conforms to a trait lent
+  as a `&mut dyn Trait` beside the same object given another way, `walk_boxed(&mut c, d)` with
+  `d = c`, is refused so too), and a value of a class the import gives
   taken by value while the call borrows it or takes it again (`joined(c, c)`,
   `joined_ref(c, c)`, `c.eaten(c)`: `a value is moved while it is borrowed or moved`). A
   refused call takes none of its arguments: what it was given by value, alone or in a
