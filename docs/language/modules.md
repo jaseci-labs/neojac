@@ -260,6 +260,10 @@ module's too);
 `include from util { twice, counter as count }` takes those named, under the names given. A
 relative path takes no items for all of it: `include from .util`, with no `;`.
 
+- **It takes what the module itself says.** `include pkg;` takes what the package's
+  `__init__.jac` declares and imports, and never a module of the package that some other module's
+  `import pkg.part;` made a member of it there ([above](#importing)): what an including
+  module has is the same whatever else the program imports.
 - **What it takes is the same thing**, not a copy: `count` above is `util`'s global, and an
   assignment to it either way is seen through both.
 - **It is a re-export.** A module made of other modules' parts gives them on in one place, as
