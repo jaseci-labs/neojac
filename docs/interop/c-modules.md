@@ -1744,6 +1744,12 @@ module's function gives is the string another's takes.
   (`std::copy_n`'s) are one Jac template, `std_copy_n_T0_T1_T2`. A template over a container's
   iterators is called with the iterator's class: `std::sort(v.begin(), v.end())` is
   `std_sort_T0_T0[std_vector_iterator[i32]](v.begin(), v.end())`.
+- **An object the standard library declares at namespace scope**, of one of its classes, and
+  makes before the program runs (`std::ranges::find`, a function object:
+  `inline constexpr auto find = __find{};`) is a global of its class in `libcxx`, named as a
+  program writes it, `std_ranges_find`. It is the library's own object, one for the program, not a
+  copy: `std_ranges_find.op_call_mv_T0_T1_T2[&mut std_vector[i32], i32](v, k + 1, std_identity())`
+  calls its `operator()`.
 - **A `std` template that takes a callable deduces it from a def**, as a header library's member
   template does ([A Jac function C++ calls back](#a-jac-function-c-calls-back)):
   `std_call_once(flag, started_once)` runs `started_once` once for the `std_once_flag`. A def
@@ -1803,8 +1809,11 @@ with entry {
   `disown` and taken back with `adopt`
   ([`disown` and `adopt`](pointers-and-native-memory.md#disown-and-adopt)): `slot = new
   Slot(n);` in a member a Jac module defines is `self.slot = disown(Slot.make(n));`, and `delete
-  slot;` is `adopt(self.slot);`. A field of any other type is not bound, and the interface says
-  why.
+  slot;` is `adopt(self.slot);`. **A field that is a pointer to a number or to a C record**
+  (`const unsigned char *data_;`, a `std_pair[ptr[u8], u64]`'s `first`) is read and assigned as
+  the pointer it is, `ptr[u8]`: `b.data_[at]`, `b.data_ = addressof(buf) + 1`. A `const char *`
+  field is a `ptr[i8]`, not a string. An array field is not bound. A field of any other type is
+  not bound, and the interface says why.
 - A name `std` does not have, or a member of an overload set imported by its own name
   (`std_to_string_i32`), is E1145 of the import. A type argument a template does not take does not
   compile in libcxx: E5200.

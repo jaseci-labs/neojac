@@ -1112,7 +1112,12 @@ the program made that conforms to `RustError` and is held, that object; `None` o
 `DynError` the program made is given to Rust as an error whose `{}` and `{:?}` print its
 `shown` and `debug`. `neojac port` writes a `Result<T, Box<dyn Error>>` as
 `Result[T, DynError]`, and `?` of another crate's error as
-`Err(DynError(shown=str(e), debug=repr(e)))`.
+`Err(DynError(shown=str(e), debug=repr(e)))`. A `&Box<dyn Error>` parameter of the crate's own
+function is a `&DynError` (`def told(e: &DynError)`), another crate's function's
+`Box<dyn Error>` is held as the `DynError` the import gives (`e: own DynError = failure(n);`),
+`e.source()` is the `DynError`'s own (a `DynError | None`, a `&dyn Error` being a `DynError`
+too), a `while let Some(cause) = under` over it a loop while it is not `None`, and
+`cause.to_string()` the `String` of `str(cause)`. `downcast_ref` is not written yet.
 
 ```jac
 import from rust { DynError, Result, RustPanic }
@@ -1151,6 +1156,19 @@ nothing (`source()` is `None`). One a program made of texts, one whose box lacks
 the function asks, and one something was lent from (its `source()` or a `downcast_ref` gave a
 value, which points into its box) are given as an error made of their texts, which Rust prints
 as they do and downcasts to nothing.
+
+Written as a type argument, `DynError` is the boxed error the crates' own items name there,
+whatever its auto traits: `Result[bool, DynError]` in a Jac class conforming to a trait whose
+method returns `Result<bool, Box<dyn Error + Send + Sync>>` is that `Result`, and the method
+returns `Result[bool, DynError].Ok(...)` or `.Err(DynError(shown=..., debug=...))`. Where the
+crates make one generic at two forms of the boxed error (`Result<bool, Box<dyn Error>>` and
+`Result<bool, Box<dyn Error + Send + Sync>>`), the type is refused (E5090), naming both.
+
+A Jac type conforming to a trait gives a type member as `DynError` the same way:
+`comptime Why: type = DynError` is the boxed error the trait's own methods name, with
+their auto traits (`Box<dyn Error + Send + Sync>` where they return that). Where the
+trait's methods name no boxed error, or name two forms of it, the type does not conform,
+and a call of one of the trait's provided methods on it is refused (E5090), saying which.
 
 Rust's `Option<T>` of a generic function's own `T` is `rust`'s `Option[T]`: whether it holds a
 value (`some`) and the value. Its `Some` and its `None` stay apart whatever `T` is, so an
@@ -1223,7 +1241,9 @@ RefCell already mutably borrowed
   [carries a borrow](../language/ownership-borrows.md#values-that-carry-a-borrow) of what rustc
   says it borrows: the receiver of the `&self` method that gave it, or the `str` or `bytes` a
   function was given. Its type is written as rustc writes it, a reference as a type argument:
-  `Result[&str, Utf8Error]`, `Option[&Vec[u8]]`, `Slice[u8]` for `&[u8]`. It is a local, a
+  `Result[&str, Utf8Error]`, `Option[&Vec[u8]]`, `Slice[u8]` for `&[u8]`, and a `&mut` the same
+  way: `fn slot_of(t: &mut Tray, k: u32) -> Option<&mut Slot>` gives an `Option[&mut Slot]`,
+  whose `unwrap()` is the slot lent mutably, the tray changed through it. It is a local, a
   parameter, a result, a field of a struct (which then carries it too), a tuple's item or a local
   list's item, under the rule every such value keeps: it is not stored in a global, in a field or a
   container of a type that carries nothing, nor returned past what it borrows (E1306), and while
@@ -1248,7 +1268,12 @@ RefCell already mutably borrowed
   value. A
   `&T` result is a borrow of the Rust value
   (`got.unwrap()` above is a `&Vec[u8]`), and a `&mut self` method lends its receiver mutably for
-  the call. A method that takes a borrowing receiver by value (`unwrap` of an
+  the call. A `&mut` is the one way to its value while the call runs, and the import holds a
+  call to that where it is made: a call that gives one value by `&mut` and another way too
+  (`given(&mut c, c)`, the value itself beside its own `&mut`, alone or in a tuple) is refused
+  before Rust runs, a `RustPanic` that says `a value is borrowed mutably while it is borrowed`,
+  and a refused call takes none of its arguments: what it was given by value is the caller's
+  after. A method that takes a borrowing receiver by value (`unwrap` of an
   `Option[&Vec[u8]]`) gives a result that borrows what the receiver borrowed, not the receiver,
   as Rust's signature says: an item taken out of a lending iterator's `Option` outlives the
   `Option`, and holds the iterator's owner. A result borrows what its type holds a reference
