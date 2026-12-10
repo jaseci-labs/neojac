@@ -363,6 +363,11 @@ each call goes through a shim it compiles.
 - **A `Box<dyn Trait>` parameter** takes such an object too: `run_boxed(Given(..))`. The import
   gives Rust the object's face boxed, holding a reference to the object of its own, which the
   box's drop lets go, so the object lives as long as either side holds it.
+- **A parameter written `impl Trait`** is one of the function's type parameters, named at the
+  call like the others, after them: `run_impl[Given](g)` of `fn run_impl(p: impl Put)`. Rust
+  deduces it, so the call the import makes leaves it out of its turbofish. A class of the
+  program that conforms to the trait is given by value: Rust holds the object until it drops
+  it.
 - **A trait object's auto traits are part of its type.** A Jac class's face is neither `Send`
   nor `Sync`, so a parameter that asks either of the trait object it is given (`Box<dyn Trait +
   Send>`, `&(dyn Trait + Sync)`) leaves the function out, saying which it asks.
@@ -1082,10 +1087,22 @@ True (4, 4) 3 (0, 0)
 called `Result::unwrap()` on an `Err` value: Fault { code: 5 }
 ```
 
-Rust's `Box<dyn Error + Send + Sync>` is `rust`'s `DynError`: what a program can still ask of a
-boxed error, how `{}` and `{:?}` print it, held as `shown` and `debug`, which its `str()` and
-`repr()` give. `neojac port` writes a `Result<T, Box<dyn Error>>` as `Result[T, DynError]`, and
-`?` of another crate's error as `Err(DynError(shown=str(e), debug=repr(e)))`.
+Rust's `Box<dyn Error>`, with any of `Send` and `Sync` after it, is `rust`'s `DynError`
+wherever a Rust item names it: a function's result, a method's (`unwrap_err` of the `Result` it
+is in, and `map` of it, whose result holds no borrow of it), and a `&dyn Error` or `&(dyn Error
++ 'static)` parameter, which a `DynError` is lent to for the call. A `DynError` holds how `{}`
+and `{:?}` print the error, as `shown` and `debug`, which its `str()` and `repr()` give; one
+Rust made also holds the error itself, as a `held` conforming to `rust`'s interface
+`RustError`, so `e.source()` is the error's `source()`, a `DynError` lent from the one it came
+from (`None` where Rust gives none, and of one Jac made), and `e.downcast_ref[T]()` is
+`downcast_ref::<T>()`: a `&T` for a class of the import (every class the import gives lists
+`rust`'s `RustType`, whose static `rust_type()` names the Rust type it is), and, for a class
+the program made that conforms to `RustError` and is held, that object; `None` otherwise. A
+`DynError` the program made is given to Rust as an error whose `{}` and `{:?}` print its
+`shown` and `debug`. A `Box<dyn Error>` taken by value is not given to Rust yet, and an item
+taking one is left out, saying so. `neojac port` writes a `Result<T, Box<dyn Error>>` as
+`Result[T, DynError]`, and `?` of another crate's error as
+`Err(DynError(shown=str(e), debug=repr(e)))`.
 
 ```jac
 import from rust { DynError, Result, RustPanic }

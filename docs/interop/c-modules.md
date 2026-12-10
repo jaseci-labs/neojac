@@ -668,8 +668,9 @@ as a call of a Jac generic method may ([Generics](../language/generics.md)): `o.
   `g<int, std::allocator<int>>`, and libc++'s `template <class _Up = value_type,
   enable_if_t<..., int> = 0> optional &operator=(_Up &&)` writes `_Up` only where it is no
   `value_type`, and never the parameter that only constrains. **An instance whose arguments are
-  all their defaults is named by the template's name alone**, a function or a member as a plain
-  one is, and every reading makes it: with `template <class U = int> U widened() const`,
+  all their defaults is named by the template's name alone**, a class as the bare class is
+  (`template <class A = int> class Names2`: `Names2<>` is `Names2`, and `Names2[i32]` written
+  out is the same class), a function or a member as a plain one is, and every reading makes it: with `template <class U = int> U widened() const`,
   `c.widened()` is `widened<int>`; with `template <class U = int> U hundredfold(int k)`,
   `hundredfold(k)` is `hundredfold<int>` and `hundredfold[u8](k)` is
   `hundredfold<unsigned char>`.
