@@ -148,7 +148,7 @@ A program is a file, known by its extension: a Jac program's main module (.jac),
 
 A Jac file is built by its path where no project holds it: with no jac.toml above it, in a project of `kind = "fixtures"`, or under a directory the project's `exclude` lists. A module of a project is not: a project is built by the apps its archwire.jac declares, and `space cli: native { entry main; }` with `app cli { run cli; }` declares the program main.jac starts. --lib and --c-archive make a library of a module, and name it by its path in a project too.
 
-A program is built into one executable, which needs nothing installed where it runs; a Python program into the directory -o names, holding the program, the CPython it runs on and its standard library, and a launcher of the program's name. The options but -o and --release are a Jac program's.
+A program is built into one executable, which needs nothing installed where it runs; a Python program into the directory -o names, holding the program, the CPython it runs on and its standard library, and a launcher of the program's name. The options but -o, --release, --target and --explain are a Jac program's.
 
 Several Jac programs are built into one executable that holds each of them and runs the one its first argument names: a program is named by its file, a main.jac by its directory.
 
@@ -748,9 +748,16 @@ Serve an editor over the Language Server Protocol.
 
 ```sh
 neojac lsp
+neojac lsp --program <program>
 ```
 
+| Option | What it does |
+|---|---|
+| `--program <program>` | Hold one program for the language server that started it, and answer it over the same protocol |
+
 An editor starts it and speaks the Language Server Protocol to it. It checks the programs the open files belong to as they are edited, with what is unsaved, and answers the editor from what the checks found.
+
+Each program is held by a process of its own, the server started again as `neojac lsp --program <program>`: it makes the program and answers for it, an edit inside a body is made in place, and an edit of what the program declares starts another, which takes over when it is made. The program is its main module, or `archwire.jac#<space>` for a space of a project. A process ends when its server does.
 
 | Example | What it does |
 |---|---|
@@ -775,7 +782,7 @@ neojac query index <program> [--no-lint]
 
 `arch` prints, as JSON, the architecture picture the file is in, as `neojac arch --json` does: a module's file gives its module, the line of a layer in archwire.jac that layer, and anywhere else there the project.
 
-`index` prints, as JSON, what the language server keeps of a whole program for the answers that reach across programs: its files, the diagnostics of each, the names it declares, and every reference by what it refers to. The program is its main module, or `archwire.jac#<space>` for a space of a project. The language server makes the same index of each program of a workspace while it waits, and both keep it in the project's .jac/state/index with the digest of every file it was made from, which a server that starts again checks before it takes it.
+`index` prints, as JSON, what the language server keeps of a whole program for the answers that reach across programs: its files, the diagnostics of each, the names it declares, and every reference by what it refers to. The program is its main module, or `archwire.jac#<space>` for a space of a project. The language server makes the same index of each program of a workspace while it waits, and both keep it in the state of their builder in the project, .jac/build/<builder>/state/index, with the digest of every file it was made from, which a server that starts again checks before it takes it.
 
 | Example | What it does |
 |---|---|
