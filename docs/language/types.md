@@ -177,7 +177,10 @@ with entry {
 
 Narrow before use. An operation on a union value that has not been narrowed is checked against
 the value's actual type when it runs, and raises `TypeError` or `AttributeError` when that type
-does not support it.
+does not support it. A field read through a union whose members other than `None` are classes
+(structs, objects) that all have the field at one type has that field's type, so
+`q: Reserve | Spare` gives `q.more` as the `i64` both declare; where their fields differ in type,
+or a member has no such field, the read is `any`.
 
 `==` and `!=` between a `T | None` and a `T`, either side first, compare values without narrowing:
 `None` is equal only to `None`, so for `maybe: str | None = None`, `maybe == "#"` and

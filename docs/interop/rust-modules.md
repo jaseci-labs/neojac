@@ -194,8 +194,9 @@ each call goes through a shim it compiles.
   that crate can. Two crates of one name (two versions of one package) give two types.
 - **A function or a method of a crate keeps the names Rust gives its parameters**, so a program
   may call it by keyword: `pub fn tagged(id: &Def) -> Tag<'_>` is `tagged(id=d)`. A method of an
-  impl that conforms to an interface the import gives (`Index`, a trait) names its parameters as
-  the interface does.
+  impl that conforms to an interface the import gives (a trait, on a class or a builtin) names
+  its parameters as the interface does, Rust's names too: `d.put(len="ab", id=u32(3))` of
+  `fn put(&self, len: &str, id: u32)`. `Index` and `IndexMut` name theirs `index` and `value`.
 - **A generic is instantiated by its arguments**: `Vec[u32].new()`, `Stack[u32]`,
   `Option[Ordering].Some(o)`. An argument is a Rust type, a number type, a tuple of numbers and
   `bool`s (`Vec[tuple[u64, u32]]`, `HashMap[u32, tuple[bool, u32]]`, which crosses as a Jac
@@ -337,8 +338,10 @@ each call goes through a shim it compiles.
   no `self` (a static function the interface requires), has no
   type parameters of its own and names only `Self`, `&Self`, that parameter or a reference to it, its own associated types, `()`,
   numbers, `bool`, `&str` (a `str`), `&[u8]` (`bytes`), `fmt::Arguments` (a `str`, below) and
-  other types the import gives: one fact, which rustc's reading of the program states and which `neojac port` reads
-  too. Any other trait is left out with its reason (E5138). A method the interface cannot give
+  other types the import gives, by value (a required method that takes a reference to one of
+  those, `&Type` or `&mut Vec<u8>`, is one a Jac type cannot be given yet, so the trait is one
+  Rust's types alone conform to): one fact, which rustc's reading of the program states and which
+  `neojac port` reads too. Any other trait is left out with its reason (E5138). A method the interface cannot give
   is left out of it, and a trait one of whose required methods is so (or that must be given one
   of several, none of which the interface gives) is one Rust's types conform to and a Jac type
   cannot: `std.io.Read` must be given `read`, which takes a `&mut [u8]`, so a Jac type that lists

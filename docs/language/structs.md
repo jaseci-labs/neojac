@@ -327,7 +327,9 @@ P(x=2.5) P(x=50.0)
   where the struct is hashed, as a tuple's item does. A struct with a NaN
   field equals nothing, so it is never found again.
 - A struct is never `None`. `P | None` is an optional struct: an `any`
-  holding a struct or `None`.
+  holding a struct or `None`. A field read through it (`p.x`) has the
+  field's type, as a read through a union of structs that all declare it
+  does.
 
 ```jac
 struct P {

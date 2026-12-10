@@ -489,7 +489,11 @@ C's linkage a library declares (`extern "C"`, llvm-c's `LLVMBuildAdd`) is a name
 library's module, with its classes, called as a C function is (`tally_sum(2, 3)`). A function
 a header of the library's directory declares that no listed header is or includes is that
 header's module's, as a class there is: `extra.h`'s `extra_twice`, which tally's table does
-not list, is `tally.extra ++> app.use { extra_twice }`.
+not list, is `tally.extra ++> app.use { extra_twice }`. A function of a C library with
+sources, whose header a source reaches through an include directory of its module's table, is
+called by its C name, as a function of the system's C library is: C has no overloads, so it
+has no key (`cpool_total(v.data(), 3)`, by `cpool.include.cpool ++> duo.pr { cpool_slot_s,
+cpool_total }`).
 
 A call of an instance of a function template is named by its template arguments, as a member
 template's is, every template argument written, a deduced one too, and a pack's in order; the
