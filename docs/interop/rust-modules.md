@@ -357,16 +357,17 @@ each call goes through a shim it compiles.
   it is E5090, naming the method. The type is then one that does not conform to it, and the check
   goes on: a use of it as a `Read` is the error that says so (E1283), reported with the rest.
 - **A function that takes `&dyn Trait` or `&[&dyn Trait]`**, the trait one the import gives as
-  an interface with no associated type or constant, takes `dyn Trait` or `list[dyn Trait]` of
-  the program's `obj`s that conform to it. Each object is lent to Rust for the call, as the face
-  the import makes of its class (`impl Trait for` a type that holds the object's address and
-  calls its methods), and nothing of it is released after. A function that may keep the
+  an interface with no associated type or constant, takes `&dyn Trait` or `list[dyn Trait]` of
+  the program's `obj`s that conform to it: `run(&g)`, `run_all([g, h])`. Each object is lent to
+  Rust for the call, as the face the import makes of its class (`impl Trait for` a type that
+  holds the object's address and calls its methods), and nothing of it is released after: the
+  object is the program's after the call. A function that may keep the
   reference past the call is left out, as for any borrowed argument; so is one whose trait no
   class of the program conforms to, and one whose trait is closed to Jac conformers, saying
   which method closes it. A `struct` conformer passed there raises `TypeError`: it has no
   address to lend.
 - **A generic function whose type parameter is bounded by such a trait** is called at a class
-  of the program that conforms to it: `checked[Given](g, k)` gives Rust `checked::<Face>`, where
+  of the program that conforms to it: `checked[Given](&g, k)` gives Rust `checked::<Face>`, where
   `Face` is the import's face of `Given`, and lends `g` to Rust as the `&T` for the call. The
   trait's methods with no receiver are the class's static methods.
 - **A `Box<dyn Trait>` parameter** takes such an object too: `run_boxed(Given(..))`. The import
@@ -677,6 +678,11 @@ with entry {
 ```output
 7 read in ErrorKind.InvalidData stream did not contain valid UTF-8
 ```
+
+`BufRead` is given too, and `Cursor[Vec[u8]]` conforms to it by Rust's own impl; `bytes` does
+not: Rust's `fill_buf` gives a borrow of the slice it is called on, and the slice the import
+makes of a Jac `bytes` for a call ends with the call. A builtin's conformance whose required
+method gives a borrow of its receiver is left out for that reason.
 
 `Write` and `Hasher` are interfaces the import gives of `std`'s traits. `Vec[u8]` conforms to
 `Write` by Rust's own impl, and a Jac `obj` conforms to `Hasher`: Rust's `write_u32` and

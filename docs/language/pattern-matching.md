@@ -394,7 +394,11 @@ fields is matched by its name alone, as a value pattern (`case Shape.Empty:`).
   from each of them needs no return after it. A match over a closed enum whose
   cases name every member covers it the same way (see
   [Enums](enums.md#a-match-that-names-every-member)); one that leaves a member
-  out is no error, but does not cover the enum.
+  out is no error, but does not cover the enum. A match over a `bool` whose
+  unguarded cases name `True` and `False` covers it too:
+  `match b { case True: return 3; case False: return 4; }` needs no return
+  after it, and one with `case True:` alone does not cover the `bool`, so a
+  function that falls off its end is E1004.
 
 ```jac
 enum Shape {

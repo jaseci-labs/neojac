@@ -77,7 +77,29 @@ moves.
   E1302, keeping the borrow past the local's block E1304, and returning it
   E1306.
 - **One mutable borrow at a time** (E1302), and no change through the owner
-  while a shared borrow is live (E1303). A `&mut x` argument and a call of a
+  while a shared borrow is live (E1303). **While a `&mut` borrow lives, what
+  it lends is reached through it alone**: reading the owner, lending it by
+  `&`, giving it as a `self: &` receiver or to a `&` parameter meanwhile is
+  E1302, whether the borrow is written out (`r = &mut t; n = t.total();
+  r.a.n = 1`), a method's `&mut` result, a loan of its whole receiver
+  (with `def slot(self: &mut Tray, k: int) -> &mut Slot`, `s = t.slot(0);
+  n = t.a.n; s.bump(1)`), a view a method of a `&mut` receiver lends whose
+  Rust type holds a `&mut` (`v = q.front_mut()`), or a value whose type holds
+  a `&mut` (a struct with a `&mut` field, at any depth: `l = Lens(b=&mut p);
+  n = p.x; l.b.x += 1.0`). A struct that holds only `&` borrows is no `&mut`
+  borrow, though it is given by value: with `obj Cursor { has src: &str; }`,
+  `s = Span(start=e, end=d); print(e.peek(), s.start.pos)` passes. A field
+  that was not lent stays free (`s = &mut t.left; n = t.right.n;`), and what
+  the call that makes the borrow reads of the owner is read before it
+  (`s = t.slot(t.k)`). A borrow's last use is its holder's last use; the
+  holder's scope end counts as one only where its end can reach the borrow:
+  where the holder's own type has an end of its own (a `__del__`) or owns a
+  part that holds the `&mut` and has one. `v: own Lending =
+  Lending(tag=Tag(n=1), buf=&mut b); v.buf.n += 1; print(b.n)` passes:
+  `Tag`'s `__del__` runs where `v`'s scope ends and does not reach `b`. With
+  `obj Pen { has at: &mut Buffer; def __del__ { self.at.n += 1; } }`,
+  `w: own Pen = Pen(at=&mut b); w.at.n = 2; return b.n` is E1302: `w`'s end
+  writes through the borrow after the read. A `&mut x` argument and a call of a
   method whose receiver is `self: &mut` lend `x` mutably for the call, so
   `r = &a; bump(&mut a); print(r.n)` is E1302. A borrow a call returns
   counts as one written out: with `def lent(self: &Counter) -> &Counter`,
@@ -364,7 +386,11 @@ A value carries a borrow when its type says so. A type carries a borrow if
 it is:
 
 - `&T` or `&mut T`;
-- a class the import marks as lending (a Rust type with a lifetime);
+- a class the import marks as lending (a Rust type with a lifetime); one whose
+  Rust type holds a `&mut` (the `Option<&mut T>` that `VecDeque.front_mut`
+  gives) lends mutably, so while it is used it is a `&mut` borrow of what it
+  was lent from: `v = q.front_mut(); n = q.len(); print(v.is_some(), n)` is
+  E1302;
 - a closure or an iterator made from a borrow (`&Callable[...]`,
   `&Iterator[T]`, a lambda or a generator expression that names one), and a
   closure that captures a place bound `own` (below);
@@ -1636,7 +1662,7 @@ def cut_by_call(head: Link, other: Link) -> Link | None {
 
 | Code | Meaning |
 |---|---|
-| E1302 | A second mutable borrow while one is live (made on any path that reaches it), or a change to what a `&mut` loop lends. |
+| E1302 | A second mutable borrow while one is live (made on any path that reaches it), a read of what a live `&mut` borrow lends other than through it, or a change to what a `&mut` loop lends. |
 | E1303 | The owner is changed while a shared borrow of it is live. |
 | E1304 | A borrow is used after its owner went out of scope, was moved or was deleted. |
 | E1306 | A value that carries a borrow reaches a place that outlives what it borrows: returned or yielded (but what it was lent, from a function whose result or items carry), stored outside its function's locals, or given to a parameter that may keep it. |

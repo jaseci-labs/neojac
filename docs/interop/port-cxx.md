@@ -764,7 +764,9 @@ is `k: ptr[Counts] = c.tally();`, `Counts &tally() { return counts; }` is
 function giving `int &` is `tally_at(1)[0] = 20;`, and a member `int &at;` is
 `has at: ptr[i32]`, which the constructor sets to the place it is given. A reference to an object
 of a library class is its handle (above), and a `const` one a shared borrow of the place it is
-given: `const std::vector<int> &c = xs;` is `c: &std_vector[i32] = addressof(xs);`, and a
+given: `const std::vector<int> &c = xs;` is `c: &std_vector[i32] = addressof(xs);`, one to a
+library's base class bound to a local object of a derived class lends that object (`const
+Base &b = h;` is `b: &Base = addressof(h);`), and a
 `const` member's `for (int x : v)` binds `__range1: &std_vector[i32] = self.v;`, whose
 `begin()` and `end()` are the `const` ones C++ calls; a `const` reference to what a call gives
 (the item of a range `for`) is its handle.
