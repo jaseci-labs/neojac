@@ -535,7 +535,7 @@ local_users = true
 | Table | Keys | Page |
 |---|---|---|
 | `[apps.<app>]` | `profiles` | [Above](#several-arrangements-in-one-artifact) |
-| `[apps.<app>]` | A desktop app's `name`, `identifier`, `version`, `publisher` and `icon` | [Installing a desktop app](installing.md#what-names-the-app) |
+| `[apps.<app>]` | A desktop app's `name`, `identifier`, `version`, `publisher`, `icon` and `command` | [Installing a desktop app](installing.md#what-names-the-app) |
 | `[apps.<app>.remote]` | A URL for each space the app reaches and does not run | [Crossings](crossings.md#where-the-other-space-is) |
 | `[apps.<app>.window]` | `title`, `width`, `height`, `min_width`, `min_height` | [Hosts](hosts.md#desktop-apps) |
 | `[spaces.<space>]` | `base`, `npm`, `files` | [UI plugins and bundlers](ui-bindings.md#choosing-a-spaces-plugins), [Packages](../toolchain/packages.md#which-tree-a-spaces-imports-use) |

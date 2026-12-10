@@ -1,6 +1,6 @@
 ---
-description: What neojac build makes of a desktop app for its platform to install - a Debian package on Linux, a setup program on Windows, a disk image on macOS - the keys that name the app, its icon at every size, how each is signed, and what installing and removing it does.
-keywords: installing an app, app setup program, app setup.exe, app bundle, Info.plist, icon, icns, ico, hicolor, apps.name, apps.identifier, apps.version, apps.publisher, apps.icon, signing an app, Authenticode, Jsign, AppUserModelID
+description: What neojac build makes of a desktop app for its platform to install - a Debian package on Linux, a setup program on Windows, a disk image on macOS - the keys that name the app, its icon at every size, an app that is also a command, how each is signed, and what installing and removing it does.
+keywords: installing an app, app setup program, app setup.exe, app bundle, Info.plist, icon, icns, ico, hicolor, apps.name, apps.identifier, apps.version, apps.publisher, apps.icon, apps.command, an app that is also a command, command line, PATH, signing an app, Authenticode, Jsign, AppUserModelID
 ---
 # Installing a desktop app
 
@@ -49,6 +49,7 @@ icon = "art/desk.png"
 | `version` | `1.0.0` | One to three numbers joined by dots ([E2358](../reference/diagnostics/e22-4.md#e2358)) |
 | `publisher` | The `name` | Who makes the app: the package's `Maintainer` on Linux, the publisher Settings lists on Windows. One line ([E2359](../reference/diagnostics/e22-4.md#e2359)) |
 | `icon` | No icon: the platform's own | A PNG, by its path from the project's root ([below](#the-icon)) |
+| `command` | The app is no command | The name its program is run by from a command line ([below](#an-app-that-is-also-a-command)): letters, digits, `-`, `_` and `.`, and another name than `name` ([E2367](../reference/diagnostics/e22-4.md#e2367)) |
 
 ## The icon
 
@@ -73,6 +74,49 @@ RGBA PNG, the same bytes for the same icon.
 
 The icon is read as the program is built, so a changed icon builds it again.
 
+## An app that is also a command
+
+A program that shows a window when it is opened from the desktop, and is run from a command line
+too, says the command's name:
+
+```toml
+[apps.desk]
+name = "Desk"
+command = "desk"
+```
+
+The app and the command are one program, installed under both names. It is started by the one or
+the other, and tells which by `sys.argv[0]`: the app's `name` when it was opened as the app, from
+the menu, the Dock or its shortcut, and the command's when it was run as the command.
+
+<!-- example: not checked: it is one module of an app's program -->
+```jac
+import os;
+import sys;
+import from stdjac { show }
+
+with entry {
+    if os.path.splitext(os.path.basename(sys.argv[0]))[0] == "Desk" {
+        show();
+    } else {
+        print("desk given", sys.argv[1:len(sys.argv)]);
+    }
+}
+```
+
+| Platform | The app | The command |
+|---|---|---|
+| Linux | `/usr/lib/<package>/<name>`, which the menu's entry starts | `/usr/bin/<command>`, a link to it |
+| Windows | `<name>.exe`, which the shortcut opens | `bin\<command>.exe`, with `bin` on the user's `Path` |
+| macOS | `<name>.app/Contents/MacOS/<name>` | That file: the image puts nothing on a `PATH` |
+
+On Windows a program is a console program or a windowed one, and never both: Windows opens a
+console for the first wherever it is started, and gives the second none to write to. So the
+command is the app's program, a console program, and `<name>.exe` is a windowed program of
+neojac's, with the app's icon, that starts it with no console: by its own path as `sys.argv[0]`,
+with the arguments it was given, and without waiting for it. Its source is the runtime's
+`setup/launch.windows.jac`, beside the setup program's.
+
 ## On Linux, a Debian package
 
 The build writes the package itself, with no tool of Debian's, so it is made on any system: an
@@ -81,6 +125,7 @@ The build writes the package itself, with no tool of Debian's, so it is made on 
 | Path | Is |
 |---|---|
 | `/usr/lib/<package>/` | The app's program, and what it loads beside it |
+| `/usr/bin/<command>` | Where the app is [also a command](#an-app-that-is-also-a-command), a link to its program |
 | `/usr/share/applications/<identifier>.desktop` | The menu's entry: it starts the program, and names the icon and the window's class (`StartupWMClass`) by the identifier |
 | `/usr/share/icons/hicolor/` | The icon at each size |
 
@@ -97,8 +142,10 @@ removes it.
 app's icon (`neojac build --icon`), so Explorer shows the setup file as the app, with a zip
 at its end that holds `setup.json` and the app's program and what it loads, under `app/`. The zip's
 offsets count from the start of the file, so the whole file is a zip as it stands. `setup.json`
-says the name, the identifier, the version, the publisher, the program, the directories put on the
-user's `Path` and whether the app needs WebView2, and under `uninstaller` what the setup program's
+says the name, the identifier, the version, the publisher, the program the shortcut opens, the
+command that program starts where the app is [also a command](#an-app-that-is-also-a-command), the
+directories put on the user's `Path` and whether the app needs WebView2, and under `uninstaller`
+what the setup program's
 header said before its zip was added: its checksum and where its own signature is (`signature_at`
 and `signature_size`, both 0 where it is unsigned).
 
@@ -126,8 +173,11 @@ shortcut and the entry, with every item in a folder's menu in Explorer that star
 that folder: one an app added for itself under `HKCU\Software\Classes\Directory\shell` or
 `Directory\Background\shell`.
 
-The app's program is windowed: Windows opens no console for it. Its window takes the identifier as
-its AppUserModelID, so the taskbar keeps it with its shortcut.
+The app's program is windowed: Windows opens no console for it. Where the app is
+[also a command](#an-app-that-is-also-a-command), its program is a console program in the folder's
+`bin`, the program the shortcut opens is the windowed one that starts it, and setup puts `bin` on
+the user's `Path`, which removing the app takes off again. The window takes the identifier as its
+AppUserModelID, so the taskbar keeps it with its shortcut.
 
 ## On macOS, a disk image
 
@@ -135,7 +185,7 @@ The image holds `<name>.app` and a link to `/Applications`. In `<name>.app/Conte
 
 | Path | Is |
 |---|---|
-| `MacOS/<app>` | The app's program, and what it loads beside it |
+| `MacOS/<app>` | The app's program, and what it loads beside it. `MacOS/<name>` where the app is [also a command](#an-app-that-is-also-a-command) |
 | `Info.plist` | The name, the identifier, the version, the program, the icon, and the macOS neojac builds for, as the least the app runs on |
 | `Resources/AppIcon.icns` | The icon |
 
