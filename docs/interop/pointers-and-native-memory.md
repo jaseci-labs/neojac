@@ -282,7 +282,10 @@ released
 `held_at` is for an object C holds from where it gets it to where it lets it go, as a C++ object is
 held from its `new` to its `delete`: the program keeps the object as a Jac reference and gives C
 its address each time, with no new reference, and releases it once at the end. This is how
-`neojac port` writes a C++ class whose objects' addresses go to C ([Porting C++](port-cxx.md)).
+`neojac port` writes a C++ class whose objects' addresses go to C ([Porting C++](port-cxx.md)),
+and a Rust crate's own struct that the crate hands C by raw pointer
+(`Box::into_raw(Box::new(v))` is `hold(v)`, `&*p` is `held[T](p)`, `drop(Box::from_raw(p))` is
+`release(p)`: [Porting Rust](port-rust.md)).
 
 ```jac
 obj Hub {

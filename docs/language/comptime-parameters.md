@@ -59,7 +59,7 @@ type_param ::= "*" NAME | "comptime"? NAME (":" pipe)? ("=" pipe)?
 - `comptime` marks a value parameter, and only a value parameter: before a
   type parameter (`[comptime T]`) it is an error (E1479), since a type
   parameter is compile-time already, and a value parameter's type written
-  without it (`[N: int]`) is too (E1480).
+  without it (`[N: int]`, `[N: u64]`) is too (E1480).
 - `: int`, `: bool`, `: str` or a sized integer type (`: u8`, `: i32`, `: u64`, ...) is the
   value's type, and `: Callable[[P, ...], R]` makes it a function parameter. A value of a sized
   type is ranged by it where it is given (`lettered[18446744073709551615]` fits a `u64`, and

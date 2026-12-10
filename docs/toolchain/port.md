@@ -262,7 +262,11 @@ E4012 too, naming that one: modules that import each other port together.
   getargs.c sets `PY_CXX_CONST` for `pyport.h`) leaves it; a C source leaves its module's table
   in `jac.toml`, and a module that builds a program is still that program: once its `main` is
   Jac, `neojac run <dir>` runs it by its name as it ran the C
-  ([C modules](../interop/c-modules.md#the-manifest));
+  ([C modules](../interop/c-modules.md#the-manifest)); a crate the project wires whole into a C
+  module (`user ++> caller;`) is rewired the same way: its Jac module is wired to each file of
+  the C module that declares what the module gives, by those names
+  (`user.src.lib --> caller.caller { db_close, db_open, db_use }`), the crate's own wire goes,
+  and a layer pattern that named the crate is widened (`user` becomes `user.*`);
 - and makes all of it only if the project then checks. Otherwise nothing of that step is
   written (E4008, at its first source, after the errors the check found): its sources stay, and
   `archwire.jac`, `jac.toml` and every manifest written from it are as they were for it.

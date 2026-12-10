@@ -1303,7 +1303,8 @@ carry what they borrow as a struct with a borrow field does. `xs: list[&Buf] = [
 parameters, a field `bufs: list[&Buf]` grown by a callee lent the owner, and a local list grown
 and walked are each held no longer than their lenders (E1304 where the owner ends first, E1306
 where the list is returned or kept past it). An item read from one is the value it borrows
-(`xs[0].n`, `for b in xs`). A `list[Buf]` is given or assigned where a `list[&Buf]` is declared
+(`xs[0].n`, `for b in xs`). A display takes the declared type: `ds: dict[str, &Buf] = {"a": p}`
+and `ss: set[&Tag] = {p}` hold borrows as `xs: list[&Buf] = [p]` does. A `list[Buf]` is given or assigned where a `list[&Buf]` is declared
 (its values are lent); a `list[&Buf]` given or assigned where a `list[Buf]` is declared is
 E1306. A generic over each is two instances (`first(xs)` is `first[&Buf]`).
 

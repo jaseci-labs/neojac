@@ -516,7 +516,11 @@ with entry {
 20 4 5.0
 ```
 
-The argument must be known at compile time (E0033 otherwise). A function
+The argument must be known at compile time (E0033 otherwise). A parameter
+of a sized integer type (`def low(comptime k: u8)`) takes its argument as
+one in brackets does: ranged by the type where it is given (`low(256)` is
+E1126, "256 does not fit in u8"), and in the body a value of that type, as
+a `glob k: u8` would be. A function
 may have a `comptime` parameter beside type parameters in brackets
 (`def scaled_all[T](comptime k: int, xs: list[T]) -> list[T]`).
 

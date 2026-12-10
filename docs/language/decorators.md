@@ -245,7 +245,9 @@ asks. Each thread's is made from the glob's value as the thread starts, without 
 as C's `_Thread_local` is, so the glob is C plain data (a sized number, `int`, `float`,
 `bool`, a pointer, a C record, a plain struct, a union or an array of those) and its value a
 constant: literals, constant records, structs and arrays of them, a C string, `addressof()`
-of a glob that is no thread-local, a function.
+of a glob that is no thread-local, a function. A value each thread makes by running code at its
+first use is no `@thread_local` glob; `neojac port` writes Rust's lazy `thread_local!` of one as
+a glob of the `rust` module's `LocalKey[T]` ([Porting Rust](../interop/port-rust.md)).
 
 ```jac
 import threading;

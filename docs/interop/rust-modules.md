@@ -1198,7 +1198,17 @@ RefCell already mutably borrowed
   that borrows through the handle alone. A closure that captures a borrow carries it: the call's
   result borrows what the closure's captures borrow
   (`Total::counted(a.ctx(), n, |p| p.index + d.index)` is held no longer than `d`), never the
-  closure itself, which may be a copy made for the call.
+  closure itself, which may be a copy made for the call. A closure may give a value that
+  carries the lifetime a handle of the call holds, and be lent a slice of such values, where
+  every lifetime the closure's bounds name in what it gives and what it is lent (but `'static`
+  and those its own signature binds) is one the call's result holds that an input which is no
+  closure carries: `Args::made_by(a.ctx(), n, |p| Arg::of(p.index + 5))` is given
+  `lambda (p: &Def) -> Arg { ... }`, and a closure taking `&[Arg<'a>]` is
+  `lambda (p: &Def, got: &Slice[Arg]) -> u32 { ... }`, the slice lent for the call alone. A
+  closure that gives a value of a lifetime of the call's own, which no input carries, is not
+  offered. An argument is kept only in one whose type can hold it, a lifetime or a type
+  parameter among what it names: `TraitRef::new_from_args(tcx, did, args)` keeps `args` in the
+  handle `tcx` and nothing in `did`.
 - **A value lent by a `str` or `bytes` argument keeps it.** `from_utf8(b)` gives a
   `Result[&str, Utf8Error]` that borrows the bytes made of `b` for the call: the value holds them
   for as long as it lives, and what it lends on (`decoded.ok()`, `unwrap()`) holds them too.
