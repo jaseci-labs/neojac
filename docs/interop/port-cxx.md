@@ -171,7 +171,11 @@ over `char` and `wchar_t`), and a value given to a parameter of an integer or `b
 the value,
 as a header library's class is written (`std::array<int, 3>` is `std_array[i32, 3]`). A local of one held by value, and a member of one in a class port writes as a
 struct, is bound `own`, whatever its destructor: the object ends where its owner's scope ends,
-as C++ ends it, and its address may be kept until then. Port reads a library's interface for what
+as C++ ends it, and its address may be kept until then. A braced list of no items that makes
+one is its default construction where the interface binds its default constructor
+(`std::identity{}`, the projection `std::ranges::find` defaults to, is `std_identity()`); any
+other braced list that initialises a library's class is refused. Port reads a library's
+interface for what
 the source names, its classes and the members its calls name, from the library's headers
 parsed once ([C modules](c-modules.md#what-a-program-binds-of-a-c-module)); and the source
 for the platforms the library's archives are built for. The C++ standard library is read in

@@ -434,7 +434,10 @@ declaration; inside a function it is a syntax error.
 ## Types as values
 
 `type(v)` gives the type of a value, which compares with the type names and has a `__name__`.
-`isinstance(v, T)` takes a class, a builtin type or a tuple of them (E1179 otherwise).
+`isinstance(v, T)` takes a class, a builtin type or a tuple of them (E1179 otherwise), or a
+type parameter, which in each copy of its function is the type the copy is for, refused
+there as it would be written out
+([Reflecting on a type parameter](generics-compiling.md#reflecting-on-a-type-parameter)).
 
 A type is a value: it may be held in an `any` or passed, and keeps its identity there (`held is
 int`), its `__name__` and `__qualname__`, and its call. So are `int`, `float`, `str` and `bool`:

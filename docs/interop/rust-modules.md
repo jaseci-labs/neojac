@@ -360,6 +360,12 @@ each call goes through a shim it compiles.
   of the program that conforms to it: `checked[Given](g, k)` gives Rust `checked::<Face>`, where
   `Face` is the import's face of `Given`, and lends `g` to Rust as the `&T` for the call. The
   trait's methods with no receiver are the class's static methods.
+- **A `Box<dyn Trait>` parameter** takes such an object too: `run_boxed(Given(..))`. The import
+  gives Rust the object's face boxed, holding a reference to the object of its own, which the
+  box's drop lets go, so the object lives as long as either side holds it.
+- **A trait object's auto traits are part of its type.** A Jac class's face is neither `Send`
+  nor `Sync`, so a parameter that asks either of the trait object it is given (`Box<dyn Trait +
+  Send>`, `&(dyn Trait + Sync)`) leaves the function out, saying which it asks.
 - **A trait's provided methods** are the interface's defaults, and their bodies are Rust's
   own: `std.io.Write` requires `write` and `flush`, and has `write_all` and `write_fmt` as
   defaults. A provided method may take a `&` or a `&mut` of a class the import gives, which it
