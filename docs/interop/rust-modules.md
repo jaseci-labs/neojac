@@ -338,19 +338,32 @@ each call goes through a shim it compiles.
   no `self` (a static function the interface requires), has no
   type parameters of its own and names only `Self`, `&Self`, that parameter or a reference to it, its own associated types, `()`,
   numbers, `bool`, `&str` (a `str`), `&[u8]` (`bytes`), `fmt::Arguments` (a `str`, below) and
-  other types the import gives, by value (a required method that takes a reference to one of
-  those, `&Type` or `&mut Vec<u8>`, is one a Jac type cannot be given yet, so the trait is one
-  Rust's types alone conform to): one fact, which rustc's reading of the program states and which
-  `neojac port` reads too. Any other trait is left out with its reason (E5138). A method the interface cannot give
+  other types the import gives, which a parameter may also take by reference (`&Def`, `&mut
+  Vec<u8>`): such an argument is given as that class, lent for the call, shared or mutably, to a
+  Jac conformer's method as to a Rust type's: one fact, which rustc's reading of the program
+  states and which `neojac port` reads too. Any other trait is left out with its reason (E5138). A method the interface cannot give
   is left out of it, and a trait one of whose required methods is so (or that must be given one
   of several, none of which the interface gives) is one Rust's types conform to and a Jac type
   cannot: `std.io.Read` must be given `read`, which takes a `&mut [u8]`, so a Jac type that lists
   it is E5090, naming the method. The type is then one that does not conform to it, and the check
   goes on: a use of it as a `Read` is the error that says so (E1283), reported with the rest.
+- **A function that takes `&dyn Trait` or `&[&dyn Trait]`**, the trait one the import gives as
+  an interface with no associated type or constant, takes `dyn Trait` or `list[dyn Trait]` of
+  the program's `obj`s that conform to it. Each object is lent to Rust for the call, as the face
+  the import makes of its class (`impl Trait for` a type that holds the object's address and
+  calls its methods), and nothing of it is released after. A function that may keep the
+  reference past the call is left out, as for any borrowed argument; so is one whose trait no
+  class of the program conforms to, and one whose trait is closed to Jac conformers, saying
+  which method closes it. A `struct` conformer passed there raises `TypeError`: it has no
+  address to lend.
+- **A generic function whose type parameter is bounded by such a trait** is called at a class
+  of the program that conforms to it: `checked[Given](g, k)` gives Rust `checked::<Face>`, where
+  `Face` is the import's face of `Given`, and lends `g` to Rust as the `&T` for the call. The
+  trait's methods with no receiver are the class's static methods.
 - **A trait's provided methods** are the interface's defaults, and their bodies are Rust's
   own: `std.io.Write` requires `write` and `flush`, and has `write_all` and `write_fmt` as
-  defaults. A provided method may take a `&mut` of a class the import gives, which it is given
-  as that class, lent mutably, as a function is: `std.io.Read`'s
+  defaults. A provided method may take a `&` or a `&mut` of a class the import gives, which it
+  is given as that class, lent (mutably for `&mut`), as a function is: `std.io.Read`'s
   `read_to_string(buf: String)` fills the `String` it is given. One that names `Self` but as its receiver, or that is unstable or hidden from the
   trait's documentation, is left out. A Jac conformer that gives no method of a default's name
   takes the default, which calls Rust's provided method on it: Rust's type for the conformer

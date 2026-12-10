@@ -160,4 +160,8 @@ nothing would give that file the Jac. A call of a function a header of the proje
 nothing would bind it. What a file uses of a header under the include path of a C module wired
 whole into its own (a record, a function, a global, a macro's value) is named from that module,
 never laid out again ([C modules](c-modules.md)); a macro's value keeps the C type its use had
-(`i32(EVENTS)`).
+(`i32(EVENTS)`). A header under the include path of the file's own module that a table nested
+there holds, a C module with sources whose table lists no headers, is that module's and a
+module of its own, named by its path: what the file uses of it is wired from that header
+(`duo.pk.include.pk ++> duo.two { pk_pair, pk_sum }`, quoted where a part of its path is no
+Jac name: `"duo/pk/include/pk-x" ++> duo.two { PK_X }`).

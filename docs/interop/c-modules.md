@@ -2463,6 +2463,14 @@ its header's: a wire names what it declares from it (`"meter/meter-lone" ++> duo
 module, and a translation unit that includes it declares its classes as it would a header of
 no library's.
 
+A C module with sources whose table is a `cmodule.toml` of its own that `jac.toml` does not hold,
+nested under another module's directory (a library vendored with its sources, as Node's
+`deps/uv`), has its headers as modules too, each named by its path, dotted where every part of
+it is a Jac name and quoted where one is not, whether its table lists headers or not. A wire from
+one of them (`node.deps.uv.include.uv --> node.src.tcp_wrap { uv_tcp_t }`) declares what a source
+of the enclosing module uses of it, binds the names into a Jac module as `++>`, and puts the
+library in every program the consumer is in, as a wire from any C file of a module does.
+
 A dependency is wired whole, and so is a crate:
 
 - **C to Jac** (`zlib ++> main { crc32 }`): binds those names in the Jac module.
