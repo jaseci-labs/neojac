@@ -861,7 +861,10 @@ Its> class Cat2`) has no Jac declaration of its own: each instance is a class of
 by the template's name and all its arguments, one after another, the pack's where the pack
 stands. `tally::Cat2<int, long, short>` is `Cat2[i32, c_long, i16]` on Linux, made by its
 `make` members and called as any class is; `Cat2<int>`, whose pack is empty, is `Cat2[i32]`. The
-template's name alone names no class: a type or a call that names it with no arguments is E1622.
+template's name alone names no class: a type or a call that names it with no arguments is E1622. A
+default written out in full names the same instance as the default left out: with `template
+<typename U, typename M = Meta<U>, typename... Xs> class Pm`, `Pm[i32, Meta[i32]]` is `Pm[i32]`,
+the class `tally::Pm<int>` is.
 
 With `tally/tally.h` holding
 

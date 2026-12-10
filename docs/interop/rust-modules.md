@@ -216,6 +216,15 @@ each call goes through a shim it compiles.
   u32)>` is `Vec[tuple[usize, u32]]`. A value that crosses for one is the target's word, `u64` or
   `u32` (`Result[usize, Error].Ok(u64(3))`, `.unwrap()` a `u64`). The name stands only as a type
   argument of a Rust type: anywhere else, `n: usize`, `list[usize]` or `usize(3)`, it is E1291.
+- **`char`'s own methods are Rust's, through `import from std.primitive { char }`**: a class of
+  static functions, one for each inherent method of `char` the program calls, whose `char` is a
+  text of one character (`char.to_ascii_uppercase("q")` is `"Q"`; `char.to_digit("f", u32(16))`
+  is an `Option[u32]`; `char.is_alphanumeric(c)` answers as Rust does, which is not always as
+  Python's `isalnum` does). A text of another length raises `ValueError`. A method that changes
+  its `char` in place (`make_ascii_uppercase`) is not given: a text is not changed.
+  `std.primitive` gives no other primitive but `usize` and `isize` above: asking it for one Jac
+  has a type of its own (`u32`, `str`, `bool`, ...) is E5138, "Jac has u32 of its own, which
+  std.primitive does not shadow"; a number's and a text's own methods are Jac's.
 - **A `u128` and an `i128` cross as Jac's `u128` and `i128`** on every target whose C interface
   carries a 128-bit integer ([C libraries](c-libraries.md)). On windows-x86_64, where the C
   calling convention passes one through memory and returns it in a vector register, they do not
@@ -368,6 +377,8 @@ each call goes through a shim it compiles.
   deduces it, so the call the import makes leaves it out of its turbofish. A class of the
   program that conforms to the trait is given by value: Rust holds the object until it drops
   it.
+- **A type parameter bound by `Fn`, `FnMut` or `FnOnce`** is given by the closure and is not
+  named at the call: `apply[u32](n, f)` of `fn apply<T: Copy>(x: T, f: impl FnMut(u32) -> u32)`.
 - **A trait object's auto traits are part of its type.** A Jac class's face is neither `Send`
   nor `Sync`, so a parameter that asks either of the trait object it is given (`Box<dyn Trait +
   Send>`, `&(dyn Trait + Sync)`) leaves the function out, saying which it asks.
@@ -1099,8 +1110,7 @@ from (`None` where Rust gives none, and of one Jac made), and `e.downcast_ref[T]
 `rust`'s `RustType`, whose static `rust_type()` names the Rust type it is), and, for a class
 the program made that conforms to `RustError` and is held, that object; `None` otherwise. A
 `DynError` the program made is given to Rust as an error whose `{}` and `{:?}` print its
-`shown` and `debug`. A `Box<dyn Error>` taken by value is not given to Rust yet, and an item
-taking one is left out, saying so. `neojac port` writes a `Result<T, Box<dyn Error>>` as
+`shown` and `debug`. `neojac port` writes a `Result<T, Box<dyn Error>>` as
 `Result[T, DynError]`, and `?` of another crate's error as
 `Err(DynError(shown=str(e), debug=repr(e)))`.
 
@@ -1129,6 +1139,18 @@ with entry {
 42 invalid digit
 called `Result::unwrap()` on an `Err` value: ParseIntError { kind: InvalidDigit }
 ```
+
+A `DynError` a function of another crate gives holds the error Rust made: `downcast_ref[T]`
+reaches it and `source()` its cause. An error class the import gives conforms to `Into` at
+`DynError`, Rust's own `From<E> for Box<dyn Error>`: `d: DynError = Failure(...).into()` moves
+the `Failure` into the box Rust makes of it (`Box<dyn Error + Send + Sync>` where the error is
+both, as an error mostly is), and `d.downcast_ref[Failure]()` gives it back. Given to a function
+that takes a `Box<dyn Error>` by value, a `DynError` gives Rust that box back, where its auto
+traits are all the function asks: after the call the `DynError` keeps its texts and holds
+nothing (`source()` is `None`). One a program made of texts, one whose box lacks an auto trait
+the function asks, and one something was lent from (its `source()` or a `downcast_ref` gave a
+value, which points into its box) are given as an error made of their texts, which Rust prints
+as they do and downcasts to nothing.
 
 Rust's `Option<T>` of a generic function's own `T` is `rust`'s `Option[T]`: whether it holds a
 value (`some`) and the value. Its `Some` and its `None` stay apart whatever `T` is, so an
