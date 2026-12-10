@@ -100,6 +100,11 @@ modules.
 - **`include`** brings in every top-level name of the module: functions, archetypes, globals. It
   is the form for "all of it"; `import from util { * }` is not (E1145). `include from` names what
   it takes ([below](#include-and-a-re-export)).
+- **A package's module is a member of the package only where it is imported.** `pkg.part` is
+  read in a module whose own imports import `pkg.part` (`import pkg.part;`, or any other import of
+  it), or where the package's own `__init__.jac` imports or declares `part`. `import pkg;` alone
+  gives no `pkg.part` (E1145), whatever the program's other modules import, so what a module
+  means is decided by what it says.
 - **A module is loaded once**, however many modules import it and under however many names.
 - **An imported global is the same variable**, not a copy: an assignment to `util.counter`
   anywhere is seen by every module that imported `counter`.
