@@ -81,6 +81,7 @@ printed from the table the translation itself reads (`neojac port --mapping c++`
 | `static Made boxed = Made(made_from(k + 2));` in `made_obj(int k)`, of a class the program makes with `new`: a `static` local of a class port writes as an `obj`, whose initializer runs code | `glob made_obj_boxed: Made \| None = None;` beside the function, set once as the row above says, `std_call_once[Callable[[], None]](made_obj_boxed_once, lambda { made_obj_boxed = Made(made_from(k + 2)); });`, and after it `boxed: Made = made_obj_boxed;`, a local of the declaration's name holding the place's object, which each use reads |
 | `static std::vector<std::string> names = named_from(k);` in `made_names(int k)`: a `static` local of a library's class whose objects have one owner, whose initializer runs code | `glob made_names_names: std_vector[std_string] \| None = None;` beside the function, set once as the rows above say, `std_call_once[Callable[[], None]](made_names_names_once, lambda { made_names_names = named_from(k); });`, and no local: each use reads the place, `made_names_names.size()` |
 | `std::find_if(v.begin(), v.end(), [&](int x) { return x > base; })`, `sum_upto(3, [&](int i) { return i * base; })`: a lambda that captures, given to a library's function template that deduces its type argument from it | `std_find_if[std_vector_iterator[i32], Callable[[i32], bool]](v.begin(), v.end(), lambda (x: i32) -> bool { return x > base; })`: the template's instance at the lambda's Jac type, which C++ is given as the `std::function` of the lambda's call, every type argument written; the instance takes it lent (`&Callable`) where its body only calls it, and may keep it otherwise (`std::call_once`), where a closure that borrows is E1306 |
+| `std::ranges::find(v, k + 1)`, of `std::vector<int> v`: an object the standard library declares at namespace scope, of one of its classes, made before the program runs (`inline constexpr auto find = __find{};`) | `std_ranges_find.op_call_mv_T0_T1_T2[&mut std_vector[i32], i32](v, k + 1, std_identity())`, `std_ranges_find` imported from libcxx: a global of its class in libcxx, named as a program writes it, the library's own object and not a copy, whose `operator()` is called as a member |
 | `template <class Fn> void later(Fn &&cb)`, `s.later([k](int n) { say(n * k); })`: a lambda given to a library's member template that deduces its type argument from it | `s.later[Callable[[i32], None]](lambda (n: i32) { say(n * k); })`: the template's instance at the lambda's Jac type, which C++ is given as the `std::function` of the lambda's call, and the lambda as a callable given to a `std::function` is, lent where the instance's body only calls it |
 | `const Ref Agg::*which = &Agg::fn;`, `(self->*which).Value()` | `which: Callable[[Agg], Ref] = lambda (of: Agg) -> Ref { of.fn };`, `which(self).Value()`: a pointer to a member that is const through it is the function that reads the member; one a write may go through, and one to a member function, are refused |
 | `template <class T, int (*method)(const Info &)> int checked(int n) { ... method(i) ... }`, `checked<Gauge, &Gauge::read>` | `def checked_Gauge_Gauge_read(n: i32) -> i32 { ... Gauge.read(i) ... }`, `checked_Gauge_Gauge_read`: a function template with a pointer to a function among its parameters is written once for each instance the program makes, as C++ makes it, named by the template and its arguments; each is a named function, which C may hold and call |
@@ -209,7 +210,9 @@ module's shim alone includes: its declarations are the module's, as its stem hea
 its members' bodies are the module's `impl`s. The kept header is the file's own text, cut, in
 the file's order: its preprocessor lines but an `#include` of a source (a `.c`, `.cc`, `.cpp`
 or `.cxx` file the file reads as text, whose definitions the module has once, where the file
-includes it), the namespaces around what is kept, its `using`
+includes it), the namespaces around what is kept and every namespace the file opens ahead of
+a `using` directive or a namespace alias, which it may name (empty where nothing of it is
+kept), its `using`
 declarations and directives and namespace aliases, and each class that stays with what it names
 of the file: a class it needs complete stays with it; an enum, an alias and a constant
 (`constexpr`, or a `const` number with its value) are the header's, and port writes no Jac of
@@ -434,7 +437,11 @@ is `Slots.year_of[tm](addressof(t))`. The program's build makes each instance it
 An instance of a header library's class template is named by its template form, its arguments
 Jac types: `Napi::Reference<Napi::String>` is `Reference[String]`, `tally::Box<int>` is
 `Box[i32]`, and a member template's argument may be one (`v.As<Napi::Buffer<char>>()` is
-`v.As[Buffer[i8]]()`); the program's build makes each instance the library does not. As a
+`v.As[Buffer[i8]]()`); the program's build makes each instance the library does not, and its
+members are called on it as the library declares them, an instance whose last arguments are
+their parameters' defaults among them: `node->persistent.Get()`, of a
+`tally::Persist40<Mix40, Weak40>` whose third parameter's default is `Loc40`, is
+`` `node.persistent.Get() ``. As a
 template's argument `i8` is plain `char` (`Napi::Buffer<char>` is `Buffer[i8]`), and an
 instance made with `signed char` is refused; `long`, `long long`, their unsigned types,
 `char8_t`, `char16_t`, `char32_t` and `wchar_t` are written by their C names, the one name
