@@ -23,8 +23,7 @@ enum IterationAction {
     ABORT_WITH_SUMMARY = "abort",
 }
 
-glob _model: list[dyn Model] = [];
-def model -> dyn Model;
+glob _models: dict[str, dyn Model] = {};
 
 obj IterationContext {
     has iteration: int = 0,
@@ -68,6 +67,7 @@ def llm(
     intent: str = "",
     model: str = "",
 ) -> LLM;
+def model_of(asker: LLM) -> dyn Model;
 def kind_most(kinds: dict[str, int], ctype: str) -> int;
 def shown_files(call: ByCall, reads: Reads, names: list[str]) -> list[Part];
 def kept_message(m: Message) -> Message;

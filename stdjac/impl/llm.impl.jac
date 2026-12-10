@@ -1,10 +1,11 @@
-impl model -> dyn Model {
-    if len(_model) == 0 {
-        m: dyn Model = bound("llm");
+impl model_of(asker: LLM) -> dyn Model {
+    (table, made) = bound_as("llm", asker);
+    if table not in _models {
+        m: dyn Model = made;
         m.open(host());
-        _model.append(m);
+        _models[table] = m;
     }
-    return _model[0];
+    return _models[table];
 }
 
 impl on_usage(f: Callable[[ByUsage], None]) {
@@ -148,7 +149,7 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
     }
     kept = self.conversation;
     before: list[Message] = list(kept) if kept is not None else [];
-    asked = model();
+    asked = model_of(self);
     turn: list[Message] = [
         Message(
             role="user",

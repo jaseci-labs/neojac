@@ -1,6 +1,6 @@
 ---
-description: Functions and methods a language model (an LLM) or another value answers (def f(...) -> T by llm();), the tools that make one an agent (ByTool values, and @reads for the ones a round runs at once), a by function that streams its answer, the By, ByStreams and ByChooser interfaces such a value conforms to, llm() and the plugin that speaks to a model, its conversations and usage, and sem strings that describe declarations to them.
-keywords: by, sem, semantic string, llm, vision, multimodal, language model, LLM, AI, agent, tool use, tools, By, ByCall, ByTool, ByError, ByStreams, ByEvent, ByEventKind, ByEnd, ByUsage, cost, rates, ByChooser, ByChoice, on_usage, latest_turns, IterationContext, ANTHROPIC_API_KEY, OPENAI_API_KEY, JAC_LLM_KEY, JAC_LLM_ADDRESS, Effort, Model, ModelRequest, ModelReply, anthropic, openai, Gemini, JAC_LLM_MODEL, media, image, PDF, pdf_part
+description: Functions and methods a language model (an LLM) or another value answers (def f(...) -> T by llm();), the tools that make one an agent (ByTool values, and @reads for the ones a round runs at once), a by function that streams its answer, the By, ByStreams and ByChooser interfaces such a value conforms to, llm() and the plugin that speaks to a model, a class that derives from LLM for each model a program asks and the plugin jac.toml binds it to ([llm.models.<Class>]), its conversations and usage, and sem strings that describe declarations to them.
+keywords: by, sem, semantic string, llm, vision, multimodal, language model, LLM, AI, agent, tool use, tools, By, ByCall, ByTool, ByError, ByStreams, ByEvent, ByEventKind, ByEnd, ByUsage, cost, rates, ByChooser, ByChoice, on_usage, latest_turns, IterationContext, ANTHROPIC_API_KEY, OPENAI_API_KEY, JAC_LLM_KEY, JAC_LLM_ADDRESS, Effort, Model, ModelRequest, ModelReply, anthropic, openai, Gemini, JAC_LLM_MODEL, media, image, PDF, pdf_part, more than one model, llm.models, a model's class, model router, model tiers
 grammar: sem_def, by_expr
 ---
 # By and sem
@@ -611,7 +611,9 @@ speaks to a model is the project's `llm` [plugin](../apps/plugins.md), named
 in `jac.toml`: a function written `by llm()` is the same function under each.
 A program whose user picks the model while it runs passes the model's ID as
 data, `by llm(model=picked)`: the plugin, its address and its key are still the
-project's.
+project's. A program that asks more than one model declares a class for each,
+and `jac.toml` binds each class to a plugin
+([More than one model](#more-than-one-model)).
 
 ```jac
 import from stdjac { ByError }
@@ -744,6 +746,78 @@ What each does of its own:
   `reasoning_effort`, which only a reasoning model takes. Gemini 2.5 refuses
   tools and a schema in one request; Gemini 3 takes them.
 
+### More than one model
+
+A program that asks more than one model (a small one to route, a strong one
+to review, one on its own machine for what must stay there) declares a class
+for each, deriving from `LLM`. A `by` function names the class, and `jac.toml`
+says which plugin answers it.
+
+```jac
+import from stdjac { LLM, Effort }
+
+obj Reviewer(LLM) {
+    has effort: Effort = Effort.HIGH,
+        max_tokens: int = 8000;
+}
+
+obj Fast(LLM) {}
+
+def chat(message: str) -> str by llm();
+def review(code: str) -> str by Reviewer();
+def route(request: str) -> str by Fast();
+def ask(question: str, picked: str) -> str by Fast(model=picked);
+```
+
+```toml
+[llm]
+plugin = "openai"
+
+[llm.openai]
+model = "gpt-5-mini"
+
+[llm.models.Reviewer]
+plugin = "anthropic"
+model = "claude-sonnet-5-5"
+
+[llm.models.Fast]
+plugin = "openai"
+model = "gpt-5-nano"
+```
+
+- **A class's fields are `llm`'s arguments.** What a class declares of them is
+  what its calls are made with, as `Reviewer`'s effort is, and a call gives
+  the rest: `Reviewer(tools=[lookup])`.
+- **`[llm.models.<Class>]` binds a class to a plugin.** `plugin` names it, and
+  the table's other keys are that plugin's settings
+  ([above](#the-model-plugins)). The class has a plugin of its own, made the
+  first time it is asked, from those settings and the plugin's defaults:
+  nothing of `[llm.openai]` is `Fast`'s. Two classes may name one plugin, each
+  with its address, so OpenAI's API, Gemini's and a local server are three
+  classes on `openai`.
+- **A class with no table is answered by the project's plugin,** as `llm()`
+  is. The program above runs with neither table written, and a project gives
+  a class a model of its own without a change to the source.
+- **A class that derives from a class with a table is answered by that
+  table's plugin,** until it has a table of its own:
+  `obj Strict(Reviewer) {}` is answered as `Reviewer` is.
+- **The environment gives one class's settings** where the program runs, as
+  `JAC_LLM_<CLASS>_<SETTING>`: `JAC_LLM_REVIEWER_MODEL`,
+  `JAC_LLM_FAST_ADDRESS`, `JAC_LLM_FAST_KEY`. A class's key is otherwise its
+  plugin's own variable (`OPENAI_API_KEY`). `JAC_LLM_MODEL` and the others
+  without a class's name are the project's plugin's alone.
+- **`model` is a model's ID, asked of the class's plugin.** The model that
+  answers a call is the first of these that is given: the `model` of the
+  value after `by`, `JAC_LLM_<CLASS>_MODEL`, the table's `model`, the
+  plugin's default. It is for an ID the program is given as it runs. An ID
+  written in source is one its plugin must serve, whichever plugin `jac.toml`
+  binds the class to.
+
+A table is named for one class of the program that derives from `LLM` and has
+no type parameters; a table that names none, or a name two such classes have,
+is E5158. A class that derives from two classes with tables, neither of which
+derives from the other, is given a table of its own (E2366).
+
 ### Writing a model plugin
 
 A plugin for another provider conforms to `llm.contract`'s `Model`
@@ -761,7 +835,9 @@ one such file may have, `most`, the most bytes of one request's files together,
 and `files`, the most files of one request (0 for either is no limit). A plugin
 whose model reads none returns `Reads()` and is never given a `MEDIA` part: a
 call whose arguments hold a file raises `ByError` before `ask`. `reads` is what
-version 2 of `llm`'s interface added. A `MEDIA` part's
+version 2 of `llm`'s interface added, and a request's `model` what version 3
+did: a plugin asks the model a request names, and its own where it names
+none. A `MEDIA` part's
 `name` is the file's name in the arguments, which a `TEXT` part before it says
 too.
 
@@ -909,6 +985,8 @@ for its reader, and a `sem` describes the declaration to an answerer.
 | E1643 | A `@reads` function that changes what it did not make ([above](#tools-that-only-read-reads)) |
 | E1053 | An answerer that does not conform to the interface its use asks for: `By` for a result, `ByStreams` for `Iterator[ByEvent]`, `ByChooser` for `visit ... by` |
 | W2001 | A `by` expression that names what the module does not import |
+| E5158 | A table `[llm.models.<Class>]` named for no class of the program that derives from `LLM`, for `LLM` itself, for a class with type parameters, or for a name two such classes have; one with no `plugin` ([above](#more-than-one-model)) |
+| E2366 | A class that derives from two classes `jac.toml` binds to a plugin each, neither of which derives from the other, and has no table of its own |
 | E0156 | `sem x is "..."` |
 | E2018 | A `sem` whose target is no class, function, method, parameter, field or enum member: a member the enum does not have, for one |
 | E2198 | A `sem` for something another module declares |
