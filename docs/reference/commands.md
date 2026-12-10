@@ -140,6 +140,7 @@ neojac build <directory>/package.json
 | `--profile <profile>` | Build the apps as the archwire's profile of that name arranges them |
 | `--place <directory>` | The place the program is for: the directory whose jac.toml provides the plugin of each abstraction the project leaves open (default: this machine, each abstraction's standard plugin) |
 | `--under <path>` | Build the pages of an app of pages alone, and no program, for the path another program serves them under: each page the app serves is served below it |
+| `--program` | Build an app that shows a window as its program, and not as what its platform installs |
 | `--diagnostics <form>` | How diagnostics are written on stderr: human (the default), or json, one record a line |
 
 A program is a file, known by its extension: a Jac program's main module (.jac), a C or C++ program (.c, .cc, .cpp), a Rust one (.rs) or a Python one (.py), each file built alone with its language's standard library. Or it is a directory, known by the first of these manifests it holds: jac.toml (a Jac project, built by its apps), Cargo.toml (a Rust package), cmodule.toml (a C module whose sources define main). With none named, it is the directory you are in.
@@ -263,7 +264,7 @@ neojac code --page <directory>
 | Option | What it does |
 |---|---|
 | `--listen <address \| port>` | Where the page is served, or the port alone (default: 127.0.0.1:8090) |
-| `--window` | Show the page in a window of this machine's desktop, in place of a browser, and end when the window is closed |
+| `--window` | Show the project in a window of the app Neojac, in place of a browser, and end: the app is started where none is running |
 | `--view <view>` | Open on the layers (the default), or on the spaces: the spaces on their hosts, the apps that run and serve them, and the crossings between them |
 | `--profile <profile>` | Open on the spaces as the archwire's profile of that name arranges them |
 | `--diff` | Open with what has changed since this branch left the main branch marked on the picture |

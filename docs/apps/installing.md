@@ -17,9 +17,15 @@ The app's program is built in `.jac/build/<app>/app-<platform>/`, with what it l
 `neojac run <app>` and `neojac dev` run it from there, and install nothing. An app with no window is
 built as any other ([Artifacts](building.md#artifacts)).
 
+`neojac build <app> --program` builds the program and no installable: `dist/` then holds the
+program, as it holds an app's that has no window, and `-o` names where it is written. It is for
+what starts the program itself: a script, a test, or a release that packs the program its own way.
+`dist/` holds the one or the other, whichever the last build made.
+
 ```sh
 neojac build desk                           # dist/desk-linux-x86_64.deb on Linux
 neojac build desk --target windows-x86_64   # dist/desk-windows-x86_64-setup.exe, from any system
+neojac build desk --program                 # dist/desk-linux-x86_64, the program
 neojac run desk                             # the program itself, installed nowhere
 ```
 
@@ -116,7 +122,9 @@ everything but its own file, because Windows PowerShell, which removes that file
 uninstaller ends, could not be started. A setup that fails puts back what
 was there before it. Installing a newer version over the app replaces it, once the app is closed.
 Removing it in Settings, or running the entry's `uninstall.exe --quiet`, removes the folder, the
-shortcut and the entry.
+shortcut and the entry, with every item in a folder's menu in Explorer that starts a program in
+that folder: one an app added for itself under `HKCU\Software\Classes\Directory\shell` or
+`Directory\Background\shell`.
 
 The app's program is windowed: Windows opens no console for it. Its window takes the identifier as
 its AppUserModelID, so the taskbar keeps it with its shortcut.
