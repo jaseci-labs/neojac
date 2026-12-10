@@ -242,6 +242,33 @@ Inside an endpoint, `root` is the caller's own root. With no signed-in caller, r
 and the call fails; `root.shared` is the root for data that belongs to no one caller
 ([An app's data](data.md)).
 
+`caller()`, imported from `stdjac`, is who the call is from, as the app's `auth` plugin named them
+when they signed in: the same name in the endpoint, in a walker it spawns, at a [path of its
+own](#a-path-of-its-own-restspec), in every function it calls, and in a stream from its first item
+to its last, and in a call it makes of a space the app runs in its own process. It is `""` for a
+call that carries no session's token (a `:pub` endpoint called with none, or one of the project's
+own programs calling with the deployment's key alone), and outside a call: in a
+[scheduled function](#scheduled-functions-schedule), and in the entry's code. A space of a native
+or a cpython host has it; another host's module that imports it is E5090.
+
+An endpoint turns a caller away by raising `RemoteRejected`, also imported from `stdjac`, with the
+reason as its `detail`. The call is answered 401, `rejected`, with that reason, and the caller's
+call raises `RemoteRejected` with it, in a page as in a program:
+
+```jac
+import from stdjac { RemoteRejected, caller }
+
+glob authors: dict[str, str] = {};
+
+def:prot remove_post(id: str) -> str {
+    if authors.get(id, "") != caller() {
+        raise RemoteRejected(detail="only the post's author removes it");
+    }
+    del authors[id];
+    return "removed";
+}
+```
+
 ## Calls at once
 
 Each call runs on a thread of its own, from its first line to its reply, a stream's until its last
@@ -459,7 +486,9 @@ curl -X POST http://127.0.0.1:8000/__jac/spawn/api/notes/MyNotes -H "Authorizati
 ```
 
 - **A username** is 3 to 32 of `a-z`, `0-9`, `.`, `_` and `-`, starting with a letter or a digit,
-  compared lowercased. So it is never an email address, which `login` also takes.
+  compared lowercased, unless the project's `username` says otherwise. Whatever it says, a
+  username is never empty and never holds `@` or `:`, so it is never an email address, which
+  `login` also takes, nor the name of an account another service vouches for (`github:<id>`).
 - **A password** has at least 8 characters. It is kept as a salted PBKDF2-HMAC-SHA256 hash.
 - **A token** is 32 random bytes in hex. The plugin keeps only its SHA-256.
 - **An email**, when given, must be an email address (`that isn't an email address`).
@@ -467,7 +496,7 @@ curl -X POST http://127.0.0.1:8000/__jac/spawn/api/notes/MyNotes -H "Authorizati
   `incorrect username or password` (the same for a wrong password and an unknown account).
 - **Attempts are limited** in each 15 minutes, by the project's limits: 5 sign-ins for one
   username from one client address, 30 sign-ins from one client address, 10 registrations from
-  one client address.
+  one client address. Each number, and the 15 minutes, is a setting, below.
 - **Where the app mails,** an account is made only with an address, and a link that checks it is
   mailed as it is made. A check link lasts a day, and a link that sets a password an hour; each
   is followed once, and the plugin keeps only its token's SHA-256. Following a reset link ends
@@ -483,7 +512,7 @@ curl -X POST http://127.0.0.1:8000/__jac/spawn/api/notes/MyNotes -H "Authorizati
   (`too many attempts: try again later`). The plugin keeps the SHA-256 of a program's secret.
 
 Its settings are `auth`'s, which every `auth` plugin is given and a project writes in `[auth]`,
-and two of its own, in `[auth.accounts]`
+and its own, in `[auth.accounts]`
 ([An abstraction's settings](plugins.md#an-abstractions-settings)):
 
 ```toml
@@ -493,12 +522,21 @@ email_required = true
 
 [auth.accounts]
 rounds = 1200000
+username = "[a-z0-9_]{3,20}"
+username_rule = "a username is 3 to 20 letters, digits or '_'"
+login_per_user = 20
 ```
 
 | Setting | Type | Default | Meaning |
 |---|---|---|---|
 | `path` | `str` | `accounts.db` in the app's data directory | The plugin's: the SQLite file |
 | `rounds` | `int` | `600000` | The plugin's: the rounds of a password's hash, for a password set from now on |
+| `username` | `str` | `"[a-z0-9][a-z0-9._-]{2,31}"` | The plugin's: the regular expression a new username matches whole, after it is lowercased, so an uppercase letter in it matches nothing. An empty name, and one with `@` or `:`, is refused whatever it says. One that is not a regular expression, or that matches an empty name, stops the program as it starts |
+| `username_rule` | `str` | `"a username is 3 to 32 letters, digits, '.', '_' or '-', starting with a letter or a digit"` | The plugin's: the refusal a name `username` does not match is given. An empty one stops the program as it starts |
+| `login_per_user` | `int` | `5` | The plugin's: sign-ins for one username from one client address in each `limit_seconds` |
+| `login_per_client` | `int` | `30` | The plugin's: sign-ins from one client address in each `limit_seconds`, counted apart for each way: by password, through GitHub, through Google |
+| `register_per_client` | `int` | `10` | The plugin's: registrations from one client address in each `limit_seconds` |
+| `limit_seconds` | `int` | `900` | The plugin's: the window the three limits above count over. The limits on a program's sign-in by code and on mailed links keep their 15 minutes. A limit or window below 1 stops the program as it starts |
 
 `auth`'s, `auth.contract.AuthSettings`:
 
@@ -519,7 +557,7 @@ Google.
 All of the above but the file is the library `accountbook`'s, which a plugin that keeps accounts
 where several servers reach them is built on
 ([Plugins](plugins.md#what-a-plugin-imports)): such a plugin is given `auth`'s settings as this one
-is, and has `rounds` too.
+is, and has `rounds`, `username`, `username_rule` and the limits too.
 
 #### Signing in through GitHub
 
@@ -541,7 +579,8 @@ SSO_GITHUB_CLIENT_ID=<id> SSO_GITHUB_CLIENT_SECRET=<secret> dist/api-linux-x86_6
   hash as the caller leaves and the verifier when they are back (PKCE), and the `state` they
   carry is signed over it and lasts 10 minutes. A link to the way back, opened in another
   browser, signs no one in (`this sign-in was not begun here: try again`).
-- **Attempts are limited** to 30 in each 15 minutes from one client address.
+- **Attempts are limited** to 30 in each 15 minutes from one client address, by the settings
+  that limit sign-ins by password (`login_per_client`, `limit_seconds`).
 - Neither value is written in `jac.toml` or kept in the program
   ([Plugins](plugins.md#secrets)). `JAC_AUTH_GITHUB_ID` and `JAC_AUTH_GITHUB_SECRET`, when set,
   are read in their place.
@@ -569,7 +608,8 @@ SSO_GOOGLE_CLIENT_ID=<id> SSO_GOOGLE_CLIENT_SECRET=<secret> JAC_AUTH_ORIGIN=http
 - **Who they are is the ID token** Google's token endpoint gives for the code: read straight from
   Google over TLS, which stands for its signature, and held to this client, to Google as its
   issuer and to its time.
-- **Attempts are limited** to 30 in each 15 minutes from one client address.
+- **Attempts are limited** to 30 in each 15 minutes from one client address, by the settings
+  that limit sign-ins by password (`login_per_client`, `limit_seconds`).
 
 A sign-in through a service this plugin does not offer is another auth plugin, again with no code
 in the project.
@@ -956,6 +996,38 @@ Calling `doubled` with `{"args": {"n": 21}}` answers `"running"` until the job h
 
 What runs a job is the project's `jobs` plugin. The standard one, `process_jobs`, runs each in a
 copy of the program.
+
+## Pages of other origins
+
+A page calls the app that serves it at its own origin, and needs nothing more
+([Crossings](crossings.md#a-pages-calls-go-through-its-app)). A page served from another origin (another
+host, another port: a page's own dev server, a phone app's bundle, a site elsewhere) is let read
+the app's replies by its browser only where the app's `http` transport lists that origin, in
+`[transport.http]`:
+
+```toml
+[transport.http]
+origins = "https://notes.example.com, http://localhost:5173"
+```
+
+or `JAC_TRANSPORT_ORIGINS` where the program runs.
+
+- **An origin is `scheme://host[:port]`,** as the browser sends it in `Origin`: no path and no
+  `/` at its end, the port only where it is not the scheme's own. It is compared exactly. The
+  origins are separated by commas or spaces, and `*` among them is every origin.
+- **A reply to a request from a listed origin names it,** in `Access-Control-Allow-Origin`: a
+  call's, a stream's and a file's alike. With the setting, every reply says `Vary: Origin`.
+- **The transport answers a listed origin's preflight itself:** 204, allowing the methods a
+  function's path may have (`GET, HEAD, POST, PUT, PATCH, DELETE`), the headers a page's runtime
+  sends (`Authorization`, `Content-Type`) and any other the browser asks for, for two hours.
+- **A page sends its session in `Authorization`, never in a cookie,** so the app allows no
+  credentials, and a listed origin's page can send nothing that a program calling the app could
+  not.
+- **A request from an origin not listed is answered as any is,** with no header that lets its
+  browser read the reply, which the browser then refuses its page. A program that calls the app
+  sends no origin, and nothing here concerns it.
+- With no setting, as with an empty one, the transport sends none of these headers and answers
+  no preflight.
 
 ## What the server will and will not read
 

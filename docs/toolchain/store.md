@@ -66,6 +66,8 @@ The store is /home/me/.cache/neojac.
 
 An action's record is found by its inputs, and never by where a project stands. Another working tree of a project, a copy of it, or a CI runner with the same store, makes nothing that is there already.
 
+A unit does not say where its project stands either. A traceback names a file by its place under the project's directory, and the program's own unit holds where that directory is, so a second working tree of a project takes the units the first made and its tracebacks name its own files. A module that reads `__file__` reads where it stands, and is made again for each directory it stands in.
+
 What is kept this way:
 
 - each unit's entries, and each part of a unit's code compiled for a target ([below](#how-a-build-decides-what-to-make-again)); each C file, each C module's interface, each Rust crate, and the shared library a plain build links a program's Rust modules into ([build](build.md#--release));
@@ -97,7 +99,7 @@ A release of neojac is one file, which carries its runtime, its toolchain and it
 | In the store | What it is |
 |---|---|
 | `carried/<id>/` | The parts written out, laid out as they are named inside neojac: `rt/`, `lib/targets/<target>/`, `lib/cpython/lib/`, `lib/rust/`, `docs/`. `<id>` names everything a neojac carries, so each release has its own, and two installs of one release share it |
-| `names/<id>/` | Links to neojac under the names other tools start it by: `rustc`, `cargo`, `rustdoc`, each target's C compiler and archiver, which a crate's build script runs, and `python3.15` and `node`, each in a directory of its own, which a virtual environment, an npm script and `process.execPath` name. Started by one of those names, neojac is that tool. On Windows each is a small launcher in place of a link (`python\python.exe` for Python), which carries the path of the neojac that made it and the directory `NEOJAC_CARRIED` named for it, so it runs that neojac in any environment |
+| `names/<id>/` | Links to neojac under the names other tools start it by: `rustc`, `cargo`, `rustdoc`, each target's C compiler and archiver, which a crate's build script runs, and `python3.15` and `node`, each in a directory of its own, which a virtual environment, an npm script and `process.execPath` name. Started by one of those names, neojac is that tool. `own/` holds the name `neojac` itself where a neojac's own file has another name, as the program of the app Neojac has in a macOS bundle and in the Debian package: started by the app's name a neojac is the app, so it runs a command of its own, and gives an agent or a build script its path, by this one. On Windows each is a small launcher in place of a link (`python\python.exe` for Python), which carries the path of the neojac that made it and the directory `NEOJAC_CARRIED` named for it, so it runs that neojac in any environment |
 
 For a neojac built from source alone, CPython and Node are each linked of the archives of its checkout, the first time it needs them, as the shared library neojac loads into its own process and a program using Python or npm links; it says `building this neojac's CPython`. The library is kept as any made thing is, and held by that neojac. A release carries both already linked ([below](#what-a-release-carries-made)) and links nothing.
 

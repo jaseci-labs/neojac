@@ -463,6 +463,7 @@ The plugin that carries out one of the language's abstractions, and the plugins 
 | `<abstraction>.plugin` | string | the plugin the place the program is built for provides ([provides](#provides-a-places-own)); on this machine, with no `--place`, the abstraction's standard plugin (`sqlite` for `store`, `accounts` for `auth`, `http` for `transport`, `anthropic` for `llm`, `process_jobs`, `loop_schedule`, `memory_limits`, `local_files`, `smtp` for `mail`; for `ui` the one of the space's host, and for `bundler` the one its `ui` plugin names) | The plugin a program uses, wherever it is built, unless `JAC_<ABSTRACTION>` names another where it runs. For `ui` and `bundler`, the plugin a space is built with, which nothing where it runs changes |
 | `<abstraction>.<plugin>` | table | | Lists the plugin `<plugin>`, which is then compiled into the program, and holds its settings: each key a field of the plugin's class. For `ui` and `bundler`, only the table of the plugin the space is built with, holding the settings that plugin's own `jac.toml` lists |
 | `<abstraction>.<setting>` | a setting's type | the setting's default | A setting of the abstraction itself, which whichever plugin the program runs with is given: a field of the class its `settings` names (`[auth] registration = false`). Only `auth` has settings of its own ([Plugins](../apps/plugins.md#an-abstractions-settings)) |
+| `llm.models.<Class>` | table | the class is answered by the project's plugin | Binds a class of the program that derives from `LLM` to a plugin of its own: `plugin`, a string, names it, and every other key is a setting of that plugin, a field of its class. `JAC_LLM_<CLASS>_<FIELD>` overrides one where the program runs ([By and sem](../language/by-and-sem.md#more-than-one-model)) |
 | `spaces.<space>.<abstraction>` | table | the project's | The same table for one space, for an abstraction a space has one of: `store`, `ui` and `bundler` |
 
 ```toml
@@ -476,6 +477,10 @@ file = "notes.json"
 model = "claude-sonnet-5-5"
 timeout = 30
 
+[llm.models.Reviewer]
+plugin = "openai"
+model = "gpt-5"
+
 [auth]
 local_users = true
 ```
@@ -487,7 +492,7 @@ A setting, of the abstraction's or of a plugin's, is overridden where the progra
 | E2214 | `plugin`, or a plugin's table, names a plugin there is none of |
 | E2215 | The plugin fills another abstraction |
 | E1050, E1052, E1053 | A setting left out that has no default, a key that is no setting, a value of another type |
-| E5158 | A key of the table that is neither `plugin`, a plugin's table nor a setting of the abstraction; a setting of the abstraction written in a plugin's table (`[auth.accounts] registration`). For `ui` and `bundler`: a string where the table is (`ui = "preact"`), the table of a plugin the space is not built with, or a setting its plugin does not list |
+| E5158 | A key of the table that is neither `plugin`, a plugin's table nor a setting of the abstraction; a setting of the abstraction written in a plugin's table (`[auth.accounts] registration`). For `llm.models`: a value that is no table of tables, a table with no `plugin`, or one named for no class of the program that derives from `LLM`, for a class with type parameters, or for a name two such classes have. For `ui` and `bundler`: a string where the table is (`ui = "preact"`), the table of a plugin the space is not built with, or a setting its plugin does not list |
 
 ## [spaces.\<space\>]
 
@@ -517,7 +522,6 @@ Settings of one space of the project's `archwire.jac`, by the space's name. They
 | E5158 | `files` is not a list of strings; one of its paths is not under the project's top, or names nothing there; or the space is neither a browser space nor a wasm space with an entry |
 | E2221 | A library's space names a `bundler`, any other binding, or a `ui` plugin neojac does not ship |
 | E2341 | A library's browser space has no `base` from `/` |
-| E2347 | An app serves a space whose `base` is relative |
 
 ### A library's spaces
 
@@ -598,7 +602,7 @@ Settings of one app of the project's `archwire.jac`, by the app's name, read whe
 | `[apps.<app>]` | `name` (default: the app's name), `identifier` (default `app.jac.<app>`; E1289 where it is no application identifier), `version` (default `"1.0.0"`) | A phone app as its phone shows and installs it: the name under its icon, the identifier Android installs it under (as `dev.example.app`), and its version. See [UI plugins and bundlers](../apps/ui-bindings.md#expo) |
 | `[apps.<app>]` | `name` (default: the app's name), `identifier` (default `app.jac.<app>`, each `_` a `-`; E1289 where it is no application identifier), `version` (default `"1.0.0"`; E2358), `publisher` (default: the name; E2359), `icon` (a square PNG of at least 512 pixels, by its path from the project's root; E2360, E2361) | A desktop app as its platform installs it: the name a desktop shows (E2357), the identifier it is installed under (as `dev.example.desk`), its version, its publisher and its icon. See [Installing a desktop app](../apps/installing.md#what-names-the-app) |
 | `[apps.<app>.remote]` | `<space> = "<URL>"` | Where each space the app reaches but does not run is served. A space the app reaches with no URL here is E1212. A deployment overrides it with `JAC_REMOTE_<SPACE>`. See [Crossings](../apps/crossings.md) |
-| `[apps.<app>.window]` | `title` (default: the app's name), `width` (1280), `height` (860), `min_width` (640), `min_height` (480) | The window of a desktop app (one whose `run` holds a browser space), and of an app whose program calls `show()`, its sizes in pixels |
+| `[apps.<app>.window]` | `title` (default: the app's name; the window's until its page has a title of its own), `width` (1280), `height` (860), `min_width` (640), `min_height` (480) | The window of a desktop app (one whose `run` holds a browser space), and of an app whose program calls `show()`, its sizes in pixels |
 
 ## [android]
 

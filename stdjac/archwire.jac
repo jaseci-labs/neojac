@@ -60,7 +60,8 @@ graph import {
     edge StaticFiles: static_files --> apps;
     edge Signing: signing --> signing_pages;
 
-    bound ++> app | auth | files | jobs | limits | llm | mail | remote | schedule { bound }
+    bound ++> app | auth | files | jobs | limits | mail | remote | schedule { bound }
+    bound ++> llm { bound_as }
     by ++> llm { By, ByCall, ByChoice, ByChooser, ByStreams, ByTool, Shown }
     codec ++> [
         bound { decode },
@@ -117,10 +118,10 @@ graph import {
     page_files ++> crossing { File }
     graph ++> [
         app { StoreCodec, Turns, graph_open, held_files, store_in_turn },
-        auth { current_caller },
+        auth { caller },
         remote {
             Flight,
-            current_caller,
+            caller,
             kept_call,
             stream_begun,
             stream_failed,
