@@ -117,9 +117,12 @@ For each app, from its archwire:
    `.jac/build/<app>/app-<platform>/`, and what its platform installs is made of it in `dist/`
    ([Installing a desktop app](installing.md)).
 
-The work in between is in `.jac/build/<app>/` in the project, and a JavaScript space's in its npm
-tree's, `.jac/build/<app>/` in the tree's directory; compiled modules are in neojac's
-[store](../toolchain/store.md), shared by every project.
+The work in between is the neojac's that builds the app, in `.jac/build/<builder>/<app>/` in the
+project ([What neojac writes](../toolchain/projects.md#what-neojac-writes)), and a JavaScript
+space's in its npm tree's, `.jac/build/<builder>/<app>/<space>/` in the tree's directory; compiled
+modules are in neojac's [store](../toolchain/store.md), shared by every project. What the build
+gives you stays in `.jac/build/<app>/`: a desktop app's program, `calls.json` and `openapi.json`,
+whichever neojac built it.
 
 ### What of an app can be called
 

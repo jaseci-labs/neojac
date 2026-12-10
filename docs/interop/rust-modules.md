@@ -983,7 +983,7 @@ graph import {
   so: a local package's crates in the dev profile (a build without `--release`), unless
   `CARGO_INCREMENTAL=0`, `build.incremental` or the profile turns it off, or the build runs under
   CI, where cargo turns it off. rustc's incremental session, which it changes on every build, is
-  the project's, in `.jac/state/` ([The store](../toolchain/store.md#what-a-project-keeps)), as
+  the project's, in `.jac/build/<builder>/state/` ([The store](../toolchain/store.md#what-a-project-keeps)), as
   are cargo's plans and each build script's output directory. An incremental crate is
   not the same bytes from build to build, since rustc names its objects at random; every other
   crate is the same bytes from every build of the same sources, wherever they, the toolchain and

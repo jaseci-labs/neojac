@@ -373,7 +373,7 @@ A hermes space's packages are its npm tree's (`[spaces.<space>] npm` in `jac.tom
 message when the space has no tree or its packages are not installed.
 
 The entry module's `app` function is the phone app's root component. The bundler writes the
-Expo project around it in the space's work directory (`<the tree's directory>/.jac/build/<app>/<space>/`) and runs
+Expo project around it in the space's work directory (`<the tree's directory>/.jac/build/<builder>/<app>/<space>/`) and runs
 `expo export` for Android and iOS into `dist/<app>/`. The URLs of the spaces the app calls are
 written into the bundle from `[apps.<app>.remote]`. See [Hosts](hosts.md).
 
