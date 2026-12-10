@@ -192,6 +192,10 @@ each call goes through a shim it compiles.
   it in a module of its own that is private and gives it at its root (`pub use tint::Tint;`):
   neojac names such a type by its public path in its own crate, `dep::Tint`, as code outside
   that crate can. Two crates of one name (two versions of one package) give two types.
+- **A function or a method of a crate keeps the names Rust gives its parameters**, so a program
+  may call it by keyword: `pub fn tagged(id: &Def) -> Tag<'_>` is `tagged(id=d)`. A method of an
+  impl that conforms to an interface the import gives (`Index`, a trait) names its parameters as
+  the interface does.
 - **A generic is instantiated by its arguments**: `Vec[u32].new()`, `Stack[u32]`,
   `Option[Ordering].Some(o)`. An argument is a Rust type, a number type, a tuple of numbers and
   `bool`s (`Vec[tuple[u64, u32]]`, `HashMap[u32, tuple[bool, u32]]`, which crosses as a Jac

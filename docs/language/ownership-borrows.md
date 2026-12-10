@@ -403,6 +403,14 @@ longer than what `c` borrows, and a function lent the closure
 (`f: &Callable[[], Lens]`) gives back, from `f()`, a result that carries it
 with its other arguments.
 
+A value made from a borrow (a class's constructor given a `&` field, a
+tuple, another crate's `Option[&T].Some(b)`) borrows what that borrow
+borrows, wherever the borrow was taken: `found: &Position = ps[k]; return
+Pinned(at=found);` returns what `ps` lends, and is accepted where the
+function's signature says `ps` lends its result
+(`ps: &list[Position] -> Pinned`); made from an item of a parameter taken by
+value, or of a local, it is E1306.
+
 The checker follows every value that carries a borrow, however it was made:
 a `&x` held in a local, the result of any call that borrows from what it was
 given (a `&` result, or a result whose type carries), a struct made with a

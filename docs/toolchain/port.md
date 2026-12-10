@@ -535,7 +535,6 @@ tail.py:3:1: error[E4005]: port writes no Jac yet that keeps the meaning of modu
 | E4046 | In a project, a C, C++ or Rust source no table of `jac.toml` builds: in no C module's `sources` and no crate |
 | E4048 | A construct Jac has no form for |
 | E4049 | A C file a header gives a name, where the header is no part of the file and no module (its path holds a dot but for its extension): it stays C |
-| E4050 | A name a C module's library reads from a header that none of the headers its table lists is or includes |
 | E4051 | A source of the runtime this neojac carries, as its store wrote it out into the cache: port changes nothing the store wrote out |
 | E4052 | A source whose stem, kept as written, would make its Jac an annex or a variant: it is renamed first |
 

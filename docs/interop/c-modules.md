@@ -2457,9 +2457,11 @@ names the header that gives a name, quoted where a part of its path is no Jac na
 alone are its modules: what a header it does not list declares or defines is the listed
 header's that brings that header in first, for a C file's wires as for port
 (`napi-inl.h`'s functions are `napi.h`'s, [above](#what-jac-uses-of-c)). A header under its
-directory that it does not list and that no listed header includes is no part of it: nothing it
-declares is asked of the library's module, a translation unit that includes it declares its
-classes as it would a header of no library's, and port tells a file it reaches so, at the include.
+directory that it does not list and that no listed header includes is a module of its own,
+its header's: a wire names what it declares from it (`"meter/meter-lone" ++> duo.one { Lone }`,
+`tally.extra ++> app.use { extra_twice }`), nothing it declares is asked of the library's
+module, and a translation unit that includes it declares its classes as it would a header of
+no library's.
 
 A dependency is wired whole, and so is a crate:
 

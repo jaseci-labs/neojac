@@ -155,13 +155,10 @@ its header is none of them, that of the listed header that first brought its hea
 whatever the file includes on the way: duo's `tag.h` includes `meter.h`, which includes
 `meter-base.h`, a header meter's table does not list, so `meter-base.h`'s `Notch` is
 `meter.meter ++> duo.three { Notch }`, as V8's `v8-object.h` is `v8.h`'s to a file of Node
-that includes `env.h`. The table is the one statement of which headers are the library's
-modules, whatever their
-number: port names no module it does not list, and a file's include of a header of the
-library that the table does not list is refused there (E4001), naming the header and the table
-that would list it; so is, once, an include of one that no listed header includes in a header
-of the file's module (`an include of meter-lone.h in tag.h`): that header is no part of the
-library, and nothing it declares is asked of the library's module. A
+that includes `env.h`. A header of the library's directory that no listed header brings in is
+a module of its own, its header's: `meter-lone.h`, which `tag.h` includes and no header meter
+lists includes, gives its `Lone` as `"meter/meter-lone" ++> duo.one { Lone }`, and nothing
+it declares is asked of the library's module. A
 member the library defines in its headers (inline, or a template's) is called through the
 interface's shim, and one it defines out of line at its symbol in its archives. A class of
 the C++ standard library is libcxx's, by its template form: `std::vector<int>` is
@@ -489,9 +486,10 @@ of these: a function of the class's library, which its reading finds through the
 (`m2 != m3` of `tally::Mark`'s friend is `m2 != m3`, which check binds to it). A function the library declares
 and defines out of line, in its archives, is bound as one its headers define. A function of
 C's linkage a library declares (`extern "C"`, llvm-c's `LLVMBuildAdd`) is a name of the
-library's module, with its classes, called as a C function is (`tally_sum(2, 3)`). The headers
-the library's table lists are the library: a function a header declares that none of them is
-or includes is refused (E4050), and the table is where its header is added.
+library's module, with its classes, called as a C function is (`tally_sum(2, 3)`). A function
+a header of the library's directory declares that no listed header is or includes is that
+header's module's, as a class there is: `extra.h`'s `extra_twice`, which tally's table does
+not list, is `tally.extra ++> app.use { extra_twice }`.
 
 A call of an instance of a function template is named by its template arguments, as a member
 template's is, every template argument written, a deduced one too, and a pack's in order; the
