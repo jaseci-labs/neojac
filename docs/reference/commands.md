@@ -120,7 +120,7 @@ neojac build [<app>...] [<option>...]
 neojac build [<package>...]
 neojac build <directory>/pyproject.toml
 neojac build <directory>/package.json
-neojac build --carried [--target <platform>] [--cpu <processor>] [--memory <profile>]
+neojac build --carried [--target <platform>] [--cpu <processor>] [--memory <profile>] [--monitor] [--explain]
 ```
 
 | Option | What it does |
@@ -160,9 +160,11 @@ A program is built for a place, which provides a plugin for each of the language
 
 A build compiles each module on its own and keeps what it compiles in the store (NEOJAC_STORE_DIR, else neojac/ in your cache directory), so an edit recompiles only what it touched, and a build with nothing changed does nothing.
 
---explain ends a program's build by printing on stdout what it made and why, a line each. A unit is a module, or the modules that import each other, named by their keys joined with `+`. `unit <unit> took <whence>` is a unit taken from the store: an entry this project's builds made (here), one another project or working tree made (elsewhere), or one this neojac carries (carried). `unit <unit> made <wave>: <cause>` is a unit made, in the wave it was made in, for its cause: `no entry`; `file <path> changed`, `added` or `removed`; `settings changed`; `read <item> <aspect> <was> <now>`, what it read of another unit that moved, with the first digits of each fingerprint; `entry lacks <digest>`, an entry whose content the store lost; `entry from a check`, which holds no code; or why the program is made whole. Under it, `part <part> compiled` or `found` for each part of its code. Then `program made` with the program's own parts, `oversized <part> <instructions> <function> <instructions>` for a part one function keeps larger than a part is meant to be, and `units <units> made <made> waves <waves>`. A build with nothing to do prints `unchanged <out>`.
+--explain ends a program's build by printing on stdout what it made and why, a line each. A unit is a module, or the modules that import each other, named by their keys joined with `+`. `unit <unit> took <whence>` is a unit taken from the store: an entry this project's builds made (here), one another project or working tree made (elsewhere), or one this neojac carries (carried). `unit <unit> made <wave>: <cause>` is a unit made, in the wave it was made in, for its cause: `no entry`; `file <path> changed`, `added` or `removed`; `settings changed`; `read <item> <aspect> <was> <now>`, what it read of another unit that moved, with the first digits of each fingerprint; `entry lacks <digest>`, an entry whose content the store lost; `entry from a check`, which holds no code; `made a copy that asks the whole program and that no request can name`: an @inline function whose code asks it (subclasses(), noted(), holds()), or a generic's instance that asks it and whose arguments name a kernel or a function made in a body, which only a unit made can make again (any other instance that asks is made again by the program's own unit, from what its unit's entry says it was made from). Or it is why every unit of the program is made: `a --release build optimizes the whole program`; `the memory contract is judged over the whole program`, under profile = 'nogc' or [memory] enforce; `a bare program`, `a program for WASI` or `UEFI`, or `a space that runs on <host>` other than native, `is not built apart, and is made whole`; `the program's IR is written whole`, with --emit-ir. Under it, `part <part> compiled` or `found` for each part of its code. Then a build's `program took`, the program's own unit taken from the store, or `program made: <cause>` with its parts: `no entry`, `entry lacks <digest>`, `read <item> <aspect> <was> <now>` for what a copy of the program's read, or `unit <unit> holds its copy <function> and was made`, `unit <unit> holds its copy of <module>'s code and was made` or `an instance <function> that asks the whole program was made`, for code that asks the whole program (subclasses(), noted(), holds()), which the program's unit makes with the whole program's answer. Then `oversized <part> <instructions> <function> <instructions>` for a part one function keeps larger than a part is meant to be, and `units <units> made <made> waves <waves>`. A build with nothing to do prints `unchanged <out>`.
 
 Before those, a line for each thing of another language the build made, or found in the store: `c <module>/<file> compiled` or `found`, a C or C++ source of a C module, or one neojac writes for it; `source <module>/<file> made` or `found`, that C neojac writes; `interface <module> read` or `found`, what Clang or rustdoc reads of a C module, a Rust module, or of the C++ standard library (libcxx); `uses <module>/<file>:<platform> read` or `found`, what Clang reads of what a C file of the project uses of the others; `host <file> linked` or `found`, the CPython or Node neojac links for a program; `std <target> compiled` or `found`, Rust's standard library for a target; `crate <package> compiled` or `found`, a crate, where `<package>.build` is its build script, `<package>.<name>` a program or another target of it, and `<package>@host` the crate compiled for this machine, for a build script or a procedural macro; `script <package> ran` or `found`, what its build script wrote; `rust <module> planned` or `found`, a Rust module that cargo planned, or that stands as its last build left it; `archive <module> made` or `found`, the archive a Rust module is linked from, and `archive std`, its standard library's; `library <file> linked` or `found`, the shared library a plain build's Rust is. A program of C or Rust alone prints these lines alone.
+
+A project's or an app's build prints a block for each program it builds, in the order it builds them, after the paths of what it built: a line `build <program> <out>`, then that program's lines as above. `<program>` is `<app>`, an app's own program, which holds its native spaces; `<app>.<space>`, a space of it compiled to JavaScript or Python, or a wasm space's module; `<app>.<package>`, the pages of a package the app's pages hold; `<app>@runner`, the CPython or Node an app of a hosted space runs on; or `<app>@setup`, a Windows app's setup program. A program whose build had nothing to do has `unchanged <out>` alone in its block. A package's wheel has no block. A project's or an app's check heads each block `check <program>`, with no <out>, where `<program>` may also be a space no app holds, by its name, or a module no space holds, by its path.
 
 `build --carried` makes, into the store, what any program's build takes of what neojac carries: the units of every module of its runtime, its standard library, stdjac and the standard plugins that a program on the platform can import, for the settings given, and the TypeScript that reads a JS space's packages. A release carries them made for its platform, managed memory and its baseline processor; a build with another setting makes them the first time it needs them, and this makes them ahead of it.
 
@@ -309,7 +311,7 @@ Check a program, or a project's apps, for errors without building.
 
 ```sh
 neojac check [<program>] [<option>...]
-neojac check [<app>...] [--profile <profile>] [--place <directory>]
+neojac check [<app>...] [--profile <profile>] [--place <directory>] [--explain]
 neojac check [<app>] --space <space> [<option>...]
 ```
 
@@ -324,7 +326,7 @@ neojac check [<app>] --space <space> [<option>...]
 | `--profile <profile>` | Check the apps as the archwire's profile of that name arranges them |
 | `--place <directory>` | The place the program is for: the directory whose jac.toml provides the plugin of each abstraction the project leaves open (default: this machine, each abstraction's standard plugin) |
 | `--diagnostics <form>` | How diagnostics are written on stderr: human (the default), or json, one record a line |
-| `--explain` | Say which units it checked and which it took from the store, and what of C or Rust it read, compiled or found, and why, as `build --explain` does |
+| `--explain` | Say which units it checked and which it took from the store, and what of C or Rust it read, compiled or found, and why, as `build --explain` does: for a project or an app, a block for each program it checks, headed `check <program>` |
 
 Runs everything a build checks (syntax, names, types, ownership, the memory profile's contract) and reports every error it finds, the tests of the modules it checks among them. Exits with status 1 when there are any.
 
@@ -358,6 +360,7 @@ neojac test <file.jac> -o <runner> [<option>...]
 | `-k <text>` | Run only the tests whose names contain <text>; a module with none isn't built |
 | `-j <jobs>` | Run on this many processors, which the runners' builds, the tests and the builds a test starts share (default: one for each core, and no more runners building at once than memory has room for) |
 | `-o <runner>` | Build the one module's test runner, and don't run it |
+| `--explain` | With -o: say what the runner's build made and why, as `build --explain` does |
 | `--target <platform>` | Build for another platform: macos-aarch64, macos-x86_64, linux-aarch64, linux-x86_64, windows-x86_64, wasm32-wasi, uefi-aarch64, uefi-x86_64 |
 | `--place <directory>` | The place the program is for: the directory whose jac.toml provides the plugin of each abstraction the project leaves open (default: this machine, each abstraction's standard plugin) |
 | `--diagnostics <form>` | How diagnostics are written on stderr: human (the default), or json, one record a line |
@@ -1026,7 +1029,7 @@ Write a space's JavaScript, or its Python code.
 
 ```sh
 neojac emit-js <space> -o <dir> [<option>...]
-neojac emit-py <space> -o <dir> [--app <app> [<option>...]]
+neojac emit-py <space> -o <dir> [--app <app> [<option>...]] [--explain]
 ```
 
 | Option | What it does |
@@ -1038,6 +1041,7 @@ neojac emit-py <space> -o <dir> [--app <app> [<option>...]]
 | `--under <path>` | The app's pages, or the package's, for the path they are served under |
 | `--laid` | emit-js: each source map names its Jac source at the source's project path under <dir>, where a laid npm tree links it, not in the project itself |
 | `--package <directory>` | emit-js: a browser space of the package in that directory, by its own archwire and jac.toml, as an app of this project that loads the package builds it |
+| `--explain` | Say what it made and what it took from the store, and why, as `build --explain` does |
 | `--diagnostics <form>` | How diagnostics are written on stderr: human (the default), or json, one record a line |
 
 Run from a project's root: the modules of one space of its archwire, checked and written as an app's build would write them. emit-js is for a space on a JavaScript host (browser, node, hermes), emit-py for one on cpython.

@@ -85,6 +85,7 @@ builds a program, and takes its options:
 | `--target <platform>` | Build the program for another platform, into `dist/<app>-<platform>`; a desktop app, what that platform installs, which for macOS is built on a Mac ([Installing a desktop app](installing.md)) |
 | `--cpu`, `--memory`, `--gui`, `--monitor` | As a program's build takes them |
 | `--emit-ir <file>` | Also write the program's LLVM IR. One app's |
+| `--explain` | Say what each program of the app the build made, what it took from the store, and why: a block for each, headed `build <program> <out>`, after the paths of what it built ([The store](../toolchain/store.md#a-projects-and-an-apps-report)) |
 
 `neojac run <app>` takes those a program's run takes: `-o`, `--release`, `--cpu`, `--gui`,
 `--monitor` and `--memory`. `--lib` and `--c-archive` make a library of one module, and are no
@@ -363,6 +364,8 @@ A build does only what a change reaches:
 - Each part of the artifact is copied again only when what it is made from has changed.
 
 With nothing changed, `neojac build` runs nothing, and on a terminal says `✓ web is up to date`.
+
+`neojac build web --explain` says, for each program of the app, which of its units were made and why, and each program that had nothing to do as `unchanged <out>` ([A project's and an app's report](../toolchain/store.md#a-projects-and-an-apps-report)).
 
 What a bundler read is in `bundle-read.json`, which it writes in its work directory:
 
