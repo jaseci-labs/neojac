@@ -209,7 +209,7 @@ The program's own unit is kept in the store as any unit is, under a key of its o
 |---|---|
 | A function's body, or a module's code (`with entry`) | The program's unit, which checks and compiles that code with the whole program's answer. The unit that holds the code stands like any other, and is taken |
 | A global whose value the answer decides: its value asks, or it is a `comptime` global whose value asks, or its value reads such a global | The program's unit, which holds the global; its module's unit only declares it. Code that folds the global's value as it compiles (a `comptime` global's) asks the whole program itself |
-| An instance of a generic function or class, made in a body | The program's unit, which makes the instance again from what the unit that made it asked for, as its entry says it: the template and what the instance is made for, by name |
+| An instance of a generic function or class whose own body asks, made in a body | The program's unit, which makes the instance again from the request that every unit using it keeps in its entry: the template and what the instance is made for, by name. An instance whose body asks nothing is made where it is used, as any instance is, whichever code made it first |
 | A declaration: a type (`has items: array[i32, N];`, where `comptime N: int = len(subclasses(Shape));`), a parameter's default, a decorator's argument | The unit that declares it, for its read of the answer (`subs` for `subclasses()`, `holds` for `holds()`, `noted` for `noted()`), and the units that read the declaration |
 | An `@inline` function, or an instance made for a kernel's type or for a function made in a body | The unit that makes the copy, on every build, since nothing in its entry can name the copy for the program's unit to make: `made a copy that asks the whole program and that no request can name` |
 
@@ -284,7 +284,7 @@ The program's own unit is made for one of these:
 | `read <item> <aspect> <was> <now>` | What the code it compiles for the whole program read of a unit moved |
 | `unit <unit> holds its copy <function> and was made` | A unit that holds a function that asks a question of the whole program was made in this build, so the program's unit checks the function again |
 | `unit <unit> holds its copy of <module>'s code and was made` | The same, for a module's code that asks one |
-| `an instance <function> that asks the whole program was made` | A body checked in this build made an instance of a generic that asks one |
+| `an instance <function>[<types>] that asks the whole program was made` | A body checked in this build made an instance of a generic that asks one, for those type arguments |
 
 ### A project's and an app's report
 
