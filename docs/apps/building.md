@@ -87,6 +87,8 @@ builds a program, and takes its options:
 | `--emit-ir <file>` | Also write the program's LLVM IR. One app's |
 | `--verify-reuse` | Check each module an earlier build made against what its sources make now |
 | `--program` | Build a [desktop app](hosts.md#desktop-apps) as its program, the artifact an app with no window has, and nothing its platform installs. With `-o`, the program is written there |
+| `--with-program <file>` | Build what a desktop app's platform installs with that file as its program: one `--program` made, and what was done to it since ([A build given its program and its version](installing.md#a-build-given-its-program-and-its-version)) |
+| `--app-version <version>` | The version of what a desktop app's platform installs, in place of `jac.toml`'s |
 
 `neojac run <app>` takes those a program's run takes: `-o`, `--release`, `--cpu`, `--gui`,
 `--monitor` and `--memory`. `--lib` and `--c-archive` make a library of one module, and are no
