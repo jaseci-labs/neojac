@@ -26,7 +26,6 @@ neojac docs [--json]
 neojac docs section <heading> [--json]
 neojac docs <page | word> [--json]
 neojac docs search <text> [-n <count>] [--json]
-neojac docs --html <dir> [--under <path>]
 neojac docs --path
 neojac docs --check
 ```
@@ -37,8 +36,6 @@ neojac docs --check
 | `--path` | Print the directory the pages are in, for grep |
 | `--check` | List what of neojac the pages leave out, and what in them leads nowhere |
 | `-n <count>` | How many pages a search shows (default: 10) |
-| `--html <dir>` | Write every page as HTML for a site to serve, with nav.json: the map and every word |
-| `--under <path>` | The path --html's links to a page are written under (default: /docs) |
 
 Alone, prints the map: every section, and under its heading its pages, each by its path and title. `docs section <heading>` prints a section's pages, each with what it covers. The pages are Markdown, for this version of neojac, and need no network.
 
@@ -46,7 +43,7 @@ A word is answered with what defines it: a page by its path (language/walkers) o
 
 Several words are one name (`neojac docs flow for`), and an operator is a word like any other, quoted where the shell would read it: `neojac docs '-->'`. A word that names nothing is an error, with the nearest that does; `docs search` finds the pages that mention a text. A word that names several things is answered with the first, after a note of the others.
 
-`--html <dir>` writes the same pages for a site to serve: each page's article as `<page>.html`, its links to the others under `--under`, and `nav.json`, which holds the sections, each page's headings and every word with the page it leads to. `neojac code` shows the pages beside the project, under Docs.
+`neojac code` shows the pages beside the project, under Docs.
 
 | Example | What it does |
 |---|---|
@@ -56,7 +53,6 @@ Several words are one name (`neojac docs flow for`), and an operator is a word l
 | `neojac docs visit` | The page that defines a keyword |
 | `neojac docs E1307` | What an error means, and the fix |
 | `neojac docs search edge filter` | Pages that mention a text |
-| `neojac docs --html site/docs` | The pages as HTML, for a site |
 
 Its guide: [toolchain/docs](../toolchain/docs.md) (`neojac docs toolchain/docs`).
 
@@ -270,12 +266,12 @@ neojac code --page <directory>
 | `--diff` | Open with what has changed since this branch left the main branch marked on the picture |
 | `--base <revision>` | Count what changed, and the steps of the history, from this git revision, in place of where the branch left the main branch |
 | `--at <revision>` | Open on the project as it stood at this git revision |
-| `--secret <file>` | Serve no page, and answer a caller with a token signed with the secret this file holds, as a host does: the page is its host's |
+| `--secret <file>` | Answer a caller with a token signed with the secret this file holds, as a host makes one, and no key: the page that reaches it is its host's |
 | `--workspace <name>` | The workspace a token must name, with --secret |
 | `--origin <origin>` | Answer a page of this origin, with --secret; once for each |
 | `--record <directory>` | Write what the page shows of the project, its sessions and its history into this directory, as files a page reads with no server behind them |
 | `--page <directory>` | Write the page this neojac carries into this directory, for a host to serve, and open no project |
-| `--address <address>` | The address the server is reached at, behind a gateway, which it prints and takes as its own |
+| `--address <address>` | The address the server is reached at, behind a gateway, which it prints |
 | `--app-listen <address \| port>` | Where the app the page runs listens, in place of a free port of 127.0.0.1 |
 | `--app-address <address>` | The address the app the page runs is reached at, which the page frames |
 
@@ -283,7 +279,7 @@ Run from inside a project, or in a directory that is to become one. A page is se
 
 A directory with no archwire.jac is opened as it is, with nothing drawn and nothing written: the picture is drawn once an archwire.jac is written, by hand or by an agent asked for the project. A project whose wiring has errors is opened too, with each error drawn where it is.
 
-With --secret it serves no page, for a host that serves the page itself: it answers a caller with a token of its workspace, one who drives or one who only watches, and a page of an origin --origin names. --record writes what the page shows of the project, its sessions and its history as files, which the page reads with no server behind them, and --page writes the page itself, as this neojac carries it, for such a host to serve.
+With --secret it is for a host that serves the page itself: it tells its own page of no server, and answers a caller with a token of its workspace, one who drives or one who only watches, and a page of an origin --origin names. --record writes what the page shows of the project, its sessions and its history as files, which the page reads with no server behind them, and --page writes the page itself, as this neojac carries it, for such a host to serve.
 
 | Example | What it does |
 |---|---|
@@ -457,49 +453,84 @@ Exits with status 1 when a check fails, when --verify finds a file to fix, or wh
 
 Its guide: [toolchain/lint](../toolchain/lint.md) (`neojac docs toolchain/lint`).
 
-### `neojac launch`
+### `neojac login`
 
-Launch an app on the hosting platform, and look after it there.
+Sign in to neojac's cloud, for publish and cloud.
 
 ```sh
-neojac launch login [<address>]
-neojac launch deploy <app> [--as <name>]
-neojac launch secrets [set <KEY>[=<value>] | unset <KEY>] [--as <name>]
-neojac launch logs [--lines <n>] [--as <name>]
-neojac launch domains [add <domain> | remove <domain>] [--as <name>]
-neojac launch delete [--as <name>] [--yes]
-neojac launch projects
-neojac launch projects send [--as <name>]
-neojac launch projects clone <name> [<directory>]
+neojac login [<address>]
+```
+
+Signs in to the platform, at https://launch.neojac.dev unless an address is given: it prints a link and a code. Whoever signs in on that page, or makes an account there, and says the program showing the code is theirs has signed it in; login waits for that, and keeps the session for `neojac publish` and `neojac cloud`, on this machine and for this user.
+
+| Example | What it does |
+|---|---|
+| `neojac login` | Sign in, or make an account, in a browser |
+
+Its guide: [toolchain/publish](../toolchain/publish.md) (`neojac docs toolchain/publish`).
+
+### `neojac publish`
+
+Publish an app: put it online at a name of its own, and look after it there.
+
+```sh
+neojac publish <app> [--as <name>]
+neojac publish secrets [set <KEY>[=<value>] | unset <KEY>] [--as <name>]
+neojac publish logs [--lines <n>] [--as <name>]
+neojac publish domains [add <domain> | remove <domain>] [--as <name>]
+neojac publish delete [--as <name>] [--yes]
 ```
 
 | Option | What it does |
 |---|---|
-| `--as <name>` | The app's name on the platform, which begins its address, or the project's for projects send (default: the project's name) |
+| `--as <name>` | The app's name on the platform, which begins its address (default: the project's name) |
 | `--lines <n>` | How many of each instance's last lines logs prints (default: 200) |
 | `--yes` | Delete the app without asking for its name |
 
-login signs in to the platform, at https://launch.neojac.dev unless an address is given: it prints a link and a code. Whoever signs in on that page, or makes an account there, and says the program showing the code is theirs has signed it in; login waits for that, and keeps the session for the commands that follow. deploy, run in a project, sends the project's files; the platform builds the app from them, runs it, and deploy prints what the build says and then the app's address.
+`publish <app>`, run in a project by someone signed in (`neojac login`), sends the project's files; the platform builds the app from them, runs it, and publish prints what the build says and then the app's address.
 
 The platform builds from source: the project's own directory is sent, without what a build or an install made in it, so its packages are ones jac.toml and jac.lock name by a version or a repository.
 
-An app is launched under one name, which is its address's first word. Every other command is about that app: its secrets are variables of its environment, which the app starts again with when one changes; its logs are what its instances said; its domains are other names it answers at. A domain is the app's once its owner has shown it is theirs: domains add prints the records to make where the domain's DNS is kept, and domains says how far each has got. delete takes the app away for good, with everything it keeps.
+An app is published under one name, which is its address's first word. Every other form is about that app: its secrets are variables of its environment, which the app starts again with when one changes; its logs are what its instances said; its domains are other names it answers at. A domain is the app's once its owner has shown it is theirs: domains add prints the records to make where the domain's DNS is kept, and domains says how far each has got. delete takes the app away for good, with everything it keeps.
 
-projects lists the account's projects, each a repository the platform keeps, worked on in a workspace at its workbench. projects send sends this git repository, every ref of it, as a project of that name; projects clone brings one back, as the platform last recorded it: its refs, its branch, and what its workspace held that was not committed.
+secrets, logs, domains and delete are publish's own words: an app of one of those names is not published by it.
 
 | Example | What it does |
 |---|---|
-| `neojac launch login` | Sign in, or make an account, in a browser |
-| `neojac launch deploy web` | Launch the project's app `web` |
-| `neojac launch deploy web --as shop` | Under a name of its own |
-| `neojac launch secrets set ANTHROPIC_API_KEY` | Set a secret, asked for and not echoed |
-| `neojac launch logs --lines 50` | What its instances said last |
-| `neojac launch domains add shop.example` | Another name for it |
-| `neojac launch delete --as shop` | Take an app away for good |
-| `neojac launch projects send` | Send this repository as a project |
-| `neojac launch projects clone shop` | Bring a project back, into shop/ |
+| `neojac publish web` | Publish the project's app `web` |
+| `neojac publish web --as shop` | Under a name of its own |
+| `neojac publish secrets set ANTHROPIC_API_KEY` | Set a secret, asked for and not echoed |
+| `neojac publish logs --lines 50` | What its instances said last |
+| `neojac publish domains add shop.example` | Another name for it |
+| `neojac publish delete --as shop` | Take an app away for good |
 
-Its guide: [toolchain/launch](../toolchain/launch.md) (`neojac docs toolchain/launch`).
+Its guide: [toolchain/publish](../toolchain/publish.md) (`neojac docs toolchain/publish`).
+
+### `neojac cloud`
+
+Keep a project in neojac's cloud: list them, send one, bring one back.
+
+```sh
+neojac cloud projects
+neojac cloud send [--as <name>]
+neojac cloud clone <name> [<directory>]
+```
+
+| Option | What it does |
+|---|---|
+| `--as <name>` | send: the project's name in the cloud (default: the project's name) |
+
+A project in the cloud is a repository the platform keeps for an account, worked on in a cloud instance: neojac on a machine of the platform's, in a browser.
+
+projects lists the account's projects, and the hours its instances have been awake this month. send sends this git repository, every ref of it, as a project of that name. clone brings one back, as the platform last recorded it: its refs, its branch, and what its instance held that was not committed.
+
+| Example | What it does |
+|---|---|
+| `neojac cloud projects` | The account's projects |
+| `neojac cloud send` | Send this repository as a project |
+| `neojac cloud clone shop` | Bring a project back, into shop/ |
+
+Its guide: [toolchain/cloud](../toolchain/cloud.md) (`neojac docs toolchain/cloud`).
 
 ## Packages
 

@@ -15,9 +15,9 @@ neojac needs no environment variable: a release carries its runtime, its toolcha
 | `NEOJAC_CACHE_SIZE` | The same | The size the build cache is kept to: a number of bytes, or one followed by `K`, `M` or `G` (`20G`). Unset, 10G. Over it, a build that finishes alone deletes the entries used longest ago ([The build cache](../toolchain/cache.md#its-size-and-what-is-deleted)) |
 | `XDG_CACHE_HOME` | The same, on Linux | Where the per-user cache directory is, when `NEOJAC_CACHE_DIR` is unset (else `~/.cache`) |
 | `LOCALAPPDATA` | The same, on Windows | Where the per-user cache directory is, when `NEOJAC_CACHE_DIR` is unset |
-| `NEOJAC_CONFIG_DIR` | `launch` | The directory the session `neojac launch login` keeps is in, instead of the per-user configuration directory ([launch](../toolchain/launch.md#signing-in)) |
-| `XDG_CONFIG_HOME` | `launch`, on Linux | Where the per-user configuration directory is, when `NEOJAC_CONFIG_DIR` is unset (else `~/.config`) |
-| `APPDATA` | `launch`, on Windows | Where it is there (else `~\AppData\Roaming`) |
+| `NEOJAC_CONFIG_DIR` | `login`, `publish`, `cloud` | The directory the session `neojac login` keeps is in, instead of the per-user configuration directory ([publish](../toolchain/publish.md#signing-in)) |
+| `XDG_CONFIG_HOME` | `login`, `publish`, `cloud`, on Linux | Where the per-user configuration directory is, when `NEOJAC_CONFIG_DIR` is unset (else `~/.config`) |
+| `APPDATA` | `login`, `publish`, `cloud`, on Windows | Where it is there (else `~\AppData\Roaming`) |
 | `NEOJAC_TELEMETRY` | Every command | `off` (or `0`, `false`, `no`): the run records nothing of its use, sends nothing, prints no notice about it and writes nothing, whatever `neojac telemetry on` chose ([telemetry](../toolchain/telemetry.md#turning-it-off)) |
 | `NEOJAC_TELEMETRY_URL` | `build`, `test`, `install`, `dev` | The address a week's report of usage statistics is posted to, instead of the collector at `telemetry.neojac.dev` ([telemetry](../toolchain/telemetry.md#sending)) |
 | `DO_NOT_TRACK` | Every command | Set to anything but empty, `0` or `false`: the same as `NEOJAC_TELEMETRY=off` |
