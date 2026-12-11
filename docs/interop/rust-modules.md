@@ -337,6 +337,12 @@ each call goes through a shim it compiles.
   equal values hash alike wherever they are, and a set or a dict is keyed by it
   (`{Ipv4Addr.LOCALHOST}`, `{PathBuf.from("a"): 1}`). One that is `Eq` without `Hash`
   (`Utf8Error`) is not hashable (E1180).
+- **`<`, `<=`, `>` and `>=`** of two values of a type that implements `PartialOrd<Self>` are
+  Rust's own comparison, which the import gives the class as `__lt__`, `__le__`, `__gt__` and
+  `__ge__`, so `sorted` and `sort` order such values as Rust does: a path by its components,
+  `PathBuf.from("a/b") < PathBuf.from("a-b")` is `True` and
+  `sorted([PathBuf.from("a-b"), PathBuf.from("a"), PathBuf.from("a/b")])` is `a`, `a/b`, `a-b`.
+  A type Rust does not order has no `<` (E1110).
 - **A trait** is an interface a Jac type conforms to: listed as a base or in an `impl`, its
   methods written in Jac (`cmp`, `eq`), which Rust calls. `BinaryHeap[Job]` orders the
   program's `Job`s by its `cmp`. The import gives a trait so where it has at most one type
