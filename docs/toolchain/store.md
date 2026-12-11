@@ -315,6 +315,7 @@ Each thing of another language a build makes through the store, or finds there, 
 | `interface <module> read` | What Clang or rustdoc reads of a C module, a Rust module, or of the C++ standard library (`libcxx`) |
 | `uses <module>/<file>:<platform> read` | What Clang reads of what a C file of the project uses of the others |
 | `host <file> linked` | The CPython or Node neojac links for a program |
+| `build <program>@runner <out>` | A Python program's runner, the program neojac builds to run it, with its units' lines under it, or `unchanged <out>` |
 | `std <target> compiled` | Rust's standard library for a target |
 | `crate <package> compiled` | A crate; `<package>.build` is its build script, `<package>.<name>` a program or another target of it, `<package>@host` the crate compiled for this machine, for a build script or a procedural macro |
 | `script <package> ran` | What its build script wrote |
