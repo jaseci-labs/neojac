@@ -26,7 +26,6 @@ neojac docs [--json]
 neojac docs section <heading> [--json]
 neojac docs <page | word> [--json]
 neojac docs search <text> [-n <count>] [--json]
-neojac docs --html <dir> [--under <path>]
 neojac docs --path
 neojac docs --check
 ```
@@ -37,8 +36,6 @@ neojac docs --check
 | `--path` | Print the directory the pages are in, for grep |
 | `--check` | List what of neojac the pages leave out, and what in them leads nowhere |
 | `-n <count>` | How many pages a search shows (default: 10) |
-| `--html <dir>` | Write every page as HTML for a site to serve, with nav.json: the map and every word |
-| `--under <path>` | The path --html's links to a page are written under (default: /docs) |
 
 Alone, prints the map: every section, and under its heading its pages, each by its path and title. `docs section <heading>` prints a section's pages, each with what it covers. The pages are Markdown, for this version of neojac, and need no network.
 
@@ -46,7 +43,7 @@ A word is answered with what defines it: a page by its path (language/walkers) o
 
 Several words are one name (`neojac docs flow for`), and an operator is a word like any other, quoted where the shell would read it: `neojac docs '-->'`. A word that names nothing is an error, with the nearest that does; `docs search` finds the pages that mention a text. A word that names several things is answered with the first, after a note of the others.
 
-`--html <dir>` writes the same pages for a site to serve: each page's article as `<page>.html`, its links to the others under `--under`, and `nav.json`, which holds the sections, each page's headings and every word with the page it leads to. `neojac code` shows the pages beside the project, under Docs.
+`neojac code` shows the pages beside the project, under Docs.
 
 | Example | What it does |
 |---|---|
@@ -56,7 +53,6 @@ Several words are one name (`neojac docs flow for`), and an operator is a word l
 | `neojac docs visit` | The page that defines a keyword |
 | `neojac docs E1307` | What an error means, and the fix |
 | `neojac docs search edge filter` | Pages that mention a text |
-| `neojac docs --html site/docs` | The pages as HTML, for a site |
 
 Its guide: [toolchain/docs](../toolchain/docs.md) (`neojac docs toolchain/docs`).
 
