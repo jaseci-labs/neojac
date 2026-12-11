@@ -94,12 +94,14 @@ moves.
   (`s = t.slot(t.k)`). A borrow's last use is its holder's last use; the
   holder's scope end counts as one only where its end can reach the borrow:
   where the holder's own type has an end of its own (a `__del__`) or owns a
-  part that holds the `&mut` and has one. `v: own Lending =
-  Lending(tag=Tag(n=1), buf=&mut b); v.buf.n += 1; print(b.n)` passes:
-  `Tag`'s `__del__` runs where `v`'s scope ends and does not reach `b`. With
-  `obj Pen { has at: &mut Buffer; def __del__ { self.at.n += 1; } }`,
-  `w: own Pen = Pen(at=&mut b); w.at.n = 2; return b.n` is E1302: `w`'s end
-  writes through the borrow after the read. A `&mut x` argument and a call of a
+  part that holds the `&mut` and has one. That one answer holds for every use of the owner: a read, a write
+  and a second `&mut` after the holder's last use pass alike. `v: own Lending =
+  Lending(tag=Tag(n=1), buf=&mut b); v.buf.n += 1; print(b.n); b.n = 5;
+  m = &mut b; m.n += 1` passes: `Tag`'s `__del__` runs where `v`'s scope ends
+  and does not reach `b`. With
+  `obj Pen { has at: &mut Buffer; def __del__ { self.at.n += 1; } }`, after
+  `w: own Pen = Pen(at=&mut b); w.at.n = 2;` each of `return b.n`, `b.n = 3`
+  and `m = &mut b` is E1302: `w`'s end writes through the borrow after it. A `&mut x` argument and a call of a
   method whose receiver is `self: &mut` lend `x` mutably for the call, so
   `r = &a; bump(&mut a); print(r.n)` is E1302. A borrow a call returns
   counts as one written out: with `def lent(self: &Counter) -> &Counter`,

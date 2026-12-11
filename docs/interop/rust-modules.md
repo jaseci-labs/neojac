@@ -683,6 +683,9 @@ with entry {
 not: Rust's `fill_buf` gives a borrow of the slice it is called on, and the slice the import
 makes of a Jac `bytes` for a call ends with the call. A builtin's conformance whose required
 method gives a borrow of its receiver is left out for that reason.
+A provided method of such a trait whose result borrows its receiver is the one part left out:
+the builtin still conforms, and a call of that method raises `NotImplementedError`, saying that
+its result borrows the value made for the call.
 
 `Write` and `Hasher` are interfaces the import gives of `std`'s traits. `Vec[u8]` conforms to
 `Write` by Rust's own impl, and a Jac `obj` conforms to `Hasher`: Rust's `write_u32` and
