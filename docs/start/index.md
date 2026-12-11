@@ -6,6 +6,8 @@ keywords: neojac, release, platform
 
 neojac is a native-first implementation of the Jac language. Its compiler is written in Jac and compiles itself. It compiles a program, with neojac's own runtime, into one native executable through LLVM; nothing has to be installed where that executable runs.
 
+It is installed as an app, Neojac, on Windows, macOS and Linux, which is [`neojac code`](../toolchain/code.md) in a window of its own: a project worked on with coding agents, its architecture and its code beside them. The app is the command `neojac` too, and the command is installed alone where no window is wanted ([Install](install.md)).
+
 ```sh
 echo 'with entry { print("hello from neojac"); }' > hello.jac
 neojac build hello.jac -o hello
