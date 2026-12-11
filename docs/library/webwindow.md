@@ -399,8 +399,6 @@ What differs from a window of the desktop:
 - **The system asks nothing and is told nothing:** `asked_to_open` gives no paths, and `lately`
   tells no one.
 - **Where a window was is not kept.** A `name` is said to the tool, which places the window.
-- **`JAC_DEV_FRAMED_BY`** is the origins of the page the tool shows the windows in. A program
-  whose own pages say who may frame them lets those origins.
 - **When the tool goes away** every window is gone, and `run` returns.
 - **A tool that does not answer** is an `OSError` from `open`, as a desktop with no display is:
   `the tool that shows this program's windows does not answer`.

@@ -477,7 +477,6 @@ Two more are for a tool that runs `neojac dev` and shows the app itself, as
 | Variable | Is |
 |---|---|
 | `JAC_DEV_FRAMED` | The tool that shows the program's windows, as `<port>:<token>`: every window the program opens, `show()`'s among them, is told to the tool in place of being opened on the desktop ([webwindow](../library/webwindow.md#shown-by-a-tool)) |
-| `JAC_DEV_FRAMED_BY` | The origins of the page the tool shows those windows in, with spaces between. A program whose pages say who may frame them lets these |
 | `NEOJAC_DEV_TO` | A file `neojac dev` appends what it does to, a JSON object a line: `{"at": "building"}`, `{"at": "built", "changed": <bool>}` or `{"at": "failed"}` for each build, `{"at": "serving", "space": ..., "page": ..., "browses": <bool>, "lacks": [...]}` when a dev server starts, `{"at": "started", "listen": ...}` when the program does and `{"at": "ended", "status": <int>}` when it ends. `browses` is whether a browser shows the dev server's page: a browser space's always, and a phone app's where its bundler serves it to a browser too and the space has the packages that takes, which `lacks` names when it has not |
 
 ## Deployment values

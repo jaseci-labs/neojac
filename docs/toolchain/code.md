@@ -806,7 +806,7 @@ host too:
 ```text
 default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline';
 img-src 'self' data: blob:; connect-src 'self'; frame-src http://127.0.0.1:*; object-src 'none';
-base-uri 'none'; frame-ancestors 'none'
+base-uri 'none'; frame-ancestors 'self' http://127.0.0.1:*
 ```
 
 `frame-src` is where the app the page runs is (`--app-address`'s origin, where one is given). A host
@@ -814,6 +814,11 @@ adds its server's origin to `connect-src`, so that the page may ask it, and the 
 `frame-src`, so that the App card may frame it: `connect-src 'self'
 https://shop-1.workspaces.example; frame-src https://app.shop-1.workspaces.example`. A recording's
 files at another origin are added to `connect-src` too.
+
+`frame-ancestors` is who may frame the page: a page of its own origin, and one at 127.0.0.1, which
+is where the App card of another `neojac code` is when the app it runs is Neojac, whose window shows
+this page. The page asks its server nothing without the key its address carries, so a page that
+frames it has that key already. A host names the origins that may frame the page it serves.
 
 As it loads, the page asks for `where.json` beside itself (relative to its own address), never
 cached, and asks the server that names:
