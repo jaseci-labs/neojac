@@ -711,8 +711,9 @@ figure/4/9 4
   virtual method cannot be derived, and its interface says why (E5133).
 
 **A class template made with the deriving class**, C++'s CRTP, is a base too:
-`obj Heavy(Counted[Heavy])` is `Counted<H>`, where `H` is Heavy's C++ part, a C++ class the
-program's own C++ unit declares. Its members are Heavy's methods of number and `bool` types, each
+`obj Heavy(Counted[Heavy])` is `Counted<H>`, where `H` is Heavy's C++ part, a C++ class that
+a module of the instance's own declares: neojac makes that module, with its C++, from the
+template's headers, and it is built with Heavy's module. Its members are Heavy's methods of number and `bool` types, each
 calling the Jac method, so what the template calls on `T` reaches Jac, and its overrides of
 `Counted`'s virtual methods call Heavy's. As a base, only an instance whose arguments name
 the deriving class itself, besides number types, is made; a Jac class deriving any other
