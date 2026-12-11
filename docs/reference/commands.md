@@ -453,49 +453,84 @@ Exits with status 1 when a check fails, when --verify finds a file to fix, or wh
 
 Its guide: [toolchain/lint](../toolchain/lint.md) (`neojac docs toolchain/lint`).
 
-### `neojac launch`
+### `neojac login`
 
-Launch an app on the hosting platform, and look after it there.
+Sign in to neojac's cloud, for publish and cloud.
 
 ```sh
-neojac launch login [<address>]
-neojac launch deploy <app> [--as <name>]
-neojac launch secrets [set <KEY>[=<value>] | unset <KEY>] [--as <name>]
-neojac launch logs [--lines <n>] [--as <name>]
-neojac launch domains [add <domain> | remove <domain>] [--as <name>]
-neojac launch delete [--as <name>] [--yes]
-neojac launch projects
-neojac launch projects send [--as <name>]
-neojac launch projects clone <name> [<directory>]
+neojac login [<address>]
+```
+
+Signs in to the platform, at https://launch.neojac.dev unless an address is given: it prints a link and a code. Whoever signs in on that page, or makes an account there, and says the program showing the code is theirs has signed it in; login waits for that, and keeps the session for `neojac publish` and `neojac cloud`, on this machine and for this user.
+
+| Example | What it does |
+|---|---|
+| `neojac login` | Sign in, or make an account, in a browser |
+
+Its guide: [toolchain/publish](../toolchain/publish.md) (`neojac docs toolchain/publish`).
+
+### `neojac publish`
+
+Publish an app: put it online at a name of its own, and look after it there.
+
+```sh
+neojac publish <app> [--as <name>]
+neojac publish secrets [set <KEY>[=<value>] | unset <KEY>] [--as <name>]
+neojac publish logs [--lines <n>] [--as <name>]
+neojac publish domains [add <domain> | remove <domain>] [--as <name>]
+neojac publish delete [--as <name>] [--yes]
 ```
 
 | Option | What it does |
 |---|---|
-| `--as <name>` | The app's name on the platform, which begins its address, or the project's for projects send (default: the project's name) |
+| `--as <name>` | The app's name on the platform, which begins its address (default: the project's name) |
 | `--lines <n>` | How many of each instance's last lines logs prints (default: 200) |
 | `--yes` | Delete the app without asking for its name |
 
-login signs in to the platform, at https://launch.neojac.dev unless an address is given: it prints a link and a code. Whoever signs in on that page, or makes an account there, and says the program showing the code is theirs has signed it in; login waits for that, and keeps the session for the commands that follow. deploy, run in a project, sends the project's files; the platform builds the app from them, runs it, and deploy prints what the build says and then the app's address.
+`publish <app>`, run in a project by someone signed in (`neojac login`), sends the project's files; the platform builds the app from them, runs it, and publish prints what the build says and then the app's address.
 
 The platform builds from source: the project's own directory is sent, without what a build or an install made in it, so its packages are ones jac.toml and jac.lock name by a version or a repository.
 
-An app is launched under one name, which is its address's first word. Every other command is about that app: its secrets are variables of its environment, which the app starts again with when one changes; its logs are what its instances said; its domains are other names it answers at. A domain is the app's once its owner has shown it is theirs: domains add prints the records to make where the domain's DNS is kept, and domains says how far each has got. delete takes the app away for good, with everything it keeps.
+An app is published under one name, which is its address's first word. Every other form is about that app: its secrets are variables of its environment, which the app starts again with when one changes; its logs are what its instances said; its domains are other names it answers at. A domain is the app's once its owner has shown it is theirs: domains add prints the records to make where the domain's DNS is kept, and domains says how far each has got. delete takes the app away for good, with everything it keeps.
 
-projects lists the account's projects, each a repository the platform keeps, worked on in a workspace at its workbench. projects send sends this git repository, every ref of it, as a project of that name; projects clone brings one back, as the platform last recorded it: its refs, its branch, and what its workspace held that was not committed.
+secrets, logs, domains and delete are publish's own words: an app of one of those names is not published by it.
 
 | Example | What it does |
 |---|---|
-| `neojac launch login` | Sign in, or make an account, in a browser |
-| `neojac launch deploy web` | Launch the project's app `web` |
-| `neojac launch deploy web --as shop` | Under a name of its own |
-| `neojac launch secrets set ANTHROPIC_API_KEY` | Set a secret, asked for and not echoed |
-| `neojac launch logs --lines 50` | What its instances said last |
-| `neojac launch domains add shop.example` | Another name for it |
-| `neojac launch delete --as shop` | Take an app away for good |
-| `neojac launch projects send` | Send this repository as a project |
-| `neojac launch projects clone shop` | Bring a project back, into shop/ |
+| `neojac publish web` | Publish the project's app `web` |
+| `neojac publish web --as shop` | Under a name of its own |
+| `neojac publish secrets set ANTHROPIC_API_KEY` | Set a secret, asked for and not echoed |
+| `neojac publish logs --lines 50` | What its instances said last |
+| `neojac publish domains add shop.example` | Another name for it |
+| `neojac publish delete --as shop` | Take an app away for good |
 
-Its guide: [toolchain/launch](../toolchain/launch.md) (`neojac docs toolchain/launch`).
+Its guide: [toolchain/publish](../toolchain/publish.md) (`neojac docs toolchain/publish`).
+
+### `neojac cloud`
+
+Keep a project in neojac's cloud: list them, send one, bring one back.
+
+```sh
+neojac cloud projects
+neojac cloud send [--as <name>]
+neojac cloud clone <name> [<directory>]
+```
+
+| Option | What it does |
+|---|---|
+| `--as <name>` | send: the project's name in the cloud (default: the project's name) |
+
+A project in the cloud is a repository the platform keeps for an account, worked on in a cloud instance: neojac on a machine of the platform's, in a browser.
+
+projects lists the account's projects, and the hours its instances have been awake this month. send sends this git repository, every ref of it, as a project of that name. clone brings one back, as the platform last recorded it: its refs, its branch, and what its instance held that was not committed.
+
+| Example | What it does |
+|---|---|
+| `neojac cloud projects` | The account's projects |
+| `neojac cloud send` | Send this repository as a project |
+| `neojac cloud clone shop` | Bring a project back, into shop/ |
+
+Its guide: [toolchain/cloud](../toolchain/cloud.md) (`neojac docs toolchain/cloud`).
 
 ## Packages
 
