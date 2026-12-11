@@ -257,7 +257,8 @@ In neojac's configuration directory, beside the list of projects:
 | `app.log` | What the app and its servers printed, of the app's last run |
 
 A Neojac whose windows a tool shows keeps its own three, named for the tool (`app-<port>.lock`,
-`.json`, `.log`), and takes its lock and its log away as it ends.
+`.json`, `.log`), and takes them away as it ends. What one that was ended before it could left
+there, the next Neojac to start takes away.
 
 A page in a window carries its window's name in its address (`window=`), beside the key. What
 it asks of its window (that it close, that the app restart, what its menus should check) it
