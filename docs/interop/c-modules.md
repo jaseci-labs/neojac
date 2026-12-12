@@ -1359,7 +1359,11 @@ int by)`), whose template argument C++ deduces from the function given, as napi'
 takes one, is called by the template's own name with a def or a static method, and no type
 arguments: `h.bump_with(bump_by, i32(2))`, `Hooks.run(Bumper.by_ten, i32(5))` for a static
 template. The program's build makes the instance for the C++ type of the function given, one for
-each function. So where the template takes a pointer to its parameter (`template <typename F>
+each function. An instance named by its type arguments takes a function for a parameter that
+points to one in the same way, a lambda that captures nothing among them:
+`h.SetWeak[Obj](o, lambda (data: &Info[Obj]) { seen(data); }, 3)`, as V8's
+`PersistentBase<T>::SetWeak<P>(P *, WeakCallbackInfo<P>::Callback, WeakCallbackType)` is called.
+So where the template takes a pointer to its parameter (`template <typename F>
 static Fast Make(F *func)`, as V8's `CFunction::Make` does), and `F` is the function's type:
 `Fast.Make(doubled)`. A function with a parameter or a result that is no C++ type, or one the
 template's definition does not compile for, is
