@@ -55,6 +55,7 @@ pointer to anything else is refused where it is indexed (E1152).
 | `ptr[T](x)` | `x` as a `ptr[T]`: `x` is an `int` address, another pointer (a cast), or a `str` (the address of its UTF-8 bytes, for as long as the program holds the str) |
 | `ptr[T]()`, `ptr()` | The null pointer, as a value. An argument to a C function's pointer parameter is written `None` |
 | `ptr(o)` | The address of the C++ object `o`, a value of a [C++ module's](c-modules.md) class, as C++ converts a `T *` to `void *`; null where `o` is `None`. Of an owner it is a loan of the object, as [a pointer into it](c-modules.md#a-pointer-into-an-object) is |
+| `held[T](p)` of a [C++ module's](c-modules.md) class `T` and a pointer | The handle of the `T` at the address `p`, as C++'s `static_cast<T *>` of a `void *` is, unchecked; `None` where `p` is null, so its type is `T \| None` |
 | `p[i]` | The `T` at `p + i`. `i` may be negative. Unchecked |
 | `p[i] = v`, `p[i] += v` | Writes the `T` at `p + i`. The index is evaluated once |
 | `p + n`, `p - n` | The pointer `n` items on: the address moves by `n` times the size of `T` |
