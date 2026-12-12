@@ -953,7 +953,10 @@ refused by name.
   unit of the module whose declaration names it, which reaches the template and every argument),
   and it is one Jac class for the program, named by its template and its arguments: a program
   writes it `Box[Kind]`, `Box` tally's and `Kind` ledger's, and never names where its class is
-  declared. Two units that read it differently are [E5133](../reference/diagnostics/e51.md#e5133),
+  declared. One that only the program writes is read through the unit of an argument's module
+  where that reaches the template, and otherwise through the template's own module where that
+  reaches every argument: `Buf[Ticket, 64]`, `Buf` a template of a module whose header includes
+  tally's `Ticket`. Two units that read it differently are [E5133](../reference/diagnostics/e51.md#e5133),
   as for a class. The same holds of a template of one header of a module over a class of another
   (`ListNode<ReqWrapBase>`), of a class nested in such an instance, and of an instance among
   another's arguments. A declaration that names such an instance and that no name the program
