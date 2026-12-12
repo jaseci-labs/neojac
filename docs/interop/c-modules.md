@@ -1292,7 +1292,10 @@ for that pointer type and that Jac function.
   `tagged`), is given as the function the header names, so a pointer C++ keeps or compares is
   that function (`f == &Tag::named` holds in the C++ that is given it). Only a function no header
   declares, a def of the program or a lambda, is given as a function the interface writes for it,
-  which calls it.
+  which calls it. A header's function whose C++ type is the pointer's exactly is given whatever
+  its parameters read as in Jac: a C library's `int cpool_fill(cpool_slot_t *slot, const char
+  *name, cpool_done cb)`, whose `name` a Jac call may give a `str`, is given where C++ takes an
+  `int (*)(cpool_slot_t *, const char *, cpool_done)`.
 - **An exception the function raises unwinds C++'s frames** as a C++ exception, running their
   destructors, and is raised again in the Jac code that called the outer C++ function, as the
   same object (`e is` what was raised). Where the module's C++ is built without exceptions
@@ -1429,6 +1432,14 @@ the ported `InitAll` given by its name.
   `env.CloseHandle[Handle](h, Timer.closed)`. The brackets hold the template arguments the function
   given does not make, in the template's order, and the function's own is still the one C++
   deduces from it. A call with no brackets is the instance over `void *`.
+- **A header's function given to a template makes the instance of its own C++ type**: with
+  `template <typename LibFunction, typename... Args> int Dispatch(LibFunction fn, Args... args)`,
+  as Node's `ReqWrap<T>::Dispatch` is, and a C library's `int cpool_fill(cpool_slot_t *slot, const
+  char *name, unsigned long n, unsigned int flags, cpool_done cb)`, the call is
+  `req.Dispatch[ptr[i8], u64, u32](cpool_fill, name, 4, 1, Filler.done)`. `LibFunction` is
+  `cpool_fill`'s type as C++ declares it, and C++ is given `cpool_fill` itself. The brackets hold
+  the pack's types that no function makes, in the pack's order; a function in the pack
+  (`Filler.done`) makes its own.
 - **The file's own object crosses such a `T *` as itself**: given `held_at(note)`, the address C
   holds a `Note` at while `hold(note)` is in force, `h.on_done_T0_ptr_T1(note_kept, held_at(note))`
   takes a hook that takes the `Note` (`def note_kept(note: Note)`), and C++ gives it the object.
