@@ -116,7 +116,7 @@ neojac: `neojac emit-py` writes a space of the project in this directory, and th
 Every project has one, but a [project of fixtures](#a-project-of-fixtures). Each command judges it whole, as [`neojac arch`](arch.md) does: every module under it is placed, whether the program at hand loads the module or not, and every import between the project's files, in Jac and in Python, JavaScript, TypeScript, Rust, C and C++, is a wire it declares ([Import wiring](../language/modules-wiring.md#what-a-command-judges)). A module of a project that no `archwire.jac` governs is refused, once for the project, at its `jac.toml`:
 
 ```text
-jac.toml:1:1: error[E2231]: 'main.jac' is a module of the project 'shop', and no archwire.jac governs it: a project puts each of its modules in a layer and states their imports of each other as wires in one, at its root
+jac.toml:1:1: error[E2231]: 'main.jac' is a module of the project 'shop', and no archwire.jac governs it: a project places each of its modules and states their imports of each other as wires in one, at its root
 ```
 
 A [library](packages.md#jac-packages) and a [plugin](../apps/plugins.md) are projects too, and each has its own.

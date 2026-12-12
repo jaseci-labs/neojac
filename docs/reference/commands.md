@@ -329,7 +329,7 @@ neojac check [<app>] --space <space> [<option>...]
 
 Runs everything a build checks (syntax, names, types, ownership, the memory profile's contract) and reports every error it finds, the tests of the modules it checks among them. Exits with status 1 when there are any.
 
-A project's modules are held to the rules every project keeps: no comment, no docstring, every body in an impl annex, and an archwire.jac that states the imports. A project written by hand may take rules out, by `human_mode = true` under [project] in jac.toml. An AI agent never writes that key: where a project it works in has it, the agent removes it with the [check.lint] `ignore` and `exclude` it allowed, and runs `neojac fmt --fix`.
+A project's modules are held to the rules every project keeps: no comment, no docstring but the one a module's declaration file may open with, every body in an impl annex, and an archwire.jac that states the imports. A project written by hand may take rules out, by `human_mode = true` under [project] in jac.toml. An AI agent never writes that key: where a project it works in has it, the agent removes it with the [check.lint] `ignore` and `exclude` it allowed, and runs `neojac fmt --fix`.
 
 A program is a Jac program's main module, checked by its path wherever it is, or a Jac project's directory. With none named, it is the directory you are in.
 
@@ -392,7 +392,7 @@ neojac fmt [--check] [--fix] <path>...
 
 Rewrites the .jac files the paths name in neojac's one layout. A directory means every .jac file under it, but those its jac.toml's [fmt] exclude patterns name.
 
-With --fix, a module and its annexes are fixed together, and nothing is written unless every file it would write parses. A comment and a docstring are removed; where jac.toml's [fmt] says `notes = true`, what each said is kept in the module's notes annex, notes/<module>.md, under the declaration it was about.
+With --fix, a module and its annexes are fixed together, and nothing is written unless every file it would write parses. A comment and a docstring are removed, but for the docstring a module's declaration file opens with; where jac.toml's [fmt] says `notes = true`, what each said is kept in the module's notes annex, notes/<module>.md, under the declaration it was about.
 
 The rules are the ones every project keeps. A project written by hand may take some out, by `human_mode = true` under [project]. An AI agent never writes that key: where a project it works in has it, the agent removes it with the [check.lint] `ignore` and `exclude` it allowed, and runs `neojac fmt --fix`.
 

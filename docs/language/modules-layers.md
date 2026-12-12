@@ -130,8 +130,10 @@ graph import {
   in `graph layers`. In a [project of fixtures](../toolchain/projects.md#a-project-of-fixtures), a
   module's summary is not held to the limit, since a fixture says what it tests at whatever
   length it needs.
-- Nothing else in an `archwire.jac` has one: a string before a wire is E0001, before a space or an
-  app E0115, and one that opens the file E2089.
+- Nothing else in an `archwire.jac` has one. A string before a module's name in `graph layers` or
+  in a layer is E0001, `expected a layer after a docstring`: a module says what it is for in its
+  own file. A string before a wire is E0001 too, before a space or an app E0115, and one that
+  opens the file E2089.
 
 `main.jac` of the project above:
 
@@ -220,15 +222,23 @@ level is the name on the arrow.
 **A cycle among the boxes of a level is E2204.** If any module of one box takes from another box,
 no module of the second takes from the first, directly or through other boxes. That holds for the
 boxes at the top of `graph layers` and for the boxes inside each layer, and a layer's own modules,
-those its patterns hold, count as one box beside the boxes it holds. A wire between two modules
-placed by name is left out of it: the modules may take from each other, as two modules of a
-project with no layers may.
+those its patterns hold, count as one box beside the boxes it holds.
 
 The message gives the cycle as the wires that make it:
 
 ```text
 archwire.jac:13:14: error[E2204]: the boxes of a level take from each other in a cycle: low --> main (core.clock --> main); main --> low (main --> core.util)
 ```
+
+Modules alone may take from each other, as two modules of a project with no layers may: a cycle
+made only of modules placed by name and of a layer's own modules is none. A wire between two such
+modules is still a step of a cycle that goes through a layer:
+
+```text
+archwire.jac:22:22: error[E2204]: the boxes of a level take from each other in a cycle: low --> tools.first (core.clock --> tools.first); tools.first --> tools.second (tools.first --> tools.second); tools.second --> low (tools.second --> core.base)
+```
+
+Each cycle is reported once, at the wire that closes it.
 
 ## Layers and spaces
 

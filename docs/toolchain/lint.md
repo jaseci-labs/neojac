@@ -438,6 +438,7 @@ glob TTL: int = 3600;
 obj Cart {
     has owner: str,
         items: list[int] = [];
+
     def add(price: int);
 }
 
