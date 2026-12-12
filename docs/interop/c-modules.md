@@ -995,7 +995,9 @@ refused by name.
   of a header whose module houses `tally::Counter` is `def count_at(c: &Counter | None) -> i32`,
   and a `tally::Box<int>` it gives back is `-> own Box[i32]`, the template by its home's name too;
   only where two homes' classes of one name meet in one module is each written, and bound, by its
-  qualified name (`tally_Counter`). A module learns its homes' names when it binds what it houses,
+  qualified name (`tally_Counter`). A name made of a class's (an overload's by its parameters, an
+  instance's by its arguments) is made of the name the class's home declares even there, so one
+  function or instance has one name in every module that reads it. A module learns its homes' names when it binds what it houses,
   and is read once more where they differ from what it first wrote. [`neojac port`](port-cxx.md) writes such an instance as a
   program's Jac does (`low: own Tray[Grade] = trayed(Grade.Low);`, `sl.mark().get()`), and asks
   for its members what it asks for any class's: where an instance's template is a library's and
