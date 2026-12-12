@@ -432,7 +432,9 @@ whether the source writes it or C++ deduces it: `Box::lit("abc")`, of
 template named as an operator template that is no member is, `op_`, the operator's word and
 the pieces of its parameters' types as the template writes them: `b = 3.5`, of
 `template <class U> Box &operator=(const U &)`, is `b.op_assign_T0[float](3.5)`. A
-conversion template (`template <class T> operator T *()`) is refused. A C record, of a system
+conversion template is one too, named `op_to_` and the piece of the type it converts to, as
+the template writes it: `int *seen = lent;`, of `template <class T> operator T *() const`,
+is `seen: ptr[i32] = lent.op_to_ptr_T0[i32]();`. A C record, of a system
 header or of a C library, is its Jac record there: `Slots::year_of(&t)`, over a `struct tm`,
 is `Slots.year_of[tm](addressof(t))`. The program's build makes each instance it names.
 

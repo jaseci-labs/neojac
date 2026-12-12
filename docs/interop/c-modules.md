@@ -657,6 +657,13 @@ as a call of a Jac generic method may ([Generics](../language/generics.md)): `o.
   and a call with none the plain member. With `void reset()` beside `template <class S> void
   reset(const Box<S> &)`, as v8's `PersistentBase<T>` has `Reset()` beside `Reset<S>(...)`,
   `g.reset()` is the plain one and `g.reset[i32](b)` the template's instance.
+- **An operator template and a conversion template are member templates too.** An operator
+  template is named `op_`, the operator's word and its parameters' types as the template writes
+  them: `template <class U> Box &operator=(const U &)` is `b.op_assign_T0[float](3.5)`. A
+  conversion template is named `op_to_` and the type it converts to as the template writes it,
+  a template parameter `T` and its place among them: `template <typename T> operator T *()
+  const` is `op_to_ptr_T0`, and where C++ converts by the type it needs (`int *seen = lent;`),
+  Jac names the instance, `seen: ptr[i32] = lent.op_to_ptr_T0[i32]();`.
 - **A pack's arguments are written each where the pack stands**: with `template <typename...
   Given> static int made(int base, Given &&...given)`, `Setup.made[&mut Counter, i32](i32(1), c,
   i32(2))` is `made<Counter &, int>`, the instance C++ deduces for `Setup::made(1, c, 2)` with `c` a
