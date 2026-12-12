@@ -159,6 +159,8 @@ layer.
 - **A module placed twice is E2202**: named in two places, or named in one and matched by a pattern
   in another. `core.*` in one layer and `core.clock` in another is `core.clock` twice: the more
   specific does not win.
+- **A layer may name a module that a pattern of its own also holds**: `layer core { core.clock |
+  core.*; }`. The module is then a box of its own in the layer, and the pattern holds the rest.
 
 ## A layer's name
 
