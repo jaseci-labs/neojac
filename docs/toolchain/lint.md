@@ -427,7 +427,8 @@ impl/cart.impl.jac
 notes/cart.md
 ```
 
-`neojac fmt --fix .` leaves `cart.jac` as its declarations, with the docstring it opens with:
+`neojac fmt --fix .` leaves `cart.jac` as its declarations, with the docstring it opens with. A
+blank line that stood before a comment or a docstring it took out stays where it was:
 
 <!-- example: not checked: the module after fmt --fix, whose body is in the annex below -->
 ```jac
