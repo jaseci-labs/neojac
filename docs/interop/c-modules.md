@@ -1423,6 +1423,12 @@ the ported `InitAll` given by its name.
   `h.on_done_T0_ptr_T1(noted, p)` with `p = hold(note)` makes `on_done` over `void *`, and the def
   takes a `ptr` (`def noted(p: ptr)`), which `held[Note](p)` reads back
   ([Pointers](pointers-and-native-memory.md)).
+- **A `T *` that points to a class or a C record is written in brackets**: with `template
+  <typename T, typename OnClose> void CloseHandle(T *handle, OnClose callback)`, as Node's
+  `Environment::CloseHandle` is, a call that gives a `ptr[Handle]` and a function is
+  `env.CloseHandle[Handle](h, Timer.closed)`. The brackets hold the template arguments the function
+  given does not make, in the template's order, and the function's own is still the one C++
+  deduces from it. A call with no brackets is the instance over `void *`.
 - **The file's own object crosses such a `T *` as itself**: given `held_at(note)`, the address C
   holds a `Note` at while `hold(note)` is in force, `h.on_done_T0_ptr_T1(note_kept, held_at(note))`
   takes a hook that takes the `Note` (`def note_kept(note: Note)`), and C++ gives it the object.
