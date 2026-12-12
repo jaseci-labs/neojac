@@ -1632,6 +1632,10 @@ class is one too.
   `C *`: an object of the class that does not own the C++ object, so `o` stays its owner and ends
   it where its scope ends ([`addressof`](pointers-and-native-memory.md#addressof)). Of a managed
   place, which could end the object while the handle is used, it is E1332.
+- **`ptr(o)` is the address of the C++ object**, an untyped `ptr`, where C++ gives a `T *` for
+  a `void *` (a callback's user data, a tracing argument): `read_back(ptr(w))`. Of `None` it is
+  the null pointer. Of an owner it is a loan of the object, kept while the pointer is used and
+  not stored past it, as [a pointer into an object](#a-pointer-into-an-object) is.
 - **`disown(o)` gives an owner up and is its handle; `adopt(h)` makes an owner of a handle's
   object**, for an object whose end C++ decides (one that deletes itself, one a C++ function keeps
   and deletes later), and one the program is to end that C++ gave as a pointer
