@@ -1567,8 +1567,11 @@ though nothing in Jac names it, and ends when the last is destroyed, once.
   parameters are not done yet.
 - A `std::function` the library gives back, names as a class template's argument
   (`std::vector<std::function<void()>>`), or takes by a non-const reference to fill, is not bound:
-  a call of such a member is [E5133](../reference/diagnostics/e51.md#e5133), saying which. One it
-  holds in a public field is no field of the class's interface (E1030).
+  a call of such a member is [E5133](../reference/diagnostics/e51.md#e5133), saying which.
+- A `std::function` a class holds in a field (`std::function<int(int)> on_step;`) is called where
+  it stands, by the field's name: `t.on_step(v)` is C++'s `t.on_step(v)`, a method of the class's
+  interface with the function's parameters and result. Its value is not read, tested or assigned:
+  the class has no field of that name.
 
 <!-- example: not checked: needs the C++ header library whose Later keeps a std::function -->
 ```jac
