@@ -313,6 +313,9 @@ that is no member takes a library's class by value the same way: `std::string Tr
 std::string_view path, bool keep)` is `def Trim(path: &mut std_string_view, keep: bool) ->
 std_string`, and a caller lends it the copy C++ makes, `was_1: own std_string_view =
 held.op_to_std_string_view(); Trim(addressof(was_1), k > 9)`, a view of `held` among them. A
+function whose name the file uses as a value (`Hooks::finish(bump_copy, 5)`), and a lambda,
+keep the parameter as C++ declares it, `def bump_copy(c: Counter, step: i32) -> i32`: its
+type is what C++ is given, and `&mut Counter` there would be C++'s `Counter &`. A
 parameter `T&&` is lent `&mut T` the same way: C++ gives the callee the object to change,
 and what is left of it is the caller's to end: `Span2::Span2(Span2 &&o) noexcept` is
 `impl Span2.init_move(o: &mut Span2)`, whose `o.owned = ptr();` C++'s caller sees. A
