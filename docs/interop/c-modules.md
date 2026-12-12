@@ -1815,6 +1815,10 @@ with entry {
 - **A parameter whose C++ default is a constant may be left out**, as in C++: `s.find_i8_uword(c)`
   is `s.find(c)`, from position 0, and `s.substr(u64(1))` is the rest of the string from 1, its
   `n = npos` C++'s.
+- **A class's static constant of a number is the class's static field**: `static constexpr double
+  kNone = -1;` of `Wrap` is `Wrap.kNone`, a `float`, its value the one C++ computes, and so an
+  integer's and a `bool`'s (`Wrap.kSlots`, `Wrap.kLoud`). A static data member that is no such
+  constant is not bound.
 - **A class's public number and `bool` fields are properties**, read and, unless `const`, written
   as Jac's: a `std_pair[i32, i32]`'s `p.first` and `p.second`. A bit-field is one too, of its
   type: `bool loud : 1;` is `o.loud`, a `bool`, and `unsigned level : 3;` is `o.level`, a `u32`,
