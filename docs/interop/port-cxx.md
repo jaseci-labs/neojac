@@ -622,6 +622,11 @@ where the C module's does, and by libcxx's, given the record's fields, where onl
 import block does. A store into what its `operator[]` gives goes through the record's address:
 `v[2].len = 5;` is `v.op_index_at(2)[0].len = 5;`, as a store into a C record any function
 gives by reference is (`slot().len = k;` is `slot_at()[0].len = u64.wrap(k);`).
+A member of a class that stays C++'s that is a C record or a number is read as the value it
+is (`self.mark_.data == ptr()`), and changed and addressed through its place, the member's
+name and `_at`: in a member of `class Dial { Mark mark_; int k_; }`, `mark_.lo = k;` is
+`self.mark__at()[0].lo = k;`, `mark_.hi += 1;` is `self.mark__at()[0].hi += 1;`, `&mark_` is
+`self.mark__at()` and `&k_` is `self.k__at()`.
 An instance of a module's own class template over another module's C record (`FSReq`'s base
 `ReqWrap<cbuf_s>`, `cbuf_s` a C module's) is the template's module's class, whichever header
 reads it first: that module's reading is given the record's header and makes it, and every
