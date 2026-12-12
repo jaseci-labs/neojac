@@ -309,8 +309,12 @@ and no `--host`: either is answered with `--listen`.
 
 ## The picture and the code
 
-- **A click on a layer or a module opens it.** The line at the top left of the picture says where
-  it is, and each part of that line goes back.
+- **A click on a layer or a module opens it.** The line of crumbs at the top left of the picture,
+  under its bar, says where it is, and each part of that line goes back.
+- **The picture's bar**, above the crumbs, holds what the picture shows: **Layers** and
+  **Spaces**, the profile, **Words** and **Holds**, **Trace**, **Weights** and **Changes**. The
+  cards Trace and Weights open, and the card of an opened layer, stand at the picture's upper
+  left under it, and the picture is fitted again beside them.
 - **The picture is a canvas.** A drag moves it, and so do the wheel and two fingers on a trackpad;
   a pinch, or the wheel with Ctrl or Cmd held, zooms where the pointer is. At the lower right,
   `−` and `+` zoom, the percentage fits the picture so that it reads (a tall one to its width),
@@ -331,13 +335,41 @@ and no `--host`: either is answered with `--listen`.
   puts the list away or shows it again, and the page keeps that choice.
 - **Resting on an arrow says what it carries:** which box takes how many names from which, and
   the edge rules that admit them. **A click lists the names**, in a card beside the line that
-  Escape or a click elsewhere puts away. Where lines join into one, a branch answers for its own
+  Escape or a click elsewhere puts away. The card says what each rule that admits the arrow is
+  there for: its summary, and the rest of its docstring. Where lines join into one, a branch answers for its own
   arrow and the shared line for all of them.
 - **Find** looks up a layer, a module or a wired name as it is typed (`/` goes to it). A layer or
   a module is opened; a name opens the module that provides it, with its code at the name's
   declaration.
 - **Layers and Spaces** switch the view, in a project of more than one space, and a project
   with profiles has a list of them.
+- **Words and Holds** say what a layer's box shows, where a box of the picture has a
+  [docstring](../language/modules-layers.md#what-a-box-says-it-is-for): **Words** what each layer
+  is for, its summary, and **Holds** what each holds. A module's box shows its summary either way.
+  The choice is in the address (`say=members` for Holds).
+- **Resting the pointer on a box** lights it, the boxes an arrow joins it to and those arrows.
+  Where its docstring says more than the box shows, a card under the box says it: the summary
+  and the paragraph after it, for a box that shows its summary alone, and for a layer that lists
+  what it holds under **Holds**.
+- **A layer opened says what it is for**: where it has a docstring, a card holds its name, its
+  summary and the rest of the docstring as Markdown, which **Less** folds and **More** opens
+  again.
+- **Trace** follows the wires from a box. Pressed, a click on a box traces it in place of opening
+  it, and a click with Shift held does so whether Trace is pressed or not.
+  - **One box:** what it provides to, or with **Takes from** what it takes from, directly or
+    through others. The card lists each box reached, with how many arrows away it is and, for a
+    box of several modules, how many of them are reached, and counts the modules reached outside
+    the picture.
+  - **A second box:** the way between the two, by the shortest chain of wires, in whichever
+    direction one exists. The card lists each wire on the way, in order, with the names it
+    carries, and a click on one shows it in `archwire.jac`.
+  - **Draw only these**, on until it is taken off, draws only the boxes and arrows traced; off,
+    the whole picture is drawn with them lit. Escape takes back the second box, then the first,
+    then puts Trace away. The trace is in the address (`trace=`, `to=`, `reach=up`, `all=1`).
+- **Weights** draws each arrow as thick as the number of names it carries, and opens a card that
+  lists every box with the names it provides and how many boxes it provides them to, and the
+  names it takes and how many boxes it takes them from. **Provides** and **Takes** sort the list,
+  and a click on a box shows it in the picture. The address keeps it (`weigh=1`).
 - **Changes** always carries the lines added and removed since the revision it compares with,
   whatever is shown. Pressed, it marks [what has changed](arch.md#what-has-changed---diff) on the
   picture, and says at its top right how many modules and layers that is. The code then follows the picture: it
@@ -882,7 +914,7 @@ A caller with no key or token, or one that is refused what it asks, is answered 
 
 | Function | Asks for |
 |---|---|
-| `picture(focus, view, profile, diff, base, at)` | The picture, with the project's name and stamp |
+| `picture(focus, view, profile, diff, base, at, trace, goal, up, whole, members)` | The picture, with the project's name and stamp. With `trace`, a box's id, what it reaches (what it takes from, with `up`), or with `goal` the way to that box, and the picture of those boxes alone unless `whole`; with `members`, each layer's box lists what it holds in place of its summary |
 | `source(file, line, diff, base, at)` | A file's lines |
 | `find(q)` | What a word names |
 | `stamp(client)` | The number that changes when the project's files do |
