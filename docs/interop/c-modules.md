@@ -691,7 +691,9 @@ as a call of a Jac generic method may ([Generics](../language/generics.md)): `o.
   is the object (`&` for a `const` member, `&mut` for any other, none for a static one), defined by
   that unit's shim. A Jac module that only imports the library has a unit of its own for what it
   names, read from the library's headers; a module of a C++ module (a ported source) has its
-  module's. **A module's unit is read once for all the module names, for each target**:
+  module's, so an instance over a class of the module's own headers is made where that class is
+  declared: `Pick.by_i32[Mark](k)`, `Pick` a library's and `Mark` the module's, as V8's
+  `PersistentBase<T>::SetWeak` is instantiated over a class of Node's. **A module's unit is read once for all the module names, for each target**:
   [`neojac port`](port-cxx.md) gathers every instance a source's calls name before it writes
   anything, and a check every instance a module's Jac names, and each is asked of the unit in
   that one reading, with the names the module's own code writes. Each instance is answered on its
