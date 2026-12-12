@@ -926,6 +926,14 @@ refused by name.
   program computes, and is taken only where the C++ parameter is a pointer to a data member:
   anywhere else `Item.link` as a template's argument is refused (E5090). A pointer to a member
   function as a template's argument is not bound.
+- **A function template's parameter that is a pointer to a data member is given the member the
+  same way, in the brackets**: C++'s `holder_of(&Watch::dial_, d)` of `template <typename Inner,
+  typename Outer> Holder<Inner, Outer> holder_of(Inner Outer::*field, Inner *pointer)`, node's
+  `ContainerOf`, is `holder_of[Watch.dial_](d)`. The member decides the instance, as C++ deduces
+  it from the argument, and stands in the parameter's place: the function the program calls
+  takes the parameters that are left. Jac has no value for a pointer to a member, so the
+  argument is a field named by its class, bound where the call is written; a pointer to a
+  member a program computes or keeps is not bound.
 - **A parameter's default is the generic's default**, where it is a type the interface can
   say over the parameters before it and the module's class templates, or a value no parameter
   decides: `template <class T, class Step = Plus<T>> class Keyed` is
