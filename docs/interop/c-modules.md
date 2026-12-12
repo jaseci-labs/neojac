@@ -604,6 +604,7 @@ Nothing needs to be `extern "C"`.
 | A pointer as a template's argument (`std::vector<Vt *>`) | `ptr[T]`: `std_vector[ptr[Vt]]`, `emplace_back[ptr[Vt]]`, a C record behind it the same type as C's |
 | A thrown exception | A Jac exception: `std::out_of_range` is `IndexError` |
 | A member function template | `o.m[A, B](args)`, the instance `m<A, B>`, made for the program ([below](#member-function-templates)) |
+| A `constexpr` function a header declares and does not define (`constexpr bool IsSep(const char c) noexcept;`, defined in one source file) | Not bound: it is inline, so C++ calls it only in the file that defines it, and no definition written elsewhere can be `constexpr`. A ported source that defines it has it as its own function |
 | A function template of a header library | `f_[A, B](args)`, the instance `f<A, B>`, made for the program ([below](#function-templates)) |
 | A class template of the module | `T[A, B]`, the class `T<A, B>` by its template form, made for the program ([below](#class-templates)); a Jac class may derive one made with itself (CRTP, below); the standard library's are `libcxx`'s |
 
@@ -1697,8 +1698,9 @@ accessors of `std`'s strings and containers that Clang's own lifetime analysis f
 `data`, `begin`, `operator[]`, `front` and the rest). That holds for a `ptr[T]` result, a
 reference result and a pointer to a class alike. A reference to a number, a pointer, an enum or a
 C record is read where the member returns (`int &operator[](size_t)` gives the `int`), so the
-result is a copy, which lends nothing: `std::vector<T *>`'s `op_index(0)` is the pointer the
-vector holds, kept or given by value as any pointer is. The object is kept while the pointer is used,
+result is a copy, which lends nothing, a `const` reference's as any other's: `std::vector<T *>`'s
+`op_index(0)` is the pointer the vector holds, kept or given by value as any pointer is, and
+`std::string`'s `s.op_index(i)` is the `char`, a number (`c: i8 = s.op_index(1);`). The object is kept while the pointer is used,
 and while a copy of it (`q = p`), a pointer computed from it (`p + 8`) or the same pointer read
 as another type (`ptr[u8](p)`, C++'s `reinterpret_cast`) is: as C++ keeps a local
 to the end of its scope, where a managed local would otherwise go at its last use. Given by value
