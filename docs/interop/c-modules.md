@@ -1814,7 +1814,9 @@ with entry {
   is `s.find(c)`, from position 0, and `s.substr(u64(1))` is the rest of the string from 1, its
   `n = npos` C++'s.
 - **A class's public number and `bool` fields are properties**, read and, unless `const`, written
-  as Jac's: a `std_pair[i32, i32]`'s `p.first` and `p.second`. **A public field of a class type**
+  as Jac's: a `std_pair[i32, i32]`'s `p.first` and `p.second`. A bit-field is one too, of its
+  type: `bool loud : 1;` is `o.loud`, a `bool`, and `unsigned level : 3;` is `o.level`, a `u32`,
+  whose assignment keeps the bits the field has, as C++'s does. **A public field of a class type**
   is read as a getter that gives the field itself, not a copy, so what a program does to it the
   object keeps: `pr.second.op_assign_ptr_i8("three")` of a `std_pair[i32, std_string]` writes the
   pair's string, and `hd.c.bump(i32(2))` the `Counter` a header library's `struct Holder { Counter
