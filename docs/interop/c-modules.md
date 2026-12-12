@@ -1505,7 +1505,13 @@ though nothing in Jac names it, and ends when the last is destroyed, once.
   the asking module's unit as every instance is. Two signatures are two instances. A parameter
   that is a class or None (`Callable[[Environment | None], None]`, as Node's `SetImmediate`
   gives its callbacks an `Environment *`) is a pointer to the class in the instance,
-  `std::function<void(Environment *)>`; a number or None there names no instance. What may be
+  `std::function<void(Environment *)>`; a number or None there names no instance. A class the
+  callable takes by reference is written as the reference it is: `Callable[[&mut Counter, i32],
+  i32]` is `std::function<int(Counter &, int)>`, `&Counter` there `const Counter &`, and
+  `Counter` the class by value, of which C++ gives the callable a copy; the three are three
+  instances. A parameter of the template that has a default keeps it in the instance:
+  `env.SetImmediate[Callable[[Environment | None], None]](cb)` leaves `flags` to C++'s
+  `kRefed`. What may be
   given, and what the instance may do with it, is said by its parameter's type, read from the
   instance's body. Where every use of the callable is a call of it, or its giving on by
   reference, forwarded or by value to a function whose body is seen and that does the same (to
@@ -2303,7 +2309,10 @@ impl Stock.scaled(k: i32) -> i32 {
   with access checks off (`-fno-access-control`). Jac checks those marks as it checks any, which
   within a program is not at all ([Inside one program](../language/access.md#inside-one-program)).
   A header library's private and protected members stay unbound: a program is no member of a
-  library's class.
+  library's class. A destructor that is private or protected is the class's own members' to
+  run, as C++ has it: in an `impl` of the class, `adopt(r)` of its handle is C++'s `delete r;`
+  in that member, and a local `own` of the class ends there; anywhere else the class has no
+  destructor a program can call ([E1335](../reference/diagnostics/e13-2.md#e1335)).
 - **A virtual or overriding member is the same**: C++ calls it through its class's table of
   virtual members, a call through a base's pointer or reference among them, and so does a Jac
   call of it on a handle whose object is of a class deriving it. A class's key function (its
