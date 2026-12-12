@@ -179,8 +179,11 @@ as a header library's class is written (`std::array<int, 3>` is `std_array[i32, 
 struct, is bound `own`, whatever its destructor: the object ends where its owner's scope ends,
 as C++ ends it, and its address may be kept until then. A braced list of no items that makes
 one is its default construction where the interface binds its default constructor
-(`std::identity{}`, the projection `std::ranges::find` defaults to, is `std_identity()`); any
-other braced list that initialises a library's class is refused. Port reads a library's
+(`std::identity{}`, the projection `std::ranges::find` defaults to, is `std_identity()`); one
+that makes an aggregate from its fields (`duo::Entry e = {name, true};` of `struct Entry {
+std::string name; bool on; };`) is a call of the class with the fields' values in order,
+`e: own Entry = Entry(name, True);`, the fields the list leaves out given as C++ gives them;
+any other braced list that initialises a library's class is refused. Port reads a library's
 interface for what
 the source names, its classes and the members its calls name, from the library's headers
 parsed once ([C modules](c-modules.md#what-a-program-binds-of-a-c-module)); and the source
