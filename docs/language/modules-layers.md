@@ -56,15 +56,15 @@ each a box of their own too. `screen` holds every module of the package `app`.
 
 What `graph layers` holds, and what a layer holds, is boxes, in the order written:
 
-- **A module named by its name is a box of its own**: `main;` at the top of the block,
+- **A module written by its name is a box of its own**: `main;` at the top of the block,
   `core.clock;` inside a layer. The name is the module's whole dotted path from the archwire's
   directory, as a wire writes it. Names that follow each other are one line, `main | tools;`. A
   module whose path a dotted name cannot say, a file stem holding a dot, is named by its quoted
   path, as in a wire: `"web/twice.gen";`
   ([A module whose name is no identifier](modules.md#a-module-whose-name-is-no-identifier)). A
   quoted path the dotted name could say is E2310.
-- **A layer** is `layer <name> { ... }`. It holds modules by name, other layers, or both, and
-  nests to any depth.
+- **A layer** is `layer <name> { ... }`. It holds modules by name, patterns of many modules and
+  other layers, in any mix, and nests to any depth.
 - **A pattern that names many modules** is a package and everything in it (`app.*`), or
   everything `archwire.jac` governs (`*`). Its modules are the layer's own: each is in the layer,
   and none is a box of its own. Such a pattern has no name to be drawn by, so it is written only
@@ -81,7 +81,7 @@ still written `layer;`.
 
 An `archwire.jac` with no `graph layers` block has each module it governs as a box of its own, at
 the top. Its wires say every flow between them, so it states no edge rule over them (E2375). A
-project starts so, and declares its layers when it has a grouping to state: from then on the
+project may start so, and declare its layers when it has a grouping to state: from then on the
 block places every module (E2201).
 
 ## What a box says it is for
