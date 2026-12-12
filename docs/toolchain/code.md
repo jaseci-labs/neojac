@@ -348,8 +348,9 @@ and no `--host`: either is answered with `--listen`.
   is for, its summary, and **Holds** what each holds. A module's box shows its summary either way.
   The choice is in the address (`say=members` for Holds).
 - **Resting the pointer on a box** lights it, the boxes an arrow joins it to and those arrows.
-  Where its docstring says more than its summary, a card under the box shows the summary and the
-  paragraph after it.
+  Where its docstring says more than the box shows, a card under the box says it: the summary
+  and the paragraph after it, for a box that shows its summary alone, and for a layer that lists
+  what it holds under **Holds**.
 - **A layer opened says what it is for**: where it has a docstring, a card holds its name, its
   summary and the rest of the docstring as Markdown, which **Less** folds and **More** opens
   again.
