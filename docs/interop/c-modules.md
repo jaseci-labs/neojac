@@ -2505,6 +2505,9 @@ impl Stock.scaled(k: i32) -> i32 {
   Tag.relabel(name: ptr[i8]) { ... }`). A Jac caller of the member gives a `ptr[i8]`
   (`t.relabel(ptr[i8]("named"))`); the conversions from `str` and `bytes` are a member's that C++
   defines, where the shim makes the bytes for the call.
+  A function a header declares that a Jac module defines takes it the same way: `int
+  family_of(int family, const char *address)` is `impl family_of(family: i32, address: ptr[i8])
+  -> i32`, given the pointer its C++ caller passed, the null one too.
 - **A pointer parameter whose object the `impl` ends is `own`**: `void Disposer::operator()(Gadget
   *g) const;`, a `std::unique_ptr`'s deleter, is `impl Disposer.op_call(g: own Gadget | None) {
   ...; del g; }`. C++'s pointer is given to the `impl` as an owner, and `del` (or the owner's
