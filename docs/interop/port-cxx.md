@@ -564,8 +564,9 @@ header of the source's own C++ module is called by its name: `duo::doubled(true)
 float](1, addressof(u), 2.0)`, and `duo::summed(k)`, which gives the pack nothing, is
 `summed(k)`. One made with a class is named with it, the class imported from the header that
 declares it: `duo::Finish<Twice>(&s)` of `template <class Wrap> void Finish(Slot *s)` is
-`Finish[Twice](addressof(s))`. A value parameter's argument is its value:
-`duo::scaled<-2>(2.5)` is
+`Finish[Twice](addressof(s))`, and given as a function without a call (`apply(&s,
+duo::Finish<Twice>)`) it is named the same way, `apply(addressof(s), Finish[Twice])`. A value
+parameter's argument is its value: `duo::scaled<-2>(2.5)` is
 `scaled[-2, float](2.5)` and `duo::signed_by<false>(k)` is `signed_by[False](k)`. A pointer
 variable a pack takes by reference is given as its place, as a number is: `duo::initials(k,
 name)` of a `const char *name` is `initials[&mut ptr[i8]](k, addressof(name))`. An array
