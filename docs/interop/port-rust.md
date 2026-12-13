@@ -57,6 +57,7 @@ else its defaults.
 | `a.checked_sub(b)`, `a.checked_add(b)`, `a.checked_mul(b)` of unsigned integers | `(None if a < b else a - b)`, `(None if a > u32.MAX - b else a + b)`, `(None if b != 0 and a > u32.MAX // b else a * b)`: `None` where Rust's would wrap, the `Option` of a number Jac holds; an operand that is more than a name or a literal held in a local first, `left: u64 = f();`, each evaluated once, in Rust's order |
 | `a / b`, `a % b` of signed integers | Rust rounds toward zero. A `do` block saves the operands from left to right before computing the signed quotient or remainder. |
 | `a / b` of floats | A `do` block evaluates both operands once in order. With a zero divisor, multiplication by a signed infinity preserves the sign of zero and yields NaN for zero divided by zero. |
+| `a % b` of floats | `math.fmod` keeps the sign of the dividend, including negative zero. A zero divisor or an infinite dividend gives NaN. An `f32` result is converted back to `f32`. |
 | `a << k`, `a >> k`, `a & b`, `a \\| b`, `a ^ b`, `!a` of integers | `wrapping_shl(a, k)`, `a >> k`, `a & b`, `a \\| b`, `a ^ b`, `~a` |
 | `a + b`, `a == b`, `a < b`, `-a`, `a & b` where `a` or `b` is a reference to a number (`a: &u32`): core's operator, which Rust calls as its trait's method (`Add::add`, `PartialEq::eq`) | `a + b`, `a == b`, `a < b`, `-a`, `a & b` of the numbers, as of numbers |
 | `a < b`, `<=`, `>`, `>=`, `==`, `!=`, `a && b`, `a \\|\\| b`, `!a`, `-a` | The same comparisons, `a and b`, `a or b`, `not a`, `-a` |
