@@ -1909,8 +1909,9 @@ with entry {
   slot;` is `adopt(self.slot);`. **A field that is a pointer to a number or to a C record**
   (`const unsigned char *data_;`, a `std_pair[ptr[u8], u64]`'s `first`) is read and assigned as
   the pointer it is, `ptr[u8]`: `b.data_[at]`, `b.data_ = addressof(buf) + 1`. A `const char *`
-  field is a `ptr[i8]`, not a string. An array field is not bound. A field of any other type is
-  not bound, and the interface says why.
+  field is a `ptr[i8]`, not a string. A pointer field that is itself `const` (`void *const
+  mark_;`) is read and never assigned, as a `const` number is, whatever it points to. An array
+  field is not bound. A field of any other type is not bound, and the interface says why.
 - A name `std` does not have, or a member of an overload set imported by its own name
   (`std_to_string_i32`), is E1145 of the import. A type argument a template does not take does not
   compile in libcxx: E5200.
