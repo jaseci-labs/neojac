@@ -30,7 +30,7 @@ else its defaults.
 | `type Rank = u32;` | `type Rank = u32;` |
 | `use std::collections::HashSet;` | Nothing: rustc has resolved every path a `use` names |
 | `match n { 0 => a, 1 \| 2 => b, k if k > 9 => c, _ => d }` over integers, bools and enums of the crate, as a statement or as a `let`'s value | `match n { case 0: ... case 1 \| 2: ... case k if k > 9: ... case _: ... }` |
-| `#[cfg(test)] mod tests { #[test] fn adds() { assert!(add(1, 2) == 3); } }` | `test "adds" { if not (add(1, 2) == 3) { raise AssertionError("assertion failed: add(1, 2) == 3"); } }`: the crate is read once more as a test; a helper function of the module is a function of the file |
+| `#[cfg(test)] mod tests { #[test] fn adds() { assert!(add(1, 2) == 3); } }` | `test "adds" { if not (add(1, 2) == 3) { raise AssertionError("assertion failed: add(1, 2) == 3"); } }`: each target has its own test build of the crate. A helper function of the module is a function of the file |
 | `let x = 1;`, `let mut x: i64 = 1;`, `let x = x + 1;` in the same block; `let (a, mut b) = t;` | `x: i32 = 1;`, `x: i64 = 1;`, `x: i32 = x + 1;`; `unpacked: tuple[u32, u64] = t; a: u32 = unpacked[0]; b: u64 = unpacked[1];` |
 | `if c { } else if d { } else { }`; `let x = if c { a } else { b };` | `if c { } elif d { } else { }`; `x: T = a if c else b;` |
 | `while c { }`, `loop { }`, `break`, `continue` | `while c { }`, `while True { }`, `break;`, `continue;` |
