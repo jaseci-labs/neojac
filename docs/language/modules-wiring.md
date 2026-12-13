@@ -139,10 +139,14 @@ A wire is `provider ++> consumer`, read "the provider feeds the consumer".
   ([A project's own JavaScript](../interop/npm.md#a-projects-own-javascript)). The wire binds what
   the ES import it stands for binds: an export (`kit.loud ++> page { shout }`), the default export
   (`kit.loud ++> page { default as pick }`), or the module's namespace
-  (`kit.loud as loud ++> page;`).
+  (`kit.loud as loud ++> page;`). A Jac module in a JavaScript space can re-export named
+  bindings from a JavaScript file. For example, `include kit.loud ++> page { shout as say }`
+  exports `say` from `page`. When `kit.loud` changes `shout`, readers of `page.say` see the
+  new value. List the names on the wire, including any aliases.
 
-Three forms the grammar takes are refused today with E5090: a payload of `*`, an `include` of a
-Python module, and a consumer that is a function or a method of a module rather than the module.
+E5090 covers a payload of `*`, an `include` of a Python module, a whole-module `include` of
+JavaScript, a JavaScript `include` on a native host, and a wire whose consumer is a function
+or method.
 
 ### A scoped block
 

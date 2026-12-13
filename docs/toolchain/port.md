@@ -239,7 +239,9 @@ E4012 too, naming that one: modules that import each other port together.
   naming what the Jac reads, and the module's Jac imports nothing of the project at its top level.
   An import in a function stays where it loads ([an import in a code body](../language/modules.md#an-import-in-a-code-body))
   and gets its wire too; a re-export (`export { total as summed } from "./total"`) is an `include`
-  wire, `include web.total ++> web.gives { total as summed }`, naming every name it gives. An
+  wire, `include web.total ++> web.gives { total as summed }`, naming every name it gives.
+  The provider can stay in JavaScript in the same space. For example, after porting just
+  `gives.js`, its re-export of `total` still refers to the binding in `total.js`. An
   import by a path `tsconfig.json`'s `paths` aliases (`import { total } from "@/total"`) is the
   wire of the module the alias resolves to, `web.total ++> web.halve { total }`. A Jac
   module keeps its source's stem as written, so a source whose stem is no identifier
