@@ -214,7 +214,8 @@ another source included it: its classes stay C++'s, the members the file defines
 is.
 A class the file itself defines that port does not write as a Jac class (more than one base,
 a base that is a class template's instance or a CRTP base, `std::enable_shared_from_this`, a
-member template or a nested class template, more than one constructor a program runs) stays
+member template or a nested class template, more than one constructor a program runs, a
+class template of a header made with it, `Ptr<Send>`, whose members C++ makes of the class) stays
 C++'s, declared in a header port makes beside the Jac module, `<stem>.kept.h`, which the
 module's shim alone includes: its declarations are the module's, as its stem header's are, and
 its members' bodies are the module's `impl`s. The kept header is the file's own text, cut, in
