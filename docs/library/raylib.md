@@ -200,7 +200,8 @@ where `EndDrawing` waits for the page's next frame.
 | The window | The system's, drawn with OpenGL 3.3 | A canvas, drawn with WebGL 2 |
 | What it needs to run | macOS, Windows, or Linux with X11 and OpenGL, which it loads as it starts | A browser that can suspend a WebAssembly module (Chrome, Edge) |
 | Files | The machine's, from the directory it is started in | The ones `jac.toml` lists for the space: `[spaces.web]` with `files = ["assets"]` |
-| The clipboard, gamepads, monitors | There | Not there |
+| Gamepads | There | The ones the browser shows the page: each once a button of it has been pressed |
+| The clipboard, monitors | There | Not there |
 
 So that one program is right in both, list the files it opens for the page's space
 ([A program in a page](../apps/hosts.md#a-program-in-a-page)), or draw with shapes and text and

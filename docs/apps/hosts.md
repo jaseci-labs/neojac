@@ -445,7 +445,13 @@ with entry {
 | `SetTargetFPS` | The program waits out the rest of each frame's time. With none, a frame is the display's |
 | Sound | The page's audio output, which a browser starts at the user's first key or click |
 | Files | The host's `files` |
-| The clipboard, gamepads, monitors, the window's place, icon and opacity | Not there: each answers as a window with none does |
+| Gamepads | The browser's, up to four: `IsGamepadAvailable`, the buttons, the sticks and the triggers answer for each, by raylib's own names where the browser knows the gamepad's layout (its `standard` mapping), and by the gamepad's own numbering where it does not. `GetGamepadName` is the name the browser gives. `SetGamepadVibration` shakes one that can be shaken |
+| The clipboard, monitors, the window's place, icon and opacity | Not there: each answers as a window with none does |
+
+A browser shows a page a gamepad only once its user has pressed a button of it, so
+`IsGamepadAvailable` is false until then. A page shown in a frame of another site hears
+gamepads where the frame allows it (`allow="gamepad"`), as the App card of
+[`neojac code`](../toolchain/code.md) does.
 
 ## node
 
