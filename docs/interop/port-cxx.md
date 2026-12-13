@@ -562,7 +562,10 @@ a local `Stock st` of the source's own module is `boxed[ptr[Stock]](addressof(st
 header of the source's own C++ module is called by its name: `duo::doubled(true)` is
 `doubled[bool](True)`, `duo::summed(1, u, 2.0)` of an `unsigned` local is `summed[&mut u32,
 float](1, addressof(u), 2.0)`, and `duo::summed(k)`, which gives the pack nothing, is
-`summed(k)`. A value parameter's argument is its value: `duo::scaled<-2>(2.5)` is
+`summed(k)`. One made with a class is named with it, the class imported from the header that
+declares it: `duo::Finish<Twice>(&s)` of `template <class Wrap> void Finish(Slot *s)` is
+`Finish[Twice](addressof(s))`. A value parameter's argument is its value:
+`duo::scaled<-2>(2.5)` is
 `scaled[-2, float](2.5)` and `duo::signed_by<false>(k)` is `signed_by[False](k)`. A pointer
 variable a pack takes by reference is given as its place, as a number is: `duo::initials(k,
 name)` of a `const char *name` is `initials[&mut ptr[i8]](k, addressof(name))`. An array
