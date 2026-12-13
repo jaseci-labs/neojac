@@ -28,7 +28,8 @@ program's call makes it; of a class an expression gives, `new (K || D)().$init(a
 it is, `__js_method(__js_new(K_or_D), "$init", a)`; and `new X(a)` of any other class but one
 of the file's own is `__js_new(X, a)`. JavaScript's forms are intrinsics too: `null` is
 `__js_null()`, `[a, ...xs]` is `__js_array(a, *xs)`, `{ a: x, [k]: v, ...o }` is
-`__js_object(("a", x), (k, v), *o)`, `x instanceof C` is `__js_instanceof(x, C)`, a call of a
+`__js_object(("a", x), (k, v), *o)`, `k in o` is `__js_in(k, o)`,
+`x instanceof C` is `__js_instanceof(x, C)`, a call of a
 function value `f(a, ...xs)` is `__js_call(f, a, *xs)`, and `for (const k in o)` and
 `for (const x of xs)` are `for k in __js_for_in(o)` and `for x in __js_iter(xs)`, written as those
 loops. Nothing of `js` is named there: what it gives that is a function of its own
@@ -154,7 +155,7 @@ to its `*rest` as JavaScript's spread.
 | `void e` | `do { e; None }`; `e;` as a statement |
 | `[a, b] = [b, a];`, `[x, , y] = f();` of names, as a statement | `held_1: any = b; held_2: any = a; a = held_1; b = held_2;`; `held_1: list[any] = js_unpack(f(), 3, False); x = held_1[0]; y = held_1[2];`, of `js`: the value whole first, then each name |
 | `a, b` (the comma operator), `x++`, `++x`, `o.p++`, `++o[k]` and `(o.n -= 1)` used as values | `do { a; b }` or two statements. A postfix step gives the old numeric value, as in `do { old_1 = js_numeric(x); x = js_inc(old_1); old_1 }`. A prefix step and an assignment give the new value. A property update holds the receiver and key before reading the property, even when a getter changes either variable. |
-| `x instanceof C`, `k in o`, `a === b` of values TypeScript does not type, `` `n=${n}` `` of a number | `isinstance(x, C)`, `globalThis.Reflect.has(o, k)`, `a is b`, `"n=" + globalThis.String(n)` |
+| `x instanceof C`, `k in o`, `a === b` of values TypeScript does not type, `` `n=${n}` `` of a number | `isinstance(x, C)`, `js_in(k, o)`, `a is b`, `"n=" + globalThis.String(n)` |
 | `import { a, b as c } from "pkg";`, `import d from "pkg";`, `import * as ns from "pkg";`, `import "pkg";`, `import { f } from "./helper.js";`, `import "./setup.js";`; `export function f`, `export const x`, `export class C`; `export { f as g };` of a function or class; `export { a, b as c } from "pkg";` of a package | `import from "pkg" { a, b as c }`, `{ default as d }`, `{ * as ns }`, `import "pkg";`, `import from "./helper.js" { f }` of a file that stays JavaScript, `import from .helper { f }` of a Jac module of the program (one the run ports, or a module a path alias of `tsconfig.json` names, `@/lib/utils`), `import from .setup {}` of one imported for what its code does (`import "./setup.js";`), which takes no name of it and which a JavaScript host starts where it is imported; the declaration, a Jac module's names being its own; `glob g: any = f;`; `include from "pkg" { a, b as c }`, which gives the package's names as the module's own. A project re-exports names from a JavaScript module in its space with an `include` wire. `export *` gives the named exports and leaves out the default. |
 | `const fs = require("fs");` at the top; `exports.f = f;`, `exports.f = function () { };` | `import from "fs" { default as fs }`; nothing, `f` is the module's; `def f { }` |
 | `module.exports = f;`, `module.exports = function f() { };`, `module.exports = v;` before the file's code | `default def f { }`; `default glob <file's stem>: any = v;`: the module's default, which a `require` of it gives |

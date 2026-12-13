@@ -480,7 +480,7 @@ Node. On a JavaScript host most are one of JavaScript's operators or forms, and 
 written as that operator where it stands, with nothing imported for it: `js_add(a, b)` is
 `a + b`. These are `js_truthy`, `js_typeof`, `js_number`, `js_neg`, `js_bnot`, `js_add`,
 `js_sub`, `js_mul`, `js_div`, `js_pow`, `js_mod`, `js_lt`, `js_le`, `js_gt`, `js_ge`, `js_shl`,
-`js_shr`, `js_ushr`, `js_band`, `js_bor`, `js_bxor`, `js_same`, `js_loose_eq`, `js_item`,
+`js_shr`, `js_ushr`, `js_band`, `js_bor`, `js_bxor`, `js_same`, `js_loose_eq`, `js_in`, `js_item`,
 `js_set_item`, `js_delete`, `js_iter`, `js_meta` and `js_new_target`, `js_method` and
 `js_global` where the method's or the global's name is written as a string, and `new(C, ...)`.
 The others are functions of the JavaScript host's runtime. `JsNull` is written there as
@@ -496,6 +496,7 @@ JavaScript's `null` itself.
 | `js_inc(x)`, `js_dec(x)`, `js_number(x)`, `js_numeric(x)` | What `x++` and `x--` make `x`; `+x`; what `x++` gives, `x` made a number or a BigInt, which stays one |
 | `js_neg(x)`, `js_bnot(x)` | `-x`, `~x` |
 | `js_same(a, b)`, `js_loose_eq(a, b)` | `a === b`; `a == b`, JavaScript's own loose equality (`not js_loose_eq(a, b)` is `a != b`) |
+| `js_in(key, object)` | JavaScript's `key in object` includes inherited properties. It evaluates the key expression first and the object second, then converts the key. A proxy can intercept the lookup with its `has` trap. |
 | `js_array(items)` | JavaScript's own array of `items`, which crosses to JavaScript as itself, not as a copy as a Jac list does; natively a `JsObject` |
 | `js_typeof(x)` | `typeof x` |
 | `js_item(o, k)`, `js_set_item(o, k, v)` | `o[k]`; `o[k] = v`, whose value is `v` |
