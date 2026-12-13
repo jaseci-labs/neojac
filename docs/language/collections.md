@@ -101,6 +101,16 @@ A tuple cannot be changed (E1191 for an item assignment, E1030 for `append`). It
 type of each position, `tuple[int, str]`, or one type for any length, `tuple[int, ...]`. An index
 that is a constant is checked against the shape at compile time (E1174).
 
+A `tuple[T, ...]` is a tuple whose length is known only at run time: its items are read by an int
+index (a `T`), a slice of it is a `tuple[T, ...]`, `+` with another tuple gives a tuple of any
+length of the items' common type, and `*` by an int gives its own type. `len`, `in`, iteration,
+comparison and hashing are a tuple's, and its methods are `count` and `index`. A `tuple[A, B]` is
+given where a `tuple[T, ...]` is wanted when `A` and `B` fit `T`; a `tuple[T, ...]` is given only
+where a tuple of any length of a type `T` fits is wanted (E1001 elsewhere). What a tuple does not
+have is refused at compile time: a field or another method (E1030), an item assigned (E1191), an
+index that is not an int (E1001), and an operator or a comparison with a value that is no tuple
+(E1110).
+
 ```jac
 with entry {
     t = (1, "a", 2.5);
@@ -223,7 +233,7 @@ True True True
 ## Indexing and slices
 
 ```ebnf
-index_slice ::= "[" ((slice_from | expression slice_from?) ("," (slice_from | expression slice_from?))* ","?)? "]"
+index_slice ::= "[" ((kw_arg | slice_from | expression slice_from?) ("," (kw_arg | slice_from | expression slice_from?))* ","?)? "]"
 
 slice_from ::= ":" expression? (":" expression?)?
 ```
@@ -231,6 +241,9 @@ slice_from ::= ":" expression? (":" expression?)?
 `x[i]` reads one item; `x[a:b]` and `x[a:b:step]` read a slice. They apply to `list`, `tuple`,
 `str`, `bytes` and `bytearray`; `d[k]` reads a dict by key.
 
+- **A `kw_arg` in brackets names an interface's type member in a type parameter's bound**
+  (`G: Labeller[Node=N]`, see [Interfaces](interfaces.md#a-bound-that-names-type-members));
+  an index of a value takes none (E1052).
 - **Indexes start at 0.** A negative index counts from the end: `x[-1]` is the last item.
 - **An index out of range raises `IndexError`.** The index's type is checked at compile time: a
   list takes an `int`, a dict its key type (E1001).
@@ -306,6 +319,9 @@ filters.
 - The loop target may unpack: `for (k, v) in pairs`.
 - **The loop variables belong to the comprehension.** They do not exist after it, and a variable of
   the enclosing function with the same name is untouched.
+- **A closure made for an item captures that item's own variables**, in a generator expression as
+  in a list comprehension and a `for` loop's body: `[f() for f in list(lambda -> int { return k; }
+  for k in range(3))]` is `[0, 1, 2]`, where Python's closures all see the last.
 
 ```jac
 with entry {

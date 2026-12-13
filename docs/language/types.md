@@ -177,7 +177,10 @@ with entry {
 
 Narrow before use. An operation on a union value that has not been narrowed is checked against
 the value's actual type when it runs, and raises `TypeError` or `AttributeError` when that type
-does not support it.
+does not support it. A field read through a union whose members other than `None` are classes
+(structs, objects) that all have the field at one type has that field's type, so
+`q: Reserve | Spare` gives `q.more` as the `i64` both declare; where their fields differ in type,
+or a member has no such field, the read is `any`.
 
 `==` and `!=` between a `T | None` and a `T`, either side first, compare values without narrowing:
 `None` is equal only to `None`, so for `maybe: str | None = None`, `maybe == "#"` and
@@ -431,7 +434,10 @@ declaration; inside a function it is a syntax error.
 ## Types as values
 
 `type(v)` gives the type of a value, which compares with the type names and has a `__name__`.
-`isinstance(v, T)` takes a class, a builtin type or a tuple of them (E1179 otherwise).
+`isinstance(v, T)` takes a class, a builtin type or a tuple of them (E1179 otherwise), or a
+type parameter, which in each copy of its function is the type the copy is for, refused
+there as it would be written out
+([Reflecting on a type parameter](generics-compiling.md#reflecting-on-a-type-parameter)).
 
 A type is a value: it may be held in an `any` or passed, and keeps its identity there (`held is
 int`), its `__name__` and `__qualname__`, and its call. So are `int`, `float`, `str` and `bool`:

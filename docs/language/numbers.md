@@ -227,7 +227,7 @@ A type's name called on a number converts to it: `int(x)`, `u8(x)`,
 |---|---|
 | int type of an int | The same value. Raises `OverflowError` where it does not fit (`u8(256)`, `u8(-1)`, `int(u64.MAX)`). A literal that does not fit is refused when the program compiles (E1126). |
 | int type of a float | Rounds toward zero, then checks the range: `int(3.9)` is 3, `i8(-3.9)` is -3, `u64(-0.5)` is 0. Raises `OverflowError` where the result does not fit (`u64(-1.0)`) or the float is an infinity, `ValueError` for a NaN. |
-| `T.wrap(x)`, for a sized int type `T` | The low bits of the int `x` at `T`'s width, read as a `T`: `u8.wrap(300)` is 44, `i64.wrap(u64.MAX)` is -1. It never raises. |
+| `T.wrap(x)`, for an int type `T` | The low bits of the int `x` at `T`'s width, read as a `T`: `u8.wrap(300)` is 44, `i64.wrap(u64.MAX)` and `int.wrap(u64.MAX)` are -1. It never raises, but on a JavaScript host, where an `int` is exact only up to 2**53 - 1, `int.wrap(x)` raises `OverflowError` where its value is past that. |
 | `float(x)`, `f64(x)` of an int | The float nearest it: `float(u64.MAX)` is `1.8446744073709552e+19`. |
 | `float(x)` of a narrow float | The same value, exactly. |
 
@@ -292,20 +292,25 @@ int(nan): cannot convert float NaN to integer
 
 ## MIN and MAX
 
-Each sized int type has its least and greatest values as `MIN` and `MAX`:
-`i8.MIN`, `u32.MAX`, `i128.MAX`. They are compile-time values. `int` and the
-float types have none; `i64.MIN` and `i64.MAX` are an `int`'s ends.
+Each int type has its least and greatest values as `MIN` and `MAX`:
+`i8.MIN`, `u32.MAX`, `i128.MAX`, `int.MAX`. They are compile-time values. An
+`int` is the 64-bit signed int, so `int.MIN` and `int.MAX` are `i64.MIN` and
+`i64.MAX`, as `int` values. The float types have none. On a JavaScript host an
+`int` is exact only up to 2**53 - 1 in magnitude, so there `int.MIN` and
+`int.MAX` raise `OverflowError` where they are used.
 
 ```jac
 with entry {
     print(i8.MIN, i8.MAX, u8.MIN, u8.MAX);
     print(i64.MIN, i64.MAX, u64.MAX);
+    print(int.MIN, int.MAX);
 }
 ```
 
 ```output
 -128 127 0 255
 -9223372036854775808 9223372036854775807 18446744073709551615
+-9223372036854775808 9223372036854775807
 ```
 
 ## A number in an any

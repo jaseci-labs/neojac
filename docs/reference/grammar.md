@@ -56,7 +56,7 @@ import_stmt ::= "comptime"? ("include" | "import" "type"?) ("from" from_path imp
 
 archetype ::= decorators "async"? ("union" | "struct" | "class" | "walker" | "edge" | "obj" | "node") access_tag NAME ("as" NAME)? ("[" type_params "]")? ("(" inherit_list ")")? (":" pipe "-->" pipe)? where_clause? ("{" archetype_member* "}" | ";")
 
-enum_decl ::= decorators "enum" access_tag NAME (":" atomic_chain | "(" atomic_chain ("," atomic_chain)* ")")? ("{" (enum_member "," | module_code)* "}" | ";")
+enum_decl ::= decorators "enum" access_tag NAME ("[" type_params "]")? (":" atomic_chain | "(" atomic_chain ("," atomic_chain)* ")")? ("{" (enum_member "," | module_code)* "}" | ";")
 
 test_decl ::= decorators "test" STRING* block
 
@@ -77,7 +77,7 @@ comptime_element ::=
 
 asm_template ::= "asm" access_tag NAME "(" (NAME ("," NAME)*)? ")" asm_block
 
-impl_def ::= decorators "impl" impl_target_name ("." impl_target_name)* ("[" type_params "]")? (func_signature | "(" (atomic_chain ("," atomic_chain)*)? ")" | event_sig)? ("asm" NAME asm_block | "{" ((NAME (":" pipe)? ("=" expression)? ",")* "}" | block_rest) | "by" expression ";")
+impl_def ::= decorators "impl" (conformed_builtin | impl_target_name ("." impl_target_name)*) ("[" type_params "]")? (func_signature | "(" (atomic_chain ("," atomic_chain)*)? ")" | event_sig)? ("asm" NAME asm_block | "{" ((NAME (":" pipe)? ("=" expression)? ",")* "}" | block_rest) | "by" expression ";")
 
 sem_def ::= "sem" impl_target_name ("." impl_target_name)* "=" STRING+ ";"
 
@@ -123,7 +123,7 @@ archetype_member ::= (STRING? (ability | has_stmt | members_if | members_try | c
 
 atomic_chain ::= atom ("?" (("<." | "." | ".>")? attr_name | index_slice) | ("<." | "." | ".>") attr_name | "(" ("=" (kw_arg ("," kw_arg)* ","?)? | call_args) ")" | "[" filter_body | index_slice)*
 
-enum_member ::= NAME ("=" expression)?
+enum_member ::= NAME ("(" member_fields ")")? ("=" expression)?
 
 block ::= "{" block_rest
 
@@ -133,7 +133,7 @@ func_signature ::= ("(" func_params ")")? ("->" pipe)?
 
 expression ::= lambda_expr | concurrent ("if" expression "else" expression)?
 
-global_var ::= NAME (":" ownership_prefix pipe)? ("=" expression ("=" expression)*)?
+global_var ::= NAME (":" (ownership_prefix pipe | "own" | "lin"))? ("=" expression ("=" expression)*)?
 
 comptime_decls ::= "comptime" "if" expression decls_block ("elif" expression decls_block)* ("else" decls_block)?
 
@@ -143,17 +143,36 @@ comptime_global ::= "comptime" access_tag global_var ("," global_var)* ";"
 
 asm_block ::= "{" asm_stmt* "}"
 
+conformed_builtin ::=
+    "f64"
+    | "f32"
+    | "u128"
+    | "i128"
+    | "u64"
+    | "i64"
+    | "u32"
+    | "i32"
+    | "u16"
+    | "i16"
+    | "u8"
+    | "i8"
+    | "bytes"
+    | "bool"
+    | "str"
+    | "int"
+    | "float"
+
 impl_target_name ::=
     NAME
-    | "return"
-    | "deleter"
-    | "setter"
-    | "getter"
-    | "default"
-    | "exit"
-    | "entry"
     | "init"
     | "postinit"
+    | "entry"
+    | "exit"
+    | "default"
+    | "getter"
+    | "setter"
+    | "deleter"
+    | "return"
 
 block_rest ::= stmts "}"
 
@@ -190,6 +209,7 @@ stmt ::=
     | for_stmt
     | with_stmt
     | defer_stmt
+    | do_block
     | try_stmt
     | match_stmt
     | switch_stmt
@@ -216,6 +236,7 @@ atom ::=
     | INT
     | FLOAT
     | multistring
+    | do_block
     | NAME
     | "None"
     | KEYWORD
@@ -228,15 +249,17 @@ atom ::=
     | "True"
     | "False"
 
-attr_name ::= NAME | KEYWORD
+attr_name ::= KWESC_NAME | NAME | KEYWORD
 
-index_slice ::= "[" ((slice_from | expression slice_from?) ("," (slice_from | expression slice_from?))* ","?)? "]"
+index_slice ::= "[" ((kw_arg | slice_from | expression slice_from?) ("," (kw_arg | slice_from | expression slice_from?))* ","?)? "]"
 
 kw_arg ::= any_word "=" expression
 
 call_args ::= (call_arg ("," call_arg)* ","?)?
 
 filter_body ::= "?" (":" expression ","?)? (compare ("," compare)*)? "]"
+
+member_fields ::= member_field ("," member_field)* ","?
 
 func_params ::= (("*" | "/" | param) ("," ("*" | "/" | param))* ","?)?
 
@@ -281,29 +304,31 @@ comptime_stmt ::=
 
 if_stmt ::= "comptime"? "if" expression block (elif_stmt | else_stmt)?
 
-while_stmt ::= "while" expression block else_stmt?
+while_stmt ::= "while" (":" NAME)? expression block else_stmt?
 
 open_stmt ::= "in" expression block
 
-forever_stmt ::= "forever" block
+forever_stmt ::= "forever" (":" NAME)? block
 
-for_stmt ::= "comptime"? "async"? "flow"? "for" atomic_chain ("=" expression "while" expression "with" atomic_chain assignment? | "in" expression) block else_stmt?
+for_stmt ::= "comptime"? "async"? "flow"? "for" (":" NAME)? atomic_chain ("=" expression "while" expression "with" atomic_chain assignment? | "in" expression) block else_stmt?
 
 with_stmt ::= "async"? "with" with_item ("," with_item)* block
 
-defer_stmt ::= "defer" block stmts
+defer_stmt ::= "defer" block (do_stmts | stmts)
+
+do_block ::= "do" (":" NAME)? "{" do_stmts "}"
 
 try_stmt ::= "try" block ("awaiting" block)? except_clause* else_stmt? ("finally" block)?
 
 match_stmt ::= "match" expression "{" match_case* "}"
 
-switch_stmt ::= "switch" expression "{" switch_case* "}"
+switch_stmt ::= "switch" (":" NAME)? expression "{" switch_case* "}"
 
 return_stmt ::= "return" "tail"? expression? ";"
 
 yield_expr ::= "yield" "from"? expression?
 
-ctrl_stmt ::= ("break" | "continue" | "skip" | "disengage") ";"
+ctrl_stmt ::= ("break" (":" NAME expression?)? | "continue" (":" NAME)? | "skip" | "disengage") ";"
 
 raise_stmt ::= "raise" expression? ("from" expression)? ";"
 
@@ -313,7 +338,7 @@ visit_stmt ::= "visit" (":" expression ":")? expression (else_stmt | ";")
 
 report_stmt ::= "report" expression ";"
 
-assignment ::= (":" ownership_prefix pipe)? ("=" value_or_yield ("=" value_or_yield)* | ("+=" | "-=" | "*=" | "/=" | "//=" | "%=" | "**=" | "@=" | "&=" | "|=" | "^=" | "<<=" | ">>=" | "+%=" | "-%=" | "*%=" | "+|=" | "-|=" | "*|=") value_or_yield)? ";"?
+assignment ::= (":" (ownership_prefix pipe | "own" | "lin"))? ("=" value_or_yield ("=" value_or_yield)* | ("+=" | "-=" | "*=" | "/=" | "//=" | "%=" | "**=" | "@=" | "&=" | "|=" | "^=" | "<<=" | ">>=" | "+%=" | "-%=" | "*%=" | "+|=" | "-|=" | "*|=") value_or_yield)? ";"?
 
 graph_expr ::= "graph" "{" (expression ";")* "}"
 
@@ -328,6 +353,8 @@ brace_expr ::= "{" ("}" | dict_entry ("," dict_entry)* ","? "}" | expression (":
 slice_from ::= ":" expression? (":" expression?)?
 
 compare ::= cast (("==" | "!=" | "<" | ">" | "<=" | ">=" | "in" | "is" | "not in" | "is not") cast)*
+
+member_field ::= NAME ":" pipe ("=" expression)?
 
 param ::= "comptime"? ("*" | "**")? ("self" | NAME) (":" ownership_prefix pipe)? ("=" expression)?
 
@@ -358,6 +385,8 @@ elif_stmt ::= "elif" expression block (elif_stmt | else_stmt)?
 else_stmt ::= "else" block
 
 with_item ::= expression ("as" expression)?
+
+do_stmts ::= stmt* expression?
 
 except_clause ::= "except" expression ("as" NAME)? block
 
@@ -483,6 +512,10 @@ await_expr ::= "await" pipe_call | pipe_call
 pipe_call ::= ("|>" | ":>") atomic_chain | atomic_chain
 
 # Lexical rules
+
+# A word that is no keyword, or a word behind a backtick: a keyword (in an archwire, an
+# archwire keyword too) or a word that holds `$`, which is legal in a name nowhere else.
+NAME ::= /[A-Za-z_][A-Za-z0-9_]*/ | "`" /[A-Za-z_$][A-Za-z0-9_$]*/
 
 KEYWORD ::=
     "str" | "int" | "float" | "list" | "tuple" | "set" | "dict" | "bool" | "bytes"

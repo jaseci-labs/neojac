@@ -76,7 +76,9 @@ with entry:__main__ {
   what it made, and writes it only when that finds nothing: outside a project, a Python file's
   Jac as a module of a `cpython` space and a `.tsx` or `.jsx` file's as one of a browser space,
   other JavaScript's and TypeScript's as one of a node space, and C's, C++'s and Rust's natively,
-  where what they use runs; in a project, the project as the port leaves it.
+  where what they use runs; in a project, the project as the port leaves it, a file a C or C++
+  module's `jac` list now holds as the module's program builds it (`neojac run <module>`),
+  through the reading of its unit.
 - **The same source gives the same Jac.** Nothing in a port is a guess: every fact comes from the
   source's own compiler.
 
@@ -140,23 +142,36 @@ its language to Jac in one change.
 
 **What a path names is what `jac.toml` says.** A directory is every source of the trees
 `jac.toml` describes under it, in every language, and not what `[project] exclude` leaves out
-nor what neojac set aside in `replaced-by-neojac/`. A path that is no source of the project is
-E4006. A C module whose table says `vendored = true` is another project's code kept in this one
+nor what neojac set aside in `replaced-by-neojac/`. A directory with an `archwire.jac` of its own is
+read as that archwire describes it. A path `exclude` leaves out is E4006, one under a directory
+neojac never reads as source (`node_modules`, `replaced-by-neojac/`) E4044, and one into a C module
+or a crate `jac.toml` holds no table of, which its own manifest builds as a dependency, E4045: the
+module nearest the path, where one holds another. A C, C++ or Rust source that no table builds, in
+no C module's `sources` and in no crate, is E4046. A C module whose table says `vendored = true` is another project's code kept in this one
 ([C modules](../interop/c-modules.md#the-manifest)): it is built as it is, port reads
 none of it, and a path into it is E4011.
+
+**A header is the project's when it is a file of the project.** One under the project's
+directory that `[project] exclude` leaves out, under a directory neojac never reads as source, or
+under the store's `lib/` (what a table names through `{lib}`, wherever the store stands, in a
+checkout of neojac too) is a system's, as one outside the project is: what it declares is a
+system's, and its `static inline` functions are bound, where one of the project's that no C
+module holds is E4030.
 
 **Each file is read as its build reads it.** Python with its package, so a relative import names
 a module of the project; C with its module's table in `jac.toml` (its includes, its defines, its
 own file's flags), for the platforms the module compiles it for (one compiled for none is E4007);
 TypeScript in its `tsconfig.json`'s program (its libraries, its module resolution, its
-`paths`), with the `node_modules` above it; Rust with the features the project builds the crate
+`paths`), with the packages of its space's npm tree, where a package it imports is found wherever
+the file stands (a relative import stays its own directory's); Rust with the features the project builds the crate
 with: those of the `[extensions]` row whose `cargo` is the crate, else its defaults (two rows
 naming it with different features refuse it). rustc reads a crate whole, so its files are one
 group of the plan: each is its own source, ported to its own module, read through the crate's
 root, and they port together or not at all. A crate that ports whole keeps, as its
-`[cargo."<directory>"]` table in `jac.toml`, only what its Jac still names: its `package`, and
-the dependencies its Jac imports (`bstr`), with their pins in `jac.lock`, as the manifest of the
-Rust that Jac takes from; its library, its features and the dependencies the port lowered away
+`[cargo."<directory>"]` table in `jac.toml`, only what its Jac still names: its `package`, the
+dependencies its Jac imports (`bstr`) and the dev-dependencies its test annex imports
+(`expect-test`), each as the crate's manifest gave it, with their pins in `jac.lock`, as the
+manifest of the Rust that Jac takes from; its library, its features and the dependencies the port lowered away
 (`pyo3`) go. Each `[extensions]` row built from it names the Jac instead, `jac = "src/py.jac"`,
 the port of the file that holds its `#[pymodule]`, its features dropped
 ([Extension modules](packages.md#extension-modules)). The `Cargo.toml` and `Cargo.lock` neojac
@@ -165,6 +180,20 @@ puts all of it back, as it puts back the rest. A C file a unity build compiles o
 source's `#include` is read in that source's translation unit, and ports with it: the source and
 the files it includes port together or not at all (E4010 for such a file ported alone or held
 back, E4043 for the source held back).
+
+**What calls a ported C file is checked with it, and says at each call what the C interface did.**
+A Jac module wired to a C file, or importing it, is checked with the Jac the file ports to, and
+an error of it refuses the step (E4008, with the error shown). Through the C interface a
+`const char *` parameter took a `str` and a result gave one, `None` for `NULL`
+([C modules](../interop/c-modules.md#what-jac-binds-from-the-headers)); the ported function takes
+and gives the `ptr[i8]` its C did. So port writes, at each call of the function where the Jac
+gave a text or took one, what the interface did there: an argument that is a `str` is
+`ptr[i8](s)`, the same bytes, NUL-ended and alive for the call, and one that may be `None`
+passes the null pointer for it; a result is
+`do { c_text = name_of(k); None if c_text.is_null() else str(c_text) }`, the text copied, or
+`None` for a null, under a name the module uses nowhere else. A result a statement discards is
+left as the pointer. What is no such call (a function passed as a value, a `bytes` given for
+the text) is left as it was, and the check refuses it.
 
 **The plan.** `neojac port --check` prints what would port and what is refused, and in a project
 the plan: each module after the modules of the project it imports, so that each step leaves a
@@ -187,10 +216,12 @@ port: 6 sources would port
 ```
 
 **A run follows the plan.** Each step of it is one change, made in the plan's order: a module
-that imports one the run refuses, or does not port, is held back with it (E4012), and every other
-step that checks is written. Where a module of a group is refused for its own code, each other
-module of the group is E4012 too, naming that one: modules that import each other port
-together.
+that imports one the run refuses, or does not port, is held back with it (E4012), unless its Jac
+can import the one left behind as it stands (a module of the language its space's host runs, a
+JavaScript module in a JavaScript space and a Python module in a `cpython` space, which a Jac
+module of the space imports as any module of its space), and every other step that checks is
+written. Where a module of a group is refused for its own code, each other module of the group is
+E4012 too, naming that one: modules that import each other port together.
 
 **A step is one change.** Porting a file in a project:
 
@@ -210,13 +241,35 @@ together.
   and gets its wire too; a re-export (`export { total as summed } from "./total"`) is an `include`
   wire, `include web.total ++> web.gives { total as summed }`, naming every name it gives. An
   import by a path `tsconfig.json`'s `paths` aliases (`import { total } from "@/total"`) is the
-  wire of the module the alias resolves to, `web.total ++> web.halve { total }`, and a module
-  whose file's stem holds a dot is named by its quoted path,
-  `"web/twice.gen" ++> "web/quad.gen" { twice }`
-  ([a module whose name is no identifier](../language/modules.md#a-module-whose-name-is-no-identifier));
+  wire of the module the alias resolves to, `web.total ++> web.halve { total }`. A Jac
+  module keeps its source's stem as written, so a source whose stem is no identifier
+  (`web/twice.gen.ts`, `lib/tally-error.js`, CPython's `clinic/funcobject.c.h`) ports to
+  `web/twice.gen.jac`, a module named by its quoted path
+  ([modules](../language/modules.md#a-module-whose-name-is-no-identifier)): every import of it
+  is `import from "./twice.gen" { twice }`, and the archwire names it as it named the source,
+  `"web/twice.gen" ++> web.show { twice }`. A source whose stem's last part would make its Jac
+  something else is refused (E4052), to be renamed first: an annex's (`impl`, `test`:
+  `sum.test.js` would be the test annex of `sum`), or a variant's (an operating system, a
+  processor, a space's host) where the project names the source as a module of its own and not
+  as that variant of the module the rest of its stem names. A JavaScript or TypeScript source
+  whose stem ends in a JavaScript host's tag and whose base (a source or a Jac module of the
+  rest of its stem) stands beside it is that base's variant: it ports to one
+  (`lib/_sys_platform.hermes.js` to `lib/_sys_platform.hermes.jac`), read and checked in a space
+  of that host. A variant ports after its base: while the base is JavaScript or TypeScript and
+  not in the run, the variant is refused before it is lowered, naming the base (E4012), and in
+  one run the base is lowered first and the variant's step of the plan comes after the base's;
 - keeps the wires of the files that stay in their language and use it: a `-->` wire declares an
   import their own source writes (C's `#include` and calls, JavaScript's `import`), and it now
-  names what they take of a Jac module; a C source leaves its module's table in `jac.toml`;
+  names what they take of a Jac module; a name such a wire gives from a C source that the Jac
+  module no longer gives (a macro the source set before a header that reads it, as CPython's
+  getargs.c sets `PY_CXX_CONST` for `pyport.h`) leaves it; a C source leaves its module's table
+  in `jac.toml`, and a module that builds a program is still that program: once its `main` is
+  Jac, `neojac run <dir>` runs it by its name as it ran the C
+  ([C modules](../interop/c-modules.md#the-manifest)); a crate the project wires whole into a C
+  module (`user ++> caller;`) is rewired the same way: its Jac module is wired to each file of
+  the C module that declares what the module gives, by those names
+  (`user.src.lib --> caller.caller { db_close, db_open, db_use }`), the crate's own wire goes,
+  and a layer pattern that named the crate is widened (`user` becomes `user.*`);
 - and makes all of it only if the project then checks. Otherwise nothing of that step is
   written (E4008, at its first source, after the errors the check found): its sources stay, and
   `archwire.jac`, `jac.toml` and every manifest written from it are as they were for it.
@@ -228,8 +281,12 @@ shop/use.py -> replaced-by-neojac/shop/use.py
 ```
 
 - **The C that stays calls the Jac.** A C source of the module that is not ported, and called a
-  function of the ported file, calls the Jac module's function through its wire, by the header
-  beside the Jac module ([C modules](../interop/c-modules.md#calling-jac-from-c)).
+  function of the ported file or read its data, calls the Jac module's function and reads its C
+  data through its wire, by the header beside the Jac module or the module's own headers
+  ([C modules](../interop/c-modules.md#calling-jac-from-c)). Which module gives a name is a fact
+  of each target: of two parts of a source that define one function, each for the platforms
+  that include it (CPython's `thread_pthread.h` and `thread_nt.h`), the C of a target calls the
+  one its own build has.
 - **A header ported with its source stays only while C that stays reads it.** A header beside a
   source of its stem (`count.h` beside `count.c`) is, once the source is Jac, the Jac module's
   face to C, which the C that stays includes to call it. It moves to `replaced-by-neojac/`,
@@ -241,17 +298,21 @@ shop/use.py -> replaced-by-neojac/shop/use.py
   - a C or C++ source in the module's directory that no table lists: another system's file, which
     no record of this copy has read, so it cannot be said not to include the header. Every
     ported header of its module stays until a record of its platform reads it, and the next run
-    moves those nothing reads.
+    moves those nothing reads;
+  - a Jac module of the module's `jac` list whose files table names it
+    (`[c.duo.files."one.jac"] headers = ["stock.h", "tag.h"]`): its translation unit reads the
+    header, as `one.jac` reads `tag.h` for `Tag` once `one.cpp` is ported and `tag.cpp` after it.
 
   A table's `headers` naming the header is not a read of it (a face is no C module's header,
   [C modules](../interop/c-modules.md#the-manifest)), and a face written by hand, with no
   source of its stem in `replaced-by-neojac/`, never moves. The move is one of the step's
   changes: journalled, and put back with the sources where the project would not check. For a
-  header whose source ports in this run and that stays, port says why, in one of two forms:
+  header whose source ports in this run and that stays, port says why, in one of three forms:
 
   ```text
   native/count.h stays beside native/count.jac: native/unity.c, which stays C, includes it
   native/count.h stays beside native/count.jac: 1 source of its C module that no record has read (native/beos.c) may include it, until a record of their platform reads them
+  duo/tag.h stays beside duo/tag.jac: duo/one.jac, a Jac module of its C module, reads it through its files table
   ```
 
   The run that moves it says so as it says a source's move,
@@ -259,7 +320,10 @@ shop/use.py -> replaced-by-neojac/shop/use.py
 - **A C module's ported sources stay its code.** Port takes each off the module's `sources` and
   lists its Jac in the table's `jac` ([C modules](../interop/c-modules.md#the-manifest)): native
   code the module is built from, never an npm tree's space, even in a directory the tree's
-  `files` names. A module all of whose C++ sources are ported keeps `language = "c++"`. A header
+  `files` names. The Jac module's files table keeps the flags the source was compiled with, and
+  holds the headers its source included, in their order, with the macros it set before them:
+  the Jac binds what its source's translation unit declared, read as the source read it. A
+  module all of whose C++ sources are ported keeps `language = "c++"`. A header
   library under `node_modules` the module includes (node-addon-api's) is wired to the Jac as any C
   module is (`node_modules.kit.kit ++> addon.twin { Tally }`). So a Node addon built from the
   module is built from the Jac and loads in Node as the C++'s did
@@ -306,6 +370,46 @@ shop/use.py -> replaced-by-neojac/shop/use.py
   holds, and says so, before it does anything else. Until then the project is neither as it was
   nor as the port would leave it, and `neojac check` and `neojac build` refuse to read it (E4013).
 
+## The runtime
+
+neojac's runtime (`rt/`, what a release carries) is no project's code, wherever it stands
+([Projects](projects.md#the-projects-root)), and port reads it as the place it ports when it is
+run on a path in it: `rt/archwire.jac` describes its modules, as a project's archwire does. A C
+source under a `cmodule.toml` of the runtime is read by that table, as a project's is read by
+the table `jac.toml` holds, with the include path the runtime's wires give its module (`cpython
+++> cpython.embed` gives `rt/cpython/embed` CPython's headers), for the platforms its table
+builds it for. The Jac is held to the rules a project that names none keeps. A C module of the
+runtime is a dependency's, one module whole, so a ported file and the C its module still holds
+are wired as such a module is, whole, never by one of its C files: what the Jac uses of the C by
+`cpython.embed ++> cpython.embed.monitoring { ... }`, through the module's interface, its
+`headers`. No C of the runtime calls Jac, so the files of a C module of the runtime that call each
+other port in one run (`neojac port rt/cpython/embed`), as one step of the plan, whole or not at
+all, and a run that would leave a C file of
+the runtime calling what it makes Jac is refused, naming the caller and the name (E4002):
+`neojac port rt/cpython/embed/monitoring.c` alone is, since `embed.c` calls it. A C module
+ported whole leaves no module of the runtime naming it: each wire from it and each import of it
+names the Jac module that now gives the name, and the modules that call it are checked with the
+port and say at each call what the C interface did, as a project's are
+([In a project](#in-a-project)). A file of the runtime's JavaScript host that takes names from its
+core, `rt/hosts/js/core.js`, ports with the core or after it: what it takes is Jac's only where the
+core is Jac, so while the core is JavaScript and not in the run, the file is refused before it is
+lowered, naming `core.js` (E4012): `neojac port --check rt/hosts/js/lib/sys.js` alone is. The
+runtime is no project's and installs no package, so a file of it that imports one
+(`rt/hosts/js/mobui.js` and `rt/hosts/js/lib/_sys_platform.hermes.js` import `react-native`) is
+refused there before it is lowered, naming the package (E4016): it stays JavaScript, which a
+space whose packages hold it runs as it is.
+
+To port a checkout's runtime, set `NEOJAC_CARRIED` to the directory containing `rt/`. Port
+writes the Jac beside the source, sets the source aside and updates the module's `cmodule.toml`
+and `rt/archwire.jac` together. A check undoes those changes. The runtime is claimed and journalled as a project is, in `rt/.jac/port/`:
+a run on any path of it that a kill stopped is undone by the next `neojac port` on a path of it,
+and until then `neojac check` and `neojac build` of its files refuse them (E4013). The runtime a
+release's store wrote out into the cache is never changed: a path in it is E4051, with
+`--check` too. Nor are the files neojac itself runs from the runtime used for this run, its
+`rt/node/`, whose helpers read JavaScript, TypeScript and npm's locks for the very run: a path
+there is E4053, before anything is laid out, and they are ported with `NEOJAC_CARRIED` naming
+the parent of a different runtime.
+
 ## Outside a project
 
 A source outside any project is read as `neojac build` reads it alone, for every target neojac
@@ -325,18 +429,24 @@ module it is in (the `cmodule.toml` above it).
   `archwire.jac` or a `jac.toml`.
 - **The files of a C module port together.** Nothing wires a Jac module into the C that stays,
   so a file is refused while a source that calls it stays C (E4002). A function defined with
-  `...` is a Jac function with a [type parameter pack](../language/generics.md#type-parameter-packs),
-  which C cannot call in a project either: it ports with the C files that call it (E4031).
+  `...` is a Jac function of C's variadic arguments, by the C ABI
+  ([Functions of C's variadic arguments](../interop/c-libraries.md#functions-of-cs-variadic-arguments)),
+  which C calls as it called the C.
 
 ## Platforms
 
-**C, C++, Rust and Python that differ by platform** port to one module where every target agrees.
-A statement that differs is written under `comptime if` on `target()`, and so is a declaration
-that differs, among the module's declarations or a class's members
-([comptime if](../language/compile-time.md#among-declarations-and-members)); C and Rust whose
-declarations differ throughout go to the module's target variant files (`geom.windows.jac`),
-which [Modules](../language/modules.md) describes. Python's tests of `sys.platform` and
-`os.name` port to `comptime if` the same way.
+**One source file is one module**, whatever differs in it by platform: C, C++, Rust, Python and
+JavaScript alike. Where the targets agree the Jac is written once. A statement that differs is
+written under `comptime if` on `target()` in its body, and a declaration that differs (a
+function whose head differs, a global, a record, an import), among the module's declarations
+([comptime if](../language/compile-time.md#among-declarations-and-members)), each group of
+targets that agree in a branch of its own, the largest in the `else` where every target takes
+a branch; a function in a branch has its `impl` in a branch of the annex. Pieces keep the
+source's order, a branch standing where its first piece stood. Port writes a module's
+[target variant files](../language/modules.md) (`geom.windows.jac`) only where the source is
+itself a file for one platform, named so. Python's tests of `sys.platform` and `os.name` port to
+`comptime if` the same way; Python and JavaScript are read once, so nothing else of theirs
+differs by target.
 
 A Python `if` whose test joins a platform test to tests made as the program runs, where the
 platform test comes first and guards them (`if not (WINDOWS and err.winerror == 6):`), is split:
@@ -371,15 +481,20 @@ that check's errors shown (E4018). In both, the importer imports it as Python do
 picks it, and the rest of the run is written.
 
 **What port checks is checked for each target.** The Jac a run writes is checked first as the
-host builds it, then each target's variant, under that target's operating system and
-architecture, its variant file in place of the module's file: the Windows variant is checked
+host builds it, then for one target of each group whose readings of a source differ from the
+host's, under that target's operating system and architecture: the Windows branches are checked
 with Windows' system headers. So a C record a system header declares with other fields on
 another target (`struct stat`) is that target's record in that target's check, and meets no
 other declaration of it ([one record across the program](../interop/c-libraries.md#one-record-across-the-program)). A module only another platform's C table holds (a Linux source, from macOS) is checked under
 that platform, with its C module's interface read for it. A C or C++ source read for several
-targets is one module: its Jac file and its target variant files, which share the module's wires,
-and the C module's `jac` names the module's own file; each variant is checked for its target. Where that check fails, the file stays C,
+targets is one module, and the C module's `jac` names its file. Where a target's check fails, the file stays C,
 which its C module builds there as it is, with that check's errors shown (E4015).
+
+**A source is read for the platforms its libraries are built for.** Where the include path of a
+source's C module holds a library's headers (another C module, such as LLVM's of headers and
+archives), and that library's archives hold another platform's objects (an archive of ELF x86-64
+objects is `linux-x86_64`'s), the source is not read for the platform: no build of it there
+could link. A library whose archives are not there yet, or that has none, is no such limit.
 
 ## What is refused
 
@@ -400,24 +515,30 @@ tail.py:3:1: error[E4005]: port writes no Jac yet that keeps the meaning of modu
 | Code | Refuses |
 |---|---|
 | E4001 | A construct outside the language's mapping |
-| E4002 | Outside a project, a C file whose functions a source left in C still calls |
+| E4002 | Outside a project or in the runtime, a C file whose functions a source left in C still calls |
 | E4003 | An output that is already there |
 | E4004 | A file that is no source port translates |
 | E4005 | A construct whose Jac would mean something else |
-| E4006 | In a project, a path that is no source of it |
+| E4006 | In a project, a path its `[project] exclude` leaves out |
 | E4007 | In a project, a C source its module compiles for no platform |
 | E4008 | In a project, a port after which the project would not check |
 | E4009 | In a project, a module a file of no space imports |
 | E4010 | A file a unity build compiles only inside a source not ported with it |
 | E4011 | In a project, a path into a C module its table says is another project's code (`vendored = true`) |
-| E4012 | A module that imports one the run does not port, held back with it |
+| E4012 | A module that ports after one the run does not port (one it imports, or a host variant's base), held back with it |
 | E4015 | A C file only another platform compiles, whose Jac fails that platform's check: it stays C |
-| E4016 | A Python source importing a module neojac cannot find |
+| E4016 | A Python source importing a module neojac cannot find, or a runtime file importing a package |
 | E4017 | A Python module only a system neojac builds for no target of loads: it stays Python |
 | E4018 | A Python module whose Jac fails the check of the one system that loads it: it stays Python |
 | E4030 | A C file calling a header's `static inline` function, where no C module holds the header |
-| E4031 | A C function defined with `...`, which a C file the run does not port calls |
 | E4043 | A unity build's source, held back because a file it includes is refused |
+| E4044 | In a project, a path under a directory neojac never reads as source (`node_modules`, a name beginning with `.`, `replaced-by-neojac/`) |
+| E4045 | In a project, a path into a C module or a crate `jac.toml` holds no table of: a dependency |
+| E4046 | In a project, a C, C++ or Rust source no table of `jac.toml` builds: in no C module's `sources` and no crate |
+| E4048 | A construct Jac has no form for |
+| E4049 | A C file a header gives a name, where the header is no part of the file and no module (its path holds a dot but for its extension): it stays C |
+| E4051 | A source of the runtime this neojac carries, as its store wrote it out into the cache: port changes nothing the store wrote out |
+| E4052 | A source whose stem, kept as written, would make its Jac an annex or a variant: it is renamed first |
 
 - **An object in memory nothing constructed is never ported** (E4001): a C++ placement `new` into
   storage the program gives, an explicit destructor call, and an object used in memory no

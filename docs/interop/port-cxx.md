@@ -12,19 +12,48 @@ printed from the table the translation itself reads (`neojac port --mapping c++`
 | C++ | Jac |
 |---|---|
 | `std::set<Peg *, ByRank> pegs;` and `std::vector<Peg *> loose;` of the file's own classes, `ByRank` a comparator class: `pegs.insert(p)`, `pegs.insert(pegs.end(), p)`, `pegs.erase(p)`, `pegs.find(p) != pegs.end()`, `pegs.count(p)`, `loose.push_back(p)`, `size()`, `empty()`, `clear()`, `new std::vector<Peg *>()` | A Jac list, `has pegs: list[Peg] = [];`; a set's list kept sorted by its comparator's function, its uses the module's own functions over it (`sorted_put(self.pegs, p, ByRank);`, `sorted_drop`, `sorted_has`), a vector's the list's own (`loose.append(p)`, `len(loose)`, `loose.clear()`); a pointer or a reference to one is the list. An iterator of a set used other than against `end()`, a copy, and every other member are refused |
-| `std::vector<Entry> es;` of a class of the file held by value: `es.push_back(Entry(3))`, `es[0].key`, `for (Entry &e : es)`, `es.size()` | The class is an `obj` of the run and the vector a list of its objects, `es: list[Entry] = [];`; `es.append(Entry(3))` where the object is made as it is added, `es[0].key`, `for e in es`, `len(es)`. An item added other than as an object made there, a loop variable that copies the item, `std::find` over it and a copy of the vector are refused |
+| `std::vector<Entry> es;` of a class of the file held by value: `es.push_back(Entry(3))`, `ms.push_back({"ab", 3})`, `es.push_back(std::move(e))`, `es[0].key`, `for (Entry &e : es)`, `es.size()` | The class is an `obj` of the run and the vector a list of its objects, `es: list[Entry] = [];`; `es.append(Entry(3))` where the object is made as it is added, a braced list that initialises a record of the file as an aggregate, bare or named by its class (`ms.push_back(Mark{"ab", 3})`), or names a constructor that is not `explicit` included (`ms.append(Mark(tag=std_string.make_ptr_i8(ptr[i8]("ab")), key=3, on=True))` of `struct Mark { std::string tag; int key; bool on = true; }`, a member the list leaves out given its initializer), `es.append(e)` where a local is moved in and the function does not read it again, `es[0].key`, `for e in es`, `len(es)`. A local moved in and read after the move, an item added other than as an object made there or a local moved there, any other braced list, a loop variable that copies the item, `std::find` over it and a copy of the vector are refused |
+| `std::deque<Turn> ts;` of a class of the file, as a vector of them: `ts.push_front(Turn("c", 3))`, `ts.front()`, `ts.back()`, `ts.pop_front()`, `ts.pop_back()`, `other.swap(ts)` | A list, as a vector's: `ts.insert(0, Turn(ptr[i8]("c"), 3));`, `ts[0]`, `ts[len(ts) - 1]`, `ts.pop(0);`, `ts.pop();`, `swap(&mut other, &mut ts);`; the vector's members as the vector's rows say. `front` and `back` of a list an expression with side effects gives, and a swap in a file that names `swap`, are refused |
 | `std::vector<Peg *>::iterator it = std::find(v.begin(), v.end(), p); if (it != v.end()) v.erase(it);` | The iterator is an index found by identity, `it: int = found_at(v, p); if it != len(v) { v.pop(it); }`: it names the element the iterator does wherever C++ keeps the iterator valid |
+| `std::unique_ptr<Lot> a = std::make_unique<Lot>(k);` of a class the file declares, whatever it holds (`std::unique_ptr<Job> p(new Job{k});`, or `new Job(k)` as C++20 makes an aggregate, of a struct with no destructor too): `a->count()`, `(*a).n`, `a.reset()`, `a.reset(new Lot(4))`, `a == nullptr`, `if (a)`, `Lot *seen = a.get();`, `std::move(b.lot)`, `std::unique_ptr<Lot> d(c.lot.release());`, a member `std::unique_ptr<Lot> lot;`, a parameter `const std::unique_ptr<Lot> &p`, `std::unique_ptr<Lot> &p` and `std::unique_ptr<Lot> p`, a result `std::unique_ptr<Lot>` | The object's one owner or None, `a: own Lot \| None = Lot.make(k);` (`std::make_unique` of a class that declares no constructor its literal, the values in its fields' order and the fields left out given theirs, `p: own Job \| None = Job(unit=k);`): `a.count()`, `a.n`, `a = None;`, `a = Lot.make(4);`, `a is None`, `if a is not None`, `seen: &mut Lot \| None = &mut a;` (a borrow, which owns nothing), `take(b.lot)` (which leaves None), `d: own Lot \| None = take(c.lot);`, `has lot: own Lot \| None = None;`, `p: &Lot \| None`, `p: &mut Lot \| None` (given `&b.lot`, `&mut b.lot`) and `p: own Lot \| None`, `-> Lot \| None`. A deleter of its own, one given to a function that stays C++, one a reference parameter reaches moved, released, assigned or reset (the owner is the caller's), `swap`, `get_deleter`, `release()` whose pointer no `std::unique_ptr` takes, and an assignment, a comparison or a `reset` other than those are refused |
+| `std::vector<std::unique_ptr<Job>> v;` of a class the file declares: `v.push_back(std::move(p))`, `v.push_back(std::make_unique<Job>(k))`, `v.size()`, `for (auto &j : v) s += j->unit;`, `v[1]->unit` | A list of the objects' owners, `v: list[Job \| None] = [];`: `v.append(take(p));`, `v.append(Job(unit=k));`, `len(v)`, `for j in v { s += j.unit; }`, `v[1].unit`. An item added other than another owner moved, a `new`, a `release()` or `nullptr` is refused, and the vector's other members as a vector port writes as a list |
 | `for (Peg *p : pegs) { }` over a set or a vector port writes as a list | `for p in sorted_walk(pegs, ByRank) { }`, each step the next after `p` in the order, as a set's iterator goes on past an element inserted or erased while it walks; `for p in loose { }` over a vector's |
 | `class C { int n; public: C(int n) : n(n) { } int get() { return n; } };` | `struct C { has n: i32 = 0; static def make(n: i32) -> C { made: C = C(); made.n = n; return made; } def get -> i32 { return self.n; } }`: a C++ object is a value, as a Jac struct is, and a struct is made from its fields |
 | `int C::get() { return n; }`, defined outside its class | `def get -> i32;` in the struct, and `impl C.get -> i32 { return self.n; }` |
 | `Bin::Bin(int n) : room(n) { }`, a constructor defined outside its class | `static def make(n: i32) -> Bin;` in the struct and `impl Bin.make(n: i32) -> Bin { ... }`; of a class written as an `obj`, `def init(n: i32);` and `impl Bin.init(n: i32) { ... }` |
-| `namespace geo { int sides(); }`, a namespace with no name, `using namespace geo;` | `def sides -> i32`: a namespace's declarations are the module's own names, as Clang resolved each use; `using` writes nothing, and two declarations of one name in different namespaces are refused |
+| `Money operator+(Money o) const`, `bool operator==(Money o) const`, `int operator[](int i) const`, `int operator()(int k) const`, `explicit operator bool() const`, of a class of the file; `a + b`, `-a`, `a == b`, `b < a`, `c[0]`, `a(3)`, `if (a)` | `def __add__(o: Money) -> Money`, `def __eq__(o: Money) -> bool`, `def __getitem__(i: i32) -> i32`, `def __call__(k: i32) -> i32`, `def __bool__ -> bool`; `a + b`, `-a`, `a == b`, `b < a`, `c[0]`, `a(3)`, `if bool(a)`: a member operator is the Jac operator method of its meaning (`+ - * / %`, `== != < <= > >=`, `& \| ^ << >>`, unary `- + ~`, `[]`, `()`, `bool`). One whose result is a reference a caller may write through, one the class overloads, and `->`, unary `*` and `&`, `=`, `++`, `--`, `!`, `+=` and the other compound assignments, a conversion to what is no `bool` and `new` are refused |
+| `inline constexpr Opt operator\|(Opt a, Opt b) { ... }` and `static Pt operator+(Pt a, Pt b)` outside any class, of the file; `o \| Opt::Wide`, `a + b` | `def op_or_u32_u32(a: u32, b: u32) -> u32 { ... }`, `def op_add_Pt_Pt(a: Pt, b: Pt) -> Pt`; `op_or_u32_u32(o, Wide)`, `op_add_Pt_Pt(a, b)`: an operator that is no member is a function, named as the interface names a library's operator, `op_` and the operator's word, then each parameter's type, and each use of it a call; one a header of the module defines, which stays C++, is called by the name its interface binds |
+| `if (Item *it = find(k)) { ... }`, `if (int n = count(); n > 2) { ... }`, `switch (int s = next(); s) { ... }`, `while (int v = next()) { ... }` | `do { it: Item \| None = find(k); if it is not None { ... } }`, `do { n: i32 = count(); if n > 2 { ... } }`, `do { s: i32 = next(); switch s { ... } }`: what the statement declares, in a block of its own around it that ends where the statement ends, as C++ ends its scope; a `while`'s, in the loop's block, made again on each pass, `while True { v: i32 = next(); if not v != 0 { break; } ... }` |
+| `auto [a, b] = s;`, `auto &[x, y] = s;` of a struct, `for (auto &[k, v] : pairs)` over `std::pair`s | `a_b: Corner = s;` and `a_b.x` wherever `a` is named, `x_y: ptr[Corner] = addressof(s);` and `x_y[0].y` for `y`, `k_v: std_pair[i32, i32] = __begin1.op_deref();` and `k_v.first`, `k_v.second`: a structured binding is a variable, named by its names, of what C++ binds, and each name the member it binds, as C++ names it, so a write through one reaches the variable. Of a class C++ reads by `get<N>` other than `std::pair`, it is refused |
+| `for (int sq : tally::Steps(3)) { ... }` over a library's class whose iterator is a class, `for (const int &v : row) { ... }` over one whose `begin()` and `end()` are pointers, `for (auto &ch : reason) { ... }` over a `std::string` | `__range1: Steps = ...; __begin1: own iterator = __range1.begin(); __end1: own iterator = __range1.end(); for __begin1 = __begin1 while __begin1 != __end1 with __begin1.op_inc() { sq: i32 = __begin1.op_deref(); ... }` and `__end1: ptr[i32] = __range1.end(); for __begin1 = __range1.begin() while __begin1 != __end1 with __begin1 += 1 { v: ptr[i32] = __begin1; ... }`: the loop C++ defines a range `for` as, the range bound once, its begin and end, owners of a library's iterator class, the iterator's own `!=` (the operator, which check binds to the function C++ calls), `*` and `++` as the interface binds them, or a pointer's; over a `std::string` or a standard container (a `std::set<Node *>` field of a class that stays C++'s, `Node` a struct of a namespace), the iterator is the public member type of the container libc++ makes it for, `std_set_iterator[ptr[Node]]`, a `std::string`'s the one class a vector of its characters has, `std_vector_iterator[i8]`, and a variable that is a reference is the item's place, `ch: ptr[i8] = __begin1.op_deref_at();`, through which `ch = '_'` writes `ch[0] = 95`; a range port writes as a list or an array is the loop above |
+| `static const int steps[] = {1, 2, 3}; for (int s : steps) { ... }`, a range `for` over an array | `for was_1 = 0 while was_1 < 3 with was_1 += 1 { s: i32 = steps[was_1]; ... }`: an index over the array, each pass's variable its item, as C++ steps a pointer from the first item to past the last; a variable that is a reference through which the body may write the item is refused |
+| `for (auto it = m.begin(); it != m.end(); ++it) { ... }` over a `std::unordered_map<std::string, int>` | `it: own std_unordered_map_iterator[std_string, i32] = m.begin_(); while it != m.end_() { ... it.op_inc(); }`: a local a `for`'s init declares is written as a statement's local is, so an iterator of a class the standard library keeps to itself is the public member type the container names it by |
+| `tally::Peg ps[3] = {tally::Peg(1), tally::Peg(2), tally::Peg(3)};`, `ps[1] = tally::Peg(5);`, `tally::Peg one = ps[2];`, `tally::Maybe<int> ms[3] = {tally::Maybe<int>(true)};`, `ms[i].IsJust()`, of a library's class C++ copies and ends as plain bytes (trivially copyable and trivially destructible, as `v8::Local<v8::Value>` is) | `ps: array[Peg, 3] = array[Peg, 3](Peg.make(1), Peg.make(2), Peg.make(3));`, `ps[1] = Peg.make(5);`, `one: own Peg = ps[2].__copy__();`, `ms: array[Maybe[i32], 3] = array[Maybe[i32], 3](Maybe[i32].make_bool(True), Maybe[i32](), Maybe[i32]());`, `ms[i].IsJust()`: the objects' bytes held in place, as C++ lays them out; an item read is a copy of its bytes, a store copies the object's bytes in, and an item the source leaves to the default constructor is made by it |
+| `Spanned *ss[3] = {a, b, a};`, `ss[2] = c;`, `ss[i]->k`, `for (Spanned *s : ss)`, `Spanned *gaps[3]; gaps[1] = nullptr;`, `Spanned *short_[2] = {a};`, `static Spanned *kept[2];`, `Spanned *held[2];` in a class: a local, a global or a field of a class port writes as a Jac class, an array of pointers to objects of a class port writes as an `obj` | `ss: list[Spanned] = [a, b, a];`, `ss[2] = c;`, `ss[i].k`, a loop over its items, `gaps: list[Spanned \| None] = [None, None, None];`, `short_: list[Spanned \| None] = [a, None];`, `glob kept: list[Spanned \| None] = [None, None];`, `has held: list[Spanned \| None] = [None, None]`: a Jac list of the objects, its item `\| None` where it can hold a null as a pointer to an object can (declared with no value, a null or a short initializer, a null stored), where its every use is an index or a range `for`; one given to a function, whose address is taken or that `sizeof` sizes, and a field copied with its object, are refused, saying which |
+| `tally::pegs_raise(&ps[1], 1, 10);`, `tally::pegs_raise(ps, 3, 1);`, `tally::pegs_total(3, ps)`, `tally::pegs_total(1, &ps[2])`, of an array of a library's class C++ copies and ends as plain bytes, where the library's function takes `Peg *` (`pegs_raise`) or `const Peg *` (`pegs_total`) | `pegs_raise(&mut ps[1], 1, 10);`, `pegs_raise(&mut ps[0], 3, 1);`, `pegs_total(3, &ps[0])`, `pegs_total(1, &ps[2])`: the address an array decays to is a borrow of its first item, and an item's address a borrow of that item, `&` where the pointer is to `const` and `&mut` otherwise; a borrow of an item is the object where it lies, with no copy, so the library reads the items that follow it and what it writes is in the array |
+| `std::size(ps)`, `tally::count_of(ps)` of a library's `template <class T, unsigned long N> constexpr unsigned long count_of(const T (&)[N])`, node's `arraysize(argv)`: a call Clang folds to an integer, given an array | `u64(3)`: the number at the call's type, as a folded `sizeof` is, and nothing of the call asked of the library's interface; a call Clang folds that is given no array, `f(2)`, stays the call |
+| `namespace geo { int sides(); }`, a namespace with no name, `using namespace geo;` | `def sides -> i32`: a namespace's declarations are the module's own names, as Clang resolved each use; `using` writes nothing, and two declarations of one name in different namespaces are refused. The definition of a variable of a namespace with a name that other C++ sources may read (`int total = 4;` in `namespace gauge`, neither `static` nor in a namespace with no name, and a `const` one only where an `extern` declares it) is refused, and so is the definition of a static data member of a class that stays C++'s (`int Poly::made = 0;`): C++ reads each at its own symbol, where its definition must stay |
+| `using Count = long;`, `using Held = Tally;`, at file scope or in a function | The type it names, as a typedef's: `Held t = {i};` is `t: Tally = Tally(count=i);`, and `Count total = 0;` is `total` of `long`'s type; the alias itself writes nothing |
 | `struct Totals { struct Line { int count; }; };`, a nested class | `struct Line { ... }` before `struct Totals { ... }`: a record of the module by its own name |
+| `struct Strip { int lo; int hi; };` declared in a function | `struct Strip { ... }` of the module, by its own name, before the function: C++ lets it name nothing of the function but types, statics and enumerators, so it captures nothing; one whose name the module already declares, another function's class among them, is refused, and so is its use of a `static` local or an enumerator of its function |
 | `friend class Statement;` | Nothing: a Jac module's classes reach each other's members |
 | `virtual ~Shape() { ... }` of a class with virtual functions | `def destroy { ... }`, which ends with `super.destroy();` where the base declares a destructor: C++'s destructor, run where `delete` runs it |
-| `Shape *s = new Square(2.0);` of a class with virtual functions, or of one the run makes with `new` anywhere; `int *xs = new int[n];` | `s: Shape = Square(2.0);`: the object, which Jac counts and frees when nothing holds it; `xs: ptr[i32] = ptr[i32](op_new_array(u64.wrap(n) * u64(4)));`: C++'s own `operator new[]`, from `libcxx`, for an array of numbers or pointers |
-| `delete s;`, `delete[] xs;` | `s.destroy();` where the class or a base declares a destructor, and nothing where none does; `op_delete_array(ptr(xs));`, C++'s own `operator delete[]` |
+| `Shape *s = new Square(2.0);` of a class with virtual functions, or of one the run makes with `new` anywhere; `int *xs = new int[n];`; `std::tm *t = new std::tm;`, `int *n = new int(k * 2);` | `s: Shape = Square(2.0);` (`s: dyn Shape = Square(2.0);` where `Shape` is an interface): the object, which Jac counts and frees when nothing holds it; `xs: ptr[i32] = ptr[i32](op_new_array(u64.wrap(n) * u64(4)));`: C++'s own `operator new[]`, from `libcxx`, for an array of numbers or pointers; `t: ptr[tm] = ptr[tm](op_new(u64(56)));`, `n: ptr[i32] = do { was_1: ptr[i32] = ptr[i32](op_new(u64(4))); was_1[0] = k * 2; was_1 };`: C++'s own `operator new`, for one number, pointer or C record, which a value given is stored in (a C record's initializer is refused) |
+| `delete s;`, `delete[] xs;`, `delete t;` of a C record or a number | `s.destroy();` where the class or a base declares a destructor, and nothing where none does; `op_delete_array(ptr(xs));`, C++'s own `operator delete[]`; `op_delete(ptr(t));`, C++'s own `operator delete`, of one number, pointer or C record |
+| `auto agent = new Legacy(); g_agent = agent; return std::unique_ptr<Agent, Agent::Deleter>(agent);` and `std::string *text = new std::string("four"); ... delete text;`, of a class that stays C++'s (a library's, or one a header of the module declares); `return std::make_unique<Data>(k, 2);` and `return std::unique_ptr<Data>(new Data(k, 2));` of such a class `Data`, in a function that gives a `std::unique_ptr<Base>` of its base | `agent: own Legacy = Legacy.make();`, `g_agent = addressof(agent);`, `return std_unique_ptr[Agent, Deleter].make_Agent(agent);` and `text: own std_string = std_string.make_ptr_i8(ptr[i8]("four")); ... del text;`: the object's one owner, never held. A pointer to it kept meanwhile is its handle, `addressof(agent)`, which owns nothing; a parameter that takes the object (a `std::unique_ptr`'s or a `std::shared_ptr`'s constructor from a pointer, `reset`, an `impl`'s `own`) is given the owner, and `delete` is `del`. `std::make_unique` of the class is the standard template's instance, imported from `libcxx` and made in the module's own unit, `std_make_unique_T1[Data, &mut i32, i32](addressof(k), 2)`, and the pointer given as its base's is the converting constructor's instance, `std_unique_ptr[Base].make[Data, std_default_delete[Data], None, None](std_unique_ptr[Data].make_Data(Data.make(k, 2)))` |
+| `delete this;` in a member, and `Job *d = taken(); delete d;`, of a class that stays C++'s, through a pointer that does not own its object | `adopt(self);` and `d: Job \| None = taken(); adopt(d);`: the owner `adopt` gives is kept by nothing, so the object ends at the end of the statement, by its destructor and deallocation, as C++'s `delete` ends it |
+| `keep(new Res(4));`, `Res *r = new Res(5); keep(r);`, `new Wrap(env, obj);` and `return new Res(n);`, of a class that stays C++'s, where no path of the function ends the object or gives it to what takes it; `Allocated(buf.release(), n)`; `Sock *s = new Sock(k);` of a class whose destructor is not public, whatever takes its object, and `SockPtr(new Sock(k))` of a `std::unique_ptr<Sock, Closer>` that takes it | `keep(disown(Res.make(4)));`, `r: Res = disown(Res.make(5)); keep(r);`, `disown(Wrap.make(env, obj));` and `return disown(Res.make(n));`: the object is C++'s from its `new`, and the program has its handle, which owns nothing; `Allocated(disown(buf.release()), n)`: an owner a call gives up, given to a parameter that does not take its object, is given up there; `s: Sock = disown(Sock.make(k));`: an object no Jac owner can end is always C++'s from its `new`, and its class's own code ends it; `std_unique_ptr[Sock, Closer].make_Sock(disown(Sock.make(k)))`: a parameter that takes the object of such a class takes its handle, and what holds it ends it as C++ does |
+| `static std::vector<int> *numbers = new std::vector<int>();`, of a class that stays C++'s, which no statement of the run assigns again, deletes, gives to what takes its object or takes the address of; `numbers->push_back(3)`, `return *numbers;` | `glob numbers: own std_vector[i32] = std_vector[i32].make_();`: the object's owner in a global, which nothing ends, as C++ ends nothing of it; `numbers.push_back(3)`, and `return addressof(numbers);` where it is read as a value, its handle |
+| `class Big : public duo::Holder { explicit Big(int k) : Holder(k * 2) {} };`, a class port writes as an `obj` whose base is a library's class, of the module's header or of a header library | `super.init_i32(k * 2);` in its `init`: the base's constructor by the name the base's interface gives it, as a constructor a ported file defines for a class that stays C++'s names it; `super.init(...)` where the base is a class the file writes |
+| `std::unique_ptr<Request>(new CallRequest(4))`, of a class of the file whose base is a library class, given to a parameter that takes its object | `std_unique_ptr[Request].make_Request(held[CallRequest](hold(CallRequest(4))))`: the object given as its hold, which C++'s `delete` of it lets go |
 | `struct Slot { int tag; Inner *inner; };`, in memory C allocates, holding a pointer to an object of a class port writes as an `obj`: `s->inner = new Inner(5);`, `Inner *in = s->inner;`, `s->inner = NULL;` | `has inner: ptr = ptr();`: the address C holds the object at. `s[0].inner = held_at(held[Inner](hold(Inner(5))));`, `in: Inner \| None = held[Inner](s[0].inner) if not s[0].inner.is_null() else None;` (`held[Inner](s[0].inner)` where it is never null), `s[0].inner = ptr();`. The class is held from its `new` to its `delete` |
+| `struct Notifier { int total = 0; void (*on_post)(int) = nullptr; };` of a class port writes as an `obj`: `nt->on_post = posted;`, `nt->on_post = fn;` of a parameter `void (*fn)(int)`, `if (on_post != nullptr) on_post(total);` | `has total: i32 = 0, on_post: Callable[[i32], None] \| None = None;`, `nt.on_post = posted;`, `nt.on_post = fn;`, `if self.on_post is not None { self.on_post(self.total); }`: a C function pointer the object holds is the field a C record's is, `None` where it is null; a value of its type is given as it is, since both places are Jac's |
+| `typedef void (*Callback)(void *); Callback fn_; void *arg_;` of a class that stays C++'s: `h.fn_(h.arg_)`, `h.fn_ = twice;`, `h.fn_ = nullptr;`, `h.fn_ != nullptr` | `h.fn_(h.arg_)`, `h.fn_ = twice;`, `h.fn_ = None;`, `h.fn_ is not None`: the field is `Callable[[ptr], None] \| None`, the function C++ holds or `None` where it is null; a function written to it is given as one given where a library's function takes a pointer to a function is |
+| `typedef int (*Step)(int); Step step(int which);` of a library's header: `Step f = step(0);`, `f(k)`, `step(1)(a)`, `step(2) == nullptr` | `f: Callable[[i32], i32] \| None = step(0);`, `f(k)`, `step(1)(a)`, `step(2) is None`: a function's result that points to a function is the function C++ gives, or `None` where it is null, as such a field's is |
+| `run(Step{[](int k) { return k + 100; }}, n)`, `run(Step{twice}, n)`, `run(Step{}, n)`, `run(Step(), n)` of a pointer type `Step`, and `decltype(at){at}` of a pointer `at` | `run(lambda (k: i32) -> i32 { return k + 100; }, n)`, `run(twice, n)`, `run(None, n)`, `run(None, n)`, `at`: a pointer its type makes of one value in braces is that value, and one it makes of nothing, in braces or parentheses, is the null pointer |
+| `std::thread::id thread;` of a class, `o->thread = std::this_thread::get_id();`, `std::this_thread::get_id() == o->thread`, `none != o->thread` | `has thread: own std_thread_id = std_thread_id();`, `o.thread.op_assign_move(std_this_thread_get_id());`, `std_this_thread_get_id() == o.thread.__copy__()`, `none.__copy__() != o.thread.__copy__()`: a class the standard library keeps to itself that a class of `std` names by a public member type is that name, its comparisons the operators, given copies as C++ gives them by value; a function of a namespace inside `std` is named by its path |
+| `s.find('z') == std::string::npos`, a static constant of a library's class | `s.find_i8_uword(122) == std_string.npos`: the class's static field, as the interface has it |
+| `tally::Bag<int>::iterator i = s.begin();`, `*i`, `++i`, `s.insert(5).second`, where `iterator` is a public `using` of a private member class template `It<false>` of `Bag` | `i: own iterator_i32 = s.begin();`, `i.op_deref()`, `i.op_inc()`, `s.insert(5).second`: a class a library's class keeps to itself by its access and names by a public member type is the class the interface binds under that name, the first such member type its class declares, and an instance over it is the instance over that class; one no public member type names is refused |
 | `reinterpret_cast<Vt *>(this)` and `reinterpret_cast<Tab *>(vt)` of a class whose first member is a C record (`class Tab { Vt base; int n; };`) | `addressof(self.base)`: the member's own address, the record kept in the object; `held[Tab](base=vt)`: the `Tab` C holds whose member `base` is at `vt` (TypeError where C holds none). The class is held from its `new` to its `delete`. Only where the reading lays the member at offset 0; any other conversion between an object's pointer and a record's is refused |
 | `struct State { bool busy; unsigned short turns; };` and `State *GetState() { return reinterpret_cast<State *>(&busy); }` in a class with the fields `busy` and `turns`: a record that views an object's own fields | `def GetState -> Gate { return self; }`: every `State *` is the object itself, and `state->turns` its field at that offset, `state.turns`; the record is not written. Only where every field of the record lies at the offset of a field of the object of the same type, by the reading's layouts; a view's pointer converted in any other way, deleted, or the record used by value, is refused |
 | `Kid *k = new Kid(4); k->twice(); delete k;` of a class whose base is a library class (`class Kid : public tally::Keeper<Kid>`) | `k: Kid = held[Kid](hold(Kid(4)));`: the object, held for C++ from its `new` until its `delete`, which is `release(held_at(k));`: the C++ part ends there, and `destroy` runs with it; a pointer to it converted to its library base is the object (`base: Keeper[Kid] = k;`) |
@@ -32,25 +61,89 @@ printed from the table the translation itself reads (`neojac port --mapping c++`
 | `C(1, 2)` as a value | `C.make_i32_i32(1, 2)`: the constructor a library class's interface binds, or a ported class's `make` |
 | `::operator new[](n * sizeof(T))`, `::operator delete[](p)`, `::operator new(n)`, `::operator delete(p)` | `op_new_array(n * u64(8))`, `op_delete_array(p)`, `op_new(n)`, `op_delete(p)`: C++'s replaceable allocation functions, from `libcxx`, so that memory a file that stays C++ allocates is freed by the port as C++ frees it, and the reverse; where C++ would throw `std::bad_alloc` they raise `MemoryError` |
 | `template <class T> T *filled(size_t n, T v) { ... sizeof(T) ... }`, `filled<int>(3, 4)`, `filled(2, 0.5)` | `def filled[T](n: u64, v: T) -> ptr[T] { ... u64(sizeof(T)) ... }`, `filled[i32](3, 4)`, `filled[float](2, 0.5)`: a function template of the file is a Jac generic, written once from its pattern and checked for each instance the program calls, with the type arguments C++ deduced written at the call |
-| `static int bump_by(Counter &c, int step) { ... }`, `hooks.on_bump(bump_by)`, `Apply(Bump, t, x)`, `t.Scaled(Inc, x)`: a function of the file given where a library's function takes a pointer to a function, of C++ types or of C types alone | `def bump_by(c: Counter, step: i32) -> i32 { ... }`, `hooks.on_bump(bump_by)`: the Jac function by its name, which the library keeps and calls as it called the C++ function; an exception it raises crosses back to the Jac caller of the library's call, and ends the program where the library is built without exceptions |
+| `static int bump_by(Counter &c, int step) { ... }`, `hooks.on_bump(bump_by)`, `Apply(Bump, t, x)`, `t.Scaled(Inc, x)`, `each(&t, "named", named)` in a member of `Tag`: a function or a static member of the file given where a library's function, or one of the file's own C module, takes a pointer to a function, of C++ types or of C types alone | `def bump_by(c: &mut Counter, step: i32) -> i32 { ... }`, `hooks.on_bump(bump_by)`, `each(addressof(t), ptr[i8]("named"), Tag.named)`: the Jac function by its name, a static member by its class's, which the library keeps and calls as it called the C++ function; one a header declares, which the module's shim defines for C++, is given as that C++ function, so a pointer C++ keeps or compares is the function its header names; an exception it raises crosses back to the Jac caller of the library's call, and ends the program where the library is built without exceptions |
+| `void keep(std::function<int(Counter &, int)> &&f)`, `void set(int k, std::function<int(Counter &, int)> f = nullptr)`, `later.keep([](Counter &k, int step) { return k.bump(step * 3); })`, `later.set(2, bump_by)`, `later.set(5, nullptr)`, `later.set(4)`: a callable given where a library's function takes a `std::function` | `later.keep(lambda (k: &mut Counter, step: i32) -> i32 { return k.bump(step * 3); })`, `later.set(2, bump_by)`, `later.set(5, None)`, `later.set(4)`: the Jac callable, a lambda whose reference parameters are borrows where a function's are, or a function by its name, which the library keeps for as long as it keeps a copy of the `std::function`; `nullptr` is `None`, the empty function. A lambda that captures is the closure the lambda rows make of it. A member the ported file defines of a class that stays C++'s, to which C++ gives a `std::function` (`int Relay::through(std::function<int(int)> f, int v)`), takes the Jac callable of its signature, `f: Callable[[i32], i32]`, which keeps the `std::function` C++ gives (moved in, or copied from a `const &`) and ends it when the callable ends; an empty one is `None` where the parameter is `\| None`. Such a `std::function` takes and gives numbers |
+| `std::function<int(int)> on_step;` in a class, `int twice(const std::function<int(int)> &f, int v)`, `std::function<int(int)> add = [k](int v) { return v + k; };`, `std::function<int(int)> none;`, `if (on_step)`, `if (!f)`, `f = nullptr;`, `f == nullptr`, `on_step(v)`: a `std::function` the file names, as a local, a global, a parameter or a member | `has on_step: Callable[[i32], i32] \| None = None;`, `def twice(f: Callable[[i32], i32], v: i32)`, `add: Callable[[i32], i32] = ...`, `none: Callable[[i32], i32] \| None = None;`, `if self.on_step is not None`, `if f is None`, `f = None;`, `f is None`, `self.on_step(v)`: a Jac callable of its signature, `\| None` where it can be empty as a pointer to an object can be null (made with nothing, given or assigned `nullptr` or an empty one, tested), a copy the same callable. A `mutable` lambda that captures by copy is refused wherever it is made into a `std::function` (`std::function<int()> a = [n]() mutable { return ++n; };`, an assignment, an argument to a parameter of that type): C++ copies its state with each copy of the `std::function`, and a Jac callable is shared. An object of a class with a call operator made into a `std::function` (`std::function<int()> f = t;`) is the copy C++ makes of it, field by field, and the copy's bound call, `Scale(k=t.k).__call__`; given as `std::move(t)` it is the object's own, `t.__call__`. It is refused where a copy of the `std::function` is told from it: its call operator is not `const`, or its class has a copy constructor or a destructor the program defines. As a standard library class's template argument (`std::map<int, std::function<void()>>`) it is refused |
+| `std::function<void()> tick_;` in a class that stays C++'s, `t->tick_()`, `scale_(n)` in a member the file defines: a `std::function` such a class holds, called | `t.tick_()`, `self.scale_(n)`: the function called where it stands, by the field's name. Tested (`if (tick_)`), copied (`auto held = tick_;`) or assigned (`tick_ = t;`) it is refused: the class's interface binds its call alone |
 | `class Drop : public Pool<Drop> { int plus(int x); ... }`, `Pool<Drop>::call(&Drop::plus, 5)`: a member function of the file's class given where a library takes a pointer to a member function | `Drop.call(Drop.plus, i32(5))`: the method by its class, which the library calls on the object it holds |
 | `template <typename Callable> static int run(Callable cb, int start)`, `Hooks::run(bump_by, 2)`, `Box<int>::keep(3, bump_by)`: a library's member template whose template argument C++ deduces from the function given | `Hooks.run(bump_by, 2)`, `Box[i32].keep(3, bump_by)`: the template by its own name, with no type arguments: the instance is the one the function given makes |
-| `a == b`, `v[i]`, `s += t` on a class a library gives | `a.op_eq(b)`, `v.op_index(i)`, `s.op_iadd(t)`: the member its interface binds for the operator, `op_` and the operator's name, a conversion `op_to_` and its type |
+| `template <typename T, typename OnClose> void CloseHandle(T *handle, OnClose callback)`, `env_->CloseHandle(&timer_, Closed)`: a library's member template with a template argument the function given does not make | `self.env_.CloseHandle[Handle](self.timer__at(), Timer.Closed)`: that argument in brackets, and the function's own still the one the function given makes |
+| `template <typename LibFunction, typename... Args> int Dispatch(LibFunction fn, Args... args)`, `r.Dispatch(cpool_fill, name, sizeof(name), CPOOL_NO_TRUNCATE, Done)`: a library's member template with a pack, given a C library's function | `r.Dispatch[ptr[i8], u64, u32](cpool_fill, addressof(name), 4, 1, Filler.Done)`: the pack's types that no function makes in brackets; the instance is the one the C function's own C++ type makes, and C++ is given the function itself; a pointer to a number there is `ptr` of the number (`r.Dispatch(cpool_count, &count_, Counted)` with `int count_` is `r.Dispatch[ptr[i32]](cpool_count, self.count__at(), Counter.Counted)`). A lambda given there (`cpool_done{[](cpool_slot_t *slot, int status) { ... }}`) makes the instance by the types it writes, `lambda (slot: ptr[cpool_slot_s], status: i32) { ... }` |
+| `template <typename... Given> static int made(int base, Given &&...given)`, `Setup::made(1, c, 2)`; `global.reset(box)` of a `Global<int>` whose base `Handle<int>` declares `template <class S> void reset(const Box<S> &from)`: a library's member template whose arguments C++ deduces from values | `Setup.made[&mut Counter, i32](1, c, 2)`, `global.reset[i32](box)`: the instance C++ deduced, every argument written: a pack's each where the pack stood, a reference `&mut T` or `&T`, and a base's template called through the object; the arguments are written up to the last one that differs from its parameter's default, as a class template's instance's are (`std_vector[i32]`) and a free template's: `c.widened()` of `template <class U = int> U widened() const` is `c.widened()`, a member of the class by its name alone, and `hundredfold<unsigned char>(k)` of `template <class U = int> U hundredfold(int k)` is `hundredfold[u8](k)` |
+| `a == b`, `v[i]`, `s += t` on a class a library gives | `a == b`, `v.op_index(i)`, `s.op_iadd(t)`: a comparison is the operator, which check binds to the function C++ calls for it, as the reading of the class's module answers it; any other operator the member its interface binds for it, `op_` and the operator's name, a conversion `op_to_` and its type |
+| `span = tally::span_of(k);` of a record C could declare (`struct Span { double id; double trigger; };`), `p = q;` of a struct of the file that writes no `operator=`: the assignment C++ declares for the class | `self.span = span_of(k);`, `p = q;`: Jac's assignment, the value's copy; a class that stays C++'s is assigned by the `op_assign` its interface binds, the one C++ declares as one it declares itself |
+| `int()`, `bool()`, `double()`, `Mode()` of an enum; `return void();` | The type's zero, as an initializer C leaves out is: `0`, `False`, `0.0`, the enum's value 0. `void()` is `return;` where a function returns it and nothing as a statement; one used for a value is refused |
 | `NULL` where C++ takes it as the integer it is (an argument of `...`) | `0`, of the type C++ gives it; where it becomes a pointer, `None` or the null address as C's `NULL` is |
+| `u == nullptr` of a `std::unique_ptr` libcxx makes, `clear(nullptr)` of a parameter of `std::nullptr_t`, `reinterpret_cast<uint64_t>(nullptr)` | `None` where C++ takes `nullptr` as a `std::nullptr_t`, which is `None`'s type in a library's interface; `u64(0)` where C++ converts it to an integer |
+| `tally::Shade dark = tally::darker(tally::Shade::Light);`, `static_cast<int>(dark)`, `static_cast<tally::Flag>(tally::FlagRead \| tally::FlagWrite)`, `dark < odd`, `switch (odd) { case tally::Shade::Dark: ... }` of a library's enum | `dark: Shade = darker(Shade.Light);`, `i32(dark.value)`, `Flag(i32.wrap(Flag.FlagRead.value) \| i32.wrap(Flag.FlagWrite.value))`, `dark.value < odd.value`, `switch odd { case Shade.Dark: ... default: }`: a library's enum is the open enum its interface declares, an enumerator its member, a conversion to an integer its `.value` and one from an integer `Shade(n)`, which holds a value no enumerator names; a `switch` over one has a `default` that does nothing where C++ has none, as C++ falls out of it for any other value. A `case` of a value no enumerator names, and an enum of the standard library, are refused |
+| `static_cast<Crate *>(l)`, `static_cast<const Crate &>(r)` of a library's `Label *l` and `const Shelf &r`, where `class Crate : public Shelf, public Label` | `held[Crate](l)`, `held[Crate](r)`: the handle of the derived class for the object the base's handle is a part of, which C++ finds at another address from a second base; where the derived class is one of the file, the Jac object that derives the base, or the handle of one that stays C++'s, which is its base's handle too: `self` in its member's body, as `self.held()` calls its library base's method |
 | `reinterpret_cast<File *>(f)`, `reinterpret_cast<uintptr_t>(p)` | `ptr[File](f)`, `u64.wrap(int(p))`: C's cast of a pointer to another pointer or to an integer, and back; one of a reference or of a pointer to an object of a class with virtual functions is refused |
-| `total({1, 2, 3})`, `DefineClass(env, "Tally", {PrototypeMethod<Tally, &Tally::Add>("add")})`: a list in braces C++ makes an `std::initializer_list` of | `total([i32(1), i32(2), i32(3)])`: a Jac list of the items, which a library's interface takes where C++ takes an initializer list |
-| `auto next = [&rd]() { return rd() << 1; };`, `next()` | `next: Callable[[], u32] = lambda -> u32 { return rd() << 1; };`, `next()`: a Jac closure, which shares the variables it names, as a capture by reference does; a capture by copy of a variable that may change, one that makes a variable, and a lambda with `auto` parameters are refused |
-| `std::call_once(flag, []() { opened++; });` in `open_once()` | `def open_once_call_once { opened += 1; }`, `std_call_once(flag, open_once_call_once)`: a lambda with nothing captured, given to a library's function template that deduces its type argument from it, is a def of the file, named by the function it is in and the template (`_2`, `_3` for a second and a third), given by its name; one that captures is refused |
+| `const_cast<int *>(p)`, `const_cast<Item &>(it)` | `p`, `it`: the same place at the type without `const`, which Jac's types do not carry |
+| `total({1, 2, 3})`, `DefineClass(env, "Tally", {PrototypeMethod<Tally, &Tally::Add>("add")})`: a list in braces C++ makes an `std::initializer_list` of | `total([i32(1), i32(2), i32(3)])`: a Jac list of the items, which a library's interface takes where C++ takes an initializer list; of pointers to a library's objects, `counters_sum([addressof(first), None, addressof(second)])`, a list of the objects, `None` where C++ gives a null pointer |
+| `auto next = [&rd]() { return rd() << 1; };`, `next()` | `next: Callable[[], u32] = lambda -> u32 { return rd() << 1; };`, `next()`: a Jac closure, which shares the variables it names, as a capture by reference does. A capture by copy, `[base](int k) { return base + k; }`, is the parameter of a function called where C++ evaluates the lambda, which gives the closure: `(lambda (base_copy: i32) -> Callable[[i32], i32] { return lambda (k: i32) -> i32 { return base_copy + k; }; })(base)`, so each lambda made, on each pass of a loop and where C++ makes it only sometimes, has its own copy, and a `mutable` lambda changes it. A pointer to an object of a library's class or of a class port writes as an `obj`, `[shown]`, is carried so too: the parameter is the pointer, `Caption \| None`, and the closure shares the object it points at, as the C++ copy of the pointer does. An object of a library's class C++ copies and ends as plain bytes, `[&, file]` of an `llvm::StringRef`, is carried so too, the parameter given its copy: `(lambda (file_copy: StringRef) -> ... { ... })(file.__copy__())`. A capture by copy of an object a constructor copies, a string, a container or an object of a class port writes as a `struct` of C plain data is the class of the next row. A capture that makes a number or a pointer of its own, `[m = r.get() + k]`, is carried so too, the parameter given the value C++ initializes it with, `(r.get() + k)`; one that makes an object is the class of the next row. A capture by copy of the object `*this` or of what is none of these, and a lambda with `auto` parameters are refused. A parameter with no name is `_` and its place: `[](int x, int) { return x * 2; }` is `lambda (x: i32, _2: i32) -> i32 { return x * 2; }` |
+| `Res r(k); auto f = [r](int x) { return r.get() + x; };` in `copied_object()`, `keeper.keep([s, v](int x) { ... })` of a `std::string` and a `std::vector<int>` in `kept_text()`, `[m = std::move(r)](int x) { ... }` in `moved_in()`, `[r, &tally, &seen](int x) { tally.bump(); ... }` in `ref_beside()`, `[l, c, &s](int x) { ... }` of classes with a destructor in `loud_closures()`, `[said, &total, &at, &other](int x) { ... }` of numbers and a pointer in `number_closures()`, `[said, &s](int x) { s.add(x); ... }` of a struct in `struct_closures()`, `[detail](int x) { ... }` of a struct its function declares in `struct_copied_later()` | `obj CopiedObjectFn { has r: own Res; def call(x: i32) -> i32; }`, `impl CopiedObjectFn.call(x: i32) -> i32 { return self.r.get() + x; }`, `f: own CopiedObjectFn = CopiedObjectFn(r=r.__copy__());`, `f(1)` as `f.call(1)`, `keeper.keep(KeptTextFn(s=s.__copy__(), v=v.__copy__()).call)`: a lambda that captures by copy an object of a class C++ copies by a constructor (the library's, or the file's that defines one), a string or a container is the class C++ makes of it, an `obj` named by the function it is in and `Fn` (`Fn2`, `Fn3` for a second and a third in it): a field for each capture, in the order C++ declares them (each the capture list writes, whether or not the body names it, and for a default capture, `[=]`, each the body names), made as C++ makes the member (the object's `__copy__()`, a Jac list's or dict's `copy()`, the value), and the method `call`, the lambda's body, which reads a capture as `self.r`. An object of a class port writes as a `struct` of C plain data, captured by copy, is a field of the struct's type given the local, `StructCopiedLaterFn(detail=detail)`: a Jac struct is a value, so the field is the copy C++'s trivial copy constructor makes, and the closure, run after its function returns, reads its own. `this` captured beside them, in a member of a class port writes as an `obj`, is the field `this`, the object's handle, and the body reads `x` of the object as `self.this.x`. A capture that makes a variable of its own is a field of the type C++ gives it, made by what C++ initializes it with: `[m = std::move(r)]` is `MovedInFn(m=Res.make_move(r))`, the move constructor's binding, `r` left as the move constructor leaves it, and `[t = made_res(k)]` the call's result. A capture by reference beside them is a borrow field, `&mut T` where the body assigns the variable, calls a member of it that is not `const` or gives it to a reference that is not `const`, `&T` otherwise: `RefBesideFn(r=r.__copy__(), tally=&mut tally, seen=&seen)`, a view, which a local holds as no `own`, unless it owns an object whose class has a destructor: then the local is `own`, `f: own LoudClosuresFn = LoudClosuresFn(l=l.__copy__(), c=c.__copy__(), s=&mut s);`, and its end at the block's end is a use of what it borrows. A number or a pointer captured by reference beside them is its local's address, the cell port makes of a number whose address C++ takes: the field is `ptr[T]`, `NumberClosuresFn(said=said.__copy__(), total=addressof(total), at=addressof(at), other=addressof(other))`, the body reads and writes it as `self.total[0]`, and what the body writes the local holds after, as C++'s reference does (a reference parameter, a cell already, is given as it is). An object of a class port writes as a `struct` that holds C plain data alone is plain data by reference, its local's address as a number's is: `StructClosuresFn(said=said.__copy__(), s=addressof(s))`, a field `s: ptr[Adder]`, the body's `self.s[0].add(x)`, what it changes the local holds after. A local the lambda initializes holds the object, an `own` local, which ends where the block ends as C++'s closure does; a call of it is a call of `call`. The local given on by its name, `keeper.keep(f)`, is the copy C++ makes of the closure, made field by field as C++ copies each member, and its bound method (of `[s](int x) { ... }` over a `std::string`, `keeper.keep(GivenTextFn(s=f.s.__copy__()).call)`), and `f` stays the caller's; given as `std::move(f)`, it is the local's bound method, `keeper.keep(f.call)`, which moves the object to what keeps it. A lambda given straight to a call is the object made and its bound method. Refused: one that also captures by reference a string port writes as a Jac `str`, or changes by reference what its function only reads, or an object of a class port writes as a `struct` that holds what is no C plain data, whose address Jac does not take; one that captures `this` in a member of a class port writes as no `obj`; and one made into a `std::function`, straight or from a local, which C++ copies with it, where the copy is told from the lambda (a `mutable` one, or one that copies an object whose class has a copy constructor or a destructor the program defines) |
+| `int (*f)(int) = [](int x) { return x - 1; };`, `applied([](int x) { return x * 3; }, k)`, `+[](int x) { return x + 1; }` | `f: Callable[[i32], i32] \| None = lambda (x: i32) -> i32 { return x - 1; };`, `applied(lambda (x: i32) -> i32 { return x * 3; }, k)`, `lambda (x: i32) -> i32 { return x + 1; }`: a lambda with nothing captured, converted to a pointer to a function, is the lambda in place, which Jac takes where C and C++ take a pointer to a function |
+| `std::call_once(flag, []() { opened++; });` in `open_once()` | `def open_once_call_once { opened += 1; }`, `std_call_once(flag, open_once_call_once)`: a lambda with nothing captured, given to a library's function template that deduces its type argument from it, is a def of the file, named by the function it is in and the template (`_2`, `_3` for a second and a third), given by its name; one that captures is given to the template's instance at its Jac type, as the next row says |
+| `static int fixed = made_from(3);` and `static int seen = made_from(k);` in `first_made(int k)`: `static` locals whose initializers run code | `glob first_made_fixed_once: std_once_flag = std_once_flag.make();` and `glob first_made_fixed: i32 = 0;` beside the function, and where the declaration stands `std_call_once(first_made_fixed_once, first_made_fixed_made);`, whose `def first_made_fixed_made { first_made_fixed = made_from(3); }` sets the place once, however often the declaration is reached, another thread waiting while it runs; one whose initializer reads a parameter or a local sets it from a closure, `std_call_once[Callable[[], None]](first_made_seen_once, lambda { first_made_seen = made_from(k); });`; each use reads the place |
+| `static Made boxed = Made(made_from(k + 2));` in `made_obj(int k)`, of a class the program makes with `new`: a `static` local of a class port writes as an `obj`, whose initializer runs code | `glob made_obj_boxed: Made \| None = None;` beside the function, set once as the row above says, `std_call_once[Callable[[], None]](made_obj_boxed_once, lambda { made_obj_boxed = Made(made_from(k + 2)); });`, and after it `boxed: Made = made_obj_boxed;`, a local of the declaration's name holding the place's object, which each use reads |
+| `static std::vector<std::string> names = named_from(k);` in `made_names(int k)`: a `static` local of a library's class whose objects have one owner, whose initializer runs code | `glob made_names_names: std_vector[std_string] \| None = None;` beside the function, set once as the rows above say, `std_call_once[Callable[[], None]](made_names_names_once, lambda { made_names_names = named_from(k); });`, and no local: each use reads the place, `made_names_names.size()` |
+| `std::find_if(v.begin(), v.end(), [&](int x) { return x > base; })`, `sum_upto(3, [&](int i) { return i * base; })`: a lambda that captures, given to a library's function template that deduces its type argument from it | `std_find_if[std_vector_iterator[i32], Callable[[i32], bool]](v.begin(), v.end(), lambda (x: i32) -> bool { return x > base; })`: the template's instance at the lambda's Jac type, which C++ is given as the `std::function` of the lambda's call, every type argument written; the instance takes it lent (`&Callable`) where its body only calls it, and may keep it otherwise (`std::call_once`), where a closure that borrows is E1306 |
+| `std::ranges::find(v, k + 1)`, of `std::vector<int> v`: an object the standard library declares at namespace scope, of one of its classes, made before the program runs (`inline constexpr auto find = __find{};`) | `std_ranges_find.op_call_mv_T0_T1_T2[&mut std_vector[i32], i32](v, k + 1, std_identity())`, `std_ranges_find` imported from libcxx: a global of its class in libcxx, named as a program writes it, the library's own object and not a copy, whose `operator()` is called as a member |
+| `template <class Fn> void later(Fn &&cb)`, `s.later([k](int n) { say(n * k); })`: a lambda given to a library's member template that deduces its type argument from it | `s.later[Callable[[i32], None]](lambda (n: i32) { say(n * k); })`: the template's instance at the lambda's Jac type, which C++ is given as the `std::function` of the lambda's call, and the lambda as a callable given to a `std::function` is, lent where the instance's body only calls it |
 | `const Ref Agg::*which = &Agg::fn;`, `(self->*which).Value()` | `which: Callable[[Agg], Ref] = lambda (of: Agg) -> Ref { of.fn };`, `which(self).Value()`: a pointer to a member that is const through it is the function that reads the member; one a write may go through, and one to a member function, are refused |
 | `template <class T, int (*method)(const Info &)> int checked(int n) { ... method(i) ... }`, `checked<Gauge, &Gauge::read>` | `def checked_Gauge_Gauge_read(n: i32) -> i32 { ... Gauge.read(i) ... }`, `checked_Gauge_Gauge_read`: a function template with a pointer to a function among its parameters is written once for each instance the program makes, as C++ makes it, named by the template and its arguments; each is a named function, which C may hold and call |
+| `template <class T> int witnessed(int k) { ... const Noted told = {#expr, __PRETTY_FUNCTION__}; ... }` (a `CHECK` macro's), `witnessed<Plain>(2)` | `def witnessed_Plain(k: i32) -> i32 { ... told: Noted = Noted(expr=ptr[i8]("k > 10"), where=ptr[i8]("int witnessed(int) [T = Plain]")); ... }`, `witnessed_Plain(2)`: a function template whose body names `__PRETTY_FUNCTION__`, `__func__` or their like, whose text differs by instance, is written once for each instance the program makes, named by the template and its arguments, each with its own text and with the braced lists Clang types in it |
+| `template <class Char> int fit(const Char *data, int n) { ... if (paired(data[0], data[1])) ... widths(data + 1, 1) ... }` of `paired(char16_t, char16_t)` and `paired(unsigned char, unsigned char)`, `fit(wide, 5)`, `fit(narrow, 4)` | `def fit_u16(data: ptr[u16], n: i32) -> i32 { ... if paired_u16_u16(data[0], data[1]) ... widths_ptr_u16_i32(data + 1, 1) ... }`, `def fit_u8(...)`, `fit_u16(wide, 5)`, `fit_u8(narrow, 4)`: a function template whose body calls a name C++ looks up for each instance (an overload set given a value of its type parameter) is written once for each instance the program makes, named by the template and its arguments, each calling the function its instance chose |
+| `template <bool only_count> int scan(const int *xs, int n) { ... if constexpr (only_count) { found++; } else { return xs[i] * 10; } ... }`, `template <int N> int times(int k) { return k * N; }`, `scan<true>(xs, 5)`, `times<-2>(5)` | `def scan_true(xs: ptr[i32], n: i32) -> i32 { ... found += 1; ... }`, `def times_m2(k: i32) -> i32 { return k * -2; }`, `scan_true(xs, 5)`, `times_m2(5)`: a function template with a value among its parameters is written once for each instance the program makes, named by the template and its arguments, each with the value in place and, of an `if constexpr`, only the branch its instance takes |
+| `template <class R> R refused_with();`, `template <> int refused_with() { return -22; }`, `template <class T> int weight(T v) { ... }`, `template <> int weight<short>(short v) { return 100 + v; }`, `refused_with<int>()`, `weight(1.5)`, `weight((short)7)` | `def refused_with_i32 -> i32 { return -22; }`, `def weight_i16(v: i16) -> i32 { return 100 + i32(v); }`, `def weight_f64(v: float) -> i32 { ... }`, `refused_with_i32()`, `weight_f64(1.5)`, `weight_i16(7)`: an explicit specialization of a function template is the instance it names, with its own body, and the template is written once for each instance the program makes, of its pattern or of a specialization, named by the template and its arguments |
+| `template <typename Resize> int grown(int n, Resize resize) { char *buf = resize(n); ... }`, `grown(3, [&asked](size_t size) { ... return store; })`, `grown(2, [later](size_t size) -> char * { ... })` | `def grown_Callable_u64_ptr_char(n: i32, resize: Callable[[u64], ptr[i8]]) -> i32 { buf: ptr[i8] = resize(u64.wrap(n)); ... }`, `grown_Callable_u64_ptr_char(3, lambda (size: u64) -> ptr[i8] { ... })`, and the same for the second lambda: a function template that calls a value of its type parameter is written once for each signature of the lambdas and functions given to it, named by the template and the Jac type of the parameter, plain `char` as `char` on every target, each lambda given at its call. A callable taken as `F &&f` or `const F &f` is one taken by value, `f: Callable[[i32], i32]`, whether the call gives a lambda or a local that holds one, and `std::forward<F>(f)(n)` is `f(n)`. A pointer to a function given there is a parameter of the file's own: `grown(4, &plain)` is `grown_Callable_u64_ptr_char(4, plain)`, the same function, since the address of a function is never null; where a call gives the instance null or a value that may be (a variable that holds a pointer to a function), or its body tests the parameter against null or gives it a new value, the parameter is `Callable[[u64], ptr[i8]] \| None` and the instance is a second, `grown_Callable_u64_ptr_char_or_none`. Two instances of one name whose Jac still differs are refused |
 
 ## Overloads
 
 Jac has one function to a name, so port names each member of a C++ overload set, a class's
 constructors included, by the interface types of its parameters, joined by `_`: `scaled(double)`
 is `scaled_f64`, `scaled(int, int)` is `scaled_i32_i32`, and a second constructor `C(int)` is
-`C.make_i32`. A name with one member keeps its name. Clang says which member a call names, and
-a C++ module's native import names its members the same way.
+`C.make_i32`. A class template's instance is named by its template and its arguments, a
+reference by `ref_` and its type: `unboxed(Box<int>)` is `unboxed_Box_i32`, and
+`unboxed(const Box<int> &, int)` is `unboxed_ref_Box_i32_i32`. A name with one member keeps
+its name. Clang says which member a call names, and
+a C++ module's native import names its members the same way. A library's function or member
+is named so where its namespace or class declares the name more than once, whether or not its
+reading binds every one (`std_lock_guard[std_mutex].make_std_mutex(m)`, beside the constructor
+that takes an `adopt_lock_t`), and an operator that is no member always is (`op_sub_Counter_i32`).
+
+A function a header of the module declares and another source defines is named as the
+header's module names it, by the member Clang resolved: beside `int poke(int, int)`,
+`poke(5)` is `poke_i32(5)`, and port's wire names each member the file calls
+(`shop.poke ++> shop.user { poke_i32 }`).
+
+Functions of one name in different scopes that a file calls from different modules, or one
+beside the file's own function of that name, are each imported under a name of its own: its
+innermost namespace's name, `_` and its name, and one namespace further out on both where two
+are still one name. Beside the header library meter's `meter::AES::Initialize(3)`, which is
+`meter_AES_Initialize(3)`, `duo::crypto::AES::Initialize(2)` is `crypto_AES_Initialize(2)`
+(`import from .aes { Initialize as crypto_AES_Initialize }`), and port's wire names it by its
+module's name (`duo.aes ++> duo.one { Initialize as crypto_AES_Initialize }`). The file's own
+function keeps its name, and so does every function whose name no other function the file
+calls has. A function whose name a function of another scope of its C++ module has (in the
+headers of any source or Jac file of the module) is named by its scope in every reading of
+the module's interface, whatever headers the reading has and whatever the two signatures
+(overloads within one scope keep their parameters' tail under that name), and port imports
+each by that name: beside `duo::crypto::AES::Initialize`,
+the call `duo::tls::AES::Initialize(3)` is `duo_tls_AES_Initialize(3)`
+(`import from .tls { duo_tls_AES_Initialize }`). A class is named by the same rule: one
+whose name a class of another scope of its module has is named by its scope in every reading
+of the module's interface, a reading whose headers declare it alone too, so beside
+`duo::crypto::Key`, `duo::tls::Key k(4);` is `k: own duo_tls_Key = duo_tls_Key.make(4);`
+in every file that names it. A function of a namespace whose name a class has, of its own
+module or of a library its module reaches (`duo::Buf::Peg(tally::Box<int>)` beside tally's
+class `Peg`), is named by its scope too, `duo_Buf_Peg_tally_Box_i32(chunk)`, in every reading,
+whether or not the reading names the class.
+A class an instance of a class template declares (`Mutex::ScopedLock lock(mutex);` with
+`using Mutex = MutexBase<PlainTraits>;`) has no form a program writes with brackets, and is
+named as its module's interface names it, by the instance and its own name:
+`lock: own duo_MutexBase_duo_PlainTraits__ScopedLock =
+duo_MutexBase_duo_PlainTraits__ScopedLock.make(mutex);`.
 
 ## Static members
 
@@ -66,62 +159,529 @@ takes it as a callback (`Ops(version=1, twice=C.Twice)`).
 
 ## Library classes
 
-A class of a header-only C++ library the project holds as a C module (node-addon-api's
-`Napi::Object`) is used as it is: port imports it from the header's module by the name its
-interface gives it (`import from "node_modules/node-addon-api/napi" { Object }`). A class of
+A class of a C++ library the project holds as a C module of headers (node-addon-api's
+`Napi::Object`), and of archives to link where it has them (LLVM's `llvm::Module`), is used
+as it is: port imports it from the header's module by the name its interface gives it,
+wherever the library's table stands (in `jac.toml`, or a `cmodule.toml` of its own), and
+names the module as it names any module: in a project by the wire, from the archwire's top
+(`"node_modules/node-addon-api/napi" ++> app.addon { Object }`); outside one from the ported
+file's directory, dotted where every part of the path is a Jac name
+(`import from ..tally.tally { tally_sum }`) and quoted where one is not
+(`import from "../kit/kit-c/plain" { plain_thrice }`). Of a library that lists one
+header, every name of its directory is that header's; of one that lists several, each name is
+its own header's (`toolchain.llvm.include.llvm.IR.Module ++> app.units { Module }`), or, where
+its header is none of them, that of the listed header that first brought its header in,
+whatever the file includes on the way: duo's `tag.h` includes `meter.h`, which includes
+`meter-base.h`, a header meter's table does not list, so `meter-base.h`'s `Notch` is
+`meter.meter ++> duo.three { Notch }`, as V8's `v8-object.h` is `v8.h`'s to a file of Node
+that includes `env.h`. A header of the library's directory that no listed header brings in is
+a module of its own, its header's: `meter-lone.h`, which `tag.h` includes and no header meter
+lists includes, gives its `Lone` as `"meter/meter-lone" ++> duo.one { Lone }`, and nothing
+it declares is asked of the library's module. A
+member the library defines in its headers (inline, or a template's) is called through the
+interface's shim, and one it defines out of line at its symbol in its archives. A class of
 the C++ standard library is libcxx's, by its template form: `std::vector<int>` is
-`std_vector[i32]`, `std::lock_guard<std::mutex>` is `std_lock_guard[std_mutex]`, `std::string`
-is `std_string`. A local or field of one whose destructor runs code is bound `own`, so it is
-dropped where its scope ends, as C++ destroys it.
+`std_vector[i32]`, `std::lock_guard<std::mutex>` is `std_lock_guard[std_mutex]`, an instance
+the standard names once at namespace std is that name however the source reached it
+(`std::basic_string<char>` is `std_string`, `std::basic_string_view<char>` `std_string_view`,
+`std::basic_string<char32_t>` `std_u32string`, `std::basic_ostringstream<char>`
+`std_ostringstream`: the string and string view families, and the streams and their buffers
+over `char` and `wchar_t`), and a value given to a parameter of an integer or `bool` type is
+the value,
+as a header library's class is written (`std::array<int, 3>` is `std_array[i32, 3]`). A local of one held by value, and a member of one in a class port writes as a
+struct, is bound `own`, whatever its destructor: the object ends where its owner's scope ends,
+as C++ ends it, and its address may be kept until then. A braced list of no items that makes
+one is its default construction where the interface binds its default constructor
+(`std::identity{}`, the projection `std::ranges::find` defaults to, is `std_identity()`); one
+that makes an aggregate from its fields (`duo::Entry e = {name, true};` of `struct Entry {
+std::string name; bool on; };`) is a call of the class with the fields' values in order,
+`e: own Entry = Entry(name, True);`, the fields the list leaves out given as C++ gives them;
+any other braced list that initialises a library's class is refused. Port reads a library's
+interface for what
+the source names, its classes and the members its calls name, from the library's headers
+parsed once ([C modules](c-modules.md#what-a-program-binds-of-a-c-module)); and the source
+for the platforms the library's archives are built for. The C++ standard library is read in
+the standard of the ported file's module, and for a file in no module in the default one,
+whichever files the same run ported before it.
+
+A class of another header of the file's own C module, one whose table lists sources (Node's
+`env.h` to `node_realm.cc`), is to the file what a library's class is: every header of the
+module but the file's own is a module of its own, the header's module, which owns its
+classes, its class templates and its enums (the interface's open enum, in a member's
+signature and in a free function's alike), the module's other sources standing as its
+archive. A header is the file's own when no other source of its module includes it, whatever
+its name: a class only the file sees, in the file or in a header only it includes, is the
+file's, an `obj` as port writes a class of the file, and a header another source includes is
+the module's though it has the file's name (`tag.h` of `tag.cpp`, which `one.cpp` includes).
+A header only the file includes that declares a class port does not write as a Jac class (a
+class template, a class with a member template, more than one base, or a base port neither
+writes as an `obj` nor takes as a library's: `template <class Traits> class Wrap final :
+public Plank` in `pick.h`, which only `pick.cpp` includes) is the module's, whole, as if
+another source included it: its classes stay C++'s, the members the file defines are their
+`impl`s (`impl ATraits.Parse(w: &Wrap_ATraits | None) -> i32`), and the header stays where it
+is.
+A class the file itself defines that port does not write as a Jac class (more than one base,
+a base that is a class template's instance or a CRTP base, `std::enable_shared_from_this`, a
+member template or a nested class template, more than one constructor a program runs, a
+class template of a header made with it, `Ptr<Send>`, whose members C++ makes of the class) stays
+C++'s, declared in a header port makes beside the Jac module, `<stem>.kept.h`, which the
+module's shim alone includes: its declarations are the module's, as its stem header's are, and
+its members' bodies are the module's `impl`s. The kept header is the file's own text, cut, in
+the file's order: its preprocessor lines but an `#include` of a source (a `.c`, `.cc`, `.cpp`
+or `.cxx` file the file reads as text, whose definitions the module has once, where the file
+includes it), the namespaces around what is kept and every namespace the file opens ahead of
+a `using` directive or a namespace alias, which it may name (empty where nothing of it is
+kept), its `using`
+declarations and directives and namespace aliases, and each class that stays with what it names
+of the file: a class it needs complete stays with it; an enum, an alias and a constant
+(`constexpr`, or a `const` number with its value) are the header's, and port writes no Jac of
+them; a kept class it names by pointer is declared ahead. A member function's body is cut to a
+`;`, a constructor's initialisers with it. A template, a member a macro writes, and a
+`constexpr`, `= default` or `= delete` member stay whole, and port says each:
+`pr.cpp:14: Parser::twice (4 lines) stays C++, in duo/pr.kept.h`. A class the file declares
+in a namespace with no name stays in one in the kept header, and is the module's by the name
+of the scope around it (`duo::Watch`): a header's template made with it, or with a member of
+it (`holder_of(&Watch::dial_, d)`), is made as with any class of the module. A kept class that names by
+pointer a class port writes in Jac is refused at the member that names it, as is a member that
+stays whole naming a function or a variable port writes in Jac, and a kept class that names a
+class only such a source declares is refused, the class and the source named. Port then reads
+the file again
+with the kept text blanked, each line keeping its number, and the kept header included ahead
+of it, and ports it as a file whose header declares those classes.
+A member template of a class of the module's headers that the file defines outside the class
+(`template <class Wrap> void Stream::Finish(Slot *s) { ... }`, which `stream.h` declares in
+`Stream`) stays C++'s the same way: its definition is kept whole in the kept header, with the
+classes of the file it needs complete, and the Jac the file becomes names each instance as it
+names any member template's (`Stream.Finish[Twice](addressof(s))`), which the reading of the
+header's module makes from the kept definition; a static one's instance that the file gives
+as a function (`apply(&s, Finish<Twice>)`) is named without a call (`apply(addressof(s),
+Stream.Finish[Twice])`) and given as that C++ function. One that names a function or a
+variable of the file port writes in Jac is refused, the member template and the name said.
+A class the file defines that a class of the module's headers holds whole, by value or
+through a library's class that owns it, at any depth (`Sess`, of which `Server`'s
+`std::map<int, std::pair<std::string, std::unique_ptr<Sess>>> sessions_` holds objects), stays
+C++'s too, kept in the kept header with its members' bodies the module's `impl`s: C++ makes,
+moves and ends its objects as it does its holder's, and the header's module, read with the
+kept header, then reads it whole and makes the library's classes over it: an instance the
+holder's field names and one a local of the file names (`std::unique_ptr<Sess> session`) are
+one class, made there. A class such a class holds the same way stays C++'s too. A file
+compiled as part of another keeps no header of its own, and port refuses such a class there,
+once, naming the field that holds it.
+Such a header and the file of its stem are one module, `duo.tag`, before the port and after:
+the Jac the file ports to is the module's own declarations beside the header's classes, its
+`impl`s of their members need no wire, and port writes none to the module itself.
+Port reads the header's module through the file's translation unit, the headers the file includes in
+its order under its flags, as the ported Jac module reads it, and names it by the header's
+module: in a project by the wire (`duo.stock ++> duo.one { Grade, Pair, Stock, counted,
+weight }`), a function the header declares from the header's module too, whichever source of
+the module defines it (`counted` and `weight` of `stock.h`, which `two.cpp` defines); a function
+only a source declares is wired from that source. A file that defines a function a header of
+the module declares (`int fived(int n)` of `stock.h`, in `five.cpp`) ports to the module's
+`def` of it, which port wires into the header's module by the function's name (`duo.five -->
+duo.stock { fived }`), and the wire to a source that stays C++ (`duo.stock --> duo.one { ...,
+fived, ... }`) stays the header's: the header's module's shim defines the function for C++ as
+the call of that `def`
+([C modules](c-modules.md#a-member-of-a-c-class-a-jac-module-defines)). A file that defines a
+function only a source staying C++ declares, for itself (`namespace duo { int sixfold(int n);
+}` in `one.cpp`, `int sixfold(int n)` in `six.cpp`), ports to the module's `def` of it, which
+port wires into that source's module (`duo.six --> duo.one { sixfold }`): the module's shim
+writes the source's declaration, in its namespaces, after the headers the source includes, and
+defines the function for C++ as the call of that `def`. A declaration of C's linkage (`extern
+"C" int sevenfold(int n);`) has no shim: the `def` is given by its C name. Two files of the
+module ported, together or
+apart, bind one Jac class for each class of the header (`three.cpp`'s `peek` takes `one.cpp`'s
+`Stock` and `Pair<int>`); a file whose translation unit reads one of them differently from the
+unit the header's module was read through is refused where the class is bound (E5133). A
+library's class, enum or class template that such a header names is the library's module's,
+as it is to the file: the header's module binds it from the library's and declares none of
+its own, so a member that takes or gives one (`meter::Pitch Stock::toned(Tone t) const`)
+takes and gives the type the library's module gives every file (`s.toned(Tone.Low)` in
+`one.jac`), and a unit that reads it otherwise than the library's own reading does is refused
+where it is wired (E5133). The
+module's headers are read as C++, as the table port leaves says (`language = "c++"`). A file
+that defines members of such a class (`int Stock::doubled() const { return total() * 2; }` in
+`four.cpp`) is the class's `impl`s, `impl Stock.doubled -> i32 { return self.total() * 2; }`,
+each with the head the class's interface declares the member with: an overload's name, and the
+parameters' names and types and the result as the declaration has them, port adding only `own`
+where the body ends a parameter; `self` where C++ has `this`, which the module's
+shim defines for C++ ([C modules](c-modules.md#a-member-of-a-c-class-a-jac-module-defines)): a
+plain, `const`, static or virtual member, a destructor (`impl Bin.destroy { ... }`), and a
+constructor, whose initialisers are the `impl`'s opening statements, in the order the class
+declares its members: `Bin::Bin(int k) : k(k), m(k * 2) {}` is `impl Bin.init(k: i32) { self.k =
+k; self.m = k * 2; }`; a base given arguments is `super.init(...)`, named as a Jac class deriving
+the base names its constructors (`Pack::Pack(int k) : Plinth(k * 10), a(k) {}` is `impl
+Pack.init_i32(k: i32) { super.init_i32(k * 10); self.a = Tick.make_i32(k); }`); the
+constructor of an abstract class, which only the constructor of a class deriving it runs, is
+the `init` a Jac class deriving it calls, by that name (`Face::Face(int v) : v(v + 1) {}` is
+`impl Face.init(v: i32) { self.v = v + 1; }`), and nothing makes an object of the class alone;
+a member of a class
+given arguments is that class made by the constructor they name, `self.a = Tick.make_i32(k);`, and
+one given an object of its own class is that object (`a(t)` is `self.a = t;`); a `const` member and
+a reference member are given their value the same way (`r(t)` is `self.r = t;`). In a
+constructor of a class that stays C++'s, a member of a C record (no constructor, destructor,
+base or virtual member) that the initialiser value-initialises is the zeroed record, and one
+it copies a record into is a copy of it, each stored at the top of the body in the order the
+class declares its members (`Hold(kit_buf_t given) : zero_(kit_buf_t()), copy_(given) {}` is
+`self.zero_ = kit_buf(); self.copy_ = kit_buf(base=given.base, len=given.len);`); any other
+member of a class type there is refused, saying what its initialiser does (value-initialises
+it, copies an object into it, gives it N arguments). A parameter that
+takes a library's class by reference is a borrow of it, as the interface declares it: `int
+Ag::Total(const std::vector<int> &v) const` is `impl Ag.Total(v: &std_vector[i32]) -> i32`. A
+`const char *` parameter is `ptr[i8]`, the pointer C++ passed: `void Tag::relabel(const char
+*name)` is `impl Tag.relabel(name: ptr[i8])`. A parameter that takes a class by value is a
+mutable borrow of C++'s parameter object for the call, `&mut T`: C++ made that object from the
+caller's argument, so it is the callee's own, and the body changes it as C++'s does (assigns
+it or a field of it, calls a member that is not `const` on it), the caller's object untouched:
+`int Tag::tilt(Stock s)` is `impl Tag.tilt(s: &mut Stock) -> i32`, and the constructor
+`Tag::Tag(Stock s, int k)` is `impl Tag.init_Stock_i32(s: &mut Stock, k: i32)`. A function
+that is no member takes a library's class by value the same way: `std::string Trim(const
+std::string_view path, bool keep)` is `def Trim(path: &mut std_string_view, keep: bool) ->
+std_string`, and a caller lends it the copy C++ makes, `was_1: own std_string_view =
+held.op_to_std_string_view(); Trim(addressof(was_1), k > 9)`, a view of `held` among them. A
+function whose name the file uses as a value (`Hooks::finish(bump_copy, 5)`), and a lambda,
+keep the parameter as C++ declares it, `def bump_copy(c: Counter, step: i32) -> i32`: its
+type is what C++ is given, and `&mut Counter` there would be C++'s `Counter &`. A
+parameter `T&&` is lent `&mut T` the same way: C++ gives the callee the object to change,
+and what is left of it is the caller's to end: `Span2::Span2(Span2 &&o) noexcept` is
+`impl Span2.init_move(o: &mut Span2)`, whose `o.owned = ptr();` C++'s caller sees. A
+member that gives back a class by value
+is `-> own T` (`impl Stock.lotted(l: &Lot) -> own Lot`), the object made in the place C++'s
+caller gives, as C++ makes it: `return Ticket(n);` is `return Ticket.make(n);`, made there by
+the constructor; `return ticket_of(n);`, a call of C++'s that gives the class by value, made
+there by it, unless it is of a virtual member; `return ok ? Ticket(n) : ticket_of(n);`, a
+conditional whose two arms are each made there, `return Ticket.make(n) if ok else
+ticket_of(n);`, the arm C++ takes made there; `return t;` and `return std::move(t);` of a
+local, `return Ticket.make_move(t);`, moved there, the locals ended after, in C++'s order. A
+`return` of anything else in such a member, of a class whose copy, move or end the program
+defines, a conditional with an arm that is a local among them (C++ copies or moves it out),
+is refused saying which. One
+that gives back a pointer to a class
+`-> T | None` and one that gives back a reference to one `-> T`: `Lot *Stock::spare_lot() {
+return &spare; }` is `impl Stock.spare_lot -> Lot | None { return self.spare; }`,
+`Stock &Stock::again() { return *this; }` is `impl Stock.again -> Stock { return self; }`, and
+`return nullptr;` is `return None;`, each giving C++ the object's address and owning nothing, as
+in the C++. An operator is the `impl` under the name the interface gives it:
+`int Stock::operator()(int k) const` is `impl Stock.op_call(k: i32) -> i32`, `operator==`
+`impl Stock.op_eq(o: &Stock) -> bool`; a conversion operator, which the reading gives no row
+for, is refused saying so. A constructor that delegates to another of its class opens with
+`self.init_X(args)`, that constructor by the name its `impl` has: `Pack::Pack(double scale) :
+Pack(static_cast<int>(scale * 3), 7) { w += 1; }` is `impl Pack.init_f64(scale: float) {
+self.init_i32_i32(i32(scale * 3.0), 7); self.w += 1; }`, the body run after the constructor
+it delegates to. A constructor that gives more than one base arguments opens with each, in
+the order the class lists its bases: the first is `super.init_X(args)` and any other is the
+base's own constructor run on the object, `Base.init_X(self, args)`. `Both::Both(int id, int
+w) : Wrap(id + 1), Rail(w * 2), seen_(id) {}` is `impl Both.init(id: i32, w: i32) {
+super.init(id + 1); Rail.init(self, w * 2); self.seen_ = id; }`, and one that gives only its
+second base arguments opens with `Rail.init(self, w * 2);` alone. A constructor that gives a
+virtual base arguments,
+gives a base, a member or a delegation an argument C++ makes as a temporary, or binds a reference member to what
+is no class, is refused (E4001) saying which initialiser; so are a result that is a reference to
+what is no
+class, and a result by value of a class whose copy constructor, move constructor or
+destructor the program defines, which C++ moves out of the Jac result once where it guarantees no
+move for a temporary it gives back.
 
 Each constructor, method, operator and conversion a call names is the member the class's
 interface binds for that very declaration, by the name the interface gives it, on each target:
-`std::lock_guard<std::mutex> g(m)` is `std_lock_guard[std_mutex].make(m)`; an operator is
-`op_` and its name (`v[i]` is `v.op_index(i)`, `a == b` is `a.op_eq(b)`), and a conversion
+`std::lock_guard<std::mutex> g(m)` is `std_lock_guard[std_mutex].make_std_mutex(m)`; an operator is
+`op_` and its name (`v[i]` is `v.op_index(i)`), a comparison the operator itself (`a == b`,
+`a < b`: no Jac program names a comparison's function), and a conversion
 `op_to_` and its type (`int n = c;` is `n: i32 = c.op_to_i32();`). A member the interface binds
 under another's name stands for it where their parameters are the same to Jac
 (`push_back(const int&)` and `push_back(int&&)`); a member the interface does not bind is
-refused, with the interface's reason. A parameter that is a reference to such a class
-(`const C&`, `C&`) is a borrow of it, `c: &C`. A store through the reference a member gives
-(`v[i] = x`, `v.at(i) = x`) is the store the interface binds beside it, `v.op_index_set(i, x)`,
-`v.at_set(i, x)`. A construction by a constructor template is the instance the library's
-reading makes for it, named by its parameters as any constructor: `std::string s(p)` is
-`std_string.make_ptr_i8(p)`. A class made with `signed char` is refused: as a template's
+refused, with the interface's reason, and so is a call through a field the interface does
+not bind (`r.run({5})`, where `int (*run)(Hidden);` names a class `Runner` keeps to itself).
+A pointer or a reference to an object of such a class
+(`C *`, `const C&`, `C&`, `C&&`) is the class's handle, the Jac object a library's function gives
+for a `C *`, which does not own the object: a local, a field (`ASTContext &ctx;` is
+`has ctx: ASTContext`, with no default, which the constructor sets), a result, and a parameter
+the function keeps (one it binds a member, a reference or a pointer to, returns or takes the
+address of, there or in a function it gives it to) alike, a member of a class that stays
+C++'s that the file defines among them: `void Link::link(Peer *p) { peer_ = p; }` is `impl
+Link.link(p: Peer | None)`, which the interface then declares so to every caller, and a
+ported caller gives it a handle (`l.link(addressof(p))`). A reference parameter the function
+only uses is a borrow, lent for the call: `const C&` is `&C` and `C&` is `&mut C`
+(`const tally::Counter &c` is `c: &Counter`), a lambda's as a function's (`[](tally::Counter
+&k, int step)` is `lambda (k: &mut Counter, step: i32)`). One rule says what a pointer to an
+object of such a class, or of a class port writes as an `obj`, is wherever the file keeps it,
+in a local (a `static` local and the variable of a range `for` over a container that stays
+C++'s among them), a field, a parameter or a global: `T | None` where
+it starts null, is declared with no value, is given null or a value that may be null (a
+library's call, field or global, which the interface gives as `T | None`, a call port cannot
+name, and a function, field, parameter or local of the file's that may hold null), or is
+tested against null; `T` otherwise. `tally::Caption *cap = tally::caption();` is `cap:
+Caption | None = caption();`, `StatWatcher *wrap;` is `wrap: StatWatcher | None = None;`,
+`static Agent *g_agent = nullptr;` is `glob g_agent: Agent | None = None;`, and `tally::Guard
+*p = &g;` is `p: Guard = addressof(g);`; a use with no test, `cap->text()`, is the Jac member
+access `cap.text()`, an error at run time on `None`, where C++'s behaviour is undefined.
+The items of a container port writes as a Jac list are one such place: `std::vector<Peg *>
+gapped;` given null (`gapped.push_back(nullptr);`) or a value that may be null is `gapped:
+list[Peg | None] = [];`, as is every list its value goes to (a parameter it is given to, a
+reference bound to it, a result), and the variable of a range `for` over it is `Peg | None`;
+one given neither is `list[Peg]`. So are the items of an array of such pointers port writes
+as a list (`Peg *ps[3];` filled later is `ps: list[Peg | None] = [None, None, None];`), and
+a `std::function` the file names, whose null is the empty function (`std::function<void()>
+done;` is `done: Callable[[], None] | None = None;`, and `if (done)` is `if done is not
+None`).
+`&x` of an owner
+the file holds (a local or a
+field written `own`) is [`addressof(x)`](pointers-and-native-memory.md#addressof), its handle,
+which takes nothing from the owner, so the object ends where the owner's scope ends; `&x` of any
+other place is `x`, which already shares it, and `&*p` is `p`. A nested block that declares a
+by-value local of such a class, an owner, is a `do` block, which ends it where C++ ends it: a scope
+guard, `{ tally::Rack::Lane lane(&ended); ... }`, is `do { lane: own tally_Rack_Lane =
+tally_Rack_Lane.make(addressof(ended)); ... }`, its destructor run at the block's end, as v8's
+`HandleScope` and `Context::Scope` are. An argument for a borrowing parameter is the place
+itself, which the call lends (`peek(s, p)`), and a temporary is an owner that a `do` block
+around the call holds to the call's end, as C++ ends it (`do { was_1: own std_string =
+std_string.make_ptr_i8(ptr[i8]("ann")); greet(was_1) }`); an argument for a parameter the
+function keeps, a member initializer and a `return` of a reference are the handle of what C++
+binds. A reference bound to a temporary of a class whose destructor runs code is
+the handle of an owner that holds the temporary, `was_1: own C = ...; r: C = addressof(was_1);`,
+which ends where the reference's scope ends, as C++ extends the temporary's life. A copy C++ makes
+of an object (`std::string t = s;`, a result copied from a reference) is the interface's copy,
+`s.__copy__()`, an object of its own; the copy a library's function or constructor takes by value
+is given as its source, which the interface's shim copies. A function of the file that takes one by
+value takes its handle, as a function the library calls back does, and its caller makes the copy
+and owns it to the end of the call, as C++'s caller does, in a `do` block around the call:
+`bump_copy(given, 2)` is `do { was_1: own Counter = given.__copy__(); bump_copy(addressof(was_1), 2) }`.
+A store through the reference a library's member or function gives (`v[i] = x`,
+`v.at(i) += x`, `m[k]++`, `slot(i) = x`) is a store through the address the interface binds
+beside it, the member's or the function's name and `_at`: `v.op_index_at(i)[0] = x`,
+`v.at_at(i)[0] += x`, `m.op_index_at(k)[0] += 1`, `slot_at(i)[0] = x`, and the address of
+what it gives (`&v[i]`) is that address, `v.op_index_at(i)`; a read stays the call
+that gives the value. A construction by a constructor template a call deduces a parameter of,
+of a class of a library's own, is that member template's instance, `make`, every template
+argument written: `v8::Global<v8::Object> g(isolate, o)` is
+`Global[Object].make[Object](isolate, o)`, and in a constructor's opening statement C++ makes
+the member from it in place. Any other construction by a constructor template is the instance
+the library's reading makes for it, named by its parameters, `make_` and their pieces, even
+where it is the class's one constructor: `std::string s(p)` is `std_string.make_ptr_i8(p)`.
+The constructors the class declares are named among themselves, whatever instances of its
+constructor templates a reading makes, so a plain constructor has one name in every reading:
+`make` where the class declares one. A class made with `signed char` is
+refused: as a template's
 argument Jac's `i8` is plain `char`.
 
 A call of a library class's member template names the instance by its type arguments, as Jac
 types: `v.As<Napi::Object>()` is `v.As[Object]()`, `c.to<double>()` is `c.to[float]()`. Member
 templates of one name are named as an overload set is, by the types of the parameters the
-template does not make: `o.Set("k", fn)` is `o.Set_ptr_i8[Function]("k", fn)`. The program's
-build makes each instance it names.
+template does not make: `o.Set("k", fn)` is `o.Set_ptr_i8[Function]("k", fn)`. A value
+parameter of an integer or `bool` type is given its value, as a function template's is,
+whether the source writes it or C++ deduces it: `Box::lit("abc")`, of
+`template <int N> static int lit(const char (&)[N])`, is
+`Box.lit[4](ptr[array[i8, 4]]("abc"))`. An operator template of a class is a member
+template named as an operator template that is no member is, `op_`, the operator's word and
+the pieces of its parameters' types as the template writes them: `b = 3.5`, of
+`template <class U> Box &operator=(const U &)`, is `b.op_assign_T0[float](3.5)`. A
+conversion template is one too, named `op_to_` and the piece of the type it converts to, as
+the template writes it: `int *seen = lent;`, of `template <class T> operator T *() const`,
+is `seen: ptr[i32] = lent.op_to_ptr_T0[i32]();`. A C record, of a system
+header or of a C library, is its Jac record there: `Slots::year_of(&t)`, over a `struct tm`,
+is `Slots.year_of[tm](addressof(t))`. The program's build makes each instance it names.
 
 An instance of a header library's class template is named by its template form, its arguments
 Jac types: `Napi::Reference<Napi::String>` is `Reference[String]`, `tally::Box<int>` is
 `Box[i32]`, and a member template's argument may be one (`v.As<Napi::Buffer<char>>()` is
-`v.As[Buffer[i8]]()`); the program's build makes each instance the library does not. As a
+`v.As[Buffer[i8]]()`); the program's build makes each instance the library does not, and its
+members are called on it as the library declares them, an instance whose last arguments are
+their parameters' defaults among them: `node->persistent.Get()`, of a
+`tally::Persist40<Mix40, Weak40>` whose third parameter's default is `Loc40`, is
+`` `node.persistent.Get() ``. As a
 template's argument `i8` is plain `char` (`Napi::Buffer<char>` is `Buffer[i8]`), and an
-instance made with `signed char` is refused; a pointer is `ptr[T]` (`std::vector<napi_value>`
-is `std_vector[ptr[napi_value__]]`). A free function of
+instance made with `signed char` is refused; `long`, `long long`, their unsigned types,
+`char8_t`, `char16_t`, `char32_t` and `wchar_t` are written by their C names, the one name
+each has on every target (`std::vector<long>` is `std_vector[c_long]` beside
+`std::vector<long long>`'s `std_vector[c_longlong]`, `std::vector<char16_t>` is
+`std_vector[c_char16]`), and a typedef of one by the C name of the type it is on each target
+(`std::vector<int64_t>` is `std_vector[c_long]` on Linux and `std_vector[c_longlong]` on
+macOS and Windows); `void` is `None` (`v8::Maybe<void>` is
+`Maybe[None]`, `Nothing<void>()` is `Nothing[None]()`, `c.settled<void>(true)` is
+`c.settled[None](True)`); a pointer is `ptr[T]` (`std::vector<napi_value>`
+is `std_vector[ptr[napi_value__]]`), a pointer to `char` `ptr[i8]` and one to `unsigned char`
+`ptr[u8]` (`tally::Box<unsigned char *>` is `Box[ptr[u8]]`), and a `const` at any depth of
+an argument is written `const[T]`, as C++ tells the instances apart by it
+(`tally::Box<const char *>` is `Box[ptr[const[i8]]]` beside `Box[ptr[i8]]`,
+`tally::Box<const int>` is `Box[const[i32]]`, `std::vector<const char *>` is
+`std_vector[ptr[const[i8]]]`); an argument whose const the interface has no place for
+(`const void *`) is refused. An array is `array[T, N]`, and one of no length `array[T]`
+(`tally::width<char[4]>()` is `width[array[i8, 4]]()`, `std::unique_ptr<char[]>` is
+`std_unique_ptr[array[i8]]`); a const array's const is its item's, as in C++
+(`width<const char[2]>()` is `width[array[const[i8], 2]]()`); a reference to an array is the
+reference of the array, `&array[const[T], N]` for `const T (&)[N]` and `&mut array[T, N]` for
+`T (&)[N]` (`seen("abc")` of `template <class T> int seen(T &&)` is
+`seen[&array[const[i8], 4]](...)`, and `seen(buf)` of a `char buf[4]` is
+`seen[&mut array[i8, 4]](...)`), and the instances of a
+function template of the program's own module keep the const as a library's do
+(`cw<const int>()` is `cw[const[i32]]()` beside `cw<int>()`'s `cw[i32]()`). A number
+lvalue given where C++ deduces a forwarding reference as a reference is lent by its
+address, as to any `T &` parameter (`id(k)` of a `std::identity id` and an `int k` is
+`id.op_call_mv_T0[&mut i32](addressof(k))`). A value given
+to a parameter of an integer type is the
+integer (`llvm::SmallVector<llvm::Value *, 8>` is `SmallVector[ptr[Value], 8]`), and one
+given to a `bool` is `True` or `False` (`tally::Flip<int, true>` is `Flip[i32, True]`). A
+data member given to a pointer-to-data-member parameter is the member named by its class
+(`tally::Chain42<Bead42, &Bead42::link>` is `Chain42[Bead42, Bead42.link]`), and only there
+is a class's member a template's argument. An
+argument C++ leaves to its parameter's default is left out as C++ leaves it
+(`tally::Keyed<int>` is `Keyed[i32]`, `tally::Flip<int>` is `Flip[i32]`), but where C++
+computes the default from the other arguments, which the interface does not state: there port
+writes the value Clang computed (`tally::Wide<double>` is `Wide[float, True]`). A free function of
 the library is named as its interface names it (an overload set's member by its parameters,
 `twice_i32`), wherever in the library's directory it is defined, and the wire names the set by
-its C++ name (`tally.tally ++> app.use { twice }`).
+its C++ name (`tally.tally ++> app.use { twice }`). A class of the library is named as its
+library's interface names it, but where the ported file's own module has a class of that name:
+there it is the name the module's interface binds it by, its qualified spelling, and the wire
+gives it that name (`kit::Des::Delegate` beside `duo::Sock::Delegate` is
+`"kit/kit-c/des" ++> duo.sock { Delegate as kit_Des_Delegate }`). A C record of the
+library is named as its interface names it, by the library's own names, and the wire names
+it so: `kit::Data` is `struct_Data` where the library holds a function `Data`, whatever the
+ported file reaches, and a pointer to it `ptr[struct_Data]`
+(`"kit/kit-c/data" ++> duo.rec { struct_Data }`). An operator that is no member is the
+function the interface binds for it, `op_`, the operator's name and its parameters' types,
+called with its operands, and the wire names it by its operator's name (`op_sub`):
+`c - 2` of `tally::operator-(const Counter &, int)` is `op_sub_Counter_i32(c, 2)`, and `"<" + s` of the
+standard library's `operator+(const char *, const std::string &)` is its instance,
+`op_add_ptr_T0_std_basic_string[i8, std_char_traits[i8], std_allocator[i8]](ptr[i8]("<"), s)`.
+Two operator templates whose parameters are written alike but for a class's template
+arguments, as the standard library's `operator<<` of a `basic_ostream<C, T>` and of a
+`basic_ostream<char, T>` with a C string are, are each named with the class's arguments: with
+`Sink<C, T> &operator<<(Sink<C, T> &, const char *)` and
+`Sink<char, T> &operator<<(Sink<char, T> &, const char *)` of `duo`, `s << "ab"` over a
+`Sink<char, int>` is `op_shl_duo_Sink_char_T0_ptr_char[i32](s, ptr[i8]("ab"))`, and over a
+`Sink<int, int>` `op_shl_duo_Sink_T0_T1_ptr_char[i32, i32](w, ptr[i8]("ab"))`.
+An operator a class declares its friend and defines, which nothing else declares (a hidden
+friend, found only by argument lookup, as llvm's `decl_iterator`'s `operator!=` is), is one
+of these: a function of the class's library, which its reading finds through the class
+(`m2 != m3` of `tally::Mark`'s friend is `m2 != m3`, which check binds to it). A function the library declares
+and defines out of line, in its archives, is bound as one its headers define. A function of
+C's linkage a library declares (`extern "C"`, llvm-c's `LLVMBuildAdd`) is a name of the
+library's module, with its classes, called as a C function is (`tally_sum(2, 3)`). A function
+a header of the library's directory declares that no listed header is or includes is that
+header's module's, as a class there is: `extra.h`'s `extra_twice`, which tally's table does
+not list, is `tally.extra ++> app.use { extra_twice }`. A function of a C library with
+sources, whose header a source reaches through an include directory of its module's table, is
+called by its C name, as a function of the system's C library is: C has no overloads, so it
+has no key (`cpool_total(v.data(), 3)`, by `cpool.include.cpool ++> duo.pr { cpool_slot_s,
+cpool_total }`).
 
-A call of an instance of the library's function template is named by its template arguments,
-as a member template's is: `tally::kept(c)` is `kept_[Counter](c)`, the template named as an
-overload set's member is, by the parameters it does not make, so that a function of its name
-that is no template is named by its own (`tally::kept("four")` is `kept_ptr_i8("four")`);
-the program's build makes the instance.
+A call of an instance of a function template is named by its template arguments, as a member
+template's is, every template argument written, a deduced one too, and a pack's in order; the
+instance is the ported module's, made in its unit, which includes what the source includes. A
+library's template is named as an overload set's member is, by the parameters it does not make,
+so that a function of its name that is no template is named by its own: `tally::kept(c)` is
+`kept_[Counter](c)`, `tally::kept("four")` is `kept_ptr_i8("four")`, and `kit::boxed(&st)` of
+a local `Stock st` of the source's own module is `boxed[ptr[Stock]](addressof(st))`. One of a
+header of the source's own C++ module is called by its name: `duo::doubled(true)` is
+`doubled[bool](True)`, `duo::summed(1, u, 2.0)` of an `unsigned` local is `summed[&mut u32,
+float](1, addressof(u), 2.0)`, and `duo::summed(k)`, which gives the pack nothing, is
+`summed(k)`. One made with a class is named with it, the class imported from the header that
+declares it: `duo::Finish<Twice>(&s)` of `template <class Wrap> void Finish(Slot *s)` is
+`Finish[Twice](addressof(s))`, and given as a function without a call (`apply(&s,
+duo::Finish<Twice>)`) it is named the same way, `apply(addressof(s), Finish[Twice])`. A value
+parameter's argument is its value: `duo::scaled<-2>(2.5)` is
+`scaled[-2, float](2.5)` and `duo::signed_by<false>(k)` is `signed_by[False](k)`. A
+parameter that is a pointer to a function is given the function by its name:
+`duo::named<Wrap, near>` of `template <typename T, int (*F)(const typename T::HandleType *,
+int)> int named(T *wrap, int n)` is `named[Wrap, near]`, and a C library's function is named
+the same way (`summed_by[Pool, cpool_total]`). A pointer
+variable a pack takes by reference is given as its place, as a number is: `duo::initials(k,
+name)` of a `const char *name` is `initials[&mut ptr[i8]](k, addressof(name))`. An array
+taken by reference (`const char (&)[N]`) is the array's place, a `ptr[array[T, N]]`, and a
+string literal given to it is the address of its bytes: `duo::firsts("ab")` is
+`firsts(ptr[array[i8, 3]]("ab"))`, and `duo::lettered("name")` of `template <unsigned
+long N> int lettered(const char (&s)[N])` is `lettered[5](ptr[array[i8, 5]]("name"))`.
+A number among a function template's or a member template's arguments is named for each
+target as a class template's is: `int` where it is the type `intptr_t` is, else its width's
+name, else its C name, so `long` and `long long` name two instances on every target:
+`duo::twice<long>(k)` is `twice[int](int(k))` on Linux and macOS and `twice[c_long](k)` on
+Windows, `duo::twice<long long>(k)` is `twice[c_longlong](int(k))` on Linux,
+`twice[i64](int(k))` on macOS and `twice[int](int(k))` on Windows, and `s.by<long long>(3)`
+of a member template is `s.by[c_longlong](3)` on Linux.
 
 A member that has both a form taking a class by `const T&` (or by value) and one taking it by
 `T&&` gives the second as `<name>_move`: `a = b` is `a.op_assign(b)` (or the copy's name among
 `operator=`'s overloads, such as `op_assign_std_string`), `a = std::move(b)` is
 `a.op_assign_move(b)`, which leaves `b` as the class's move leaves it, and `v.push_back(p)` of
-a temporary is `v.push_back_move(p)`. `std::move(x)` and `std::forward<T>(x)` are `x` where a
-library class's parameter of type `T&&` takes them, and refused anywhere else.
+a temporary is `v.push_back_move(p)`. A constructor that has both forms is named so too:
+`std::ostringstream url(s)` calls `make_std_string_u32`, `std::ostringstream
+url(std::move(s))` calls `make_std_string_u32_move`. A member template, or a template
+constructor, of the same name and as many parameters counts as the first form, whether or not
+the program makes an instance of it, so the name is the class's alone and never what else the
+program makes: `std::filesystem::path` declares a template constructor taking `const
+Source&` (`make[std_string, None](q, ...)` where a program writes `std::filesystem::path
+r(q)`), and `std::filesystem::path p(std::string("a/bc"))` calls
+`make_std_string_format_move` with the temporary in every program.
+An argument a call of a library's
+member or constructor leaves to its parameter's default is left out, as the interface gives
+the default: `std::ostringstream url(std::move(s))`, whose mode is `std::ios_base::out` by
+default, is `std_ostringstream.make_std_string_u32_move(s)`. The interface gives a default
+that is a constant; one that is not (`void Take(int n, const Buf &b = buf(2, 5))`) port
+writes where the call left it out, as C++ evaluates it there: `s.Take(n)` is `s.Take(n,
+buf(2, 5))`.
+A class's move constructor is its `make_move`:
+`tally::Pocket q = std::move(p);` is `q: Pocket = Pocket.make_move(p);`, and `p` stays its owner,
+dropped where its scope ends, as C++ destroys what it moved from. `std::move(x)` and
+`std::forward<T>(x)` are nothing by themselves: they are `x`, and where C++ then calls a move
+constructor or a move assignment, port calls it.
+
+A pointer to a library object converted to one of its class's bases is the object where the base
+is its class's first, as its interface derives it (`tally::Named *nm = &item;` is
+`nm: Named = item;`), and otherwise the object's address moved by where that base lies in it, as
+Clang lays the class out: `tally::Sized *sz = &item;` is
+`sz: Sized = Sized.__neojac_wrap(ptr(int(item.__neojac_part()) + 8), False);`. A conversion to
+a virtual base is refused. A member function of a virtual base is called on the object itself,
+which the interface gives it as its class's own, and C++ finds the base where the object holds
+it: `url.good()` of a `std::ostringstream url` is `url.good()`.
+
+A pointer to a pointer to a library object is what the library's interface writes for one, `ptr[ptr]`:
+a place that holds the object's address. `Spot **p = new Spot *(&t);` is `p: ptr[ptr]` made by
+C++'s own `operator new` and given `addressof(t).__neojac_part()`; `*p` is the handle it holds,
+which owns nothing, `(None if p[0].is_null() else Spot.__neojac_wrap(p[0], False))`; `*p = e;`
+is `p[0] = e.__neojac_part();` (`p[0] = ptr();` for `nullptr`, and
+`(e.__neojac_part() if e is not None else ptr())` for an `e` that may be null); `delete p;` is
+`op_delete(ptr(p));`; and `p` is given as it is to a library's function
+that takes a `Spot **`. A `*p` of an expression with side effects is refused, as is the store
+through it of a pointer that may be null from one. The pointer read or set through its own
+address, `*&s`, as a macro given `&s` for its out-parameter writes it (Node's
+`ASSIGN_OR_RETURN_UNWRAP(&ctx, ...)`), is the pointer itself: `*&s = Slot::FromHandle(h);` is
+`s = Slot.FromHandle(h);`, and `*&s == nullptr` is `s is None`.
+
+An instance of a template of the C++ standard library over a library's type, a class, an enum
+or a typedef alike, is made in that library's reading, which the reader names by the headers
+that declare each type the instance names (`std::optional<llvm::Reloc::Model>` in LLVM's), and
+one over C's types alone in libcxx's. Port asks for the very instance the source names, each
+argument as Clang resolved it, so its members are the ones the source calls: `std::vector<const
+int *>` is `std_vector[ptr[i32]]`, its `push_back` the instance's own. A pointer to a library's
+class among the arguments is `ptr[T]`, an instance apart from the one over the class by value:
+`std::vector<tally::Guard *>` is `std_vector[ptr[Guard]]`, whose `op_index(0)` gives the
+object's handle.
+
+An instance over a C record held by value (`std::vector<crec_t> v(3);`, `crec_t` an
+`extern "C"` struct) is read where the record is laid out: by the reading that declares the
+record where a header of the file's own module does, by a C++ reading of a C module's headers
+where the C module's does, and by libcxx's, given the record's fields, where only the file's
+import block does. A store into what its `operator[]` gives goes through the record's address:
+`v[2].len = 5;` is `v.op_index_at(2)[0].len = 5;`, as a store into a C record any function
+gives by reference is (`slot().len = k;` is `slot_at()[0].len = u64.wrap(k);`).
+A member of a class that stays C++'s that is a C record or a number is read as the value it
+is (`self.mark_.data == ptr()`), and changed and addressed through its place, the member's
+name and `_at`: in a member of `class Dial { Mark mark_; int k_; }`, `mark_.lo = k;` is
+`self.mark__at()[0].lo = k;`, `mark_.hi += 1;` is `self.mark__at()[0].hi += 1;`, `&mark_` is
+`self.mark__at()` and `&k_` is `self.k__at()`.
+An instance of a module's own class template over another module's C record (`FSReq`'s base
+`ReqWrap<cbuf_s>`, `cbuf_s` a C module's) is the template's module's class, whichever header
+reads it first: that module's reading is given the record's header and makes it, and every
+other reading of the module houses it there.
 
 A record a system header declares that C could declare too (`struct stat`,
 `napi_property_descriptor`, `sqlite3_module`) is C's, as in a C file: the file's import block
 binds it with its fields, and a local of it C++ leaves unset (`struct stat st;`) is made zeroed.
+A record a header of the file's own module declares that C could declare too (an `extern
+"C"` block's `rec_t`, or a class with no base, no virtual function and no member C lacks)
+is the plain record the module's interface binds it as, and port makes, copies and stores it
+as it does a system header's: `rec_t r;` is made zeroed, and a constructor's `zero_(rec_t())`
+and `copy_(given)` store the zeroed record and the copy.
 
 ## A unity build
 
@@ -131,20 +691,76 @@ included, E4043 for the source that includes it), since one without the other is
 In a unity build a function or a variable one file declares `static` is still every file's, so
 the module of the file that defines it gives it to the others.
 
+## Classes whose objects have one owner
+
+A class of the file with a destructor, a copy constructor or a move constructor of its own, or
+a member of such a class held by value (`struct Holder { Closer c; };`, whose objects C++ ends
+with the member), with
+no virtual function and never made by `new`, is an `obj` each of whose objects has one owner
+(`own`): a local of it, a member of it and a parameter it takes by value are owners, and the
+object ends where its owner's scope ends, the last made first, as C++ ends it. Its destructor is
+`def __del__`, its copy constructor `def __copy__ -> C`, Jac's copy, whose `self` is the object
+copied, its move constructor `static def make_move(o: &mut C) -> C`, and its `operator=`
+`def op_assign(self: &mut C, o: &C) -> &mut C` (or `op_assign_move`), the names a library class's
+have in its interface; each is called where Clang's tree says C++ calls it
+(`copier_taken(a.__copy__())`, `return t.__copy__();`, `c.op_assign(a);`,
+`n = c.op_assign(b).n;`), and none is where C++ makes the object in its place (a local returned, a
+temporary that initializes). Its other constructors are its `make`, as a struct's are. A member of
+such a class is a field that owns it and has no default, `has kept: own Guard;`: the holder's
+constructor makes it, by the initializer C++ is given or by the default constructor C++ runs where
+none is (`made: Shelf = Shelf(kept=Guard.make(m), tick=Tick.make());`, `self.bag = Bag.make(k);` in
+an `init`). Port writes nothing to end it: an object's own fields end right after its `__del__`,
+the last declared first, as C++ ends members; a holder written as an `obj` ends it in `destroy`, after
+its own body, `del self.tick;`, since `delete` runs there. A reference to such an object is a borrow of it, under
+Jac's region rules: `Guard &` is `&mut Guard` and `const Guard &` is `&Guard`, in a parameter
+(`mark_lent(&mut g, 1)`), a local (`again: &mut Guard = lent_back(&mut g);`) and a result, which
+gives back a reference parameter or lends a member of its object: `Guard &held() { return kept; }`
+is `def held(self: &mut Shelf) -> &mut Guard { return &mut self.kept; }`, its receiver lent with
+it. Every member function whose result is a reference to such an object is written so, `T &` as
+`-> &mut T` and `const T &` as `-> &T`, whatever it gives back: a member, a reference it was given,
+or the object itself, `operator=` among them (`Guard &raised(int k) { mark += k; return *this; }`
+is `def raised(self: &mut Guard, k: i32) -> &mut Guard { self.mark += k; return self; }`), which
+lends its receiver back and does not keep it, so `g.raised(1).raised(2)` leaves `g` its owner. A
+nested block that holds owners of it is a `do` block, which ends them where the block ends. A
+reference kept in a member, one returned from what is neither `*this`, a member of `this` nor a
+reference parameter, one bound to a temporary, a pointer to such an object, and a copy or an assignment by a
+member C++ gives the class implicitly, are refused.
+
+A class of the file that derives a library's class whose destructor runs code (one Clang finds
+not trivial) has a destructor so too, its base's: a local of it is `own`, `kept: own Held =
+Held.make(k);` of `Held kept(k);`, and ends where its block ends, as C++ ends it, though
+nothing names it after it is made.
+
 ## Classes written as an `obj`
 
 A class with virtual functions is an `obj`, and so is a class the run makes with `new` anywhere
 (`new Addon(env)` in one file makes `Addon` an `obj` in every file of the run), if its base is
 one too. Such a class is held by reference as C++ holds it by
 pointer: `Shape *`, `Shape &` and `const Shape &` are all `Shape`, and a call of a virtual
-function dispatches as C++'s does. Its one base, if it has one, is its base in Jac, from another
+function dispatches as C++'s does. A class of pure virtual functions and other functions, with
+no data member, no constructor and nothing static, whose base, if it has one, is such a class
+too, is an [interface](../language/interfaces.md): its functions with a body are its defaults,
+and a pointer or a reference to it is `dyn Shape`. Its one base, if it has one, is its base in Jac, from another
 file's module where that file declares it. Its constructor is its `init`, a base class
 initializer `super.init(...)` (and `super.init()` where C++ runs the base's default
-constructor), and `new Square(2.0)` is `Square(2.0)`. Its destructor is `def destroy`, ending
+constructor; a library's class as a base, one of the module's header or of a header library,
+is given its arguments by the name its interface gives the constructor, as the table says),
+and `new Square(2.0)` is `Square(2.0)`. A constructor or an assignment declared `= delete`,
+and one declared `= default`, is none of the `obj`'s: C++ refuses the one, and makes the other
+as Jac makes the object, of its fields' values (`Counter() = default;` beside
+`Counter(const Counter &) = delete;` is an `obj Counter` with no `init`). Of two
+constructors a program runs (a `= default` one of no parameters is one), the second is
+refused.
+Its destructor is `def destroy`, ending
 with `super.destroy();` where a base declares one, and `delete s;` is `s.destroy();`: the
 destructors run where `delete` runs them, the subclass's first, and Jac frees the object when
 nothing holds it. A pure virtual function is `abst`, and `Base::area()` called on an object is
-`Base.area(s)`, which does not dispatch.
+`Base.area(s)`, which does not dispatch. Through an interface every call dispatches, so its
+`Shape::name()` called on `this` in a subclass is `super.name()`, the interface's own
+definition, and called on another object it is `Shape.name(s)` where no subclass gives its own
+`name`, and refused where one does. A function that hides a base's function of the same name
+that is not virtual is refused: C++ calls the base's through a pointer to the base, where a Jac
+method of that name overrides it.
 
 An object made by `new` and given where C takes a `void *` (a callback's user data) is lent to
 C: `hold(Tally())`, a counted reference C holds. `static_cast<Tally *>(ctx)` of that address is
@@ -156,14 +772,14 @@ life (decided per class across the run), C holds the object from its `new` to it
 address with no count of its own, and `delete hub;` is `hub.destroy(); release(held_at(hub));`.
 A local of such a class is refused.
 
-A member whose destructor runs code (`std::vector<int> xs;`) is a field with no ownership
-annotation, a managed place, that can be empty: `xs: std_vector[i32] | None`. `destroy` ends
-it after the destructor's body by giving it None, `self.xs = None;`, members in reverse
-declaration order and then `super.destroy();`, as C++ ends them at the `delete`, and a member
-of it used after that raises AttributeError where C++ would use an object whose life has
-ended. A class with such members and no destructor of its own is given that `destroy`.
-A member of a library class with no default constructor (`tally::Counter kept;`, which each
-constructor initializes) is a field with no default, which `init` sets.
+A member of a library's class (`std::vector<int> xs;`) is a field that owns it,
+`has xs: own std_vector[i32] = std_vector[i32]();`, whatever its destructor. Where that runs
+code, `destroy` ends it after the destructor's body, `del self.xs;`, members in reverse
+declaration order and then `super.destroy();`, as C++ ends them at the `delete`, where the object
+itself ends only once nothing holds it; a class with
+such members and no destructor of its own is given that `destroy`. A member of a library class
+with no default constructor (`tally::Counter kept;`, which each constructor initializes) is a
+field with no default, `has kept: own Counter;`, which `init` sets.
 
 A local of such a class made by a constructor, `TempConverter conv(this);`, is
 `conv: TempConverter = TempConverter(self);` where no class of it declares a destructor, so
@@ -180,33 +796,91 @@ AttributeError where C++ would read through the null pointer.
 An object of such a class held by value where its destructor would run, copied, a pointer to
 one that may be null given to C as a `void *` or held by a C struct, a call
 of a member function on `this` in its constructor or destructor (C++ dispatches there as the
-class being made), an overloaded virtual function, more than one base or constructor and a
-`return` in its destructor are refused.
+class being made), an overloaded virtual function and a `return` in its destructor are
+refused; a class the file defines with more than one base or more than one constructor a
+program runs, or that a class of the module's headers holds whole, stays C++'s, in the kept
+header (above).
 
-A reference to a record port writes as a struct is a borrow of its place: `Counts &k =
-c->tally();` is `k: &mut Counts = &mut c.tally();`, `const Counts &seen = c->counts;` is
-`seen: &Counts = &c.counts;`, and `Counts &tally() { return counts; }` is
-`def tally -> &mut Counts { return &mut self.counts; }`. A field or a method of the borrow
-changes the place, as C++ changes it through the reference. A reference to a local record is
-a borrow of the local: `Counts &mr = mine;` is `mr: &mut Counts = &mut mine;`, and one that
-would outlive the local (returned, or kept past its block) is refused (E1306, E1304).
+A reference to an object of a class port writes as an `obj` is the object, and one to an object
+of a class whose objects have one owner a borrow of it (above). A reference to
+anything else, a number, a pointer, a record port writes as a struct or a C record, is its
+address, a `ptr[T]` that `addressof` makes, read and written through `[0]` as C's pointer is:
+a C++ reference is an alias nothing checks, as a pointer is. `void bump_by(int &n, const int &step)`
+is `def bump_by(n: ptr[i32], step: ptr[i32])`, its body's `n += step` is `n[0] += step[0]`, and its
+caller gives places, `bump_by(addressof(k), addressof(step))`; a constant one given a value is
+given the address of a local that holds it (`bump_by(addressof(k), addressof(was_1))` after
+`was_1: i32 = 2;`), which lives as long as the call's full expression, as C++'s temporary does:
+made before the statement the call heads, and in a `do` block around the call where it heads
+none (`int both = doubled(k + 1) + doubled(3);` is `was_4: i32 = k + 1;` and
+`both: i32 = doubled(addressof(was_4)) + do { was_5: i32 = 3; doubled(addressof(was_5)) };`),
+so a call C++ makes only sometimes, an operand of `?:`, makes it only then. Where the call's
+object has an effect, which C++ sequences before the arguments, and is a pointer, or a
+reference a call gives to an object of a library's class or of a class port writes as an
+`obj`, the object is held first in a local, then the temporary is made, then the call:
+`noisy_pointer(c, "pointer")->add(noisy_value(c, "after"))` is `was_4: Counter | None =
+noisy_pointer(addressof(c), ptr[i8]("pointer"));` and
+`was_4.add_[i32](noisy_value(c, ptr[i8]("after")))` in a `do` block; an object that is a
+class value the effect makes, and a callee with an effect, are refused. The `->` of a `std::unique_ptr` over a class of the file reads the handle, which has no effect: `session->Name(std::move(name))` is `do { was_1: own std_string = std_string.make_move(name); session.Name(addressof(was_1)); }`. `int &r = k;` is `r: ptr[i32] = addressof(k);`, `Counts &k = c->tally();`
+is `k: ptr[Counts] = c.tally();`, `Counts &tally() { return counts; }` is
+`def tally -> ptr[Counts] { return addressof(self.counts); }`, `tally_at(1) = 20;` of a
+function giving `int &` is `tally_at(1)[0] = 20;`, and a member `int &at;` is
+`has at: ptr[i32]`, which the constructor sets to the place it is given. A reference to an object
+of a library class is its handle (above), and a `const` one a shared borrow of the place it is
+given: `const std::vector<int> &c = xs;` is `c: &std_vector[i32] = addressof(xs);`, one to a
+library's base class bound to a local object of a derived class lends that object (`const
+Base &b = h;` is `b: &Base = addressof(h);`), and a
+`const` member's `for (int x : v)` binds `__range1: &std_vector[i32] = self.v;`, whose
+`begin()` and `end()` are the `const` ones C++ calls; a `const` reference to what a call gives
+(the item of a range `for`) is its handle.
 
 ## What is refused
 
 Anything not in the table or in C's is refused with E4001: inheritance from a class port does
-not write as an `obj`, the file's own class templates, a function template with a value, a pack
-or a default among its parameters or whose body applies an operator to a value of its type
+not write as an `obj`, the file's own class templates, a function template with no value
+among its parameters and a pack of types or a default among them, or whose body applies an
+operator to a value of its type
 parameter, a header library's function template whose instance the call names by what is
 no class or number type, a
 standard library class the library keeps to itself (`std::__wrap_iter`) named but through a
-local a call gives it to, operators
-and conversions of the file's own classes, a non-member operator, `std::move` but as a
-library class's `T&&` argument, the destructor of a class
-port does not write as an `obj`, references but a library class's as a parameter, an `obj`'s
-and a struct's place, lambdas, a range `for` over an array, exceptions, a placement `new` (into storage the
-program gives) and an explicit destructor call (no Jac form keeps an object in raw memory), `new[]` and
+local a call gives it to, a `std::bind` (refused once, at the bind: what its object is given to, held as or called as says nothing more), operators of the file's own classes but those the table maps,
+a non-member operator the library's interface does not bind, among them an operator of the
+C++ standard library over an instance a header library's reading makes (`p == nullptr` of a
+`std::unique_ptr<tally::Counter>`), the destructor of a class
+port does not write as an `obj`, an rvalue reference to what is no class object, a reference
+to a number a field of an `obj` holds, a reference to a temporary made where C++ evaluates it
+only sometimes but one a parameter binds, a reference to a temporary a parameter binds where the
+call's callee has an effect (the `->` of a `std::unique_ptr` over a class of the file has none) or its object is a class value an effect makes, but one made of
+constants alone (`.FromMaybe(false)`), whose making no effect can tell from C++'s order, a
+member operator
+that takes a reference to what is no class object, lambdas,
+a range `for` over an array whose variable is a reference to
+its item, a conversion to a virtual base, exceptions, a placement `new` (into storage the
+program gives) and an explicit destructor call (no Jac form keeps an object in raw memory), an object at a namespace's scope, a `static` local or a static data member of a class of the program's whose destructor runs code, its own body or a base's or a member's (`static Guard g;` where `~Guard()` does anything: C++ runs it at the program's end, and Jac ends no global), an array of objects of a class port writes as an `obj` or of a library's class C++ does not copy and end as plain bytes, or of pointers to them where they are no list (`Closer cs[2];`, `Peg *ps[2];`, `std::string names[2];`: a Jac array holds
+numbers, pointers, structs of plain data and such plain objects in place), the address of an array of a library's plain class or of one of its items other than given where a library's function takes a pointer to the class (`tally::Peg *p = &ps[1];`: Jac borrows an item for a call and holds no pointer into the array), a call that takes such an array by reference (`std::size(ps)`, `arraysize(ps)`), an item of one left to a default constructor the interface does not bind, `new[]` and
 `delete[]` of anything but numbers and pointers, a static data member another file defines, a member
 of a library class its interface does not bind (a member template's instance whose arguments
 are no class or number type among them), a member of a library class with no default
 constructor in a class port writes as a struct, and a field of a C++ class a system header
 declares that C could not declare.
+
+A `static` local whose initializer runs code is a guard and a place beside its function, as
+the table's row says: C++ makes it where its declaration is first reached, once, and
+`std_call_once` does that. One of a class port writes as an `obj` is a place that holds
+`None` until then, and a local of the declaration's name holds its object from where the
+declaration stands. One of a library's class whose objects have one owner (`static
+std::vector<std::string> names = named_from(k);`) is a place that holds `None` until then,
+and each use reads the place; a use that lends it, to a reference parameter or a local
+reference, is refused with E4048, as a Jac borrow never starts at a global. One of
+a class of the program whose objects have one owner is refused with E4048; so is one of
+another type that is no number, `bool`, enum or pointer (`static
+tally::Plain p = tally::Plain(k);`), whose global Jac makes with a value before the
+declaration is reached, and a `thread_local` one. One a constant initializes
+is a global beside its function, as C's is, and so is one whose initializer calls nothing and
+reads only constant data: literals, arithmetic on them, enumerators and the elements and
+fields of `const` objects of the file whose own initializers are of that kind, made at
+program start, where nothing can tell when it was made: `static const size_t
+kDecompressedSize = PROTOCOL_JSON[0] * 0x10000u + PROTOCOL_JSON[1] * 0x100u +
+PROTOCOL_JSON[2];` in `parse_run`, of a `static const unsigned char PROTOCOL_JSON[]`, is
+`glob parse_run_kDecompressedSize: u64 = u64(u32(PROTOCOL_JSON[0]) *% 65536 +%
+u32(PROTOCOL_JSON[1]) *% 256 +% u32(PROTOCOL_JSON[2]));`. One that reads a `volatile`
+object reads no constant data: the guard reads it where the declaration is first reached.

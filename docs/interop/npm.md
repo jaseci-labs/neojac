@@ -1,6 +1,6 @@
 ---
 description: Using npm packages and Node's built-in modules from a native Jac program - imports by quoted name, how their names are checked from TypeScript declarations, how values cross, Node's loop, and neojac node, npm and npx.
-keywords: npm, npm package, Node.js, JsObject, JsNull, js_error, js, node:, Node-API, TypeScript declarations, js_add, js_truthy, js_item, js_method, js_iter, js_unpack, js_array, js_invoke, js_with_length, js_promise, js_for_in, js_typeof, js_meta, js_global, js_mod, js_shl, js_band, js_new_target, js_rest, js_delete, js_prototype, js_as_method, js_async_generator, new.target, extends, CommonJS, require
+keywords: npm, npm package, Node.js, JsObject, JsNull, js_error, js, node:, Node-API, TypeScript declarations, js_add, js_truthy, js_item, js_method, js_iter, js_unpack, js_array, js_invoke, js_with_length, js_promise, js_for_in, js_typeof, js_meta, js_global, js_mod, js_shl, js_band, js_new_target, js_rest, js_delete, js_prototype, js_as_method, js_named, js_async_generator, new.target, extends, CommonJS, require
 ---
 # npm and Node
 
@@ -475,8 +475,16 @@ no `this`, as a JavaScript arrow function takes none.
 Jac's operators mean what Jac says of Jac's types. Where a program needs what JavaScript does
 with values of any type (code `neojac port` made of untyped JavaScript, or of TypeScript where a
 value TypeScript took on trust reaches it), the runtime's `js`
-module gives JavaScript's own operations, each a function. On a JavaScript host each is the
-operator it names; natively each runs in the program's Node.
+module gives JavaScript's own operations, each a function. Natively each runs in the program's
+Node. On a JavaScript host most are one of JavaScript's operators or forms, and a call of one is
+written as that operator where it stands, with nothing imported for it: `js_add(a, b)` is
+`a + b`. These are `js_truthy`, `js_typeof`, `js_number`, `js_neg`, `js_bnot`, `js_add`,
+`js_sub`, `js_mul`, `js_div`, `js_pow`, `js_mod`, `js_lt`, `js_le`, `js_gt`, `js_ge`, `js_shl`,
+`js_shr`, `js_ushr`, `js_band`, `js_bor`, `js_bxor`, `js_same`, `js_loose_eq`, `js_item`,
+`js_set_item`, `js_delete`, `js_iter`, `js_meta` and `js_new_target`, `js_method` and
+`js_global` where the method's or the global's name is written as a string, and `new(C, ...)`.
+The others are functions of the JavaScript host's runtime. `JsNull` is written there as
+JavaScript's `null` itself.
 
 | Function | JavaScript |
 |---|---|
@@ -485,8 +493,9 @@ operator it names; natively each runs in the program's Node.
 | `js_lt`, `js_le`, `js_gt`, `js_ge` | `<`, `<=`, `>`, `>=`: strings by their UTF-16 code units, else as numbers |
 | `js_mod(a, b)` | `a % b`: the remainder, with the dividend's sign |
 | `js_shl`, `js_shr`, `js_ushr`, `js_band`, `js_bor`, `js_bxor` | `<<`, `>>`, `>>>`, `&`, `\|`, `^`: each operand made a 32-bit integer (both BigInts, or neither), `>>>`'s result unsigned |
-| `js_inc(x)`, `js_dec(x)`, `js_number(x)` | What `x++` and `x--` make `x`; `+x` |
-| `js_same(a, b)` | `a === b` |
+| `js_inc(x)`, `js_dec(x)`, `js_number(x)`, `js_numeric(x)` | What `x++` and `x--` make `x`; `+x`; what `x++` gives, `x` made a number or a BigInt, which stays one |
+| `js_neg(x)`, `js_bnot(x)` | `-x`, `~x` |
+| `js_same(a, b)`, `js_loose_eq(a, b)` | `a === b`; `a == b`, JavaScript's own loose equality (`not js_loose_eq(a, b)` is `a != b`) |
 | `js_array(items)` | JavaScript's own array of `items`, which crosses to JavaScript as itself, not as a copy as a Jac list does; natively a `JsObject` |
 | `js_typeof(x)` | `typeof x` |
 | `js_item(o, k)`, `js_set_item(o, k, v)` | `o[k]`; `o[k] = v`, whose value is `v` |
@@ -502,6 +511,7 @@ operator it names; natively each runs in the program's Node.
 | `js_new_target()` | `new.target` of the call that reached the function it is written in: the function JavaScript called with `new`, else `None` ([below](#a-class-with-a-javascript-base)) |
 | `js_global(name)` | The global `name` read where the call is written |
 | `js_as_method(f, key)` | An object literal's method of `key` made of `f`, which takes the object, JavaScript's `this`, as its first parameter: `{ m(x) { ... } }` is `("m", js_as_method(m, "m"))` among `Object.fromEntries`' entries. Its `name` is the key's, JavaScript cannot construct it (`new o.m()` is a `TypeError`), and of a generator function it is a generator method |
+| `js_named(f, key, prefix = "")` | `f`, whose JavaScript `name` is the one JavaScript gives a function of the name or key `key`: a string the string, a symbol its description in brackets (`[Symbol.iterator]`), or nothing where it has none; with `prefix` `"get"` or `"set"`, an accessor's, `"get k"`. A Jac function has a JavaScript `name` where it crosses to JavaScript, and that is the name its face is given; a function JavaScript made is named in place |
 | `js_prototype(f)` | `f.prototype`: of a Jac function, that of the face JavaScript calls with `new` (JavaScript's `f.prototype.m = ...` is `js_prototype(f).m = ...`); on a JS host only, a `RuntimeError` natively |
 | `js_async_generator(g)` | A Jac async generator as JavaScript's own async generator, which JavaScript's `next`, `return` and `throw` drive ([above](#jacs-values-in-javascript)); anything else as it is |
 | `js_error(e)` | What JavaScript threw that the Jac exception `e` is |
@@ -514,9 +524,12 @@ import from js {
     js_bor,
     js_bxor,
     js_for_in,
+    js_bnot,
+    js_loose_eq,
     js_lt,
     js_method,
     js_mod,
+    js_neg,
     js_same,
     js_shl,
     js_shr,
@@ -531,6 +544,7 @@ with entry {
     print(js_method([3, 1, 2], "join", "-"), list(js_for_in({"a": 1, "b": 2})));
     print(js_mod(-7, 2), js_mod(7.5, 2), js_shl(1, 33), js_shr(-8, 1), js_ushr(-1, 0));
     print(js_band("6", 3), js_bor(4, "3"), js_bxor(5, 1));
+    print(js_neg("3"), js_bnot(5), js_loose_eq(1, "1"), js_loose_eq(0, None));
 }
 ```
 
@@ -540,6 +554,7 @@ True False undefined True
 3-1-2 ['a', 'b']
 -1 1.5 2 -4 4294967295
 2 7 4
+-3 -6 True False
 ```
 
 ## A class with a JavaScript base

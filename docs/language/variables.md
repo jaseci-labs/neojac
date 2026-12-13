@@ -12,7 +12,7 @@ locals and no `global` or `nonlocal` statement.
 ## Assignment
 
 ```ebnf
-assignment ::= (":" ownership_prefix pipe)? ("=" value_or_yield ("=" value_or_yield)* | ("+=" | "-=" | "*=" | "/=" | "//=" | "%=" | "**=" | "@=" | "&=" | "|=" | "^=" | "<<=" | ">>=" | "+%=" | "-%=" | "*%=" | "+|=" | "-|=" | "*|=") value_or_yield)? ";"?
+assignment ::= (":" (ownership_prefix pipe | "own" | "lin"))? ("=" value_or_yield ("=" value_or_yield)* | ("+=" | "-=" | "*=" | "/=" | "//=" | "%=" | "**=" | "@=" | "&=" | "|=" | "^=" | "<<=" | ">>=" | "+%=" | "-%=" | "*%=" | "+|=" | "-|=" | "*|=") value_or_yield)? ";"?
 
 value_or_yield ::= yield_expr | expression
 ```
@@ -24,6 +24,7 @@ An assignment statement is an expression (the target) followed by `assignment`.
 | `x = e;` | Bind `x` to the value of `e` |
 | `x: T = e;` | The same, and declare that `x` has type `T` |
 | `x: T;` | Declare `x`'s type without binding it |
+| `x: own = e;` | Bind `x` as the owner of the value of `e`, its type the value's (`lin` likewise): see [Ownership](ownership.md#syntax) |
 | `a = b = e;` | Evaluate `e` once and bind every target to that one value |
 | `(a, b) = e;` | Unpack: bind `a` and `b` to the two items of `e` |
 | `obj.field = e;` | Set a field |
@@ -202,7 +203,7 @@ list, a tuple, an object or an item, and in what order the target is evaluated, 
 ```ebnf
 global_vars ::= decorators "glob" access_tag global_var ("," global_var)* ";"
 
-global_var ::= NAME (":" ownership_prefix pipe)? ("=" expression ("=" expression)*)?
+global_var ::= NAME (":" (ownership_prefix pipe | "own" | "lin"))? ("=" expression ("=" expression)*)?
 ```
 
 `glob` declares module globals, at the top level of a module. Each has a type, a value or both
@@ -212,6 +213,7 @@ reading it first raises `NameError`.
 - One `glob` may declare several globals, separated by commas.
 - A [decorator](decorators.md#align-of-a-global) before the `glob` records its facts on each
   global it declares: `@align(64)` holds each at a multiple of 64 bytes.
+  [`@thread_local`](decorators.md#thread_local) gives each thread its own value.
 - A global declared as an array whose value is a compile-time list or bytes is data in the
   program's image, made with no code run, and its length may be counted
   (`glob msg: array[u8, _] = b"hi\n";`): see
@@ -325,8 +327,8 @@ Three kinds of scope hold names: a module, a function, and a comprehension.
 
 | A name assigned in... | is... |
 |---|---|
-| a function, when the module has a global of that name | **that global**. The assignment rebinds it. |
-| a nested function, when an enclosing function has a local of that name | **that enclosing local**, shared with the enclosing function |
+| a nested function, when an enclosing function has a local of that name | **that enclosing local**, shared with the enclosing function, even where the module has a global of that name: the nearest wins, as it does for a read. A `for` loop's target and a `with ... as` name there are that local too: the loop leaves it at its last item |
+| a function, when no enclosing function has a local of that name and the module has a global of that name | **that global**. The assignment rebinds it. |
 | a function, with an annotation (`count: str = "a"`) | a new local of that function, even where a global or an enclosing local has the name; those keep their values |
 | a function, otherwise | a local of that function, visible in all of it |
 | a `with entry` block, when the module has a global of that name | that global |
@@ -518,8 +520,9 @@ with entry {
 ## Differences from Python
 
 - **No `global` or `nonlocal`.** Assigning a global's name in a function assigns the global, and
-  assigning an enclosing function's local in a nested function assigns that local. To have a
-  local of a global's name instead, declare it with its type: `count: str = "a";`.
+  assigning an enclosing function's local in a nested function assigns that local, also where the
+  module has a global of that name. To have a local of a global's name instead, declare it with
+  its type: `count: str = "a";`.
 - **A local has one type** for its whole life; `x = 1; x = "a"` is an error.
 - **Unpacking needs parentheses**, on the target and on a tuple value: `(a, b) = (b, a);`.
 - **Module globals are declared** with `glob`. An assignment at a module's top level is not a

@@ -552,6 +552,10 @@ What differs from a native space:
   environment is imported as Python, and a `.py` file in the space is a module of it, wired in and
   shipped as it is (`space svc: cpython { api | helper; }` with `helper.py`): `helper ++> api
   { shout }` binds its `shout`, and `helper ++> api;` the module, read as `helper.shout`.
+- **A name of Python's `builtins` is Python's.** `compile`, `exec`, `eval`, `breakpoint`, `__import__`,
+  and `__builtins__`, which every Python module has, are read and called as Python reads and calls
+  them, where nothing of the program declares the name. Natively and on a JavaScript host they are
+  unknown names (W2001).
 - **`int` is Python's**, with no limit (`2 ** 100` is exact). A sized type (`u8`, `i32`, `i64`)
   keeps its range and raises `OverflowError` past it.
 - **An `obj` is a Python class** with the fields, `init`, `postinit`, properties, repr and
@@ -651,9 +655,11 @@ def:pub app -> JsxElement {
 ```
 
 - `@jac/mobui` re-exports React Native's common elements (`View`, `Text`, `Pressable`,
-  `ScrollView`, `TextInput`, `Image`, `FlatList`, `StyleSheet`, ...) from `react-native`. A module
-  no space holds can import them and be shared with a browser space whose Vite configuration
-  aliases `react-native` to `react-native-web`
+  `ScrollView`, `TextInput`, `Image`, `FlatList`, `StyleSheet`, ...) from `react-native`. A space
+  that imports it needs `react-native` among its npm packages, whatever its host and its `ui`
+  plugin, and whether the runtime's `mobui` is JavaScript or ported to Jac: the import is E1650
+  otherwise. A module no space holds can import them and be shared with a browser space that has
+  `react-native` among its packages and whose Vite configuration aliases it to `react-native-web`
   (`resolve: { alias: [{ find: /^react-native$/, replacement: "react-native-web" }] }`).
 - Lowercase tags are E1221, and text directly in a `View` is E1220.
 - Its globals are React Native's, typed from React Native's own declarations in the space's npm
