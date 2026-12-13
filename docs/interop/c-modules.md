@@ -860,6 +860,11 @@ type, or `None` for `void`: v8's `Maybe<void>` is `Maybe[None]`). It is the modu
 constructors, methods and operators bound as any class's are. The program's build makes each
 instance the program names, whether or not the module's C++ reaches it.
 
+An instance has the members of the class body C++ picks for its arguments: the template's, or a
+specialization's the header writes, partial (`template <Weighed T, int N> class Buf<T, N>`) or
+explicit (`template <> class Buf<bool, 2>`). `Buf[Mark, 3]`, an instance of the partial one,
+has that one's `Total()` and its constructor, and none of the template's `At()`.
+
 A `const` at any depth of an argument is written `const[T]`, as C++ tells the instances apart
 by it: `Box<const int>` is `Box[const[i32]]` beside `Box<int>`'s `Box[i32]`,
 `std::vector<const char *>` is `std_vector[ptr[const[i8]]]` beside `std_vector[ptr[i8]]`, a
