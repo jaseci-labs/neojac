@@ -113,7 +113,8 @@ ENOENT
      `js_dec`, `js_number`, `js_same` for `===`, `js_typeof`, `js_item(o, k)` and
      `js_set_item(o, k, v)` for `o[k]` and `o[k] = v` (whose value is `v`), `js_delete(o, k)`
      for `delete o[k]`, `js_rest(o, ["a", "b"])` for `{ a, b, ...rest } = o`,
-     `js_unpack(o, 2, True)` for `[a, b, ...rest] = o` of any iterable,
+     `with JsUnpack(o) as items { a = items.take(); b = items.take(); rest = items.rest(); }`
+     for `[a, b, ...rest] = o` of any iterable,
      `js_method(o, "join", ", ")` (a symbol's key too), `js_iter(x)` for `for ... of`, `js_for_in(o)`, `js_meta()`
      for `import.meta`, `js_new_target()` for `new.target`, `js_prototype(f)` for
      `f.prototype`, `js_as_method(f, "m")` for an object literal's method `m` (`f` takes the
