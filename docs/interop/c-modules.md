@@ -1069,6 +1069,11 @@ refused by name.
   declares count among them, whatever a program names: v8's `Context::Scope` is
   `v8_Context_Scope`, since `Isolate::Scope` is also a `Scope`, in a program that names only the
   first as in one that names both.
+- **A function of a namespace whose name a class has** (Node's `node::Buffer::Data`, beside v8's
+  class `Data`) is named by its qualified name too, `node_Buffer_Data`, since a module holds one
+  thing under a name. The class may be the function's own module's or any library's its module
+  reaches, and the function is named so in every reading, one that never names the class among
+  them: a program writes one name for it, whatever else it uses.
 - **An instance a library gives through a name of a class template's own** (napi's
   `ObjectWrap<T>::PropertyDescriptor`, which names `ClassPropertyDescriptor<T>`) is named by the
   instance it names, never by that name: `Keeper<T>::Weight`, a `Tag<T>`, is `Tag[T]`, and the

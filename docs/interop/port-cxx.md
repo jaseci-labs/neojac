@@ -135,7 +135,10 @@ the call `duo::tls::AES::Initialize(3)` is `duo_tls_AES_Initialize(3)`
 whose name a class of another scope of its module has is named by its scope in every reading
 of the module's interface, a reading whose headers declare it alone too, so beside
 `duo::crypto::Key`, `duo::tls::Key k(4);` is `k: own duo_tls_Key = duo_tls_Key.make(4);`
-in every file that names it.
+in every file that names it. A function of a namespace whose name a class has, of its own
+module or of a library its module reaches (`duo::Buf::Peg(tally::Box<int>)` beside tally's
+class `Peg`), is named by its scope too, `duo_Buf_Peg_tally_Box_i32(chunk)`, in every reading,
+whether or not the reading names the class.
 
 ## Static members
 
