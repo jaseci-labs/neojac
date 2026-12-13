@@ -43,7 +43,7 @@ default's value (`inspect.signature` shows it).
 | `pass` | Nothing: an empty block is `{}` |
 | `raise E(...)`, `raise E`, `raise E(...) from c`, `raise` | `raise E(...);`, `raise E();` for a class, `raise E(...) from c;`, `raise;` |
 | `with a() as x, b():`, a tuple of targets after `as` | `with a() as x, b() { }`, each name bound by `as` declared before it |
-| `try:` with `except E as e:`, `except (A, B):`, `except:`, `else:` and `finally:` | `try { } except E as e { } except (A, B) { } except BaseException { } else { } finally { }` |
+| `try:` with `except E as e:`, `except (A, B):`, `except:`, `else:` and `finally:` | `try { } except E as e { } except (A, B) { } except BaseException { } else { } finally { }`. When `e` also has another binding, the handler assigns the exception to that variable and clears it in a `finally` block on every exit. |
 | `global x`, `nonlocal x` | Nothing: assigning a global's name, or an enclosing function's local, assigns it |
 | `lambda x, y=1: x + y` | `lambda (x: any, y: any = 1) -> any { x + y }` |
 | `f(*xs, **kw)`, `[*xs, y]`, `{**d, k: v}` | The same |
