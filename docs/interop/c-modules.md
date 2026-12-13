@@ -2276,7 +2276,10 @@ that unit's flags; every reading that reaches it binds it from there, and none d
 itself or asks `libcxx` for it, so the instance has one home as every `std` class has. One a
 header library's own headers reach over its own classes is the library's, declared by its
 reading, which is the same for every program: `std::unordered_map<int, tally::Box<int>>` is
-tally's. A program writes either with `libcxx`'s name, imported from `libcxx`:
+tally's. Another module's header that names the same instance (`std::unique_ptr<tally::Counter>
+release(int v);` in a header of a module that includes tally's, where tally's own
+`owned_counter` gives one) binds the library's: what the one gives the other takes. A program
+writes either with `libcxx`'s name, imported from `libcxx`:
 `std_unordered_map[i32, Box[i32]]`, its members those the instance's reading gives, a
 constructor template no call deduces (`std::unique_ptr`'s from a pointer, `make_Ag`) among them.
 
