@@ -2252,7 +2252,11 @@ one type by its header. So an instance over a C record held by value (`std::vect
 the record, with the record's fields; a member that
 gives the record by reference binds its address beside the read (`v.op_index_at(2)[0].len = 5`).
 A C module's record is read so by a C++ reading of the C module's headers, and a record only a
-Jac `import from c` block declares by `libcxx`'s, given its fields.
+Jac `import from c` block declares by `libcxx`'s, given its fields. An instance of a module's own
+class template over C records alone (`Req[slot_s]`, for `template <typename T> class Req` and a C
+library's `slot_t`) is the template's module's for the same reason, whichever module names it,
+a ported source that alone writes `Req<slot_t>` among them: the template's reading makes it, and
+reads the record's header with its own where its own headers do not include it.
 
 An instance binds whether the module's own C++ reaches it (one a function of its headers gives
 or takes) or only the program names it (`std_unordered_map[i32, Box[i16]]`), which its reading
