@@ -1290,7 +1290,10 @@ for that pointer type and that Jac function.
   of a header, whether C++ defines it or a Jac module of the C module does
   ([below](#a-member-of-a-c-class-a-jac-module-defines)), given by its name (`Tag.named`,
   `tagged`), is given as the function the header names, so a pointer C++ keeps or compares is
-  that function (`f == &Tag::named` holds in the C++ that is given it). Only a function no header
+  that function (`f == &Tag::named` holds in the C++ that is given it). An instance of a static
+  member template is given so too, named with its template arguments and not called: with
+  `template <class Wrap> static void Finish(Slot *s)` in `Stream`, `apply(slot,
+  Stream.Finish[Twice])` gives C++'s `&Stream::Finish<Twice>`. Only a function no header
   declares, a def of the program or a lambda, is given as a function the interface writes for it,
   which calls it. A header's function whose C++ type is the pointer's exactly is given whatever
   its parameters read as in Jac: a C library's `int cpool_fill(cpool_slot_t *slot, const char

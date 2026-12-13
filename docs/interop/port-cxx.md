@@ -240,8 +240,10 @@ A member template of a class of the module's headers that the file defines outsi
 `Stream`) stays C++'s the same way: its definition is kept whole in the kept header, with the
 classes of the file it needs complete, and the Jac the file becomes names each instance as it
 names any member template's (`Stream.Finish[Twice](addressof(s))`), which the reading of the
-header's module makes from the kept definition. One that names a function or a variable of
-the file port writes in Jac is refused, the member template and the name said.
+header's module makes from the kept definition; a static one's instance that the file gives
+as a function (`apply(&s, Finish<Twice>)`) is named without a call (`apply(addressof(s),
+Stream.Finish[Twice])`) and given as that C++ function. One that names a function or a
+variable of the file port writes in Jac is refused, the member template and the name said.
 A class the file defines that a class of the module's headers holds whole, by value or
 through a library's class that owns it, at any depth (`Sess`, of which `Server`'s
 `std::map<int, std::pair<std::string, std::unique_ptr<Sess>>> sessions_` holds objects), stays
