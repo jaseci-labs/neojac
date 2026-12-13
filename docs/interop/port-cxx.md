@@ -139,6 +139,11 @@ in every file that names it. A function of a namespace whose name a class has, o
 module or of a library its module reaches (`duo::Buf::Peg(tally::Box<int>)` beside tally's
 class `Peg`), is named by its scope too, `duo_Buf_Peg_tally_Box_i32(chunk)`, in every reading,
 whether or not the reading names the class.
+A class an instance of a class template declares (`Mutex::ScopedLock lock(mutex);` with
+`using Mutex = MutexBase<PlainTraits>;`) has no form a program writes with brackets, and is
+named as its module's interface names it, by the instance and its own name:
+`lock: own duo_MutexBase_duo_PlainTraits__ScopedLock =
+duo_MutexBase_duo_PlainTraits__ScopedLock.make(mutex);`.
 
 ## Static members
 
