@@ -567,7 +567,11 @@ declares it: `duo::Finish<Twice>(&s)` of `template <class Wrap> void Finish(Slot
 `Finish[Twice](addressof(s))`, and given as a function without a call (`apply(&s,
 duo::Finish<Twice>)`) it is named the same way, `apply(addressof(s), Finish[Twice])`. A value
 parameter's argument is its value: `duo::scaled<-2>(2.5)` is
-`scaled[-2, float](2.5)` and `duo::signed_by<false>(k)` is `signed_by[False](k)`. A pointer
+`scaled[-2, float](2.5)` and `duo::signed_by<false>(k)` is `signed_by[False](k)`. A
+parameter that is a pointer to a function is given the function by its name:
+`duo::named<Wrap, near>` of `template <typename T, int (*F)(const typename T::HandleType *,
+int)> int named(T *wrap, int n)` is `named[Wrap, near]`, and a C library's function is named
+the same way (`summed_by[Pool, cpool_total]`). A pointer
 variable a pack takes by reference is given as its place, as a number is: `duo::initials(k,
 name)` of a `const char *name` is `initials[&mut ptr[i8]](k, addressof(name))`. An array
 taken by reference (`const char (&)[N]`) is the array's place, a `ptr[array[T, N]]`, and a

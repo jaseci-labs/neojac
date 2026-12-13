@@ -366,7 +366,10 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   that module's when the source that defines it is ported (the ported module's `def` defines it
   for C++). An overload only a source declares (`start(int, int)` beside the header's
   `start(int)`) is that source's, and no part of the header's name: the header's `start` stays
-  `start`. The names a header gives are one answer for every reader of them: the header gives
+  `start`. A `friend` line in a class declares nothing of the class's header: a function or a
+  function template a class befriends is the header's that declares it outside the class
+  (node's `GetSockOrPeerName`, which `tcp_wrap.h` befriends and `node_internals.h` defines), and
+  the class's header's only where friends alone declare it. The names a header gives are one answer for every reader of them: the header gives
   each C++ function it declares, and a wire for one names the header's module, the wire
   `neojac fmt --fix` writes into a source that stays C++ (`duo.internals --> duo.debug { safe }`
   for `cr::safe`, which `cred.cpp` defines) as the one port writes for a ported caller
@@ -826,6 +829,14 @@ brackets as a member template's is: `kept_[Counter](c)` calls `kept<Counter>`.
   base, Args &&...args)` and a `const char *name` is `initials[&mut ptr[i8]](k,
   addressof(name))`, the instance's parameter `ptr[ptr[i8]]`, through which C++ writes the
   pointer.
+- **A function template's parameter that is a pointer to a function is given a function by its
+  name**, in the brackets: with `template <typename T, int (*F)(const typename T::HandleType *,
+  int)> int named(T *wrap, int n)` in the module's header, node's `GetSockOrPeerName`, C++'s
+  `named<Wrap, near>` is `named[Wrap, near]`. The name is a function the module's headers
+  declare, or a C library's function (`summed_by[Pool, cpool_total]`), imported as for a call of
+  it; the module's unit makes the instance with that function's address. The argument is a
+  function's name alone: a function Jac defines, a lambda, a method and a variable that holds a
+  function are not taken there.
 - An instance the template does not take, or whose argument is no class or number type of C++, is
   E1622.
 
