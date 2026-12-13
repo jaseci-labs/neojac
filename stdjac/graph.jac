@@ -1,7 +1,7 @@
 """A space's graph in the bound `store`: nodes brought in as reached, each caller's root, a call's changes kept or refused."""
 
 import json;
-import from jaclang.comptime { holds }
+import from jaclang.comptime { fields, get_field, holds, kind, Kind }
 import from common.contract { DataError, Host }
 import from store.contract { Changed, Row, Store, StoreConflict, Writing }
 
@@ -40,6 +40,8 @@ obj NodeType {
         data: Callable[[Node], dict[str, any]],
         make: Callable[[dict[str, any]], Node],
         fill: Callable[[Node, dict[str, any]], None],
+        plain: bool,
+        same: Callable[[Node, list[any]], bool],
         files: Callable[[dict[str, any]], list[str]] | None = None;
 }
 
@@ -51,11 +53,15 @@ obj EdgeType {
         connect: Callable[[Node, Node, dict[str, any]], any],
         fill: Callable[[any, dict[str, any]], None],
         fits: Callable[[dict[str, any]], None],
+        plain: bool,
+        same: Callable[[any, list[any]], bool],
         files: Callable[[dict[str, any]], list[str]] | None = None;
 }
 
 glob _node_types: list[NodeType] = [],
      _edge_types: list[EdgeType] = [];
+comptime def plain_fields(t: any) -> bool;
+def same_fields[T](v: T, was: list[any]) -> bool;
 def:pub keep_node[N](name: str) -> bool;
 def:pub keep_edge[E](name: str) -> bool;
 
@@ -93,6 +99,7 @@ glob _store: dyn Store | None = None,
      _nodes: dict[str, Node] = {},
      _edges: dict[str, any] = {},
      _kept: dict[str, str] = {},
+     _values: dict[str, list[any]] = {},
      _versions: dict[str, int] = {},
      _ends: dict[str, tuple[str, str]] = {},
      _edges_at: dict[str, dict[str, bool]] = {},
@@ -180,6 +187,13 @@ def:pub sweep -> int;
 def:pub held_files -> list[str];
 def files_held -> dict[str, bool];
 def sweep_kept -> int;
+def set_kept(id: str, data: str);
+def node_fields(n: Node, nid: str) -> dict[str, any];
+def node_kind(n: Node) -> NodeType | None;
+def edge_kind(link: any) -> EdgeType | None;
+def node_same(n: Node, nid: str) -> bool;
+def edge_same(link: any, eid: str) -> bool;
+def still_held(n: Node, were: dict[str, bool]) -> bool;
 def node_text(n: Node, nid: str) -> str;
 def root_ids -> dict[str, bool];
 def write_changes;
