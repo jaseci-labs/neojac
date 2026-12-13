@@ -290,7 +290,9 @@ relative path takes no items for all of it: `include from .util`, with no `;`.
   assignment to it either way is seen through both.
 - **It is a re-export.** A module made of other modules' parts gives them on in one place, as
   JavaScript's `export { a, b as c } from "./x"` and `export * from "./x"` do. On a JavaScript host
-  it is written as that ES re-export, so the binding stays live there too.
+  it is written as that ES re-export, so the binding stays live there too. When a JavaScript
+  file loads the module, the modules that supply its re-exports start in import order before
+  JavaScript can read those bindings. A module that supplies several names starts once.
 - **Under an `archwire.jac`** it is a wire: `include util ++> shapes { twice }`
   ([Import wiring](modules-wiring.md#wires)).
 - **It takes a Rust item as `import from` takes one**
