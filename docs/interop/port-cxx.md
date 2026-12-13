@@ -238,7 +238,10 @@ of the file: a class it needs complete stays with it; an enum, an alias and a co
 them; a kept class it names by pointer is declared ahead. A member function's body is cut to a
 `;`, a constructor's initialisers with it. A template, a member a macro writes, and a
 `constexpr`, `= default` or `= delete` member stay whole, and port says each:
-`pr.cpp:14: Parser::twice (4 lines) stays C++, in duo/pr.kept.h`. A kept class that names by
+`pr.cpp:14: Parser::twice (4 lines) stays C++, in duo/pr.kept.h`. A class the file declares
+in a namespace with no name stays in one in the kept header, and is the module's by the name
+of the scope around it (`duo::Watch`): a header's template made with it, or with a member of
+it (`holder_of(&Watch::dial_, d)`), is made as with any class of the module. A kept class that names by
 pointer a class port writes in Jac is refused at the member that names it, as is a member that
 stays whole naming a function or a variable port writes in Jac, and a kept class that names a
 class only such a source declares is refused, the class and the source named. Port then reads

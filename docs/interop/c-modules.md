@@ -2549,6 +2549,12 @@ impl Stock.scaled(k: i32) -> i32 {
   namespace's scope in a header of the module (`const int kBase = 2;`) is a global of its value
   in the header's interface, as a C header's `static const` is, and the module binds it with
   the header's classes.
+  A class the source declared in a namespace with no name stays in one there, and the module
+  names it by the scope around it (`duo::Watch`), which is how C++ names it in the one unit that
+  includes the kept header: an instance of a header's template over it
+  (`Holder<Dial, Watch>`), a pointer to its member a template is made with
+  (`holder_of[Watch.dial_](d)`) and a function type that names it are spelled so, and made as
+  for any class of the module.
 - **A function a header declares is defined in Jac by a `def` that a wire names**: a `def` of a
   Jac module of the C module's `jac` list that the archwire wires into the header's module, naming
   the function (`duo.five --> duo.stock { fived }`: `five.jac`'s `def fived(n: i32) -> i32` is
