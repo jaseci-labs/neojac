@@ -345,7 +345,13 @@ for, is refused saying so. A constructor that delegates to another of its class 
 `self.init_X(args)`, that constructor by the name its `impl` has: `Pack::Pack(double scale) :
 Pack(static_cast<int>(scale * 3), 7) { w += 1; }` is `impl Pack.init_f64(scale: float) {
 self.init_i32_i32(i32(scale * 3.0), 7); self.w += 1; }`, the body run after the constructor
-it delegates to. A constructor that gives more than one base arguments,
+it delegates to. A constructor that gives more than one base arguments opens with each, in
+the order the class lists its bases: the first is `super.init_X(args)` and any other is the
+base's own constructor run on the object, `Base.init_X(self, args)`. `Both::Both(int id, int
+w) : Wrap(id + 1), Rail(w * 2), seen_(id) {}` is `impl Both.init(id: i32, w: i32) {
+super.init(id + 1); Rail.init(self, w * 2); self.seen_ = id; }`, and one that gives only its
+second base arguments opens with `Rail.init(self, w * 2);` alone. A constructor that gives a
+virtual base arguments,
 gives a base, a member or a delegation an argument C++ makes as a temporary, or binds a reference member to what
 is no class, is refused (E4001) saying which initialiser; so are a result that is a reference to
 what is no

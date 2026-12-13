@@ -2380,7 +2380,14 @@ impl Stock.scaled(k: i32) -> i32 {
   a C++ class names them ([above](#a-jac-class-deriving-a-c-class)). **Its opening statements
   are the constructor's initialisers**: `super.init(args)` first, for C++'s `: Base(args)`, named
   as a class deriving the base names its constructors (`super.init_i32(k * 10)`), then
-  `self.f = value` for the members it initialises, in the order the class declares them. A
+  `self.f = value` for the members it initialises, in the order the class declares them. **A
+  class of several bases gives each its arguments in the order it lists them**: `super.init` is
+  the first base's, and any other base's constructor is run on the object through its class,
+  `Base.init(self, args)`, as Jac runs one class's version of a method
+  ([Methods](../language/methods.md)): `Both::Both(int id, int w) : Wrap(id + 1), Rail(w * 2),
+  seen_(id) {}` is `impl Both.init(id: i32, w: i32) { super.init(id + 1); Rail.init(self, w * 2);
+  self.seen_ = id; }`, and a constructor that gives only its second base arguments opens with
+  `Rail.init(self, w * 2);`, C++ making the first with its constructor that takes none. A
   member of a class given arguments is `self.f = T.make_<types>(args)` (`self.a =
   Tick.make_i32(k)`), or `self.f = T()` for its default constructor; any other value is the
   member's (a member of a class given an object of its own class copies it). The shim writes them
@@ -2388,13 +2395,13 @@ impl Stock.scaled(k: i32) -> i32 {
   parameters and the object as far as it is made (`self.b = Tick.make_i32_i32(k, self.a.v + 2)`
   reads `a`, made before `b`), so C++ makes the base and each member once, in place and in its own
   order, as it makes them for a constructor of C++'s; it then calls the rest of the `impl`. The
-  first statement that is neither, or that names a member out of the class's order or a second
-  time, begins the rest, where `self.f = value` assigns. A `const` member and a reference member
+  first statement that is neither, or that names a base or a member out of the class's order or
+  a second time, begins the rest, where `self.f = value` assigns and a base's construction is an
+  error: C++ has made the base by then. A `const` member and a reference member
   of a class (`has r: Tick`, a field with no setter, as any member of a class is) are given their
   value there and nowhere else: an assignment to either in the rest is
   [E1005](../reference/diagnostics/e10-1.md#e1005). An argument the crossing cannot carry is E5133
-  where the `impl` stands, saying which initialiser. More than one base given arguments and a
-  virtual base are refused. A constructor of an abstract class is defined the same way, by the
+  where the `impl` stands, saying which initialiser. A virtual base given arguments is refused. A constructor of an abstract class is defined the same way, by the
   name a Jac class deriving it calls it (`init`, or `init_<types>` beside another): C++'s derived
   constructors run it, and nothing makes an object of the class alone.
 - **A constructor that delegates to another of its class opens with `self.init_X(args)`**, the
