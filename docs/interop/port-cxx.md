@@ -598,7 +598,10 @@ r(q)`), and `std::filesystem::path p(std::string("a/bc"))` calls
 An argument a call of a library's
 member or constructor leaves to its parameter's default is left out, as the interface gives
 the default: `std::ostringstream url(std::move(s))`, whose mode is `std::ios_base::out` by
-default, is `std_ostringstream.make_std_string_u32_move(s)`.
+default, is `std_ostringstream.make_std_string_u32_move(s)`. The interface gives a default
+that is a constant; one that is not (`void Take(int n, const Buf &b = buf(2, 5))`) port
+writes where the call left it out, as C++ evaluates it there: `s.Take(n)` is `s.Take(n,
+buf(2, 5))`.
 A class's move constructor is its `make_move`:
 `tally::Pocket q = std::move(p);` is `q: Pocket = Pocket.make_move(p);`, and `p` stays its owner,
 dropped where its scope ends, as C++ destroys what it moved from. `std::move(x)` and
