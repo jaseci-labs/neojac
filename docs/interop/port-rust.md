@@ -35,9 +35,10 @@ else its defaults.
 | `if c { } else if d { } else { }`; `let x = if c { a } else { b };` | `if c { } elif d { } else { }`; `x: T = a if c else b;` |
 | `while c { }`, `loop { }`, `break`, `continue` | `while c { }`, `while True { }`, `break;`, `continue;` |
 | `for i in a..b { }`, `for _ in 0..n { }`; `for x in v`, `v.iter()`, `v[a..b].iter()` and their `enumerate()`, over a `Vec`; `for b in text.as_bytes()`, over a `&[u8]` | `for i = a while i < b with i += 1 { }`; a walk by index, `for at = u64(0) while at < u64(v.len()) with at += 1 { x = v[at]; }`, a range checked first by `rust.within` as Rust checks it; over bytes, `given: bytes = text.encode();` and the walk, each `b = u8(given[at])` |
+| `{ statements; value }` used as an expression | `do { statements; value }`, evaluated where the block occurs |
 | `return v;`, `x = v;`, `x += v;` and the other compound assignments | The same |
 | `a + b`, `a - b`, `a * b` of integers and of floats | `a + b`, `a - b`, `a * b`: an overflow is an error in Rust, and Jac raises OverflowError; `a.wrapping_add(b)`, `wrapping_sub`, `wrapping_mul` of integers are `a +% b`, `a -% b`, `a *% b` |
-| `a / b`, `a % b` of signed integers | `(a // b + 1) if (a % b != 0 and (a < 0) != (b < 0)) else (a // b)`, and the like for `%`: Rust rounds toward zero and Jac toward negative infinity |
+| `a / b`, `a % b` of signed integers | `(a // b + 1) if (a % b != 0 and (a < 0) != (b < 0)) else (a // b)`, and the like for `%`. Rust rounds toward zero. A `do` block saves the operands from left to right before testing their signs and computing the result. |
 | `a / b` of floats | `a / b` where `b` is a literal other than 0; else `(a / b) if b != 0.0 else a * math.copysign(float("inf"), b)` |
 | `a << k`, `a >> k`, `a & b`, `a \\| b`, `a ^ b`, `!a` of integers | `wrapping_shl(a, k)`, `a >> k`, `a & b`, `a \\| b`, `a ^ b`, `~a` |
 | `a < b`, `<=`, `>`, `>=`, `==`, `!=`, `a && b`, `a \\|\\| b`, `!a`, `-a` | The same comparisons, `a and b`, `a or b`, `not a`, `-a` |
@@ -98,6 +99,4 @@ borrow of what it is given).
 So is a construct in the table whose Jac would mean something else (E4005):
 
 - **A float converted to an integer.** Rust stops at the type's ends and Jac raises.
-- **A division whose operands are more than names.** Port tests the operands, and would
-  evaluate them twice.
 - **A method named `init` or `postinit`**, which is a Jac object's constructor.
