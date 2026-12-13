@@ -201,13 +201,17 @@ to need.
 
   | Boxes | Levels | What it may hold |
   |---|---|---|
-  | 1 to 4 | 1 | Modules at the top, and no layer |
+  | 1 to 4 | 1 | Modules at the top, and no layer but one that holds a pattern |
   | 5 to 16 | 2 | Layers at the top |
   | 17 to 64 | 3 | Layers in those |
   | 65 to 256 | 4 | Layers in those |
 
   Each level more is four times the boxes. The project above has 17, so `machine` may stand in
   `platform`; with `core.wasm` gone it would have 16, and `machine` would be E2381.
+
+  A layer at the top that holds a pattern of many modules is none, whatever the project's size:
+  a pattern stands only in a layer (E2374), so a project of two boxes may be
+  `layer library { lib.*; }` beside `layer tools { tools.*; }`.
 
 A project of [fixtures](../toolchain/projects.md#a-project-of-fixtures) is held to none of these.
 
