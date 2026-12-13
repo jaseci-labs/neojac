@@ -235,6 +235,13 @@ class only such a source declares is refused, the class and the source named. Po
 the file again
 with the kept text blanked, each line keeping its number, and the kept header included ahead
 of it, and ports it as a file whose header declares those classes.
+A member template of a class of the module's headers that the file defines outside the class
+(`template <class Wrap> void Stream::Finish(Slot *s) { ... }`, which `stream.h` declares in
+`Stream`) stays C++'s the same way: its definition is kept whole in the kept header, with the
+classes of the file it needs complete, and the Jac the file becomes names each instance as it
+names any member template's (`Stream.Finish[Twice](addressof(s))`), which the reading of the
+header's module makes from the kept definition. One that names a function or a variable of
+the file port writes in Jac is refused, the member template and the name said.
 A class the file defines that a class of the module's headers holds whole, by value or
 through a library's class that owns it, at any depth (`Sess`, of which `Server`'s
 `std::map<int, std::pair<std::string, std::unique_ptr<Sess>>> sessions_` holds objects), stays
