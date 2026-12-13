@@ -226,6 +226,12 @@ def:pub page -> JsxPage {
   handler (`lambda { ... }`, or a function of the component passed as `onClick={f}`), and a
   callback an effect handed to a timer long before. An `async def` in the component may be a
   handler; what it assigns after an `await` is shown when it assigns it.
+- **Under `react`, the standard `ui` plugin, a read after an assignment in the same function
+  still gives the value as last shown.** `theme = picked; apply(theme);` applies the old theme,
+  `ok = await signed_in(); if ok { ... }` tests the old `ok`, and `items = items + [x]` in a
+  loop keeps only the last `x`. Hold the new value in a local, read the local, and assign the
+  state once: `ok_now = await signed_in(); ok = ok_now; if ok_now { ... }`, and for a loop, add
+  to a local list and assign it after the loop.
 
 ## Derived values
 

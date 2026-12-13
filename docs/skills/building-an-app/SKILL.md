@@ -12,7 +12,9 @@ Use it when a project should become a server, or a program that calls one: anyth
 
 Load `writing-jac` first. Pages on top of the server: then `pages-and-components`. A language
 model, an agent or a chat that streams: `language-models-and-agents`. A project of one program,
-with its tests and settings: `starting-a-project`. Nodes, edges, walkers: `modelling-with-graphs`.
+with its tests and settings: `starting-a-project`. An app that keeps more than one kind of thing,
+joined to each other (a course's notes, the concepts a note teaches): read `modelling-with-graphs`
+before you write the server's module.
 
 ## Before you start
 
@@ -102,6 +104,53 @@ walker:prot MyNotes {
         report [n.text for n in [here --> [?:Note]]];
     }
 }
+```
+
+   The example keeps one kind of node under `root`, which a plain `++>` is enough for. An app
+   that keeps several kinds of thing joined to each other models them first, as
+   `modelling-with-graphs` says:
+
+   - **A node type per kind of thing**, not a `kind` field on one type.
+   - **An edge type per relationship**, with its endpoints and any fields
+     (`edge Teaches: Note --> Concept { has strength: int = 1; }`), connected with
+     `a +>:Teaches(strength=3):+> b`.
+   - **A link is an edge, never a list of ids** kept on a node. `[a ->:Teaches:->]` reads it,
+     `[b <-:Teaches:<-]` reads it backward, and `[edge a ->:Teaches:->]` gives the edges with
+     their fields, so there is no list to keep in step when a node is added or removed.
+
+```jac
+node Course {
+    has name: str;
+}
+
+node Note {
+    has text: str;
+}
+
+node Concept {
+    has name: str;
+}
+
+edge Holds: Course --> Note {}
+
+edge Teaches: Note --> Concept {
+    has strength: int = 1;
+}
+
+with entry {
+    bio = root ++> Course(name="biology");
+    cells = bio +>:Holds:+> Note(text="cells divide");
+    mitosis = cells +>:Teaches(strength=3):+> Concept(name="mitosis");
+    print([n.text for n in [bio ->:Holds:->]]);
+    print([n.text for n in [mitosis <-:Teaches:<-]]);
+    print([e.strength for e in [edge cells ->:Teaches:->]]);
+}
+```
+
+```output
+['cells divide']
+['cells divide']
+[3]
 ```
 
 3. **Check, then run it.** `neojac check api` prints nothing when the app is right.
