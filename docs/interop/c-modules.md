@@ -796,7 +796,16 @@ brackets as a member template's is: `kept_[Counter](c)` calls `kept<Counter>`.
   made in that module's own unit, which includes what its source includes and so sees the
   template and every type the instance names, the module's own among them: `boxed[ptr[Stock]]`
   of a header library's `template <class T> Box<T> boxed(const T &t)` over the module's own
-  `Stock`. The standard library's function templates are still made in `libcxx`'s reading.
+  `Stock`. A function template of the standard library is made in `libcxx`'s reading, and an
+  instance of it that names a module's class in the unit of the module that names it, where
+  the class is seen: with `class Data` in the module's header, `std::make_unique<Data>(k, 2)`
+  is `std_make_unique_T1[Data, &mut i32, i32](addressof(k), 2)`, the template imported from
+  `libcxx` as any of its templates is.
+- **A pack of types that only constraints follow is the last parameter a program names**:
+  libc++'s `template <class T, class... Args, enable_if_t<!is_array<T>::value, int> = 0>
+  unique_ptr<T> make_unique(Args &&...args)` is called as a template whose pack is last, the
+  pack's types written one by one after `T`, and no instance writes the parameter that follows,
+  which only constrains.
 - **A value parameter of an integer or bool type is written as its value**, a comptime
   argument: with `template <int K, typename T> int scaled(T x)` and `template <bool B> int
   signed_by(int x)`, `scaled[-2, float](2.5)` and `signed_by[False](k)` are `scaled<-2,
