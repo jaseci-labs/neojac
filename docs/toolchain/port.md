@@ -183,7 +183,13 @@ back, E4043 for the source held back).
 
 **What calls a ported C file is checked with it, and says at each call what the C interface did.**
 A Jac module wired to a C file, or importing it, is checked with the Jac the file ports to, and
-an error of it refuses the step (E4008, with the error shown). Through the C interface a
+an error of it refuses the step (E4008, with the error shown). When the C interface narrowed
+an argument, port makes that conversion explicit in the caller. For example, a Jac `int`
+passed to a C `int` parameter becomes `i32(n)`. An out-of-range value still raises
+`OverflowError`. A Jac `float` passed to a C `float` parameter becomes `f32(v)`, preserving the
+rounding at the call. Port uses the function and parameter the original call resolved to.
+
+Through the C interface a
 `const char *` parameter took a `str` and a result gave one, `None` for `NULL`
 ([C modules](../interop/c-modules.md#what-jac-binds-from-the-headers)); the ported function takes
 and gives the `ptr[i8]` its C did. So port writes, at each call of the function where the Jac
