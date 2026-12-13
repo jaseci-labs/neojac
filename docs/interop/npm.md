@@ -470,6 +470,11 @@ function, stored on a JavaScript object, or imported by a JavaScript file), `sel
 JavaScript's `this`: `{ n: 1, bump }.bump(2)` calls it with the object as `self`. A lambda takes
 no `this`, as a JavaScript arrow function takes none.
 
+In a JavaScript space, a Jac class exposes its declared static fields to JavaScript.
+For example, if `Player` declares only instance fields, `Object.keys(Player)` is empty.
+Constructor parameters, field descriptions and walker dispatch tables stay in the runtime.
+They do not add properties to the class or appear in `Object.getOwnPropertyNames(Player)`.
+
 ## JavaScript's own operators: the `js` module
 
 Jac's operators mean what Jac says of Jac's types. Where a program needs what JavaScript does
