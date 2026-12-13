@@ -1899,7 +1899,10 @@ with entry {
   member of its name and `_at`, which gives a `ptr` to the field where the object holds it, for a
   number, a `bool` and a C record (a bit-field starts at no byte and has none):
   `t.mark_at()[0].hi = 5` changes the object's record, and `t.mark_at()` is C's `&t.mark`, what a
-  C function that takes a `Mark *` is given. **A field that is a pointer to a class**
+  C function that takes a `Mark *` is given. A C library's record is held the same way, in an
+  instance of a class template a program makes too: with `U handle_;` in `template <typename W,
+  typename U> class Conn`, a `Conn[Pipe, slot_s]`'s `p.handle__at()[0].size += 1` changes the
+  `slot_s` the object holds. **A field that is a pointer to a class**
   (`Environment *env_;`) is a handle that does not own, `Environment | None`, read and assigned as
   one: its getter gives the handle of the object the pointer names (`None` for the null pointer)
   and its setter takes one. An object the class owns through such a field is given to it with
