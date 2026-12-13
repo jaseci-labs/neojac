@@ -1470,7 +1470,10 @@ the ported `InitAll` given by its name.
   `req.Dispatch[ptr[i8], u64, u32](cpool_fill, name, 4, 1, Filler.done)`. `LibFunction` is
   `cpool_fill`'s type as C++ declares it, and C++ is given `cpool_fill` itself. The brackets hold
   the pack's types that no function makes, in the pack's order; a function in the pack
-  (`Filler.done`) makes its own.
+  (`Filler.done`) makes its own. A lambda that captures nothing, given in a function's place,
+  makes its own too, by the types it writes: `req.Dispatch[ptr[i8], u64, u32](cpool_fill, name, 4,
+  1, lambda (slot: ptr[cpool_slot_s], status: i32) { seen(slot, status); })` is the instance over
+  `void (*)(cpool_slot_s *, int)`. Each parameter of such a lambda is written with its type.
 - **The file's own object crosses such a `T *` as itself**: given `held_at(note)`, the address C
   holds a `Note` at while `hold(note)` is in force, `h.on_done_T0_ptr_T1(note_kept, held_at(note))`
   takes a hook that takes the `Note` (`def note_kept(note: Note)`), and C++ gives it the object.
