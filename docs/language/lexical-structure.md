@@ -67,6 +67,11 @@ README or docs, and `neojac fmt --fix` removes it; where `jac.toml`'s `[fmt]` sa
 A name starts with a letter or `_` and continues with letters, digits and `_`. Case matters: `Total`
 and `total` are two names.
 
+Behind a backtick a name may also hold `$`: `` `$set_stdout `` and `` `$ `` are names, written as a
+JavaScript API spells them. `$` is legal in a name nowhere else. Such a name is a name on every host:
+the JavaScript name on a JS host, and on CPython and natively a variable or an attribute of that
+spelling, reached as any name is.
+
 A name refers to a local variable, a parameter, a global, a function, an archetype, a module or one
 of their members. Which one is decided by the scope rules in [Variables](variables.md).
 
@@ -99,8 +104,10 @@ Five points a reader coming from Python or from the reference design will not ex
   `list = [1]` and `def type() {...}` are errors, not shadowing.
 - **`self` is a parameter only as the receiver.** `init` and `postinit`, the names of a
   constructor's hooks, may also name a function or a method.
-- **Words the grammar uses in one construct only are not reserved.** `struct`, `tail`, `where`
-  and `dyn` are ordinary names everywhere else.
+- **Words the grammar uses in one construct only are not reserved.** `struct`, `tail`, `where`,
+  `dyn`, `defer` and `do` are ordinary names everywhere else: `defer` is a word only where a
+  statement starts with `defer {`, and `do` only where an expression starts with `do {` or
+  `do:name {` ([Control flow](control-flow.md#do-blocks)).
 - **An archwire has keywords of its own.** A file named `archwire.jac` is not a module: it is a
   project's `graph` blocks and nothing else, and in it `layers`, `layer`, `spaces`, `space`, `app`,
   `run`, `serve`, `package` and `ship` are keywords as well. In every other file they are names,
@@ -161,8 +168,9 @@ because a JSON document, a Python API or a JavaScript API names it that way.
   as the keyword: `` has `type: str ``, `` def f(`type: str) ``, and `` return `type; `` in the body
   (`type` alone is the builtin).
 - Do not write it where any word is taken (the table above): `r.type`, `f(type="x")`.
-  After `.`, in a module path and in an `impl` target the backtick is an error (E0157).
-- A backtick before a word that is not a keyword is an error (E0014).
+  After `.`, in a module path and in an `impl` target the backtick is an error (E0157), but for a
+  name that holds `$`, which is never written bare: `` box.`$count ``.
+- A backtick before a word that is not a keyword and holds no `$` is an error (E0014).
 
 ```jac
 obj Record {
@@ -186,6 +194,26 @@ with entry {
 kind 2
 x:4 y:0
 Record
+```
+
+```jac
+obj Shelf {
+    has `$count: int = 0;
+
+    def `$add(n: int) -> int {
+        self.`$count += n;
+        return self.`$count;
+    }
+}
+
+with entry {
+    `$ = Shelf();
+    print(`$.`$add(2), `$.`$add(3), `$.`$count);
+}
+```
+
+```output
+2 5 5
 ```
 
 ```jac
@@ -335,6 +363,7 @@ stmt ::=
     | for_stmt
     | with_stmt
     | defer_stmt
+    | do_block
     | try_stmt
     | match_stmt
     | switch_stmt
@@ -360,7 +389,7 @@ stmt ::=
 | Statement | Page |
 |---|---|
 | `expression ;` and assignment (`=`, `+=`, annotations), `del` | [Variables](variables.md) |
-| `if`, `while`, `for`, `forever`, `switch`, `break`, `continue` | [Control flow](control-flow.md) |
+| `if`, `while`, `for`, `forever`, `switch`, `break`, `continue`, `defer`, a `do` block | [Control flow](control-flow.md) |
 | `match` | [Pattern matching](pattern-matching.md) |
 | `def` inside a function, `return` | [Functions](functions.md) |
 | `try`, `raise`, `assert` | [Exceptions](exceptions.md) |
