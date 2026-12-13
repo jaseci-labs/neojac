@@ -369,7 +369,8 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   `start`. A `friend` line in a class declares nothing of the class's header: a function or a
   function template a class befriends is the header's that declares it outside the class
   (node's `GetSockOrPeerName`, which `tcp_wrap.h` befriends and `node_internals.h` defines), and
-  the class's header's only where friends alone declare it. The names a header gives are one answer for every reader of them: the header gives
+  the class's header's only where friends alone declare it. The names a header gives are one
+  answer for every reader of them: the header gives
   each C++ function it declares, and a wire for one names the header's module, the wire
   `neojac fmt --fix` writes into a source that stays C++ (`duo.internals --> duo.debug { safe }`
   for `cr::safe`, which `cred.cpp` defines) as the one port writes for a ported caller
