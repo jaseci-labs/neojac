@@ -602,13 +602,13 @@ module_code ::= "with" ("entry" | "exit")? (":" NAME)? block
 ```
 
 A `with entry` block is code the module runs when it starts. A module may have any number of them.
-The main module starts when the program does. Every other module starts the first time the program
-uses it, and one the program never uses never starts: its code is not in the executable.
+The main module starts when the program does. Other modules normally start on first use.
+The host can also start a module when it is imported, as described below.
 
 - **What starts a module:** the first of a call of one of its functions, a read or write of one of
   its globals, or making an instance of one of its classes (or of a class derived from one).
-  Importing it at the top level does not; an import in a code body does, where it runs. Its code
-  then runs once, before that use goes ahead.
+  An import in a code body starts its module where it runs. The module runs once before
+  that use goes ahead.
 - **Reading an enum's member does not start its module**, whatever the member's value type:
   `palette.Color.RED` is a constant of the enum's declaration. What reads the enum's tables does
   start it, as a read of a global does: a member's `.name`, the `.value` of a member of an enum
@@ -616,8 +616,11 @@ uses it, and one the program never uses never starts: its code is not in the exe
   ([Enums](enums.md)).
 - **Order within a module:** globals are given their values in the order written, and `with entry`
   blocks run in the order written. Declare a global above the entry blocks that read it.
-- **A module imported for what its code does** is started by calling a function of it. The
-  convention is a function named `start`, which may be empty: `registry.start();`.
+- **Imports for side effects.** In a JavaScript space, `import from registry {}` and
+  `import registry;` start the provider before the importing module runs its own code.
+  The corresponding wire is `registry ++> main;`. An import of selected names or an
+  aliased module normally starts the provider on first use. In a native or Wasm program,
+  call a function such as `registry.start();` to start the module. The function may be empty.
 - **Modules that use each other:** a use of a module from inside that module's own starting code,
   on the same thread, goes ahead with the module as far as it has got, as a cycle of imports does
   in Python.
@@ -807,12 +810,13 @@ program, every top-level name of a module can be imported, whatever its tag.
 ## Differences from Python
 
 - `from m import a, b as c` is `import from m { a, b as c }`, and `from m import *` is `include m;`.
-- Importing is declarative and happens before the program runs: a missing module or name is a
-  compile error, not an `ImportError`, and there is no import inside a function.
+- Jac checks imports before the program runs. A missing module or name is a compile error.
+  An import inside a function starts the module where the import runs.
 - A module's top level holds no statements. What Python runs at import time is written in
   `with entry`, and `if __name__ == "__main__":` is `with entry:__main__`.
-- A module's code runs at its first use, not where it is imported, and never for a module the
-  program does not use. A module imported only for its side effects needs a call: `m.start();`.
+- In native and Wasm programs a module's code runs on first use. For side effects alone,
+  call `m.start();`. See [module startup](#module-code-with-entry) for the JavaScript and
+  CPython rules.
   In a serving app a module that serves an endpoint, or declares a node or an edge type the app
   [keeps](../apps/data.md), starts with the program, which reads what it kept as it starts.
 - Names assigned in `with entry` are not module globals; a global is declared with `glob`.

@@ -120,8 +120,11 @@ A wire is `provider ++> consumer`, read "the provider feeds the consumer".
 - A wire names one provider (E0087). It may name several consumers, either with `|`
   (`core.clock ++> main | app.view { now }`: the payload goes to both) or as a bracketed list in
   which each consumer has its own payload.
-- A wire that binds a module without an alias is the one wire that need not be used: it loads the
-  module for the effect of its `with entry` code.
+- A wire that binds a module without an alias may be left unused. In a JavaScript space,
+  `registry ++> main;` runs the provider's `with entry` code before the consumer starts.
+  This is also the wire for `import from registry {}`. In native and Wasm programs, call
+  `registry.start();` to start a module for its side effects. See
+  [module startup](modules.md#module-code-with-entry).
 - An `include` wire with a payload gives the consumer those names as its own, as
   [`include from`](modules.md#include-and-a-re-export) does: a module that imports the consumer
   takes them from it, and the consumer need not use them itself (no E1146).
