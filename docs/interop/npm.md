@@ -509,6 +509,7 @@ JavaScript's `null` itself.
 | `js_key(k)` | Converts `k` to a JavaScript property key once. A symbol stays a symbol. |
 | `js_spread(target, source)` | Copies the source's own enumerable properties onto the target in the order of an object spread. Each property becomes a writable data property, even if the target had a setter for that key. Returns the target. |
 | `js_proto(target, prototype)` | Applies an object literal's `__proto__` initializer. An object or `JsNull` sets the prototype. Other values leave it alone. Returns the target. |
+| `js_destructure(o)` | Returns the original value for an object pattern. Raises `TypeError` for `JsNull` or `None` before any computed key or default runs, even for `{}`. |
 | `js_rest(o, keys)` | The `...rest` of the pattern `{ a, b, ...rest } = o` whose other names `keys` lists: a new object of `o`'s own enumerable properties but those |
 | `js_method(o, name, ...)` | `o[name](...)`, called on `o`: `name` a string or a symbol (`Symbol.iterator`), an array's or a string's own method among them |
 | `js_invoke(f, ...)` | `f(...)`, called on no object: a Jac function whose first parameter is `self` takes JavaScript's `this` there, so it gets `None`, and the arguments bind the parameters after it; any other function is called as a Jac call of it is. What a port writes for a call of a value whose function it cannot know |
