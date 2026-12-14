@@ -67,6 +67,10 @@ Windows's) is read where it runs, as a Python object: where the platform lacks i
 `AttributeError` there, so code that tests the platform first runs on every one. A name declared
 only for another Python version is still E1030.
 
+For a class that a stub declares with `typing.NamedTuple`, the annotated fields give
+the constructor's parameters. For example, `difflib.Match(0, 1, 2)` binds `a`, `b` and
+`size`. A field with a default can be omitted. Keyword arguments use the field names.
+
 For classes with multiple bases, lookup follows Python's C3 method resolution order.
 A class object can also use methods from its metaclass. For example,
 `MutableSequence.register(Spare)` takes one argument because Python binds the class
