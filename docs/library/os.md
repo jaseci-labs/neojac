@@ -49,7 +49,8 @@ False
 
 CPython's interface, by the stub for the target: what CPython has on Linux, macOS or Windows is
 what the native module has there, and a name the target lacks (`os.fork` on Windows) does not
-compile.
+compile. Platform implementation helpers such as `pal_waitpid` are internal. Use `os.waitpid`
+where the target provides it.
 
 | Group | Names (among others) |
 |---|---|
