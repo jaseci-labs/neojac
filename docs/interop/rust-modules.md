@@ -245,19 +245,18 @@ each call goes through a shim it compiles.
   `get` of a `HashMap[u32, tuple[String, bool]]` holds) is read as a row of what it holds,
   `tuple[&String, bool]`: each Rust value lent, each number and `bool` copied, the row borrowing
   what it was read from.
-- **Rust's `usize` and `isize` as a type argument are the names the import gives for them**,
-  `import from std.primitive { usize, isize }`, Rust's own path: `io::Result<usize>` is
-  `Result[usize, Error]`, another type than `Result[u64, Error]`, as in Rust, and `Vec<(usize,
-  u32)>` is `Vec[tuple[usize, u32]]`. A value that crosses for one is the target's word, `u64` or
-  `u32` (`Result[usize, Error].Ok(u64(3))`, `.unwrap()` a `u64`). The name stands only as a type
-  argument of a Rust type: anywhere else, `n: usize`, `list[usize]` or `usize(3)`, it is E1291.
+- **Rust's `usize` and `isize` are Jac's [pointer-sized integers](../language/numbers.md)**.
+  Use the same type for a value and a type argument. For example, `io::Result<usize>` is
+  `Result[usize, Error]`, and `Result[usize, Error].Ok(usize(3)).unwrap()` gives a `usize`.
+  A `Vec[tuple[usize, u32]]` holds pairs such as `(usize(1), u32(2))`. A `Vec[usize]` and
+  a `Vec[u64]` stay distinct on 64-bit targets too.
 - **`char`'s own methods are Rust's, through `import from std.primitive { char }`**: a class of
   static functions, one for each inherent method of `char` the program calls, whose `char` is a
   text of one character (`char.to_ascii_uppercase("q")` is `"Q"`; `char.to_digit("f", u32(16))`
   is an `Option[u32]`; `char.is_alphanumeric(c)` answers as Rust does, which is not always as
   Python's `isalnum` does). A text of another length raises `ValueError`. A method that changes
   its `char` in place (`make_ascii_uppercase`) is not given: a text is not changed.
-  `std.primitive` gives no other primitive but `usize` and `isize` above: asking it for one Jac
+  `std.primitive` gives only `char`. Asking it for a primitive for which Jac
   has a type of its own (`u32`, `str`, `bool`, ...) is E5138, "Jac has u32 of its own, which
   std.primitive does not shadow"; a number's and a text's own methods are Jac's.
 - **A `u128` and an `i128` cross as Jac's `u128` and `i128`** on every target whose C interface
@@ -268,7 +267,7 @@ each call goes through a shim it compiles.
 - **What crosses**: numbers and `bool` as they are; a `char` as a `str` of one code point (a
   surrogate given where Rust takes one is a panic, `RustPanic`), `Option<char>` as `str | None`;
   a tuple result may hold chars and `Option`s of numbers and chars (`(Option<char>, usize)` is
-  `tuple[str | None, u64]`), and values of Rust types by value, each an owned object; `&str` as a `str`, whole, a NUL in it included (a `&str` a
+  `tuple[str | None, usize]`), and values of Rust types by value, each an owned object; `&str` as a `str`, whole, a NUL in it included (a `&str` a
   function returns that holds `"a\0b"` is `'a\x00b'`, of length 3), `&[u8]` as `bytes`; Rust's
   own values (`String`, `Vec`, a crate's struct) as owned Jac objects, which Rust drops when Jac
   lets them go. A parameter Rust takes by value moves the object, and leaves the Jac object
@@ -502,8 +501,8 @@ each call goes through a shim it compiles.
   whose parameter defaults to `Self`: `Duration` conforms to `Mul[u32]`, and `d.mul(u32(3))` is
   Rust's `d * 3`; `Ipv4Addr` conforms to `PartialEq[IpAddr]`, and `a.eq(ip)` of an `IpAddr` is
   Rust's `a == ip`. `==` is Rust's `PartialEq<Self>` alone, as above: of two values of
-  different classes (`a == ip`) it is E1110. An argument that is a `usize`, an
-  `isize`, or a reference but `&str` is not conformed to yet.
+  different classes (`a == ip`) it is E1110. A reference argument other than `&str`
+  is not conformed to yet.
 - **A builtin conforms to an interface the import gives by Rust's own impl**: `bytes` (Rust's
   `&[u8]`), `str` (`&str`), `int` (`i64`), `float` (`f64`), `bool` and the sized numbers, to each
   interface with no type parameter that rustc says its Rust type implements, where an annex
@@ -825,9 +824,9 @@ with entry {
     word.push(u8(122));
     decoder.insert(u32(1), word);
     print(decoder[u32(1)].len(), decoder.contains_key(u32(1)));
-    print(slice_bytes(b"hello", u64(1), u64(3)), slice_str_from("héllo", u64(3)));
+    print(slice_bytes(b"hello", usize(1), usize(3)), slice_str_from("héllo", usize(3)));
     try {
-        slice_str_from("héllo", u64(2));
+        slice_str_from("héllo", usize(2));
     } except RustPanic as e {
         print("panic:", e);
     }
@@ -858,7 +857,7 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
     `Slice[tuple[Id, Span]]`, of the items' copies, made as the call returns: it holds
     nothing of the receiver.
 
-  The methods are the same for all three: `s[i]` reads an item by a `u64` index, and
+  The methods are the same for all three: `s[i]` reads an item by a `usize` index, and
   `s.len()`, `is_empty()`, `first()`, `last()`, `get(i)`, `contains(x)` and `to_vec()` are
   `[T]`'s own; `s.sub(a, b)` and `s.sub_from(a)` are `&s[a..b]` and `&s[a..]`. Each panics
   where Rust's panics, with Rust's message. `def total(s: Slice[u32])` takes one, and
@@ -960,7 +959,7 @@ import from std.vec { Vec }
 def total(s: Slice[u32]) -> int {
     t = 0;
     for k in range(int(s.len())) {
-        t += int(s[u64(k)]);
+        t += int(s[usize(k)]);
     }
     return t;
 }
@@ -972,8 +971,8 @@ def main {
     }
     print(
         total(v.as_slice()),
-        total(v.as_slice().sub_from(u64(1))),
-        total(v.as_slice().sub(u64(1), u64(3))),
+        total(v.as_slice().sub_from(usize(1))),
+        total(v.as_slice().sub(usize(1), usize(3))),
     );
     steps = v.iter();
     seen: list[int] = [];
@@ -986,7 +985,7 @@ def main {
     }
     print(seen, Option[u32].Some(u32(2)).zip[u32](Option[u32].Some(u32(3))));
     try {
-        v.as_slice().sub(u64(3), u64(9));
+        v.as_slice().sub(usize(3), usize(9));
     } except RustPanic as e {
         print("panic:", e);
     }
@@ -1025,8 +1024,8 @@ def main {
     first: own Vec[u8] = Vec[u8].new();
     first.push(u8(26));
     rows.push(first);
-    row = rows[u64(0)];
-    print(total, row.len(), row[u64(0)]);
+    row = rows[usize(0)];
+    print(total, row.len(), row[usize(0)]);
 }
 
 with entry {

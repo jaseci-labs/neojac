@@ -1,11 +1,11 @@
 ---
-description: The number types (int, float and the fixed-width ints and floats), their literals, how they convert and mix, and when arithmetic raises OverflowError.
-keywords: int, float, f64, i8, u8, i16, u16, i32, u32, i64, u64, MIN, MAX, numbers, sized int, integer overflow
+description: The number types (int, float, pointer-sized integers and the fixed-width ints and floats), their literals, how they convert and mix, and when arithmetic raises OverflowError.
+keywords: int, float, f64, i8, u8, i16, u16, i32, u32, i64, u64, isize, usize, MIN, MAX, numbers, sized int, integer overflow
 grammar: signed_number
 ---
 # Numbers
 
-A number has one of a fixed set of types, each with a fixed size. Integer
+A number has one of a fixed set of types, each with a fixed size on a given target. Integer
 arithmetic is checked: a result its type cannot hold raises `OverflowError`
 instead of wrapping or growing. Number types never mix silently where a value
 could be lost: the compiler either widens the smaller type or asks for a
@@ -18,6 +18,7 @@ conversion by name.
 | `int` | A signed 64-bit integer, -2**63 to 2**63 - 1. The type of an int literal. |
 | `i8`, `i16`, `i32`, `i64` | Signed integers of 8, 16, 32 and 64 bits (the sized ints). |
 | `u8`, `u16`, `u32`, `u64` | Unsigned integers of 8, 16, 32 and 64 bits. |
+| `isize`, `usize` | Signed and unsigned integers as wide as a pointer on the build target. |
 | `i128`, `u128` | 128-bit integers. See [128-bit ints](numbers-128.md). |
 | `float`, `f64` | The 64-bit IEEE float (binary64). Two names for one type. The type of a float literal. |
 | `f32`, `f16`, `bf16` | The narrow floats. See [Narrow floats](numbers-floats.md). |
@@ -27,6 +28,15 @@ conversion by name.
 where an `int` is wanted, and an `int` becomes an `i64` only by `i64(x)`.
 `bool` is described in [Types](types.md); in arithmetic `True` is 1 and
 `False` is 0.
+
+The build target determines the width of `usize` and `isize`, even when the
+compiler runs on another machine. On wasm32 they have 32 bits. On x86_64
+and AArch64 they have 64. For example, `usize.wrap(-1)` is `usize.MAX`
+on either target. Use `usize(n)` to check that a count fits.
+
+A pointer-sized integer keeps its type when passed to a generic function.
+On a 64-bit target, `impl usize(Label)` and `impl u64(Label)` can supply
+different methods even though both types hold the same range of values.
 
 Every type name is a reserved word, so none of them names a variable, a
 field or a function.
