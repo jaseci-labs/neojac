@@ -236,10 +236,28 @@ with entry {
 raises `StopAsyncIteration()`. Each step awaits `__anext__`. It takes an `else` block, `break` and
 `continue` as `for` does, and is allowed only inside an `async def` (E2192).
 
-An **async generator** is an `async def` declared to return `AsyncIterator[T]` that contains
-`yield`. It may both `await` and `yield`. `return;` ends it; `return value;` is an error (E2193),
-and `yield` in an `async def` declared otherwise is too (E2194). It has no `yield from` (E2337): it
-yields each item of another in an `async for`.
+An **async generator** can `await` and `yield`. The usual declaration is
+`async def ... -> AsyncIterator[T]`. It yields items of type `T` and ends with `return;` or by
+reaching the end of its body. A value on `return` gives E2193. To yield the items of a second
+iterator, use `async for`.
+
+In a JavaScript space, `AsyncGenerator[Y, S, R]` declares the full JavaScript protocol. It
+yields values of type `Y`, receives values of type `S` when resumed and returns a final value
+of type `R`. The first `next()` starts the generator. Each subsequent `next(value)` supplies
+the result of the suspended `yield`. A `yield from` delegates to a JavaScript async or sync
+iterable, forwarding sends, exceptions and early returns. Its result is the delegate's final
+value. An `async for` loop sees only the items.
+
+```jac
+async def exchange -> AsyncGenerator[int, str, str] {
+    reply: str = yield 1;
+    return reply;
+}
+
+async def relay -> AsyncGenerator[int, str, str] {
+    return (yield from exchange());
+}
+```
 
 An **async comprehension** has an `async for` clause: `[s async for s in ticker(3)]`, and the same
 in dict and set comprehensions. It too belongs inside an `async def`.
@@ -541,8 +559,8 @@ Task True False
 | E1041 | `await` of something that is not awaitable |
 | E1278 | A call of an `async def` whose coroutine is dropped |
 | E2193 | `return value;` in an async generator |
-| E2194 | `yield` in an `async def` not declared to return `AsyncIterator[T]` |
-| E2337 | `yield from` in an `async def` |
+| E2194 | `yield` in an `async def` without an async generator return type |
+| E2337 | `yield from` in an `async def` without the three-argument JavaScript generator type |
 | E1208 | `wait` of something that is not a task |
 | E5090 | An `async def` nested inside a function |
 

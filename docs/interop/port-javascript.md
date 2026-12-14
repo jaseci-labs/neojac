@@ -148,7 +148,7 @@ to its `*rest` as JavaScript's spread.
 | `` tag`a${x}b` `` of a function the file declares | `tag(["a", "b"], x)`: the parts, then the values |
 | `v as T`, `<T>v`, `v!`, `v satisfies T` | `v` where TypeScript checks it (an upcast, `satisfies`, `as const`, `v!` of what cannot be null); `(v as any)` where it takes it on trust, since nothing checks it at run time |
 | `await p`; `async function f() { }`; `async () => { }`; `await p` in a module's code; `await v` of a value TypeScript types as no promise, or as `any`, on a JS host | `await p`; `async def f { }`; an `async def` of its own, declared before the statement that makes it; `await p` in `with entry`, which makes the module's code a coroutine run to its end; `await globalThis.Promise.resolve(v)`, as JavaScript awaits it |
-| `function* f() { yield v; yield* xs; }`, `const x = yield v;`, a generator's method or function expression; `async function* f() { yield v; }`, and `g.next(v)`, `g.return(v)`, `g.throw(e)` of an async generator | `def f -> Iterator[any] { yield v; yield from xs; }`, `x: any = (yield v);`, which is what the generator's `next` was given; a generator that never yields starts with `yield from [];`, an async one with `if False { yield None; }`, which makes it one; a function expression is a `def` of its own, declared before the statement that makes it, named by its own name where nothing in its scope has the name and `made_1` (`job_1` of an async one) otherwise, given as `js_named(made_1, "f")`, whose JavaScript `name` is the source's; an async generator is `async def f -> AsyncIterator[any] { yield v; }`, which is JavaScript's own async generator where it crosses to JavaScript, and its `next` `js_method(js_async_generator(g), "next", v)` |
+| `function* f() { yield v; yield* xs; }`, `const x = yield v;`, a generator's method or function expression; `async function* f() { yield v; }`, and `g.next(v)`, `g.return(v)`, `g.throw(e)` of an async generator | `def f -> Iterator[any] { yield v; yield from xs; }`, `x: any = yield v;`, which is what the generator's `next` was given; a generator that never yields starts with `yield from [];`. An async one declares the generator type. A function expression is a `def` of its own, declared before the statement that makes it, named by its own name where nothing in its scope has the name and `made_1` (`job_1` of an async one) otherwise, given as `js_named(made_1, "f")`, whose JavaScript `name` is the source's; an async generator is `async def f -> AsyncGenerator[any, any, any] { yield v; }` in a JavaScript space. `return yield* it;` is `return (yield from it);`, with sent values, errors, closing and the final result delegated to the iterator. Its `next` `js_method(js_async_generator(g), "next", v)` |
 | `throw new TypeError(m);` | `raise new(globalThis.TypeError, m) as any;` in a JavaScript space, `raise js_thrown(new(globalThis.TypeError, m));` in native code |
 | `try { } catch { } finally { }`, and `catch (e)` where the block does not use `e` | `try { } except any { } finally { }` in a JavaScript space, `except BaseException` in native code |
 | `/a+/g` | `new(globalThis.RegExp, "a+", "g")` |
@@ -176,8 +176,8 @@ construct in the table whose Jac would mean something else (E4005):
   may change after the function is made**: one written after it, in a loop of the pass that
   makes it again, or by a function. Each pass of a JavaScript loop has its own; a Jac function
   has one.
-- **`yield*` in an async generator**, with E4048: Jac's async generator has no `yield from`,
-  and gets none.
+- **Delegating or returning a value from an async generator outside a JavaScript space**
+  (E4048). A native `AsyncIterator` only yields items.
 - **`super` in an object literal's method or accessor.**
 - **A variable declared inside the block of another of its name, where a third of its name
   is renamed already.** A Jac function has one variable of a name, so the inner one is a
@@ -215,12 +215,10 @@ construct in the table whose Jac would mean something else (E4005):
 - **`import.meta.glob`.** A bundler expands its patterns from the module's own place, and the
   files they match are the sources, where a ported module's JavaScript is not emitted.
 
-Two files of the JavaScript host's runtime stay JavaScript, and port refuses both:
-`rt/hosts/js/lib/agen.js`, the face JavaScript is given of a Jac async generator, which
-delegates with `yield*` and is glue between the two languages, not the runtime's logic; and
-`rt/hosts/js/mobui.js`, which only a space whose `ui` plugin is `react_native` loads, until a
-store carries `react-native`'s types: the runtime is no project's and installs no package, so
-port cannot check its Jac against `react-native` and refuses it (E4016).
+The JavaScript host runtime ports in dependency order. Its core imports the async generator
+adapter in `lib/agen.js`. The mobile modules `mobui.js` and `lib/_sys_platform.hermes.js`
+need a project with the React Native UI plugin and its `react-native` package installed.
+Without that dependency port reports E4016 and leaves the source in place.
 
 Each construct the table lists keeps its meaning: a property of `undefined` or `null` throws
 JavaScript's TypeError, an element past an array's end and a key an object lacks are `undefined`,
