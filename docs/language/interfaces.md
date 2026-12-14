@@ -553,9 +553,37 @@ A builtin value conforms as a bound, as `x.show()` (where the type has no
 method of that name and the calling module sees the conformance) and as
 `Shown.show(x)`. A method the type has of its own, `str`'s `upper` for an
 interface that requires `def upper -> str`, is the conformance's where the impl
-gives none. Not built yet (E5090): a builtin value as a `dyn`, which holds an
-object whose class it dispatches on where a builtin value is boxed as an `any`,
-and a conformance of a builtin type to an interface with compile-time members.
+gives none. A builtin value cannot be a `dyn` (E5090). A `dyn` dispatches on
+the class of the object it holds.
+
+The same rules for [compile-time members](#compile-time-members) apply to
+builtin types. A conformance can supply a constant and a type. A generic
+function can use both through its bound.
+
+```jac
+obj Packet {
+    comptime WIDTH: int;
+    comptime Row: type;
+}
+
+impl i32(Packet) {
+    comptime WIDTH: int = 3;
+    comptime Row: type = array[i32, 3];
+}
+
+def width[T: Packet](x: T) -> int {
+    return T.WIDTH;
+}
+
+with entry {
+    row: i32.Row = array[i32, 3](1, 2, 3);
+    print(width(row[0]), i32.WIDTH, row[2]);
+}
+```
+
+```output
+3 3 3
+```
 
 ## Generic interfaces, conformed to at an argument
 
@@ -1464,7 +1492,7 @@ a static function the interface requires, `Self.zero()`, is refused (E5090);
 | E2112 | An impl conforming a type holds what is neither a method nor a compile-time member |
 | W3010 | An impl conforming a generic type restates its type parameters other than in order by their own names, or with more than a bound |
 | W3057 | An impl conforming a generic type restates its type parameters and bounds none of them |
-| E5090 | `dyn` of several interfaces, or of one with a compile-time member of type `type`, or one that names type members; a bound naming type members on a class's or an impl's type parameter; `dyn` of a plain enum or of a builtin value; a conformance of every type that meets a bound, of a type with compile-time value parameters, of a builtin type to an interface with compile-time members, or of a builtin type in a JavaScript space |
+| E5090 | `dyn` of several interfaces, or of one with a compile-time member of type `type`, or one that names type members; a bound naming type members on a class's or an impl's type parameter; `dyn` of a plain enum or of a builtin value; a conformance of every type that meets a bound, of a type with compile-time value parameters, or of a builtin type in a JavaScript space |
 
 ```jac
 # expect: E1281, E1282, E1280, E1283
