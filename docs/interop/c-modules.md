@@ -2871,8 +2871,11 @@ double shapes_jac_scaled(double x, int32_t *calls) {
   that calls Jac is linked into the program.
 - **The face header may give C macros of its own**: a wire from the Jac module into a C file
   names them beside the module's functions (`native.count --> native.unity { TWICE_BY, twice }`
-  where `count.h` beside `count.jac` defines `TWICE_BY`). A name neither the module nor its face
-  gives is E1145.
+  where `count.h` beside `count.jac` defines `TWICE_BY`). Port checks the remaining C files
+  with their new includes. A macro a header saw only through the translated source's includes
+  can now come from the Jac unit's header prelude. Port drops that name from the wire when
+  Clang confirms that no remaining file takes it there. A name neither the module nor its
+  face gives is E1145.
 
 ### C data a Jac module gives C
 
