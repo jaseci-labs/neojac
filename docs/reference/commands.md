@@ -142,15 +142,12 @@ neojac build --carried [<option>...]
 | `--with-program <file>` | Build what an app's platform installs with that file as its program: one --program made, and what was done to it since |
 | `--app-version <version>` | The version of what an app's platform installs, in place of jac.toml's |
 | `--diagnostics <form>` | How diagnostics are written on stderr: human (the default), or json, one record a line |
-| `--app <app>` | The app's own program alone, a step of the app's build |
-| `--artifact` | Build the program as a part of an app's artifact |
-| `--rust-spec <file>` | Build the Rust program a Rust module's plan describes |
 
 A program is a file, known by its extension: a Jac program's main module (.jac), a C or C++ program (.c, .cc, .cpp), a Rust one (.rs) or a Python one (.py), each file built alone with its language's standard library. Or it is a directory, known by the first of these manifests it holds: jac.toml (a Jac project, built by its apps), Cargo.toml (a Rust package), cmodule.toml (a C module whose sources define main). With none named, it is the directory you are in.
 
 A Jac file is built by its path where no project holds it: with no jac.toml above it, in a project of `kind = "fixtures"`, or under a directory the project's `exclude` lists. A module of a project is not: a project is built by the apps its archwire.jac declares, and `space cli: native { entry main; }` with `app cli { run cli; }` declares the program main.jac starts. --lib and --c-archive make a library of a module, and name it by its path in a project too.
 
-A program is built into one executable, which needs nothing installed where it runs; a Python program into the directory -o names, holding the program, the CPython it runs on and its standard library, and a launcher of the program's name. The options but -o, --release, --target and --explain are a Jac program's, and --target a C program's and a C module's too.
+A program is built into one executable, which needs nothing installed where it runs; a Python program into the directory -o names, holding the program, the CPython it runs on and its standard library, and a launcher of the program's name. The options but -o, --release, --target and --explain are a Jac program's.
 
 Several Jac programs are built into one executable that holds each of them and runs the one its first argument names: a program is named by its file, a main.jac by its directory.
 
