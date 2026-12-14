@@ -2707,6 +2707,12 @@ impl Stock.scaled(k: i32) -> i32 {
   declared: a function that takes or gives it by value there is left out. A header's module is
   read through a unit whose own headers reach the header, never through a source another
   source's unit compiles beside them.
+- **A C unit can complete a header's forward declaration in Jac.** When a header only
+  declares `struct discount_s`, a top-level `struct discount_s` in that unit's Jac module
+  gives the type of a header field such as `const struct discount_s *rate`. Jac reads
+  `rate[0]` using the fields of that struct. A union can complete a union tag in the same
+  way. A tag without a definition stays opaque. A record with a definition whose layout
+  Clang cannot expose remains opaque too.
 - **A record a C header of the module only names is that class too**, in the header's C
   declarations as in its C++ ones: with `typedef struct env__ *env;` in a C header and
   `struct env__` a class another header of the module defines, `env made(int v);` is
