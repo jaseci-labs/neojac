@@ -18,7 +18,7 @@ neojac port src/half.c -o build/jac # outside a project: write under another dir
 |---|---|---|---|
 | C | `.c`, `.h` | Clang: in a project for every target its C module compiles it for, else for every target neojac builds C for | [Porting C](../interop/port-c.md) |
 | C++ | `.cc`, `.cpp`, `.cxx`, `.hpp` | Clang, the same way | [Porting C++](../interop/port-cxx.md) |
-| Rust | A standalone `.rs` program or a crate by its `src/lib.rs` | rustc, for every target neojac builds Rust for | [Porting Rust](../interop/port-rust.md) |
+| Rust | A standalone `.rs` program or a Cargo library or binary target | rustc, for every target neojac builds Rust for | [Porting Rust](../interop/port-rust.md) |
 | Python | `.py` | CPython | [Porting Python](../interop/port-python.md) |
 | JavaScript, TypeScript | `.js`, `.mjs`, `.cjs`, `.ts`, `.mts`, `.cts`, `.jsx`, `.tsx` | TypeScript | [Porting JavaScript and TypeScript](../interop/port-javascript.md) |
 
@@ -132,10 +132,14 @@ with entry {
 - **A directory** is every source under it that port translates.
 - **A C or C++ source is ported with the header of its name**: `geom.c` and `geom.h` are the
   module `geom`.
-- **A directory with a `Cargo.toml` is a Rust crate**, ported from its `src/lib.rs`.
-  Cargo selects its integration test targets, including tests with a declared path. Their
-  `#[test]` functions join the library's `src/lib.test.jac` annex and call the ported library.
-  Run them with `neojac test src/lib.jac`.
+- **A directory with a `Cargo.toml`** uses Cargo’s library and binary targets. Cargo supplies
+  the names and paths, including explicit `[[bin]]` paths. A file such as `src/main.rs` selects
+  the binary even when the same package has a library. Run its Jac entry point with
+  `neojac run src/main.jac`. Port refuses a module shared by multiple targets because each
+  target can give it a different meaning.
+  Cargo also selects the integration tests of a library, including tests with a declared path.
+  For `src/lib.rs` their `#[test]` functions join the `src/lib.test.jac` annex and call the
+  ported library. Run them with `neojac test src/lib.jac`.
 - **A `.rs` file outside a Cargo project** is a standalone program. Its entry point runs only
   when the Jac file is the main module.
 
