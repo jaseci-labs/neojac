@@ -258,9 +258,12 @@ A stem that holds a dot is quoted too, as is every file under a directory whose 
 directory `twice`. A quoted name that a dotted one could say is E2310: `"lib/tools"` is
 `lib.tools`.
 
-A name the provider lacks is E1145 where the file states all it gives. A CommonJS file, a file
-that exports another's names with `*`, and a Python file with `from m import *` or a module
-`__getattr__` do not, so any name is taken of them.
+A name the provider lacks is E1145 where the file states all it gives. CommonJS modules and
+files that export another module's names with `*` can provide additional names at run time.
+So can Python files that use `from m import *`, define module `__getattr__` or access the global
+namespace through a Python builtin. For example, `globals().update(State.__members__)` publishes
+enum members. Python resolves those imports when the module runs. A local variable called
+`globals` does not by itself open the module's namespace.
 
 A `-->` wire into a Jac module is E1142. A Jac module writes no import of a project module, so a
 wire into it is the import, `++>`; a module whose imports differ by target takes
