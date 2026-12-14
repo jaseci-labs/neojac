@@ -33,7 +33,8 @@ A class is made by Python, as its `class` statement runs, when it has any of the
   a base that is such a class;
 - **keywords** after its bases (`class Item(Base, table=True)`);
 - **a decorator that is not a compile-time function of the program**: a Python callable
-  (`@dataclass`, `@functools.total_ordering`), or a function of the program's own
+  (`@dataclass`, `@functools.total_ordering`), a decorator produced by nested calls
+  such as `@factory()()`, or a function of the program's own
   (`@retry_on_failure()`, [below](#a-class-decorated-by-a-function-of-the-program));
 - **an `if` among its members that is not `comptime`**, whose test is known only as the program
   runs, or **a `try` among its members** ([below](#a-class-bodys-try)).
