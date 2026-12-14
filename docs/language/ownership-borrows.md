@@ -1206,9 +1206,46 @@ A struct's field may be a borrow: `has src: &str;`. The field's type shows
 it, and the struct then carries what the field borrows. It is made from what
 it is lent (`Cursor(src=&text)`, or `Cursor(src=text)` of a `text` that is
 itself a `&` parameter), its fields are read and its methods called as any
-struct's, and a copy carries the same borrow. A field that is a borrow has no
-default, since there is nothing to borrow, so `Cursor()` is E1050, and such a
-struct is not plain data: no array holds it (E1420). A `&mut` field of a
+struct's, and a copy carries the same borrow.
+
+If the field borrows a struct, reading it through a borrow reaches the
+original struct. Reading it by value makes a copy. The same rule applies
+to a generic field once its type parameter is known.
+
+```jac
+struct Meter {
+    has n: int;
+}
+
+struct Reading[T] {
+    has item: &T;
+}
+
+def projected[T](v: &T) -> &T {
+    r = Reading[T](item=v);
+    return r.item;
+}
+
+with entry {
+    m = Meter(n=11);
+    a: &Meter = projected[Meter](&m);
+    print(a.n);
+}
+```
+
+Here `r.item` lends the caller's meter. Returning `&r` would lend a local
+and is refused (E1306). A shared borrow permits reading the meter. Assigning
+`r.item.n` is E1320, calling a method that changes the meter is E1318, and
+lending it as `&mut` is E1331. Assigning `r.item = &another;` on a writable
+`r` changes which meter it borrows. Every source a value borrows must live
+until its last use, including a borrow held in a later field or stored
+through another name for the same object.
+
+A field that borrows has no default, since there is nothing to borrow.
+Omitting the argument in `Cursor()` is E1050. An object field borrowing
+a struct must also be given a place to borrow. A default such as
+`has item: &Meter = Meter(n=1);` is E1323. Arrays require plain data and
+cannot hold structs that borrow (E1420). A `&mut` field of a
 struct type is not built yet (E5090), and nor is any other place that would
 hold a borrow of a struct as a copy of the value, where a write through it
 would change the copy: a `&mut` field of a struct type in an object, and a `&`
