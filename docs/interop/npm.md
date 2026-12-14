@@ -140,9 +140,11 @@ graph import {
   to the project's file, and the source maps name it there, so a test runner reports a ported
   test's failure at `tests/login.spec.jac:24:5`. The laid tree's top
   links the project's entries beside the tree, so a path that leaves the tree (`../../.env`)
-  reaches the project's own file. In a node space the
-  forwarder stands at that place;
-  in a browser space the bundler resolves the import to it ([Vite](../apps/ui-bindings.md#vite)),
+  reaches the project's own file. In a node space the forwarder starts the requested
+  module and its dependencies. Loading a library module leaves unrelated modules alone.
+  A JavaScript file can therefore sit between two Jac modules in a chain of imports.
+  Several callers share one initialization of each dependency. In a browser space
+  the bundler resolves the import to the forwarder ([Vite](../apps/ui-bindings.md#vite)),
   and the module starts as the bundle imports it.
 - **A `.d.ts` beside a Jac module of its stem** (`kinds.d.ts` beside `kinds.jac`) is that
   module's face to TypeScript, as a C header beside a module is its face to C: TypeScript reads
