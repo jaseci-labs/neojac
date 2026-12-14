@@ -38,6 +38,11 @@ A class is made by Python, as its `class` statement runs, when it has any of the
   (`@retry_on_failure()`, [below](#a-class-decorated-by-a-function-of-the-program));
 - **an `if` among its members that is not `comptime`**, whose test is known only as the program
   runs, or **a `try` among its members** ([below](#a-class-bodys-try)).
+
+Each base expression keeps its own binding and its position. For example,
+`class Mixed(collections.UserDict, UserDict) {}` takes the first base from
+`collections` and the second from the surrounding scope. The two classes
+can share a name.
 - **an assignment to names in a `class` body**, including a chain such as
   `first = second = make();`. The class namespace receives the same value under each
   name, from left to right. The second store needs no lookup of the first name.
