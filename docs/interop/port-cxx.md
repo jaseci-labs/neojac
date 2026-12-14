@@ -768,7 +768,9 @@ An object made by `new` and given where C takes a `void *` (a callback's user da
 C: `hold(Tally())`, a counted reference C holds. `static_cast<Tally *>(ctx)` of that address is
 `held[Tally](ctx)`, the object again, and `delete static_cast<Tally *>(ctx);` is
 `held[Tally](ctx).destroy(); release(ctx);`: the destructors run there, once, and C's
-reference goes. Where the address of an object of such a class goes to C at any point of its
+reference goes. A call or field that gives the address is evaluated once. Even when the
+destructor changes the field, release uses the original address. A null address skips both.
+Where the address of an object of such a class goes to C at any point of its
 life (decided per class across the run), C holds the object from its `new` to its `delete`:
 `hub: Hub = held[Hub](hold(Hub()));`, each conversion of it to `void *` is `held_at(hub)`, its
 address with no count of its own, and `delete hub;` is `hub.destroy(); release(held_at(hub));`.
