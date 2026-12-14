@@ -434,7 +434,10 @@ A source outside any project is read as `neojac build` reads it alone, for every
 builds its language for, and its Jac is written beside it, under its name: `tools/gcd.py`
 becomes `tools/gcd.jac`. Directories whose names start with a dot, and `node_modules`, `build`,
 `target`, `dist` and `__pycache__`, are left out. A C source is read with the flags of the C
-module it is in (the `cmodule.toml` above it).
+module it is in (the `cmodule.toml` above it). A standalone C or C++ port takes the values of
+those flags where it reads the source. For example, a string defined as `"{dir}"` keeps that
+directory's name in the generated Jac. Inside a project the migrated Jac module can instead
+read its table at build time with `define()`.
 
 | `-o` | Writes |
 |---|---|
