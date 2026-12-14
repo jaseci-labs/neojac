@@ -65,6 +65,9 @@ Such a class is Python's, from its body:
   membership operations too. A subclass of `dict` can use `key in self`,
   `self[key] += 1` and `del self[key]`. A subclass of `list` can read, assign
   and delete slices in the same way.
+- **Python calls its copy hooks.** The `copy` module passes the memo dictionary to
+  `__deepcopy__`. Both `__copy__` and `__deepcopy__` can return `any`, including an instance
+  constructed with `type(self)` at run time.
 
 <!-- example: not checked: runs in a cpython space -->
 ```jac
