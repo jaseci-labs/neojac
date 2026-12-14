@@ -201,6 +201,13 @@ passes the null pointer for it; a result is
 left as the pointer. What is no such call (a function passed as a value, a `bytes` given for
 the text) is left as it was, and the check refuses it.
 
+**Checking reuse.** Run `neojac port --check --explain src` to see which C and C++ files
+required work. For example, `tree app/show.cpp:linux-x86_64 read` means Clang read that
+translation unit for that target. When the source, flags and headers match a stored reading,
+the line ends in `found`. The same report includes any interfaces the check used. A port that
+writes files also accepts `--explain`. With `--check --json`, the lines are in the `explain`
+array.
+
 **The plan.** `neojac port --check` prints what would port and what is refused, and in a project
 the plan: each module after the modules of the project it imports, so that each step leaves a
 project that builds, and modules that import each other as one group that ports together.

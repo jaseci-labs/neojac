@@ -424,6 +424,7 @@ neojac port --mapping <language>
 |---|---|
 | `--check` | Write nothing: report what would port and what is refused, and in a project the plan, and exit with status 1 if anything is refused |
 | `--json` | With --check, print what would port and the plan as data |
+| `--explain` | Show which C and C++ source trees and interfaces were read or found in the store for each target |
 | `-o <out>` | Where to write, for sources outside a project: a .jac file for one source, else a directory (default: beside each source) |
 | `--mapping <language>` | Print what port makes of each construct of a language: c, c++, rust, python or javascript |
 | `--diagnostics <form>` | How diagnostics are written on stderr: human (the default), or json, one record a line |
