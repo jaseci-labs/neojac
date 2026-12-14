@@ -34,9 +34,11 @@ moves.
 - **`del` of an owner ends it as a move does.** While a borrow of it is
   held (by a local, a closure that captures it, a struct or a view made from
   it, a task it was lent to), `del p` is E1304, and reading `p` after it is
-  E1301 until it is assigned again. `del` of an owner's field (`del w.p`) and
-  `take` of a place (`take(w.p)`, `take(x)`) end it the same way: E1304 while
-  a borrow of it, or of what holds it, is held.
+  E1301 until it is assigned again. Taking an owner with `take(w.p)` or
+  `take(x)` while it or its container is borrowed is E1304 too. A declared
+  field always exists. Clearing an optional owned field with `w.p = None`
+  drops its old value at the assignment. A live shared borrow of the
+  field prevents that write (E1303).
 - **A borrow counts from where it is made.** What a local holds at a use
   is what the bindings that reach that use lent: a local bound to one
   borrow before a loop and to another after it holds the first in the first
@@ -146,7 +148,7 @@ moves.
   a builtin container the object holds (`append`, `pop`, `clear`, ...), or
   calls a method that does.
 - **What a borrow reads through stays put.** While `cur = &head.next` is
-  live, writing or `del` of the field `next` is E1321: on `head`, on an
+  live, writing the field `next` is E1321: on `head`, on an
   alias of it, or on any other object of its type, which may be `head`.
   A call that may write that field is E1322. What a function writes is
   found from its body and the functions it calls; a call through a
