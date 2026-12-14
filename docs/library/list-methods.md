@@ -105,8 +105,6 @@ list index out of range
   ```
 
   Write `xs.extend(list(other))`, which takes any iterable.
-- **A starred target is not supported**: `(first, *rest) = xs` is refused (E0130). Write
-  `first = xs[0]; rest = xs[1:];`.
 - **Sorting items whose type has no order is a compile error** (E1110), where Python raises
   `TypeError` as the line runs: `xs.sort()` of objects of a class with neither `__lt__` nor
   `__gt__`, of dicts or of `None`s. A `key=` gives them one. Where the type does not say

@@ -36,7 +36,7 @@ reports it; `neojac docs <code>` explains each one.
 | `lambda x: x + 1` | `lambda (x: int) -> int { return x + 1; }` | E0022 | Parameters are typed and the body is a block |
 | `a, b = b, a`, `return a, b`, `t = 1, 2` | `(a, b) = (b, a);`, `return (a, b);` | E0002 | A tuple always has its parentheses |
 | `for k, v in d.items():` | `for (k, v) in d.items() {` | E0001 | |
-| `first, *rest = xs` | `first = xs[0]; rest = xs[1:];` | E0130 | A starred target is not accepted |
+| `first, *rest = xs` | `(first, *rest) = xs;` | E0002 | Parenthesize the targets. The rest is a new list. |
 | `case (a, b):` | `case [a, b]:` | E0155 | A sequence pattern is written in brackets |
 | `Optional[int]`, `List[int]`, `Any` | `int \| None`, `list[int]`, `any` | E5090 (`Any`: E2018) | |
 | `xs: list` | `xs: list[int]` | E1036 | A container type names its element types |

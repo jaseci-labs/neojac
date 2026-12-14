@@ -102,7 +102,9 @@ A parenthesized tuple of targets takes the items of a value, one each. Targets n
 - A list, an `Iterable[T]`, an object whose class defines `__iter__`, and an `any` unpack when the
   statement runs: too many items raise `ValueError: too many values to unpack`, too few
   `ValueError: not enough values to unpack (expected 3, got 2)`. An `Iterable[str]` holding a
-  `str` unpacks its characters.
+  `str` unpacks its characters. Without a starred target an iterator stops at the
+  first extra item. After `(a, b) = values;` raises for too many items, the next
+  call to `next(values)` reads the fourth item, if there is one.
 - A value typed `str`, `dict`, `set`, `range` or `Iterator[T]` (a generator among them) does not
   unpack (E1020). Make a tuple or a list of it first: `(a, b) = tuple(g);`.
 - A `for` loop's target unpacks the same way: `for (k, v) in d.items() { ... }`.
