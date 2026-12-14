@@ -1085,10 +1085,14 @@ recorded
   ([Extension modules](#extension-modules)), and the `build` open item is closed.
 - **What the wheel holds of the project's files is `[wheel."<directory>"]`**
   ([Building and testing a Python project](#building-and-testing-a-python-project)): each file
-  of the wheel is found in the project by its bytes, under one directory. A wheel that holds a
-  file the project has none of (one its build generated), a file it installs outside its
-  packages, or entry points its `[project]` table does not state, is reported, and its table is
-  not written. Every Python project with a build is recorded, one with no native code too.
+  of the wheel is found in the project by its bytes, under one directory. When a backend creates a source file there during recording,
+  such as a version module, absorb keeps it if its bytes match the wheel member. The file is
+  an input to future builds. Absorb lists it among the files written and adds a path-specific
+  exception if git ignores it. If another ignore rule still hides it, absorb reports the path.
+  Commit those inputs with the project. Unrelated temporary files are removed.
+  A member with no matching project file, a file installed outside the packages, or an entry
+  point missing from `[project]` prevents recording the wheel table.
+  Every Python project with a build is recorded, one with no native code too.
 - **The project's space and its package are declared in `archwire.jac`**, once its wheel is
   recorded: `space <name>: cpython { "<directory>"; }` and `package <name> { ship <name>; }`,
   named for the project, in the `graph spaces` block that is there or in a new one. A project a
