@@ -604,6 +604,19 @@ with entry {
 Where a point is placed.
 ```
 
+## Lazy imports
+
+In a cpython space, a module can ask Python to defer an import until a name is used.
+
+```jac
+lazy import colorsys as palette;
+lazy import from fractions { Fraction as ratio }
+```
+
+The choice belongs to the import. Another name from the same module can be imported
+eagerly. Python resolves the binding on first use and reports any import error there.
+A wildcard import needs the names immediately and cannot be lazy.
+
 ## An import in a code body
 
 An `import` in a function loads its module where it runs, as on every host
