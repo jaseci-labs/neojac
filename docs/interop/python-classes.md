@@ -62,7 +62,8 @@ can share a name.
 Such a class is Python's, from its body:
 
 - **Its `has` fields are the class body's annotated names**, with their values, evaluated once as
-  the class is made, and its annotations as written (`any` is `typing.Any`).
+  the class is made, and its annotations as written (`any` is `typing.Any`). A subclass can
+  annotate a name without giving it a value. Its inherited constructor need not set that name.
 - **Its static fields are the body's plain assignments**, and its keywords are the class
   statement's.
 - **Its methods are as written.** Jac generates no constructor, `__eq__`, `__hash__` or
