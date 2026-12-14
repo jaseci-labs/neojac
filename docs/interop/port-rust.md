@@ -54,7 +54,7 @@ else its defaults.
 | `'pick: { if ready { break 'pick x; } y }` | `do:pick { if ready { break:pick x; } y }` |
 | `return v;`, `x = v;` | The same |
 | `items[{ v += n; 1 }] = v;` | Remember the original value of `v`, compute the index once, then store that saved value. |
-| `x += v;`, `x /= { x += 10; n };` and other primitive compound assignments | Compute the right operand before reading the destination. With `x = 8` and `n = 2`, the division reads 18 and stores 9. Ordinary binary division reads its left operand first. On an array, slice or vector, capture the index once after the right operand. Read and update that element. For `items[next()].size /= n` and `pairs[next()].1 %= n`, write the changed record or tuple back to that same index. |
+| `x += v;`, `x /= { x += 10; n };` and other primitive compound assignments | Compute the right operand before reading the destination. With `x = 8` and `n = 2`, the division reads 18 and stores 9. Ordinary binary division reads its left operand first. On an array, slice or vector, capture the index once after the right operand. Read and update that element. For `items[next()].size /= n` and `pairs[next()].1 %= n`, write the changed record or tuple back to that same index. In `pick(&mut s).size /= n`, bind the returned mutable reference once and update the original field. An explicit `let p = pick(&mut s);` binds the same borrow as `p: &mut Slot = pick(&mut s);` for a `Slot` receiver. |
 | `a + b`, `a - b`, `a * b` of integers and of floats | `a + b`, `a - b`, `a * b`: an overflow is an error in Rust, and Jac raises OverflowError; `a.wrapping_add(b)`, `wrapping_sub`, `wrapping_mul` of integers are `a +% b`, `a -% b`, `a *% b` |
 | `n.is_power_of_two()`, `a.min(b)`, `a.max(b)`, `cmp::min(a, b)`, `cmp::max(a, b)` of integers | `(n != 0 and (n & (n - 1)) == 0)`, `min(a, b)`, `max(a, b)`, `min(a, b)`, `max(a, b)`: an `n` that is more than a name or a literal held in a local first, `tested: u32 = f(); (tested != 0 and (tested & (tested - 1)) == 0)`, evaluated once |
 | `a.checked_sub(b)`, `a.checked_add(b)`, `a.checked_mul(b)` of unsigned integers | `(None if a < b else a - b)`, `(None if a > u32.MAX - b else a + b)`, `(None if b != 0 and a > u32.MAX // b else a * b)`: `None` where Rust's would wrap, the `Option` of a number Jac holds; an operand that is more than a name or a literal held in a local first, `left: u64 = f();`, each evaluated once, in Rust's order |
@@ -203,6 +203,6 @@ argument of a generic function's instance whose result holds no borrow, that sha
 lifetime or type parameter with another argument (`serde_json::from_str::<Value>(given)`).
 So is a construct in the table whose Jac would mean something else (E4005):
 
-- **A compound `<<=`, `>>=`, `/=` or `%=` of a place reached through a call.** Port writes it as
-  an assignment of the place, which would reach the place twice.
+- **A compound `<<=`, `>>=`, `/=` or `%=` whose destination cannot be held for the update.**
+  Port refuses an effectful destination if it would have to evaluate it twice.
 - **A method named `__init__` or `__post_init__`**, the own names of a Jac object's constructor and post-initializer.
