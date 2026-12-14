@@ -637,6 +637,9 @@ The checker still requires declarations for names used by the program.
 
 The wildcard must stand alone. Using it inside a function, or in a module with
 entry-local variables, is E5090. Use `glob` for bindings that belong to the module.
+In a CPython space, a handler in module code can bind a declared global. With
+`glob caught: any;`, the name in `except ValueError as caught` is visible to
+other functions while the handler runs. Python clears it when the handler exits.
 
 <!-- example: not checked: runs in a cpython space -->
 ```jac
