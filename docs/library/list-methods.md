@@ -26,6 +26,10 @@ list as it was. A list held in an `any` is indexed by the same rules, with the s
 
 ## Methods
 
+When a list is held in an `any`, a call with `*args` checks the number of arguments after
+expansion. For example, `xs.append(*[1, 2])` raises `TypeError` and leaves the list unchanged,
+both natively and on a JavaScript host.
+
 | Method | Result |
 |---|---|
 | `xs.append(v)` | Adds `v` at the end |
