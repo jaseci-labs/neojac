@@ -93,7 +93,12 @@ def branch(c: bool) {
 A parenthesized tuple of targets takes the items of a value, one each. Targets nest.
 
 - The parentheses are required. Python's bare `a, b = b, a` is written `(a, b) = (b, a);`.
-- A tuple's length is checked at compile time (E1020).
+- One target at each level can start with `*`. In `(first, *middle, last) = [1, 2, 3, 4];`,
+  `first` is 1, `middle` is a new list `[2, 3]` and `last` is 4. The list can be empty.
+  A second starred target at the same level is E0130.
+- A tuple's length is checked at compile time (E1020). With a starred target, the tuple needs
+  at least one item per unstarred target. The collected items determine the element type of
+  the new list, as in a list display.
 - A list, an `Iterable[T]`, an object whose class defines `__iter__`, and an `any` unpack when the
   statement runs: too many items raise `ValueError: too many values to unpack`, too few
   `ValueError: not enough values to unpack (expected 3, got 2)`. An `Iterable[str]` holding a

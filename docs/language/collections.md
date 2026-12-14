@@ -380,6 +380,8 @@ unpack ::= "*" ref | ref
   replaces an earlier one.
 - **`*xs` and `**d` in a call** pass the items as positional arguments and the entries as keyword
   arguments; see [Functions](functions.md).
+- In an [unpacking assignment](variables.md#unpacking), `(first, *rest) = xs;` collects the
+  items after the first in a new list.
 - A starred expression anywhere else is not a value (E0130).
 
 ```jac
@@ -418,7 +420,6 @@ with entry {
 - **Elements are typed.** A list display of mixed types is a `list[any]`, a dict's keys are of one
   type, and an empty `{}` needs an annotation.
 - A set of unhashable `obj` values is a compile error, not a run-time one.
-- A starred target in an assignment (`(first, *rest) = xs`) is not accepted.
 - A list or tuple holding a NaN is not ordered as equal to itself: `[nan] <= [nan]` is `False`,
   as `[nan] == [nan]` is. Python takes the one float object as equal to itself there.
 
