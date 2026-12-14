@@ -104,6 +104,9 @@ printed from the table the translation itself reads (`neojac port --mapping c++`
 A `va_list ap;` followed by `va_start(ap, last);` gives the function its `*ap: VaList`
 parameter. A second list initialized by `va_copy(backup, ap);` is `backup = ap.copy();`.
 This includes targets where C++ implicitly constructs the storage for a list.
+A free function can return a C++ value such as `std::string`. When a C++ caller keeps
+the declaration in its header, the generated C++ definition starts the list, passes it
+to Jac and ends it after the call. The result is built in the caller's storage.
 
 ## Overloads
 
