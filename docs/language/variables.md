@@ -230,7 +230,10 @@ reading it first raises `NameError`.
   another type is E1001.
 - A name is declared once in a module (E2036).
 - An access tag may follow the keyword (`glob:pub limit = 10;`); see [Modules](modules.md).
-- Another module reaches a global by importing it or as `module.name`; it is one variable, shared.
+- Another module reaches a global by importing it or as `module.name`. They share one variable.
+- A [cpython module](../interop/python-classes.md#an-import-in-a-code-body) can declare
+  `glob *;` to expose additional names that Python binds at run time. This declaration
+  takes no decorators or access tag. It does not bind a value.
 
 ```jac
 glob limit: int = 10,

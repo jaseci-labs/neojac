@@ -66,7 +66,7 @@ default_element ::= "default" (global_vars | decorated)
 
 ability ::= decorators "comptime"? "override"? "class"? "static"? "async"? ("def" | "can") access_tag (NAME | "init" | "postinit")? ("[" type_params "]")? (event_sig | func_signature) where_clause? (block | ("by" expression | "abst")? ";")
 
-global_vars ::= decorators "glob" access_tag global_var ("," global_var)* ";"
+global_vars ::= decorators "glob" ("*" | access_tag global_var ("," global_var)*) ";"
 
 comptime_element ::=
     comptime_decls

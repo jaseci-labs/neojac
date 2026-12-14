@@ -640,6 +640,17 @@ the extension succeeds, Python replaces those bindings with the extension's expo
 If the extension is absent, the package can catch `ImportError` and keep its own functions.
 The checker still requires declarations for names used by the program.
 
+Project wildcard imports follow the same rules. For example, `import from .stock { * }`
+uses the actual value of `stock.__all__` at that point, including any changes made during
+initialization. A wire such as `shop.stock ++> shop { * }` records the dependency while
+the statement in the module performs the import. The module can also export these names.
+
+A CPython module that populates its namespace at run time can declare `glob *;`.
+A caller can import a name that the checker cannot see in advance. Its type is `any`
+and Python raises an exception if the requested name is absent. A module wildcard
+import also opens the module's exports. Explicit declarations keep their types.
+The declaration creates no values and introduces no local names.
+
 The wildcard must stand alone. Using it inside a function, or in a module with
 entry-local variables, is E5090. Use `glob` for bindings that belong to the module.
 In a CPython space, a handler in module code can bind a declared global. With
