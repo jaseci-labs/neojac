@@ -428,7 +428,8 @@ The Jac is held to the rules a project that names none keeps. A C module of the
 runtime is a dependency's, one module whole, so a ported file and the C its module still holds
 are wired as such a module is, whole, never by one of its C files: what the Jac uses of the C by
 `cpython.embed ++> cpython.embed.monitoring { ... }`, through the module's interface, its
-`headers`. No C of the runtime calls Jac, so the files of a C module of the runtime that call each
+`headers`. A [host library](../interop/c-modules.md) retains its external C entry points for
+native callers such as the interpreter's own startup code. Within a runtime C module, files that call each
 other port in one run (`neojac port rt/cpython/embed`), as one step of the plan, whole or not at
 all, and a run that would leave a C file of
 the runtime calling what it makes Jac is refused, naming the caller and the name (E4002):

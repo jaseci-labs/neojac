@@ -436,6 +436,17 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   `neojac-python` lists into itself, since the interpreter that loads it may be any CPython. The
   key is the runtime's own; another name is E5132. In a build for `wasm32-wasi` and in a bare
   program such a module is E5090.
+
+  When you port part of a host in a source checkout, the host's tables can hold both Jac
+  and native sources. If any table for the host lists a Jac module for the target, the
+  program links the native parts of that host and the Jac code together. This keeps the
+  host's private symbols available inside the host. You need the native build inputs for
+  that target, including the archives. A release carries the finished libraries alone.
+
+  In a Jac module listed by a host, a top-level `def:pub` also gives native code a function
+  with that name and the C calling convention. Port writes it for a definition with external
+  C linkage. For example, CPython's path setup can still call `pyembed_prefix` when its
+  definition moves to Jac. A file-local C function has no such entry point.
 - `platforms` names the platforms the module is for, as `--target` names them
   ([build](../toolchain/build.md#--target-building-for-another-platform)): `wasm32-wasi`,
   `linux-x86_64`, and the rest. It is built for those alone: in a build for another platform its
