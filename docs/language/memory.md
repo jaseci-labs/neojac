@@ -178,8 +178,12 @@ Objects that refer to each other keep each other's counts above zero, so
 counting alone never frees a cycle.
 
 - **Under `managed`, a cycle collector frees cycles** that nothing else
-  reaches. It runs on its own once enough possible cycles wait, and
-  `__rc_collect_cycles()` runs it at once. The order of `__del__` calls
+  reaches. The runtime schedules a collection when enough possible cycles
+  wait or when allocations reach a memory threshold. It counts the bytes in
+  pages taken by small objects and in large blocks, including growth when a
+  block is resized. After a collection the next threshold is the space those
+  pages and blocks still hold, with a minimum of 64 MiB. Collection runs at
+  a safe point. `__rc_collect_cycles()` runs it at once. The order of `__del__` calls
   within one cycle is unspecified. Every object of the cycle has its
   `__del__` run before any of them ends its `own` fields, since a `__del__`
   may keep the cycle alive; then each object's `own` fields end, in the
