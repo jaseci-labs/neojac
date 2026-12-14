@@ -122,7 +122,7 @@ the module `geom`.
 | `_Generic(x, int: abs, double: fabs, default: labs)(x)`, the tgmath macros | The association Clang chooses for the operand's type, on each target: `fabs(x)` of a `double` |
 | `__builtin_choose_expr(sizeof(long) == 8, a, b)` | The operand its constant chooses, on each target: `a` |
 | `__builtin_types_compatible_p(T, U)` | Its answer on each target, `1` or `0` |
-| `sizeof(int)`, `_Alignof(double)`, `sizeof(ps) / sizeof(ps[0])`, `(int)(sizeof(ps) / sizeof(ps[0]))`, `int n = sizeof(ps) / sizeof(ps[0]);` | Its value on each target, `u64(4)`, `u64(8)`, `u64(3)`, `i32(3)`, `n: i32 = 3;`: every size and alignment C folds to a constant, `+ - * / %` or a shift of two such values its value, and a conversion of that arithmetic, written or implied, its value at the type it is converted to where the type holds it; a division by zero left as written; one of no fixed size (a variable-length array's) is refused |
+| `sizeof(int)`, `_Alignof(double)`, `sizeof(ps) / sizeof(ps[0])`, `(int)(sizeof(ps) / sizeof(ps[0]))`, `int n = sizeof(ps) / sizeof(ps[0]);` | Its value on each target, `u64(4)`, `u64(8)`, `u64(3)`, `i32(3)`, `n: i32 = 3;`: Clang evaluates sizes and alignments and their `+ - * / %` and shifts in the target integer type, including full-width unsigned results. A conversion of that arithmetic uses the destination type when it holds the value. Division by zero stays as written. A variable-length array's size is refused. |
 | `offsetof(struct s, f)` | Its value on each target, `u64(8)` |
 
 ## What is refused
