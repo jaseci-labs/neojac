@@ -13,7 +13,7 @@ Use it when a project should become a server, or a program that calls one: anyth
 Load `writing-jac` first. Pages on top of the server: then `pages-and-components`. A language
 model, an agent or a chat that streams: `language-models-and-agents`. A project of one program,
 with its tests and settings: `starting-a-project`. An app that keeps more than one kind of thing,
-joined to each other (a course's notes, the concepts a note teaches): read `modelling-with-graphs`
+joined to each other (an author's books, the topics a book is about): read `modelling-with-graphs`
 before you write the server's module.
 
 ## Before you start
@@ -112,44 +112,44 @@ walker:prot MyNotes {
 
    - **A node type per kind of thing**, not a `kind` field on one type.
    - **An edge type per relationship**, with its endpoints and any fields
-     (`edge Teaches: Note --> Concept { has strength: int = 1; }`), connected with
-     `a +>:Teaches(strength=3):+> b`.
-   - **A link is an edge, never a list of ids** kept on a node. `[a ->:Teaches:->]` reads it,
-     `[b <-:Teaches:<-]` reads it backward, and `[edge a ->:Teaches:->]` gives the edges with
+     (`edge About: Book --> Topic { has depth: int = 1; }`), connected with
+     `a +>:About(depth=3):+> b`.
+   - **A link is an edge, never a list of ids** kept on a node. `[a ->:About:->]` reads it,
+     `[b <-:About:<-]` reads it backward, and `[edge a ->:About:->]` gives the edges with
      their fields, so there is no list to keep in step when a node is added or removed.
 
 ```jac
-node Course {
+node Author {
     has name: str;
 }
 
-node Note {
-    has text: str;
+node Book {
+    has title: str;
 }
 
-node Concept {
+node Topic {
     has name: str;
 }
 
-edge Holds: Course --> Note {}
+edge Wrote: Author --> Book {}
 
-edge Teaches: Note --> Concept {
-    has strength: int = 1;
+edge About: Book --> Topic {
+    has depth: int = 1;
 }
 
 with entry {
-    bio = root ++> Course(name="biology");
-    cells = bio +>:Holds:+> Note(text="cells divide");
-    mitosis = cells +>:Teaches(strength=3):+> Concept(name="mitosis");
-    print([n.text for n in [bio ->:Holds:->]]);
-    print([n.text for n in [mitosis <-:Teaches:<-]]);
-    print([e.strength for e in [edge cells ->:Teaches:->]]);
+    ada = root ++> Author(name="Ada");
+    notes = ada +>:Wrote:+> Book(title="Notes on engines");
+    engines = notes +>:About(depth=3):+> Topic(name="engines");
+    print([b.title for b in [ada ->:Wrote:->]]);
+    print([b.title for b in [engines <-:About:<-]]);
+    print([e.depth for e in [edge notes ->:About:->]]);
 }
 ```
 
 ```output
-['cells divide']
-['cells divide']
+['Notes on engines']
+['Notes on engines']
 [3]
 ```
 
