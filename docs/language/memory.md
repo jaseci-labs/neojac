@@ -172,6 +172,24 @@ An exception that escapes `__del__` does not reach the code whose release
 freed the object: the runtime prints `Exception ignored in drop: ` and the
 exception's `repr` (`ValueError('bad')`) to stderr, and the program goes on.
 
+## Where freed memory goes
+
+A freed value's memory is the program's to use again, and the system's once
+the program has left it alone:
+
+- **The next value of its size takes its place**, on whichever thread makes
+  it. A thread that waits (for a lock, for input, in a sleep) keeps no memory
+  to itself: what was freed of the values it made is there for the thread
+  that runs.
+- **A 64 KB page with nothing left in it is any size's to take.** Values of
+  up to 4 KB are kept in such pages, each page holding one size.
+- **Pages nothing has taken for a second are given back to the system** the
+  next time the program frees a page or waits. Their addresses stay the
+  program's, so what the system counts as its memory (macOS's memory
+  footprint, Linux's resident size) falls, and its address space does not.
+- **A larger block is kept for the next of its size** and is not given back;
+  one of more than 64 MB is a mapping of its own, given back as it is freed.
+
 ## Cycles
 
 Objects that refer to each other keep each other's counts above zero, so
@@ -183,11 +201,11 @@ counting alone never frees a cycle.
   pages taken by small objects and in large blocks, including growth when a
   block is resized. After a collection the next threshold is the space those
   pages and blocks still hold, with a minimum of 64 MiB. Collection runs at
-  a safe point. `__rc_collect_cycles()` runs it at once. The order of `__del__` calls
-  within one cycle is unspecified. Every object of the cycle has its
+  a safe point. `__rc_collect_cycles()` runs it at once. The order of
+  `__del__` calls within one cycle is unspecified. Every object of the cycle has its
   `__del__` run before any of them ends its `own` fields, since a `__del__`
-  may keep the cycle alive; then each object's `own` fields end, in the
-  order the `__del__` calls ran, each object's the last declared first.
+  may keep the cycle alive. Each object's `own` fields then end in reverse
+  declaration order, following the order of the `__del__` calls.
 - **Under `rc`, cycles leak**, unless the program breaks them, for example
   by setting a field to `None`.
 - **`JAC_GC=off`** in the environment of a `managed` program stops the
