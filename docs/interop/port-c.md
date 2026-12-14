@@ -81,6 +81,8 @@ the module `geom`.
 | `a < b`, `<=`, `>`, `>=`, `==`, `!=`, `a && b`, `a \\|\\| b`, `!a`, `!(a == b)`, `!(p != NULL)` | The same comparisons, `a and b`, `a or b`, `not a`; where C takes the result as a number, `i32(a < b)`; the negation of a comparison of two integers, two pointers or two booleans is the opposite comparison, `a != b`, `p == ptr[i32]()` (`p is None` of an object's handle), and of anything else stays a negation, `not x > 1.0` |
 | `a & b`, `a \\| b`, `a ^ b`, `~a`, `a >> k`, `-a`, `c ? a : b` | `a & b`, `a \\| b`, `a ^ b`, `~a`, `a >> k`, `-a` (`-%a` of an unsigned), `a if c else b` |
 | `x = v;`, `x += v;` and the other compound assignments, `x++;`, `x--;` as statements | `x = v;`, `x += v;` (`x +%= v;` of an unsigned), `x += 1;`, `x -= 1;` |
+| `ok && (a = b)`, `ok ? (f(), x) : y` | A numeric or pointer local can use `(a := b)`. A `do` block keeps the steps of a comma expression or assignment in the branch where they run. |
+| `(*p++)++`, `--bytes[next()]`, `strength_of(&s)->strong++`, `--m[3]` | Save the address, receiver or library reference once. For postfix, save the old value before writing. Prefix gives the new value. Narrow integers wrap on storage. A `do` block keeps the update inside the branch that evaluates it. |
 | `x = (values[next()] /= divisor());` | Evaluate the right side, then locate the element once. A local block performs the operation with C's promotions, converts back to the element type, stores the result and returns the assigned value. |
 | `(double)(unsigned char)256`, `(double)0.1f` | Each conversion uses the preceding result. The byte wraps to zero before widening. A single-precision literal rounds to `f32` before conversion to `float`. |
 | `5`, `5u`, `'a'`, `1.5`, `1.5f` | `5` where its type is given by what takes it, else `i32(5)`, `u32(5)`, `i32(97)`; `1.5`, `f32(1.5)`. A literal operand of `+` and the like takes its type from the other, so where neither has one both are typed; a conditional of literals takes none from the other operand, so its arms are typed wherever it is an operand: `(nfc ? 4 : 0) + (k ? 2 : 0)` is `(i32(4) if nfc != 0 else i32(0)) + (i32(2) if k != 0 else i32(0))`, and `(a ? 1 : 0) + n * 10` is `(i32(1) if a else i32(0)) + n * 10` |
@@ -139,21 +141,6 @@ holds more than one dot, so that it is no module either, is refused at that use 
 writes no import of a C file's path. So is a
 construct in the table whose Jac would mean something else (E4005):
 
-- **An increment or decrement used for its value** on a target with side effects other than the two
-  below (`(*p++)++`). Port would evaluate the target twice. `++` and `--` of a member reached
-  through an object an expression with effects gives, and of what a library's call gives (a
-  map's `[]`), reach the place once: the object, or the address the interface binds beside the
-  call, is held first, `was_1: ptr[Strength] = strength_of(addressof(s)); was_2: u32 =
-  was_1[0].strong; was_1[0].strong +%= 1;` for `strength_of(&s)->strong++`, `was_4: ptr[int] =
-  m.op_index_at(3); was_4[0] -= 1;` for `--m[3]`, and the value is what C++ gives. A plain assignment of
-  such a target, `*p++ = v` used for a value, reaches its place once, through a pointer port
-  names, `was_1: ptr[i8] = p; p += 1; was_1[0] = v;`, and its value is what the place then holds,
-  `was_1[0]`. Where C evaluates an assignment only sometimes (on
-  the right of `&&` or `||`, in an arm of `?:`, in a `for`'s condition or step, in an `else if`'s
-  condition), port writes it as a `do` block where it stands, `a > 0 and do { t = a * 2; t > 3 }`;
-  elsewhere as a statement before the one that uses its value. An assignment of a local that
-  holds a number or a pointer is `(c := *tail)` wherever it stands. C's comma operator used for
-  its value is the same: a statement before, or a `do` block, `do { t += 1; t + 1 }`.
 - **A `case` label that is not directly in its `switch`'s braces.**
 
 In a project, a C file that stays calls the Jac module's functions through its wire and the
