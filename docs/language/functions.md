@@ -313,7 +313,7 @@ function's variables.
 - A closure outlives the call that made it: what it captured lives as long as it does.
 - Nested functions may call each other, including one declared after its caller, which is
   called by its parameters as it is written, its defaults and keyword arguments included. Its
-  defaults are made where its `def` stands, as Python makes them.
+  retained defaults are made where its `def` stands.
 
 ```jac
 def make_counter -> Callable[[], int] {
@@ -514,7 +514,7 @@ def scaled(a: int, scale) -> int {
 - A function with no parameters is written without parentheses: `def greet { ... }`.
 - Parameters are typed, and argument binding is checked at compile time.
 - `*rest` is a `list`, not a `tuple`.
-- A default is evaluated at each call that needs it, not once.
+- A default written with `=` is evaluated at each call that needs it. Use `:=` in a closure to evaluate it once.
 - There is no `nonlocal` or `global`: a nested function assigns the variable it names.
 - A closure in a loop keeps its own pass's variable.
 - A lambda has typed parameters and a braced body, and may hold statements.

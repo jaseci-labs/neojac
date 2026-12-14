@@ -19,9 +19,10 @@ variable of the module by its name, and a string as the string), which `check` r
 (outside a project, it is checked on that host), where an int is Python's.
 Scaffolding keeps Python's meaning where Jac's would differ: a name the module's code binds is a
 `glob` the code assigns, a local a nested function takes is declared at the top of its
-function, each unbound until it is bound, as Python's, and a default that is not a constant is
-held in a variable made where the `def` runs, which a cpython space hands Python as the
-default's value (`inspect.signature` shows it).
+function, each unbound until it is bound. A nested function or lambda retains each default
+with `:=`. The enclosing scope supplies its value when the function is created, once for each
+function, including those created in a loop. A module function holds a nonconstant default
+in a variable made where the `def` runs.
 
 | Python | Jac |
 |---|---|
@@ -45,7 +46,7 @@ default's value (`inspect.signature` shows it).
 | `with a() as x, b():`, a tuple of targets after `as` | `with a() as x, b() { }`, each name bound by `as` declared before it |
 | `try:` with `except E as e:`, `except (A, B):`, `except:`, `else:` and `finally:` | `try { } except E as e { } except (A, B) { } except BaseException { } else { } finally { }`. When `e` also has another binding, the handler assigns the exception to that variable and clears it in a `finally` block on every exit. |
 | `global x`, `nonlocal x` | Nothing: assigning a global's name, or an enclosing function's local, assigns it |
-| `lambda x, y=1: x + y` | `lambda (x: any, y: any = 1) -> any { x + y }` |
+| `lambda x, y=1: x + y` | `(lambda (x, y := 1) -> any { x + y }) as Callable` |
 | `f(*xs, **kw)`, `[*xs, y]`, `{**d, k: v}` | The same |
 | `(x := v)` | `(x := v)` |
 | `yield v`, `x = yield v`, `yield from xs` | `yield v;`, `x = (yield v);`, `yield from xs;`, in a function that returns `Generator[any, any, any]`: a `yield` gives what `send` sent |
@@ -67,8 +68,6 @@ default's value (`inspect.signature` shows it).
 Anything not in the table is refused with E4001, and nothing is written for the file. So is a
 construct in the table whose Jac would mean something else (E4005, or E4001 where marked):
 
-- **A default value that is not a constant, of a function made in a loop.** Python makes one
-  for each function it makes; the variable port holds it in would be shared.
 - **A comprehension whose variable a function made in it takes.** Python's comprehension has
   one variable, and Jac's a variable for each pass.
 - **`global x` in a function inside one whose local `x` is.** Assigning `x` in Jac assigns the
