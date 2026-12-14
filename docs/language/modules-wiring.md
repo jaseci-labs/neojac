@@ -23,7 +23,7 @@ of no project, and one of a project of fixtures that no `archwire.jac` governs, 
 ```ebnf
 graph_import ::= "graph" "import" wire_module_path? "{" (import_rule | STRING import_rule | import_wire)* "}"
 
-import_wire ::= "comptime"? ("include" | "type")? wire_module_path ("++>" | "-->") ("[" (wire_target ("," wire_target)* ","?)? "]" | wire_target ";"?)
+import_wire ::= ("lazy" | "comptime")? ("include" | "type")? wire_module_path ("++>" | "-->") ("[" (wire_target ("," wire_target)* ","?)? "]" | wire_target ";"?)
 
 wire_target ::= wire_module_path ("|" wire_module_path)* wire_payload?
 
@@ -113,6 +113,11 @@ A wire is `provider ++> consumer`, read "the provider feeds the consumer".
 | `core.clock ++> main;` | `import core.clock;` |
 | `include core.shared ++> main;` | `include core.shared;` |
 | `include core.shared ++> main { pad, trim as strip }` | `include from core.shared { pad, trim as strip }` |
+| `lazy core.clock ++> main;` | `lazy import core.clock;` |
+| `lazy include core.shared ++> main { pad }` | `lazy include from core.shared { pad }` |
+
+A `lazy` wire in a cpython space defers the module or the listed names until first use.
+A second wire from the same module can still load a different name eagerly.
 
 - A payload `{ ... }` lists names. A wire without a payload binds the module, and ends with `;`.
 - `as` on the provider aliases the module and belongs to a wire without a payload (E0089). A name

@@ -63,7 +63,7 @@ The second error is an import that names no module: The reference design's `impo
 ## Importing
 
 ```ebnf
-import_stmt ::= "comptime"? ("include" | "import" "type"?) ("from" from_path import_items | (STRING | (NAME | KEYWORD) ("." (NAME | KEYWORD))*) ("as" NAME)? ("," (STRING | (NAME | KEYWORD) ("." (NAME | KEYWORD))*) ("as" NAME)?)* ";")
+import_stmt ::= ("lazy" ("include" | "import") | "comptime"? ("include" | "import" "type"?)) ("from" from_path import_items | (STRING | (NAME | KEYWORD) ("." (NAME | KEYWORD))*) ("as" NAME)? ("," (STRING | (NAME | KEYWORD) ("." (NAME | KEYWORD))*) ("as" NAME)?)* ";")
 
 from_path ::= ("." | "...")* (STRING | (NAME | KEYWORD) ("." (NAME | KEYWORD))*)?
 
@@ -71,6 +71,10 @@ import_items ::= "{" (element* | import_item ("," import_item)* ","?) "}"
 
 import_item ::= ("*" | "default" | any_word | NAME) ("as" NAME)?
 ```
+
+In a cpython space, `lazy import colorsys;` asks Python to load the module when its name
+is first used. A [lazy import](../interop/python-classes.md#lazy-imports) can also name
+individual bindings. Use `lazy include from` to re-export named bindings from a Jac module.
 
 **In a project, a module's imports of the project's other modules are wires.** The project's
 `archwire.jac` states them ([Import wiring](modules-wiring.md)), and one written in the module
