@@ -61,7 +61,10 @@ Such a class is Python's, from its body:
 - **Its comparisons, arithmetic and attributes are Python's.** A call of the class, and a member
   it does not declare (one its base gives it), are dynamic to the checker; an operator no Jac
   method of the class defines is too (`total_ordering`'s `>=`). An instance takes any attribute:
-  `self.pid = pid` in an `__init__` adds one.
+  `self.pid = pid` in an `__init__` adds one. Python looks up inherited item and
+  membership operations too. A subclass of `dict` can use `key in self`,
+  `self[key] += 1` and `del self[key]`. A subclass of `list` can read, assign
+  and delete slices in the same way.
 
 <!-- example: not checked: runs in a cpython space -->
 ```jac
