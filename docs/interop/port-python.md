@@ -54,7 +54,7 @@ does not expose them.
 | `async def`, `await`, `async with`, `async for` | The same |
 | `del x, xs[i], d[k]`; `del o.a` | `del x, xs[i], d[k];`; `delattr(o, "a");`, and a method's `del self.a` makes its class one Python makes. In a class body, `del x, y;` removes the names from the class namespace at that point. |
 | An int, a float, a str, bytes, `True`, `False`, `None`, `...` | The same literal |
-| A name that is a Jac keyword, such as `by`; a Python builtin function used as a value (`key=min`); a builtin type used as a value (`defaultdict(tuple)`); a dunder of a builtin class or function (`BaseException.__init__(self, *args)`); in a cpython space, a name only Python's builtins have (`compile`, `exec`, `__builtins__`) | The name behind a backtick, `` `by ``; the builtin through `_builtins` (`key=_builtins.min`); `int`, `float`, `str`, `bytes` and `bool` as they are, and other types through `_builtins` so Python constructs runtime aliases (`_builtins.list[int]`, `defaultdict(_builtins.tuple)`); the dunder of Python's own class or function, through `_builtins`, `__init__` written `init` (`_builtins.BaseException.init(self, *args)`); the same name, which a cpython space reads as Python's |
+| A name that is a Jac keyword, such as `by`; a Python builtin function used as a value (`key=min`); a builtin type used as a value (`defaultdict(tuple)`); a dunder of a builtin class or function (`BaseException.__init__(self, *args)`); in a cpython space, a name only Python's builtins have (`compile`, `exec`, `__builtins__`) | The name behind a backtick, `` `by ``; the builtin through `_builtins` (`key=_builtins.min`); `int`, `float`, `str`, `bytes` and `bool` as they are, and other types through `_builtins` so Python constructs runtime aliases (`_builtins.list[int]`, `defaultdict(_builtins.tuple)`); the dunder of Python's own class or function, through `_builtins`, `__init__` written `init` (`_builtins.BaseException.init(self, *args)`); the same name, which a cpython space reads as Python's. A global read with no declaration becomes a `glob` with no initializer. The name can arrive through `globals()` or a wildcard import. If no value is bound when Python reads it, the read raises `NameError`. |
 | `+ - * / // % ** @ << >> & \| ^`, `- + ~ not`, `and`, `or` | The same operators |
 | `== != < <= > >= in`, `not in`, `is`, `is not`, chained | The same comparison in a CPython space. Python keeps a rich comparison's result, tests its truth when needed and evaluates each middle operand once in a chain such as `a < b < c`. |
 | `f(a, k=v)`, `o.m(a)`, `C(a)`, `ord(b'B')`, `zip(*rows)` | Calls keep their arguments. An unshadowed Python builtin is called through `_builtins`, including `_builtins.ord(b'B')` and `_builtins.zip(*rows)`, so CPython decides what arguments it accepts. |
@@ -79,8 +79,6 @@ construct in the table whose Jac would mean something else (E4005, or E4001 wher
   whose `__all__` is not one list of names written out, that imports `*` itself, reaches
   its names through `globals()`, binds one only in a function or deletes one in a block; and
   one that binds a name the importing module also binds.
-- **A read of a name nothing in the module binds, nor Python's builtins** (`left_out()`): Python
-  raises NameError where it runs.
 - **`x is 1`, an int literal past 64 bits.**
 - **A string holding a surrogate pair** (`"\ud83d\udc4d"`) in a module of a JS host, whose strings
   are UTF-16 text, in which the pair is the character it stands for. Elsewhere, and a lone surrogate
