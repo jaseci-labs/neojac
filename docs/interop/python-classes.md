@@ -624,6 +624,11 @@ An `import` in a function loads its module where it runs, as on every host
 a Python module, which Python loads there; its names are `any` to the checker. What Python cannot
 load as it runs, a path or an `include`, is E5173.
 
+A project module imported only inside a function is absent from `sys.modules` until
+the import runs. This holds for a space with an entry and for a wheel. The import
+binds its name in the function, so a local alias can shadow a module global or
+replace a parameter without changing the module's attributes.
+
 In a `with entry` block, `import from _bisect { * }` runs in the module namespace. For
 example, a package can put it inside a `try` after defining its own functions. If loading
 the extension succeeds, Python replaces those bindings with the extension's exports.
