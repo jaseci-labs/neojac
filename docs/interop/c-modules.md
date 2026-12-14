@@ -378,7 +378,10 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   sources that more than one of its sources includes is a module of its own (`duo.stock`;
   `tag.h`, though `tag.cpp` has its name), which owns its classes, so a class is one Jac
   class for every Jac module of `jac` that names it (`one.jac` gives `three.jac`'s `peek` its
-  `Stock` and its `Pair[i32]`). A C-like record such a header declares is its module's as a
+  `Stock` and its `Pair[i32]`). When one header declares `class Item;` and another defines
+  it, each translation unit uses the class from the defining header. Even a file that sees only
+  the declaration can pass `nullptr` as `None` where a function expects an `Item *`.
+  A C-like record such a header declares is its module's as a
   class is, and so is a function it declares, whichever source defines it: every unit that
   reaches the function binds it from the header's module, by the name it has there, and it stays
   that module's when the source that defines it is ported (the ported module's `def` defines it
