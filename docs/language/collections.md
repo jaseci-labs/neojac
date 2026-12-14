@@ -18,7 +18,9 @@ a display, and a comprehension form that builds one from a loop.
 A collection has one element type (or, for a tuple, one type per position), known at compile time.
 A display whose items have different types has elements of type `any`. An empty `{}` has no
 element types of its own and takes them from an annotation: `d: dict[str, int] = {};` (W1051
-without one). See [Types](types.md).
+without one). An empty dictionary inside a list, tuple or dictionary value can also take its
+type from that display. With no other type information, `[{}]` holds a `dict[any, any]`.
+See [Types](types.md).
 
 ## Lists
 
