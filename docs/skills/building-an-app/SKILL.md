@@ -126,12 +126,13 @@ walker:prot MyNotes {
      it, `[b <-:Tagged:<-]` reads it backward, and `[edge a ->:Tagged:->]` gives the edges
      with their fields. Owning is a relationship too: an order's items hang off it by
      `order +>:Holds:+> item`. Only a top node hangs off `root` with a plain `++>`.
-   - **A link is an edge, never an id**: not a list of ids on a node, and not an id inside a
-     record kept in a list on a node. A record that points at a node is a node itself, with an
-     edge to it.
-   - **One node by a field is a filter, not a loop with an `if`**:
-     `[here --> [?:Tag, name == self.tag]]`, and after a typed edge
-     `[a ->:Tagged:-> [?:Tag, name == "inbox"]]`.
+   - **A link between two of the app's own nodes is an edge, not an id**, also from a record
+     kept in a list on a node: such a record is a node itself, with an edge to what it points
+     at. An id is for what leaves the graph, such as a page asking for one node or another
+     process; `jobj(id)` (from `stdjac`) finds the node again.
+   - **Nodes picked by their fields are a filter, not a loop or a comprehension with an `if`**.
+     It gives every match, takes several conditions, and works after a typed edge:
+     `[here --> [?:Tag, name == self.tag]]`, `[order ->:Holds:-> [?:Item, sent == True, qty > 1]]`.
 
 3. **Check, then run it.** `neojac check api` prints nothing when the app is right.
    `neojac run api` builds what changed and starts it. Pick a free port:
