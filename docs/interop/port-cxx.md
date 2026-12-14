@@ -641,8 +641,9 @@ which owns nothing, `(None if p[0].is_null() else Spot.__neojac_wrap(p[0], False
 is `p[0] = e.__neojac_part();` (`p[0] = ptr();` for `nullptr`, and
 `(e.__neojac_part() if e is not None else ptr())` for an `e` that may be null); `delete p;` is
 `op_delete(ptr(p));`; and `p` is given as it is to a library's function
-that takes a `Spot **`. A `*p` of an expression with side effects is refused, as is the store
-through it of a pointer that may be null from one. The pointer read or set through its own
+that takes a `Spot **`. In `Spot *q = (*p = next());`, evaluate `next()` once before
+locating the slot. Store its address and give `q` the object or `None`. The same order
+applies when a C struct holds the pointer. The pointer read or set through its own
 address, `*&s`, as a macro given `&s` for its out-parameter writes it (Node's
 `ASSIGN_OR_RETURN_UNWRAP(&ctx, ...)`), is the pointer itself: `*&s = Slot::FromHandle(h);` is
 `s = Slot.FromHandle(h);`, and `*&s == nullptr` is `s is None`.
@@ -793,7 +794,7 @@ is `p is None`, `if (p)` is `if p is not None`, and a member of one that holds N
 AttributeError where C++ would read through the null pointer.
 
 An object of such a class held by value where its destructor would run, copied, a pointer to
-one that may be null given to C as a `void *` or held by a C struct, a call
+one that may be null given to C as a `void *`, a call
 of a member function on `this` in its constructor or destructor (C++ dispatches there as the
 class being made), an overloaded virtual function and a `return` in its destructor are
 refused; a class the file defines with more than one base or more than one constructor a
