@@ -266,7 +266,10 @@ each call goes through a shim it compiles.
   a call of it is E5138, which says so; the rest of the crate is bound as on any other target.
 - **What crosses**: numbers and `bool` as they are; a `char` as a `str` of one code point (a
   surrogate given where Rust takes one is a panic, `RustPanic`), `Option<char>` as `str | None`;
-  a tuple result may hold chars and `Option`s of numbers and chars (`(Option<char>, usize)` is
+  tuples of numbers and booleans can nest in arguments and results. For example,
+  `Vec[tuple[usize, tuple[bool, i32]]]` takes and returns each element with its
+  original grouping. The interface passes scalar fields in order and reconstructs
+  the tuple on the receiving side. A tuple result may hold chars and `Option`s of numbers and chars (`(Option<char>, usize)` is
   `tuple[str | None, usize]`), and values of Rust types by value, each an owned object; `&str` as a `str`, whole, a NUL in it included (a `&str` a
   function returns that holds `"a\0b"` is `'a\x00b'`, of length 3), `&[u8]` as `bytes`; Rust's
   own values (`String`, `Vec`, a crate's struct) as owned Jac objects, which Rust drops when Jac
