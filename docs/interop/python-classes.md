@@ -217,6 +217,12 @@ names, as a Python class body reads them: `static has big: int = small + 1;` aft
 `static has small: int = 1;` reads the class's `small` ahead of any global of that name.
 Natively a class's statics are not names in its body (W2001).
 
+A class body can remove temporary names after using them. For example, after
+`static has small: int = 1;` and `static has big: int = small + 1;`, the statement
+`del small;` leaves `big` equal to 2 and removes `small` from the class namespace.
+CPython executes the deletion where it appears. A later bare read can see a global of
+the same name. Separate multiple names with commas.
+
 ### A class body's `try`
 
 ```ebnf

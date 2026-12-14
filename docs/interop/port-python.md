@@ -53,7 +53,7 @@ does not expose them.
 | `(x := v)` | `(x := v)` |
 | `yield v`, `x = yield v`, `yield from xs` | `yield v;`, `x = (yield v);`, `yield from xs;`, in a function that returns `Generator[any, any, any]`: a `yield` gives what `send` sent |
 | `async def`, `await`, `async with`, `async for` | The same |
-| `del x, xs[i], d[k]`; `del o.a` | `del x, xs[i], d[k];`; `delattr(o, "a");`, and a method's `del self.a` makes its class one Python makes |
+| `del x, xs[i], d[k]`; `del o.a` | `del x, xs[i], d[k];`; `delattr(o, "a");`, and a method's `del self.a` makes its class one Python makes. In a class body, `del x, y;` removes the names from the class namespace at that point. |
 | An int, a float, a str, bytes, `True`, `False`, `None`, `...` | The same literal |
 | A name that is a Jac keyword, such as `by`; a Python builtin function used as a value (`key=min`); a builtin type used as a value (`defaultdict(tuple)`); a dunder of a builtin class or function (`BaseException.__init__(self, *args)`); in a cpython space, a name only Python's builtins have (`compile`, `exec`, `__builtins__`) | The name behind a backtick, `` `by ``; the builtin through `_builtins` (`key=_builtins.min`); `int`, `float`, `str`, `bytes` and `bool` as they are, `list`, `set` and `dict` as `list[any]`, `set[any]` and `dict[any, any]`, and the others through `_builtins` (`defaultdict(_builtins.tuple)`); the dunder of Python's own class or function, through `_builtins`, `__init__` written `init` (`_builtins.BaseException.init(self, *args)`); the same name, which a cpython space reads as Python's |
 | `+ - * / // % ** @ << >> & \| ^`, `- + ~ not`, `and`, `or` | The same operators |
