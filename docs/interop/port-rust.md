@@ -9,10 +9,11 @@ refuses it ([port](../toolchain/port.md)). This page is the mapping: each Rust c
 translates and the Jac it becomes. It is printed from the table the translation itself reads
 (`neojac port --mapping rust`).
 
-rustc reads the crate, as it does to compile it, once for each target neojac builds Rust for,
-and port translates the typed tree rustc checks: macros expanded, every expression with its
-type. Where the readings agree the Jac is written once; where they differ it is written as
-[C's](port-c.md) is.
+For each target neojac builds Rust for, rustc reads a crate once in its ordinary configuration
+and once with its tests. All files of the crate share those readings during the command.
+Port translates the typed trees rustc checks, with macros expanded and every expression
+typed. Where the readings agree the Jac is written once. Where they differ it is written
+as [C's](port-c.md) is.
 
 A Rust file outside a Cargo project is a program. Port calls its entry function from
 `with entry:__main__` so importing the translated module does not start the program.
