@@ -355,6 +355,11 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   ([below](#a-std-class-over-a-modules-class)). libc++'s own headers
   are no module's but `libcxx`'s, so a translation unit that includes `<string>` binds
   `std::string` from `libcxx`, as a header library that includes it does.
+  An installed header can also belong to the translation unit itself. When the unit lists
+  headers in several include directories, Clang reads their declarations and the requested
+  template instances together. A member template declared in an installed header can then
+  use the same types as the caller. Adding an include directory grants no access to private
+  members of installed classes.
   A header library is such a module however the unit reaches it, through its table's `include`
   or by an `#include` of a path alone, and whether `jac.toml` or a `cmodule.toml` of its own holds
   its table: every reading of the project that sees its class, record, enum or class template
