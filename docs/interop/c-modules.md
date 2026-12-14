@@ -332,9 +332,11 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   `with entry` calls), the program is entered by the one module of `jac` that has an entry, as
   a Jac program is by its main module, and `neojac run <dir>` runs it as it ran the C: the same
   arguments, output and status. Two modules of `jac` with an entry, or none in a table with no
-  source left, is E5132. C modules are not built for wasm32 (E5090). A module all of whose
-  C++ sources were ported keeps `language = "c++"`, which port writes, so that its headers are
-  still read as C++ ([C++ sources](#c-sources)).
+  source left, is E5132. C modules are not built for wasm32 (E5090).
+  Port preserves the language of the module’s public headers. If a source uses a different
+  language, port writes `language = "c++"` or `language = "c"` under the translated file’s
+  table. For example, `[files."embed.jac"]` can read `<memory>` as C++ while Jac callers keep
+  using the module’s C interface. A native source’s suffix already determines its language.
 - **A Jac module of `jac` binds what its source's translation unit declared**: its files table
   holds `headers`, the headers its source included, in their order (a path from the module's
   directory, or `<name>` for one found on the include path), with each macro the source set

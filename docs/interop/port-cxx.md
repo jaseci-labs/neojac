@@ -301,7 +301,8 @@ where it is wired (E5133). When an installed header on the module's include path
 table of its own, the source's translation unit supplies its interface. A list of flags
 keeps the enum members (`[Flags.first, Flags.second]`). An overloaded function keeps the
 declaration Clang selected, even if the header gives only declarations. The
-module's headers are read as C++, as the table port leaves says (`language = "c++"`). A file
+translated file reads its headers as C++. If its module exposes a C interface, port records
+`language = "c++"` in the file's table and keeps the module's interface in C. A file
 that defines members of such a class (`int Stock::doubled() const { return total() * 2; }` in
 `four.cpp`) is the class's `impl`s, `impl Stock.doubled -> i32 { return self.total() * 2; }`,
 each with the head the class's interface declares the member with: an overload's name, and the
