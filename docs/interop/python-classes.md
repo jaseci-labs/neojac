@@ -611,6 +611,15 @@ An `import` in a function loads its module where it runs, as on every host
 a Python module, which Python loads there; its names are `any` to the checker. What Python cannot
 load as it runs, a path or an `include`, is E5173.
 
+In a `with entry` block, `import from _bisect { * }` runs in the module namespace. For
+example, a package can put it inside a `try` after defining its own functions. If loading
+the extension succeeds, Python replaces those bindings with the extension's exports.
+If the extension is absent, the package can catch `ImportError` and keep its own functions.
+The checker still requires declarations for names used by the program.
+
+The wildcard must stand alone. Using it inside a function, or in a module with
+entry-local variables, is E5090. Use `glob` for bindings that belong to the module.
+
 <!-- example: not checked: runs in a cpython space -->
 ```jac
 def address(text: str) -> any {
