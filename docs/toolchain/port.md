@@ -417,11 +417,14 @@ shop/use.py -> replaced-by-neojac/shop/use.py
 
 neojac's runtime (`rt/`, what a release carries) is no project's code, wherever it stands
 ([Projects](projects.md#the-projects-root)), and port reads it as the place it ports when it is
-run on a path in it: `rt/archwire.jac` describes its modules, as a project's archwire does. A C
+run on a path in it: `rt/archwire.jac` describes its modules, as a project's archwire does. A C or C++
 source under a `cmodule.toml` of the runtime is read by that table, as a project's is read by
 the table `jac.toml` holds, with the include path the runtime's wires give its module (`cpython
 ++> cpython.embed` gives `rt/cpython/embed` CPython's headers), for the platforms its table
-builds it for. The Jac is held to the rules a project that names none keeps. A C module of the
+builds it for. For C and C++, port puts system library declarations such as `fprintf` in
+`rt/pal` and wires the translated module to them. The runtime's layer rules must allow that
+dependency. A port that needs a new edge reports E2099 and leaves the files unchanged.
+The Jac is held to the rules a project that names none keeps. A C module of the
 runtime is a dependency's, one module whole, so a ported file and the C its module still holds
 are wired as such a module is, whole, never by one of its C files: what the Jac uses of the C by
 `cpython.embed ++> cpython.embed.monitoring { ... }`, through the module's interface, its
