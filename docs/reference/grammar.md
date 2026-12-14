@@ -520,7 +520,9 @@ pipe_call ::= ("|>" | ":>") atomic_chain | atomic_chain
 
 # A word that is no keyword, or a word behind a backtick: a keyword (in an archwire, an
 # archwire keyword too) or a word that holds `$`, which is legal in a name nowhere else.
-NAME ::= /[A-Za-z_][A-Za-z0-9_]*/ | "`" /[A-Za-z_$][A-Za-z0-9_$]*/
+NAME ::= /[_\p{XID_Start}]\p{XID_Continue}*/ | "`" /[_$\p{XID_Start}][$\p{XID_Continue}]*/
+
+PRIVATE_NAME ::= "`#" /[_$\p{XID_Start}][$\p{XID_Continue}]*/
 
 KEYWORD ::=
     "str" | "int" | "float" | "list" | "tuple" | "set" | "dict" | "bool" | "bytes"

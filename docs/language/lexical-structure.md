@@ -13,8 +13,8 @@ layout only. `neojac fmt` rewrites a file into the one standard layout.
 ## Source files and encoding
 
 - A file is UTF-8. A string literal may hold any UTF-8 text.
-- Names are ASCII: a letter or `_`, then letters, digits and `_`. Any other character outside a
-  string or a comment is an error (E0105).
+- Names use Unicode identifier characters. An unexpected character outside a string or a
+  comment is E0105.
 - An empty file is a valid module. So is a file that holds only declarations, or only a docstring.
   A module of a project opens with its docstring (E2377).
 
@@ -65,11 +65,14 @@ README or docs, and `neojac fmt --fix` removes it; where `jac.toml`'s `[fmt]` sa
 ## Names
 
 ```ebnf
-NAME ::= /[A-Za-z_][A-Za-z0-9_]*/ | "`" /[A-Za-z_$][A-Za-z0-9_$]*/
+NAME ::= /[_\p{XID_Start}]\p{XID_Continue}*/ | "`" /[_$\p{XID_Start}][$\p{XID_Continue}]*/
+PRIVATE_NAME ::= "`#" /[_$\p{XID_Start}][$\p{XID_Continue}]*/
 ```
 
-A name starts with a letter or `_` and continues with letters, digits and `_`. Case matters: `Total`
-and `total` are two names.
+A name starts with `_` or a Unicode `XID_Start` character and continues with
+`XID_Continue` characters. The same rules apply to `str.isidentifier()`. For example,
+`Ø`, `μέτρο` and `变量` are valid names. Case and spelling matter. Jac treats a single
+`é` and an `e` followed by a combining acute accent as distinct names.
 
 Behind a backtick a name may also hold `$`: `` `$set_stdout `` and `` `$ `` are names, written as a
 JavaScript API spells them. `$` is legal in a name nowhere else. Such a name is a name on every host:
@@ -424,7 +427,7 @@ Some statements the grammar takes are refused in a function body today, with E50
 - `int`, `str`, `list`, `type` and the other type words are keywords, so they cannot be rebound.
 - There is no line-continuation backslash outside strings; none is needed.
 - An integer literal is 64 bits wide, and there is no complex literal.
-- Names are ASCII.
+- Names retain their exact spelling. Jac does not apply Python’s NFKC normalization.
 
 ## Differences from the reference design
 
