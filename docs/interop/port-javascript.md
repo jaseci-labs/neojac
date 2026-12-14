@@ -40,11 +40,9 @@ JavaScript applies it, where the argument is undefined, which is None; `*rest` i
 arguments are not counted or bound by name, so a parameter that is an object pattern is one
 parameter, the object its callers pass, whose names the body reads from it; a function value
 is the function itself, and a
-lambda an arrow function. A handler binds what was thrown as it was thrown: `except
-BaseException as e` is `catch (e)`, `e` of type `any`, and a handler of another class tests it
-with `instanceof` and throws it on. `throw x` is `__js_throw(x);`, JavaScript's own `throw`, a
-statement after which nothing runs: Jac's `raise` would record what was being handled as the
-exception's cause, which JavaScript's `throw` does not.
+lambda an arrow function. As in other JavaScript spaces, `except any as e` binds the original
+value from `catch (e)`. A `throw x` becomes `raise x as any;`, which throws the value directly
+without setting its cause.
 
 JavaScript's `this` there is `__js_this()` in every function port writes as no Jac method: a
 function, a method or an accessor of an object literal, and a class's member that is given
@@ -120,7 +118,7 @@ to its `*rest` as JavaScript's spread.
 | `"a"`, `'a'`, `` `a${s}b` `` of strings | `"a"`, `"a" + s + "b"` |
 | `null`, `x === null`, `x == null` | `JsNull`, `x is JsNull`, `(x is None or x is JsNull)`, of `import from js { JsNull }`, which a JavaScript space writes as JavaScript's `null` itself |
 | `if (x)`, `!x`, `a \|\| b`, `a && b` of values that are not booleans; `o[k]`, `o[k] = v` but of an array's literal index | `if js_truthy(x)`, `not js_truthy(x)`, `(a if js_truthy(a) else b)`, `(b if js_truthy(a) else a)`; `js_item(o, k)`, `js_set_item(o, k, v);`, of `js` |
-| `catch (e) { use(e); }`; Node's `process`, `Buffer`, `setImmediate`, `setTimeout`; Node's `global`, and a name a file sets on it (`global.expect = f;`) or no file declares, in untyped JavaScript | `except BaseException as caught { e: any = js_error(caught); use(e); }`; imported from `node:process`, `node:buffer`, `node:timers`; `globalThis`, `js_global("expect")` of `js`: the global object's property where the code runs |
+| `catch (e) { use(e); }`; Node's `process`, `Buffer`, `setImmediate`, `setTimeout`; Node's `global`, and a name a file sets on it (`global.expect = f;`) or no file declares, in untyped JavaScript | `except any as e { use(e); }` in a JavaScript space, with the original thrown value. Native code uses `except BaseException as caught { e: any = js_error(caught); use(e); }`. Imported from `node:process`, `node:buffer`, `node:timers`; `globalThis`, `js_global("expect")` of `js`: the global object's property where the code runs |
 | `true`, `false`, `undefined`, `this` | `True`, `False`, `None`, `self` |
 | `a + b`, `a - b`, `a * b`, `a ** b` of numbers; `s + t` of strings | The same operators |
 | `{ a: 1, "b": 2, 3: 4 }`, of any type, a table's (`Record<string, number>`, an index signature) too; `d[k]`, `d[k] = v;` of a table | `globalThis.Object.fromEntries([("a", 1.0), ("b", 2.0), (globalThis.String(3.0), 4.0)])`, JavaScript's own object, a number as a key the string JavaScript makes of it; `js_item(d, k)`, `js_set_item(d, k, v);`, of `js` |
@@ -151,8 +149,8 @@ to its `*rest` as JavaScript's spread.
 | `v as T`, `<T>v`, `v!`, `v satisfies T` | `v` where TypeScript checks it (an upcast, `satisfies`, `as const`, `v!` of what cannot be null); `(v as any)` where it takes it on trust, since nothing checks it at run time |
 | `await p`; `async function f() { }`; `async () => { }`; `await p` in a module's code; `await v` of a value TypeScript types as no promise, or as `any`, on a JS host | `await p`; `async def f { }`; an `async def` of its own, declared before the statement that makes it; `await p` in `with entry`, which makes the module's code a coroutine run to its end; `await globalThis.Promise.resolve(v)`, as JavaScript awaits it |
 | `function* f() { yield v; yield* xs; }`, `const x = yield v;`, a generator's method or function expression; `async function* f() { yield v; }`, and `g.next(v)`, `g.return(v)`, `g.throw(e)` of an async generator | `def f -> Iterator[any] { yield v; yield from xs; }`, `x: any = (yield v);`, which is what the generator's `next` was given; a generator that never yields starts with `yield from [];`, an async one with `if False { yield None; }`, which makes it one; a function expression is a `def` of its own, declared before the statement that makes it, named by its own name where nothing in its scope has the name and `made_1` (`job_1` of an async one) otherwise, given as `js_named(made_1, "f")`, whose JavaScript `name` is the source's; an async generator is `async def f -> AsyncIterator[any] { yield v; }`, which is JavaScript's own async generator where it crosses to JavaScript, and its `next` `js_method(js_async_generator(g), "next", v)` |
-| `throw new TypeError(m);` | `raise new(globalThis.TypeError, m);` |
-| `try { } catch { } finally { }`, and `catch (e)` where the block does not use `e` | `try { } except BaseException { } finally { }` |
+| `throw new TypeError(m);` | `raise new(globalThis.TypeError, m) as any;` in a JavaScript space, `raise js_thrown(new(globalThis.TypeError, m));` in native code |
+| `try { } catch { } finally { }`, and `catch (e)` where the block does not use `e` | `try { } except any { } finally { }` in a JavaScript space, `except BaseException` in native code |
 | `/a+/g` | `new(globalThis.RegExp, "a+", "g")` |
 | `new C(a)` of a class JavaScript keeps: a package's, or a file's that stays JavaScript | `new(C, a)` |
 | `typeof x === "string"`, `"boolean"`, `"number"`, `"undefined"`, `"function"`, `"object"` | `isinstance(x, str)`, `isinstance(x, bool)`, `(isinstance(x, float) or globalThis.Number.isInteger(x))`, `x is None`, `callable(x)`; of any other name `js_typeof(x) == "object"`, JavaScript's `typeof` |

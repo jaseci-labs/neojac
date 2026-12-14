@@ -31,6 +31,22 @@ except_clause ::= "except" expression ("as" NAME)? block
    one unwinds, and when a `return`, `break` or `continue` leaves the `try`, `except` or `else`
    block.
 
+In a JavaScript space, `except any as value` catches the original value JavaScript threw.
+It may be an object, a number, `null` or `undefined`. A sole `except any` clause does no
+conversion, even when the handler ignores the value. A preceding typed clause still tests the
+Jac exception. If it misses, `except any` receives the original value. A bare `raise` inside
+that handler throws the same value again.
+
+```jac
+with entry {
+    try {
+        raise 42 as any;
+    } except any as value {
+        print(value);  # 42
+    }
+}
+```
+
 ```jac
 def run(k: int) -> str {
     out: list[str] = [];
