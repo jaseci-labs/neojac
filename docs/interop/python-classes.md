@@ -256,6 +256,39 @@ with entry {
 4 env False True
 ```
 
+### A class inside a class
+
+In a cpython space a `class` can declare another `class`. Python builds the inner class when
+it reaches the declaration. The next member can use it by name, including as a base. Outside the
+body, qualify it with the enclosing class. The module gains no name for the inner class.
+
+<!-- example: not checked: runs in a cpython space -->
+```jac
+import builtins;
+import enum;
+
+class Props(builtins.object) {
+    class Option(`enum.Enum) {
+        static has YES: any = "yes";
+        static has NO: any = "no";
+    }
+
+    static has default_option: any = Option.YES;
+
+    def picked -> any {
+        return Props.Option.YES;
+    }
+}
+
+with entry {
+    print(Props.Option.YES, Props.Option.__qualname__, Props().picked(), Props.default_option);
+}
+```
+
+```output
+Option.YES Props.Option Option.YES Option.YES
+```
+
 ### A class in a code body
 
 A class declared in a function, a method or a `with entry` block is made by Python where its
@@ -461,14 +494,16 @@ with entry {
 
 ### A default made once
 
-A parameter's default is made each time a call leaves the parameter out, on every host, so a
+A default written with `=` is made each time a call leaves the parameter out, so a
 default that reads a global reads its value at the call. In a cpython space a module-level def's
 default that reads a global bound once is instead Python's own default value, made when the def is
 made, so `inspect.signature` and `__defaults__` show it and a library that reads the signature
 (typer, click) passes it. A global is bound once where it is given a value at its declaration and
 never again, or declared with none and stored once, by a top-level statement of a `with entry`
 block of the def's own file above the def; no write of it anywhere in the program (an attribute
-write of its name included) and no `del`. Any other default is made at each call, as natively.
+write of its name included) and no `del`. For a nested function or lambda, [`:=`](../language/functions.md#retaining-a-default) retains a
+default when the closure is created. The value belongs to that closure, even when several are
+created in a loop.
 
 <!-- example: not checked: runs in a cpython space -->
 ```jac
@@ -501,7 +536,9 @@ made with, `[1]`, as Python's own default would be, where a per-call default wou
 `import from __future__ { annotations }` is Python's own future statement in a cpython space:
 Python postpones the module's annotations, keeping each as its text, so a raw `__annotations__`
 read gives strings and `typing.get_type_hints` gives the objects. It governs the whole module, its
-classes too, and `neojac fmt --fix` keeps it there. In a program of any other host it does
+classes too, and `neojac fmt --fix` keeps it there. It also binds Python's feature object to
+`annotations`, or to the name given by `as`. A second module can import that name.
+In a program of any other host it does
 nothing, and is W3009.
 
 In such a module every annotation is the text written, a nested def's and an annotated local's
