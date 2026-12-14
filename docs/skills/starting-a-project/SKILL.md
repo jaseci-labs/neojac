@@ -91,7 +91,7 @@ If you write the impls in the module first, `neojac fmt --fix .` moves them into
 
 ### 3. Write the tests in a test annex
 
-`store.test.jac` beside the module, or `test/store.test.jac`. It sees the module's names without importing them, and a build leaves it out. Of the project's other modules it sees only what `archwire.jac` wires into its module (step 4).
+`store.test.jac` beside the module, or `test/store.test.jac`. It sees the module's names without importing them, and a build leaves it out. Of the project's other modules it sees only what `archwire.jac` wires into its module (step 4). A name only the tests use goes in an `include` wire, which the module need not use itself (no E1146): `include store ++> main { reset }`.
 
 <!-- example: not checked: the test annex of store.jac above -->
 ```jac
@@ -147,7 +147,7 @@ graph import {
 `neojac run shelf` prints `['pen', 'ink'] 3`.
 
 - **A wire is `provider ++> consumer { names }`, and it lists every name the consumer spells of the provider**: functions, `obj`, `node` and `edge` types, enums and `glob`s, including an edge written only inside `+>:E:+>` or `[->:E:->]` and a type written only in an annotation. A type the consumer only gets back from a call, never writing its name, is not listed (E1146).
-- **One wire per provider and consumer.** Add a name to it in the change that first spells it, and take it out when the last use goes. Consumers that take the same names share a wire, `store ++> main | report { Shelf }`; different names, `core ++> [main { now }, view { Tick }]`.
+- **One wire per provider and consumer.** Add a name to it in the change that first spells it, and take it out when the last use goes. Consumers that each spell all of the same names share a wire, `store ++> main | report { Shelf }`; different names, `core ++> [main { now }, view { Tick }]`.
 - **Unsure of a wire?** Write the import as in a loose file: E1144 rejects it and prints the exact wire. Paste the wire, delete the import.
 - A subdirectory is a dotted path: `lib/money.jac` is `lib.money`, as in `lib.money ++> main { Price }`.
 - **A project is built by its apps.** The space `shelf` is the program `main.jac` starts, and the app `shelf` runs it: `neojac build` and `neojac run` take the app's name, never the module's path (E5153), and a project that declares no app has nothing to build (E5152). `neojac build shelf -o shelf --release` writes the program where `-o` says.
@@ -183,7 +183,8 @@ graph import {
 | Error | Means | Fix |
 |---|---|---|
 | E2346 | The consumer spells a name of a module whose wire does not list it | Add the name to the wire the message gives |
-| E1146 | A wire lists a name its consumer never spells | Remove the name from that consumer's wire |
+| E1146 | A wire lists a name its consumer never spells | Remove the name from that consumer's wire; a name only its tests use goes in an `include` wire (step 3) |
+| E2098 | `graph layers` names a module that has no file | Write the module, or take its name out |
 | E1144 | A module imports another module of the project | Add the wire the message gives to `archwire.jac`; delete the import |
 | E2201 | A module, or a `.py` or `.js` file, that `graph layers` places nowhere | Name it in a layer, or at the top of `graph layers`, or list what is not source under `[project] exclude` |
 | E2204 | Two boxes of a level take from each other | Move what both need to a module below both |
