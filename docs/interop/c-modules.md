@@ -385,7 +385,11 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   class is, and so is a function it declares, whichever source defines it: every unit that
   reaches the function binds it from the header's module, by the name it has there, and it stays
   that module's when the source that defines it is ported (the ported module's `def` defines it
-  for C++). An overload only a source declares (`start(int, int)` beside the header's
+  for C++). When that definition takes its parameter types from the same header, the wire
+  from the header supplies those types. The return wire names the declarations the Jac module
+  defines. It creates no import cycle and needs no reverse layer rule. An actual import from
+  Jac in a C or C++ file still needs the rule for that direction.
+  An overload only a source declares (`start(int, int)` beside the header's
   `start(int)`) is that source's, and no part of the header's name: the header's `start` stays
   `start`. A `friend` line in a class declares nothing of the class's header: a function or a
   function template a class befriends is the header's that declares it outside the class
