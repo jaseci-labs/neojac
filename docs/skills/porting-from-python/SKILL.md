@@ -50,8 +50,8 @@ For each `import` in the Python module, look it up with `neojac docs <module>` (
 
 | The import is | Then |
 |---|---|
-| A native module (`os`, `sys`, `json`, `re`, `math`, `random`, `datetime`, `collections`, `itertools`, `functools`, `pathlib`, `subprocess`, ...) | Keep the import; it is compiled into the program |
-| CPython's standard library only (`decimal`, `shlex`, `argparse`, ...) | Keep it: it runs on the CPython neojac embeds, and gives Python values |
+| A native module (`os`, `sys`, `json`, `re`, `math`, `random`, `datetime`, `collections`, `itertools`, `functools`, `pathlib`, `subprocess`, `argparse`, `decimal`, ...) | Keep the import; it is compiled into the program |
+| CPython's standard library only (`pickle`, `tkinter`, `unittest`, ...) | Keep it: it runs on the CPython neojac embeds, and gives Python values |
 | A PyPI package | Keep it through CPython (`using-python-packages`), or port its use if it is small |
 | A name the native module leaves out on purpose (E5142, E5143) | Do what the message says: usually a declared `obj`, or `importlib.import_module(...)` for CPython's |
 

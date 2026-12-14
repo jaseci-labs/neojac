@@ -31,7 +31,7 @@ neojac docs graph-queries
 1. **Declare a node type per kind of thing**, with `has` fields: `node Person { has name: str; }`. Kinds are types, not a `kind` field: a walker then picks its ability by type, with no `if kind == ...`. A shared base node (`node Expr {}`, `node Num(Expr) {...}`) lets one ability handle every kind.
 2. **Declare an edge type per relationship**, with its endpoints and any fields: `edge Member: Team --> Person { has since: int = 2020; }`. An edge always names its endpoints.
 3. **Build the graph from `root`.** `root` is the node every program starts with; hang top-level nodes off it so they can be found again. A connect expression evaluates to its right operand, so `x = a +>:E(f=1):+> B(...)` makes, connects and returns the new node. Make each edge inside its connect expression, and connect it from its declared source to its declared target.
-4. **Query a fixed number of hops with an edge reference.** `[a ->:Member:->]` is the nodes `Member` edges lead to from `a`, typed by the edge's target; `[a <-:Member:<-]` goes backward; `[edge a ->:Member:->]` gives the edges with their fields; `[root --> [?:Team, name == called]]` filters by type and field.
+4. **Query a fixed number of hops with an edge reference.** `[a ->:Member:->]` is the nodes `Member` edges lead to from `a`, typed by the edge's target; `[a <-:Member:<-]` goes backward, so what points at `a` is one hop, never a scan of every node; `b in [a ->:Member:->]` tests one link; `[edge a ->:Member:->]` gives the edges with their fields; `[root --> [?:Team, name == called]]` filters by type and field.
 5. **Walk to unknown depth with a walker.** Its fields are the walk's state and its result. Each `can name with T entry { ... }` runs when it arrives at a `T`; `here` is the node, `self` the walker. It goes only where `visit` sends it.
 6. **Start it with `spawn`**: `w = start spawn Payroll();` runs the whole walk and returns the walker. Read the result from its fields, or from its `reports`.
 7. **Check, format, build and run** as in `writing-jac`.
@@ -127,7 +127,7 @@ The program's main code is in `with entry:__main__`, which runs when the program
 - **Exit abilities run after the queue is empty,** in reverse order of arrival: in a tree every child's exit runs before its parent's, which makes them the place for bottom-up work (`neojac docs graph-queries`, "Compute bottom-up"). Put `visit` in entry abilities.
 - **`report x;` adds to the walker's reports and carries on; `disengage;` ends the walk; `skip;` ends this node's abilities.** A second spawn of the same walker adds to the same reports.
 - **A walker has one set of fields for the whole walk.** Keep per-node values in a `dict` keyed by `jid`.
-- **`root` is new in every run of a native program.** Nothing persists between runs unless an app's served space keeps it.
+- **`root` is new in every run of a native program.** Nothing persists between runs unless an app's served space keeps it. A command-line program that keeps its data in a file loads it into nodes under `root` when it starts, finds them with queries such as `[root --> [?:Item, name == called]]`, and writes the file back before it exits, rather than keeping its own `dict` of nodes.
 
 ## What a correct result looks like
 
