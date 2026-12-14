@@ -31,6 +31,10 @@ A class is made by Python, as its `class` statement runs, when it has any of the
 
 - **a base that is a Python name** (`NamedTuple`, `enum.Flag`, a SQLModel or pydantic model), or
   a base that is such a class;
+- **a subscripted base in a `class` statement**, such as `typing.Generic[T]` or
+  `Visitor[builtins.int]`. Python evaluates the subscription and resolves the bases.
+  The class retains the original generic argument in `__orig_bases__` when Python
+  replaces a generic alias with its origin.
 - **keywords** after its bases (`class Item(Base, table=True)`);
 - **a decorator that is not a compile-time function of the program**: a Python callable
   (`@dataclass`, `@functools.total_ordering`), a decorator produced by nested calls
