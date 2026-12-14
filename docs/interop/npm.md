@@ -671,12 +671,17 @@ with entry {
 
 ## Exceptions
 
-A JavaScript exception reaching Jac is a `TypeError` for a `TypeError`, a `ValueError` for a
-`RangeError`, and a `RuntimeError`, its message prefixed with the error's name, for anything else.
-`js_error(e)` is what was thrown, a `JsObject` whose `.name`, `.code` and other properties read as
-in JavaScript, or `None` for an exception that did not come from JavaScript. A Jac exception thrown
-into JavaScript is a `TypeError`, a `RangeError` (for a `ValueError`) or an `Error` named after its
-class, with its message; it is the same Jac exception again if it comes back.
+When JavaScript throws into native Jac, a JavaScript `TypeError` becomes a Jac `TypeError`,
+a `RangeError` becomes a `ValueError`, and any other value becomes a `RuntimeError`.
+The bridge reads an error's name and message from string data properties. It stops before
+a proxy and does not invoke getters. For an ordinary object or function the message is
+`JavaScript object` or `JavaScript function`. A primitive, including a symbol, supplies its
+own text.
+
+`js_error(e)` gives the original JavaScript value held by the exception, or `None` when
+the exception did not come from JavaScript. A Jac exception thrown into JavaScript is
+a `TypeError`, a `RangeError` (for a `ValueError`) or an `Error` named after its class,
+with its message. It is the same Jac exception again if it comes back.
 
 ```jac
 import from js { js_error }
