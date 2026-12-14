@@ -147,7 +147,7 @@ to its `*rest` as JavaScript's spread.
 | Any other method of an array or a string, `xs.join(", ")`, `s.split("")`; a string's `length` | `js_method(xs, "join", ", ")`, `js_method(s, "split", "")`, `js_item(s, "length")`, of `js`: JavaScript's own method, called on the value |
 | `x ??= v`, `o.p \|\|= v`, `o[k] &&= v`, as statements or expressions | Evaluate the receiver and key once, read the value, and evaluate and store `v` only when the operator calls for it. An expression uses a `do` block to give the old or new value. |
 | `a ?? b`, `o?.x`, `o?.m(a)`, `xs?.[0]`, `o.m?.(a)`, `o?.a.b`, `delete o?.[k]` | `do { held: any = a; b if held is None or held is JsNull else held }`. In a JavaScript space each `?.` tests its left side once for both null and undefined. A match skips every remaining step in the chain, including computed keys and arguments, and gives `None` (`True` for `delete`). Parentheses end the chain. An optional call keeps its receiver and reads the method only once. |
-| `export default function f() { }`, `export default class C { }`, `export default x;`, `export { x as default };`, `export let x = 1; export { x as default };` | `default def:priv f { }`, `default class:priv C { }`. A default expression creates a separate binding, `default glob:priv given_1: any = x;`, taking the value where the statement runs. A default alias marks the original declaration, so later assignments are visible through the default. `default glob:pub x: float = 1.0;` exposes the same binding by name as well. |
+| `export default function f() { }`, `export default class C { }`, `export default x;`, `export { x as default };`, `export let x = 1; export { x as default };` | `default def:priv f { }`, `default class:priv C { }`. Anonymous default functions and classes have the JavaScript name `default`, including during static initialization. A default expression creates a separate binding, `default glob:priv given_1: any = x;`, taking the value where the statement runs. A default alias marks the original declaration, so later assignments are visible through the default. `default glob:pub x: float = 1.0;` exposes the same binding by name as well. |
 | `<div className="a" {...rest}>text {v}<C x={1} /></div>`, `<></>`; a type `JSX.Element` | The same JSX; `JsxElement`; a function returning one, of one parameter `props`, takes `**props`: its props, as the JSX runtime gives them; one TypeScript types `JSX.Element \| null` returns `JsxElement \| None`, its `return null` a `return None`, which renders nothing |
 | `` tag`a${x}b` `` of a function the file declares | `tag(["a", "b"], x)`: the parts, then the values |
 | `v as T`, `<T>v`, `v!`, `v satisfies T` | `v` where TypeScript checks it (an upcast, `satisfies`, `as const`, `v!` of what cannot be null); `(v as any)` where it takes it on trust, since nothing checks it at run time |
@@ -193,8 +193,7 @@ construct in the table whose Jac would mean something else (E4005):
 - **In the host runtime or outside a JavaScript space, `arguments` in a class method
   whose JavaScript `length` counts a parameter** (one before the first with a default or `...`).
 - **Outside a JavaScript space, a class's `length`, `name` and other Function properties.**
-- **`export default` of a function or class expression, and `export =`.** An expression's
-  function is named `default` in JavaScript.
+- **TypeScript's `export =` assignment.**
 - **A `var` outside a function, a hoisted `var` a pattern declares, and a `var` of the name of
   a function or class the same function declares.** A hoisted variable is declared at the
   function's start and assigned where its `var` stands, and a pattern declares; JavaScript
