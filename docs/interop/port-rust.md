@@ -15,6 +15,9 @@ Port translates the typed trees rustc checks, with macros expanded and every exp
 typed. Where the readings agree the Jac is written once. Where they differ it is written
 as [C's](port-c.md) is.
 
+In a `#![no_std]` crate the reader recognizes the same standard library items through
+`core` and `alloc`. A resolved library item has the same Jac spelling in either crate.
+
 A Rust file outside a Cargo project is a program. Port calls its entry function from
 `with entry:__main__` so importing the translated module does not start the program.
 Port refuses a program that returns a termination status.
