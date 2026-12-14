@@ -297,7 +297,10 @@ as it is to the file: the header's module binds it from the library's and declar
 its own, so a member that takes or gives one (`meter::Pitch Stock::toned(Tone t) const`)
 takes and gives the type the library's module gives every file (`s.toned(Tone.Low)` in
 `one.jac`), and a unit that reads it otherwise than the library's own reading does is refused
-where it is wired (E5133). The
+where it is wired (E5133). When an installed header on the module's include path has no
+table of its own, the source's translation unit supplies its interface. A list of flags
+keeps the enum members (`[Flags.first, Flags.second]`). An overloaded function keeps the
+declaration Clang selected, even if the header gives only declarations. The
 module's headers are read as C++, as the table port leaves says (`language = "c++"`). A file
 that defines members of such a class (`int Stock::doubled() const { return total() * 2; }` in
 `four.cpp`) is the class's `impl`s, `impl Stock.doubled -> i32 { return self.total() * 2; }`,
