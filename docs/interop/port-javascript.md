@@ -180,7 +180,6 @@ construct in the table whose Jac would mean something else (E4005):
 - **Delegating or returning a value from an async generator outside a JavaScript space**
   (E4048). A native `AsyncIterator` only yields items.
 - **`super` in an object literal's method or accessor.**
-- **A top-level variable that functions use, made in a `for` statement's head.**
 - **A function called before a variable it reads is declared.** Jac declares it after them.
 - **In a file of the JavaScript host's runtime, a class with both a `constructor` and an
   `__init__`, an `__init__` in a class that derives no `Obj`, and a `constructor` in one that
@@ -189,12 +188,11 @@ construct in the table whose Jac would mean something else (E4005):
   their defaults, which are the fields' defaults; and the graph runtime's `Node` and `Edge`'s
   `constructor() { super(); jid_give(this); }`, for which port writes nothing, since a node's
   and an edge's id is given where one is made by what the root of its kind has.
-- **`delete` in a script that is not strict.** It gives false there where a module throws.
 - **`delete` of a property of a class port writes as an `obj`, or of one of its objects.** A
   Jac object has exactly the fields its class declares, each always there.
-- **Outside a JavaScript space, `arguments` in a class method whose JavaScript `length`
-  counts a parameter** (one before the first with a default or `...`).
-- **A class's `length`, `name` and the other properties JavaScript's Function gives it.**
+- **In the host runtime or outside a JavaScript space, `arguments` in a class method
+  whose JavaScript `length` counts a parameter** (one before the first with a default or `...`).
+- **Outside a JavaScript space, a class's `length`, `name` and other Function properties.**
 - **`export default` of a function or class expression, and `export =`.** An expression's
   function is named `default` in JavaScript.
 - **A `var` outside a function, a hoisted `var` a pattern declares, and a `var` of the name of
@@ -203,8 +201,6 @@ construct in the table whose Jac would mean something else (E4005):
   makes one variable of a `var` and a function of one name.
 - **A class in a function, and a class expression, outside a JavaScript space.** JavaScript
   makes a class each time the statement runs; a native Jac class is made once.
-- **A closure over a `for`'s own `let`.** Each pass has its own, which the step changes after
-  the closure is made.
 - **`import.meta.glob`.** A bundler expands its patterns from the module's own place, and the
   files they match are the sources, where a ported module's JavaScript is not emitted.
 
