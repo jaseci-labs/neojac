@@ -570,6 +570,42 @@ True False undefined True
 -3 -6 True False
 ```
 
+## Constructing a JavaScript class
+
+In a Node or browser space, a `class` without a base is a JavaScript class. Its `init`
+runs when JavaScript calls `new`, including when the caller is a file that stays JavaScript.
+Calling the class from Jac constructs it the same way. An `obj` without a base keeps
+Jac's field constructor and value equality.
+
+The class inherits the properties of JavaScript functions, including `name` and
+`length`. A subclass can pass its own constructor through `super` to the base
+class, where `js_new_target()` reads it. A final `*args` on a constructor or
+method collects the remaining arguments as a JavaScript array. For example,
+`def add(first: any, *others: any)` has length one.
+
+A constructor that can give back a different object declares `-> any`. Returning an
+object gives that object to the caller. Falling through the constructor gives the new
+instance. JavaScript also applies its usual rules to primitive results and subclasses.
+
+<!-- example: not checked: runs in a node space -->
+```jac
+class Entry {
+    has label: str;
+
+    def init(value: any) -> any {
+        if isinstance(value, Entry) {
+            return value;
+        }
+        self.label = value;
+    }
+}
+
+with entry {
+    first = Entry("one");
+    print(Entry(first) is first);
+}
+```
+
 ## A class with a JavaScript base
 
 On a JavaScript host, a class whose base is a JavaScript class (a global such as `Error`, or one an

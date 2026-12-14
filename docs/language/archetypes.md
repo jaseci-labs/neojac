@@ -104,6 +104,10 @@ Calling the archetype's name constructs an instance:
 - **A class that writes `def init`** is constructed with that method's
   parameters instead. See [Fields](fields.md).
 
+In a JavaScript space a `class` without a base has a [JavaScript constructor](../interop/npm.md#constructing-a-javascript-class).
+Its `init` is what JavaScript calls with `new`. A class without an explicit
+constructor follows JavaScript's rules for default constructors.
+
 A variable of an archetype's type holds a reference to an object (a `struct`
 excepted): `q = p` makes `q` the same object, and a change through one name
 is seen through the other. Fields are fixed by the declaration. An object has
