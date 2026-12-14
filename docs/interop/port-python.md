@@ -50,7 +50,7 @@ does not expose them.
 | `lambda x, y=1: x + y` | `(lambda (x, y := 1) -> any { x + y }) as Callable` |
 | `f(*xs, **kw)`, `[*xs, y]`, `{**d, k: v}` | The same |
 | `(x := v)` | `(x := v)` |
-| `yield v`, `x = yield v`, `yield from xs` | `yield v;`, `x = (yield v);`, `yield from xs;`, in a function that returns `Generator[any, any, any]`: a `yield` gives what `send` sent |
+| `yield v`, `x = yield v`, `yield from xs` | `yield v;`, `x = (yield v);`, `yield from xs;`. A `yield` gives what `send` sent. CPython keeps the function's return annotation, including its absence. On a native host the result is `Generator[any, any, any]`. |
 | `async def`, `await`, `async with`, `async for` | Asynchronous functions and methods keep their binding, including `static async def` and `class async def`. A nested `async def` retains its decorators and closure. An asynchronous `__init__` is refused. |
 | `del x, xs[i], d[k]`; `del o.a` | `del x, xs[i], d[k];`; `delattr(o, "a");`, and a method's `del self.a` makes its class one Python makes. In a class body, `del x, y;` removes the names from the class namespace at that point. |
 | An int, a float, a str, bytes, `True`, `False`, `None`, `...` | The same literal |
