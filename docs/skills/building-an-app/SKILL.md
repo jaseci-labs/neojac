@@ -13,7 +13,7 @@ Use it when a project should become a server, or a program that calls one: anyth
 Load `writing-jac` first. Pages on top of the server: then `pages-and-components`. A language
 model, an agent or a chat that streams: `language-models-and-agents`. A project of one program,
 with its tests and settings: `starting-a-project`. An app that keeps more than one kind of thing,
-joined to each other (an author's books, the topics a book is about): read `modelling-with-graphs`
+joined to each other (orders and their items, people and their teams): read `modelling-with-graphs`
 before you write the server's module.
 
 ## Before you start
@@ -80,78 +80,57 @@ Do not name an app, space or function after a keyword (`report`, `by`, `visit`..
    signed-in caller, no tag only the project's own programs.
 
 ```jac
-"""The notes server: a greeting anyone may ask for, and each caller's notes, kept under their root."""
+"""The notes server: a greeting anyone may ask for, and each caller's notes and their tags, kept under their root."""
 
 node Note {
     has text: str;
 }
+
+node Tag {
+    has name: str;
+}
+
+edge Tagged: Note --> Tag {}
 
 def:pub greet(name: str, punct: str = "!") -> str {
     return "hello " + name + punct;
 }
 
 walker:pub AddNote {
-    has text: str;
+    has text: str,
+        tag: str = "inbox";
 
     can add with Root entry {
-        here ++> Note(text=self.text);
+        note = here ++> Note(text=self.text);
+        found = [here --> [?:Tag, name == self.tag]];
+        note +>:Tagged:+> (found[0] if found else here ++> Tag(name=self.tag));
         report [n.text for n in [here --> [?:Note]]];
     }
 }
 
 walker:prot MyNotes {
+    has tag: str = "inbox";
+
     can show with Root entry {
-        report [n.text for n in [here --> [?:Note]]];
+        report [n.text for n in [here --> [?:Tag, name == self.tag] <-:Tagged:<-]];
     }
 }
 ```
 
-   The example keeps one kind of node under `root`, which a plain `++>` is enough for. An app
-   that keeps several kinds of thing joined to each other models them first, as
-   `modelling-with-graphs` says:
+   An app that keeps several kinds of thing joined to each other models them the way the
+   example keeps notes and tags (`modelling-with-graphs` has the rest):
 
-   - **A node type per kind of thing**, not a `kind` field on one type.
-   - **An edge type per relationship**, with its endpoints and any fields
-     (`edge About: Book --> Topic { has depth: int = 1; }`), connected with
-     `a +>:About(depth=3):+> b`.
-   - **A link is an edge, never a list of ids** kept on a node. `[a ->:About:->]` reads it,
-     `[b <-:About:<-]` reads it backward, and `[edge a ->:About:->]` gives the edges with
-     their fields, so there is no list to keep in step when a node is added or removed.
-
-```jac
-node Author {
-    has name: str;
-}
-
-node Book {
-    has title: str;
-}
-
-node Topic {
-    has name: str;
-}
-
-edge Wrote: Author --> Book {}
-
-edge About: Book --> Topic {
-    has depth: int = 1;
-}
-
-with entry {
-    ada = root ++> Author(name="Ada");
-    notes = ada +>:Wrote:+> Book(title="Notes on engines");
-    engines = notes +>:About(depth=3):+> Topic(name="engines");
-    print([b.title for b in [ada ->:Wrote:->]]);
-    print([b.title for b in [engines <-:About:<-]]);
-    print([e.depth for e in [edge notes ->:About:->]]);
-}
-```
-
-```output
-['Notes on engines']
-['Notes on engines']
-[3]
-```
+   - **A node type per kind of thing** (`Note`, `Tag`), not a `kind` field on one type.
+   - **An edge type per relationship**, with its endpoints and any fields in its braces
+     (`{ has since: int = 0; }`), connected with `a +>:Tagged:+> b`. `[a ->:Tagged:->]` reads
+     it, `[b <-:Tagged:<-]` reads it backward, and `[edge a ->:Tagged:->]` gives the edges
+     with their fields.
+   - **A link is an edge, never an id**: not a list of ids on a node, and not an id inside a
+     record kept in a list on a node. A record that points at a node is a node itself, with an
+     edge to it.
+   - **One node by a field is a filter, not a loop with an `if`**:
+     `[here --> [?:Tag, name == self.tag]]`, and after a typed edge
+     `[a ->:Tagged:-> [?:Tag, name == "inbox"]]`.
 
 3. **Check, then run it.** `neojac check api` prints nothing when the app is right.
    `neojac run api` builds what changed and starts it. Pick a free port:
