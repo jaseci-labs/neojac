@@ -305,7 +305,7 @@ shop/use.py -> replaced-by-neojac/shop/use.py
   of each target: of two parts of a source that define one function, each for the platforms
   that include it (CPython's `thread_pthread.h` and `thread_nt.h`), the C of a target calls the
   one its own build has.
-- **A header ported with its source stays only while C that stays reads it.** A header beside a
+- **Port keeps a header while another translation unit still needs it.** A header beside a
   source of its stem (`count.h` beside `count.c`) is, once the source is Jac, the Jac module's
   face to C, which the C that stays includes to call it. It moves to `replaced-by-neojac/`,
   beside its source, in the run in which nothing that stays reads it: the run that ports its
@@ -317,9 +317,12 @@ shop/use.py -> replaced-by-neojac/shop/use.py
     no record of this copy has read, so it cannot be said not to include the header. Every
     ported header of its module stays until a record of its platform reads it, and the next run
     moves those nothing reads;
-  - a Jac module of the module's `jac` list whose files table names it
-    (`[c.duo.files."one.jac"] headers = ["stock.h", "tag.h"]`): its translation unit reads the
-    header, as `one.jac` reads `tag.h` for `Tag` once `one.cpp` is ported and `tag.cpp` after it.
+  - a Jac module listed in `jac` whose translation unit opens the header, directly or through
+    another header. For example, after porting `one.cpp`, the table
+    `[c.duo.files."one.jac"]` can list `headers = ["stock.h", "tag.h"]`. If `one.jac` reads
+    `tag.h` for `Tag`, port keeps it after `tag.cpp` moves. Clang reads each translation unit
+    with its own flags on each recorded platform. An include active on just one of those
+    platforms still keeps the header in place.
 
   A table's `headers` naming the header is not a read of it (a face is no C module's header,
   [C modules](../interop/c-modules.md#the-manifest)), and a face written by hand, with no
