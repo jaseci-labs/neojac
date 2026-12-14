@@ -1,7 +1,7 @@
 """A space's graph in the bound `store`: nodes brought in as reached, each caller's root, a call's changes kept or refused."""
 
 import json;
-import from jaclang.comptime { holds }
+import from jaclang.comptime { fields, get_field, holds, kind, Kind, type_args }
 import from common.contract { DataError, Host }
 import from store.contract { Changed, Row, Store, StoreConflict, Writing }
 
@@ -40,6 +40,9 @@ obj NodeType {
         data: Callable[[Node], dict[str, any]],
         make: Callable[[dict[str, any]], Node],
         fill: Callable[[Node, dict[str, any]], None],
+        plain: bool,
+        same: Callable[[Node, list[any]], bool],
+        rests: bool,
         files: Callable[[dict[str, any]], list[str]] | None = None;
 }
 
@@ -51,11 +54,18 @@ obj EdgeType {
         connect: Callable[[Node, Node, dict[str, any]], any],
         fill: Callable[[any, dict[str, any]], None],
         fits: Callable[[dict[str, any]], None],
+        plain: bool,
+        same: Callable[[any, list[any]], bool],
+        rests: bool,
         files: Callable[[dict[str, any]], list[str]] | None = None;
 }
 
 glob _node_types: list[NodeType] = [],
      _edge_types: list[EdgeType] = [];
+comptime def plain_fields(t: any) -> bool;
+comptime def settled(t: any) -> bool;
+comptime def settled_fields(t: any) -> bool;
+def same_fields[T](v: T, was: list[any]) -> bool;
 def:pub keep_node[N](name: str) -> bool;
 def:pub keep_edge[E](name: str) -> bool;
 
@@ -83,6 +93,24 @@ obj StoreCodec(Codec) {
     def connect(type_name: str, a: Node, b: Node, data: dict[str, any]) -> any;
 }
 
+obj NodeNote {
+    has id: str,
+        at: int,
+        kind: NodeType | None,
+        leads: int = 0,
+        led: int = 0,
+        was: list[any] | None = None;
+}
+
+obj EdgeNote {
+    has id: str,
+        at: int,
+        kind: EdgeType | None,
+        source: NodeNote,
+        target: NodeNote,
+        was: list[any] | None = None;
+}
+
 glob _store: dyn Store | None = None,
      _codec: dyn Codec | None = None,
      _grants: dict[str, int] = {},
@@ -97,6 +125,11 @@ glob _store: dyn Store | None = None,
      _ends: dict[str, tuple[str, str]] = {},
      _edges_at: dict[str, dict[str, bool]] = {},
      _bringing: dict[str, bool] = {},
+     _awake: dict[str, bool] = {},
+     _awake_edges: dict[str, bool] = {},
+     _node_notes: dict[str, NodeNote] = {},
+     _edge_notes: dict[str, EdgeNote] = {},
+     _unheld: list[int] = [],
      _removed: dict[str, bool] = {},
      _mark: list[int] = [0],
      _shapes: dict[str, str] = {},
@@ -113,6 +146,10 @@ def take_edge(r: Row) -> any;
 def forget(id: str);
 def edges_here(n: Node) -> dict[str, bool];
 def bring_edges(n: Node);
+def note_node(nid: str);
+def note_edge(eid: str);
+def wake(nid: str, opened: bool = False);
+def wake_edge(eid: str);
 def reach(n: Node);
 def node_kept(id: str) -> Node | None;
 def:pub jobj(name: str) -> any;
@@ -180,9 +217,37 @@ def:pub sweep -> int;
 def:pub held_files -> list[str];
 def files_held -> dict[str, bool];
 def sweep_kept -> int;
+def set_kept(id: str, data: str);
+def node_fields(n: Node, nid: str) -> dict[str, any];
+def node_kind(n: Node) -> NodeType | None;
+def edge_kind(link: any) -> EdgeType | None;
+def node_same(m: NodeNote) -> bool;
+def edge_same(m: EdgeNote) -> bool;
 def node_text(n: Node, nid: str) -> str;
 def root_ids -> dict[str, bool];
 def write_changes;
+def links_held(at: int, into: bool) -> int;
+def node_holders(at: int) -> int;
+def node_at(table: dict[str, Node], nid: str) -> int;
+def edge_at(table: dict[str, any], eid: str) -> int;
+def learn_holders;
+def node_rests(m: NodeNote, fewer_out: int, fewer_in: int) -> bool;
+def edge_rests(m: EdgeNote) -> bool;
+def seats -> dict[str, bool];
+def seated(nid: str) -> Node;
+def recount(nid: str);
+def new_edges(nid: str, n: Node, fewer: int = 0) -> list[any];
+
+obj Seen {
+    has edges: dict[str, bool] = {},
+        cut: dict[str, bool] = {};
+}
+
+def look_round -> Seen;
+def look_from(nid: str, out: Seen);
+def loose_edges(read: dict[str, bool]) -> dict[str, bool];
+def write_awake(opened: list[str]);
+def to_rest(quiet: list[str], loose: dict[str, bool]);
 def note_shape(w: Writing, kind: str);
 def fields_changed(nid: str) -> bool;
 def edge_changed(eid: str, seen_at: dict[str, dict[str, bool]]) -> bool;
