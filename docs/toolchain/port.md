@@ -369,7 +369,10 @@ shop/use.py -> replaced-by-neojac/shop/use.py
 - **A JavaScript file reads a ported module as its JavaScript stood.** A later run ports a file
   that imports or requires a module an earlier run made Jac: the reader takes the Jac module's
   names, its `default` and, in a CommonJS directory, its exports as the JavaScript module gave
-  them. A module ported from TypeScript gets a face beside it, `<stem>.d.ts`: TypeScript's own
+  them. Node keeps the original CommonJS path (`./db.js` or `./db.cjs`) even after the last
+  caller in the project ports. An external caller can still require a class by that path and
+  use it with `instanceof`. A module ported from TypeScript gets a face beside it,
+  `<stem>.d.ts`: TypeScript's own
   declarations of the source, which the reader and the TypeScript files that stay read of the
   Jac module ([A project's own JavaScript](../interop/npm.md#a-projects-own-javascript)); the
   journal records it with the change. A declaration file of the tree (`env.d.ts`) holds no code
