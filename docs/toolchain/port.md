@@ -380,6 +380,8 @@ shop/use.py -> replaced-by-neojac/shop/use.py
 - **`-o` is for sources outside a project.** In one, the Jac is written beside its source.
 - **Port protects existing files, including during `--check`.** Before moving a source, port
   checks the new Jac files, their annexes and the destinations under `replaced-by-neojac/`.
+  A C++ header generated for a class that stays in C++ (`<stem>.kept.h`) has the same protection
+  from the moment the reader first needs it.
   An occupied destination, a file where a directory would go or a symbolic link in the
   destination path within the project stops that change (E4003). Review the existing file
   and move it somewhere safe before retrying.
@@ -388,7 +390,10 @@ shop/use.py -> replaced-by-neojac/shop/use.py
   claim go.
 - **A run that is stopped leaves nothing half made.** Each change is journalled
   (`.jac/port/journal.json`: the texts it replaces, the files it makes, the sources it moves)
-  before it is applied, and the journal goes once the change is final. Ctrl-C puts the change
+  before it is applied. This includes the manifests generated from `jac.toml` while reading the
+  project. A dry run or a wholly refused port restores those files and removes any directories it
+  created that are still empty. A successful step keeps its headers and updated manifests.
+  Ctrl-C puts the change
   back at once; after a kill, the next `neojac port` in the project undoes what the journal
   holds, and says so, before it does anything else. Until then the project is neither as it was
   nor as the port would leave it. Both `neojac check` and `neojac build` report E4013, even for a
