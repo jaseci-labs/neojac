@@ -74,7 +74,9 @@ What `graph layers` holds, and what a layer holds, is boxes, in the order writte
   other layers, in any mix, and nests as deep as the project's size allows
   ([The shape of a project](#the-shape-of-a-project)).
 - **A pattern that names many modules** is a package and everything in it (`app.*`), or
-  everything `archwire.jac` governs (`*`). Its modules are the layer's own: each is in the layer,
+  everything `archwire.jac` governs (`*`). If the path needs quotes, put `.*` after the
+  closing quote. For example, `"typing-examples".*` selects the modules under
+  `typing-examples/` in a layer or a space. Its modules are the layer's own: each is in the layer,
   and none is a box of its own. Such a pattern has no name to be drawn by, so it is written only
   inside a layer, whose name is the box's: at the top of the block it is E2374.
 - Each name and each pattern matches at least one module (E2098).
