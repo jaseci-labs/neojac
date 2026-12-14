@@ -896,6 +896,9 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   the collection implements `Extend` for its item type. This applies to collections in
   dependencies as well as the standard library. In `out.extend[Vec[Region]](held(k))`,
   Rust's `Extend::extend` takes ownership of the vector returned by `held(k)`.
+  For an iterator of shared references, `cloned()` and `copied()` give a Rust iterator
+  when the item implements the corresponding trait. Each call consumes the original
+  iterator. Cloning or copying happens only when the new iterator is stepped.
 - **A method or a function that returns `impl Iterator<Item = T>` gives Rust's boxed
   `Box<dyn Iterator<Item = T>>`**, a class whose methods are `next()`, and `nth(n)` where the
   program calls it: `steps = t.ids();` of `pub fn ids(&self) -> impl Iterator<Item = u32> + '_`,
