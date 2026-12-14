@@ -790,6 +790,12 @@ neojac absorb --record         # and run its build, to write what that links
 neojac absorb crates           # the manifests under crates/, into the project this directory is in
 ```
 
+Inside an existing project, running `neojac absorb` in `child/` and running
+`neojac absorb child` from the root select the same subtree. Only manifests in that subtree
+are taken in. The enclosing project owns the resulting tables, wiring, ignore rules and
+`replaced-by-neojac/child/` originals. If the subtree has no manifest, the command reports
+that and leaves the project unchanged.
+
 A directory with no `jac.toml` in it or above it becomes a project: `absorb` makes the file. A
 project in no git repository becomes one too: `absorb` makes the repository at the project's
 root, with the [git neojac carries](git.md), ignores `.jac/` there, and lists `.git` in what it
