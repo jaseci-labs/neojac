@@ -172,8 +172,9 @@ headers expose only a C API. The installed header stays in place.
 **Each file is read as its build reads it.** Python with its package, so a relative import names
 a module of the project; C with its module's table in `jac.toml` (its includes, its defines, its
 own file's flags), for the platforms the module compiles it for (one compiled for none is E4007);
-TypeScript in its `tsconfig.json`'s program (its libraries, its module resolution, its
-`paths`), with the packages of its space's npm tree, where a package it imports is found wherever
+JavaScript and TypeScript in the program of the nearest `tsconfig.json` or `jsconfig.json`
+(`tsconfig.json` wins in the same directory), with its libraries, module resolution and
+inherited `paths` and the packages of its space's npm tree, where a package it imports is found wherever
 the file stands (a relative import stays its own directory's); Rust with the features the project builds the crate
 with: those of the `[extensions]` row whose `cargo` is the crate, else its defaults (two rows
 naming it with different features refuse it). rustc reads a crate whole, so its files are one
@@ -271,8 +272,8 @@ E4012 too, naming that one: modules that import each other port together.
   and gets its wire too; a re-export (`export { total as summed } from "./total"`) is an `include`
   wire, `include web.total ++> web.gives { total as summed }`, naming every name it gives.
   The provider can stay in JavaScript in the same space. For example, after porting just
-  `gives.js`, its re-export of `total` still refers to the binding in `total.js`. An
-  import by a path `tsconfig.json`'s `paths` aliases (`import { total } from "@/total"`) is the
+  `gives.js`, its re-export of `total` still refers to the binding in `total.js`. A
+  path alias from the project's `paths` (`import { total } from "@/total"`) is the
   wire of the module the alias resolves to, `web.total ++> web.halve { total }`. A Jac
   module keeps its source's stem as written, so a source whose stem is no identifier
   (`web/twice.gen.ts`, `lib/tally-error.js`, CPython's `clinic/funcobject.c.h`) ports to
