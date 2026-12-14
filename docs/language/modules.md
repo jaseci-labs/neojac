@@ -463,10 +463,14 @@ decorators. A module has at most one (E2250), and `default` marks one declaratio
 - **`import from greet { default as hello }`** binds a module's default under a name of the
   importer's, on every host, and so does a wire (`greet ++> page { default as hello }`). The
   declaration keeps its own name too, for Jac modules.
-- **On a JavaScript host** it is the module's default export, and only that, as JavaScript's
-  `export default function welcome` is: a JavaScript file's `import hello from "./greet.js"`
-  takes it, and a CommonJS `require` gives it, but `import { welcome } from "./greet.js"` finds
-  no export `welcome`, and a wire naming it to a JavaScript file is E1145.
+- **On a JavaScript host** the declaration supplies the default export.
+  `default def welcome` gives a JavaScript file `import hello from "./greet.js"` and
+  a CommonJS caller `require("./greet.js")`. A wire naming `welcome` to a JavaScript
+  file is E1145 unless the declaration explicitly says `:pub`.
+- **`default glob:pub count: int = 0;`** exports the same binding as both `default`
+  and `count` to JavaScript. An ES module sees later assignments to the global through
+  either import. Write `:pub` on a default function, class or enum to export its
+  name too.
 
 `greet.jac`:
 

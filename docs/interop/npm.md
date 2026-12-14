@@ -123,10 +123,11 @@ graph import {
 - **A file imports the space's Jac modules** as JavaScript modules: `tone.jac` is the module
   `tone.js` beside it, so `kit/echo.js` writes `import { tone, bump } from "../tone.js";`, which
   the wire `tone --> kit.echo { tone, bump }` declares, and its names are held to the Jac module.
-  A module's [default](../language/modules.md#a-modules-default) is its default export, and
-  only that: `default def reset` is JavaScript's `default`, not also an export `reset`, as
-  `export default function reset` is in JavaScript (a wire naming `reset` is E1145, and its face
-  need not declare it), while a Jac module still imports it by its name. What it
+  A module's [default](../language/modules.md#a-modules-default) is its default export.
+  For example, `default def reset` makes a JavaScript default export like
+  `export default function reset`. A wire naming `reset` is E1145. Write
+  `default def:pub reset` to export both `default` and `reset`. A Jac module can
+  always use the declaration's name within its access rules. What a JavaScript file
   imports is the module's forwarder, which gives exactly the module's names: its public
   functions, and its globals of a function type, by their faces as JavaScript calls them (below),
   its classes, other globals and types as they are, and nothing of its own (`:priv` names, the
@@ -163,9 +164,11 @@ graph import {
 - **Function identity.** A function passed to JavaScript keeps one callable identity. Its
   original export, an alias stored in a global of type `any` and a property on another
   function all expose the same JavaScript function.
-- **What a later assignment changes.** A global exported by name is a live binding.
-  An ES module takes a function-typed global through its face and the default as it stands
-  after startup. Reassigning either while a JavaScript file imports it is E2311.
+- **What a later assignment changes.** A Jac global exported by name or as a default
+  is a live binding. When Jac assigns another function to it, a JavaScript importer
+  sees that function on its next read. In JavaScript source, `export default x`
+  takes the value of `x` when that statement executes. In contrast,
+  `export { x as default }` gives the importer the live binding.
   A CommonJS module gives each `require` the current value of its default. If the module
   replaces that value later, a caller that kept the earlier object still has it. In
   translated CommonJS, `exports` starts out referring to the same object as
