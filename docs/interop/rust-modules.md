@@ -1071,13 +1071,12 @@ b'\x03\x07\t' 17
 
 ### Types that are not `Sized`, and enums with unstable variants
 
-- **A type that is not `Sized`** (`Path`, `OsStr`, a struct that ends in a slice) has no value
-  of its own: Rust holds one only behind a reference that carries its size. Jac does not hold
-  that reference, so the type is not imported (E5138), and a function or method that takes or
-  returns `&Path` is left out; a call of it says so (E5138). The rest of the type that has such
-  a method is bound as usual. The owned form crosses: a `PathBuf` is an object like any other,
-  with the methods of `Path` that take and give what crosses, as Rust reaches them through
-  `Deref`.
+- **A shared reference to an unsized struct** carries its address and size. In Jac,
+  `import from std.path { Path }` names Rust's `&Path`. Pass the result of
+  `p.as_path()` to a function that expects a `&Path`. Its `as_os_str()` in turn gives
+  an `&OsStr`. Both borrow the original `PathBuf`, so changing it while either
+  reference is still in use gives E1302. Jac cannot pass the unsized struct by
+  value or bind a parameter of type `&mut Path` (E5138).
 - **An enum with a variant that is not stable** (`std::io::ErrorKind`) is not a Jac enum: Rust
   gives values of it that no variant a program can name is. It is an object Rust holds, as a
   struct's is. Each variant that is public and stable is made by calling it
@@ -1093,6 +1092,7 @@ with entry {
     p = PathBuf.new();
     p.push("usr");
     p.push("lib");
+    print(p.as_path().as_os_str().len());
     print(p.to_str().unwrap(), p.is_absolute(), p.pop(), p.to_str().unwrap());
     kind = read_to_string("/no/such/file").unwrap_err().kind();
     print(kind, repr(kind), repr(ErrorKind.PermissionDenied()));
@@ -1100,11 +1100,10 @@ with entry {
 ```
 
 ```output
+7
 usr/lib False True usr
 entity not found NotFound PermissionDenied
 ```
-
-`p.as_path()` would be E5138: it returns a `&Path`.
 
 ### A `Vec` of numbers as a buffer
 
@@ -1493,8 +1492,8 @@ héhéhé True True
 
 An item rustc reports that Jac cannot bind is left out with its reason (E5138), where it is
 imported and, for a method, where it is called: a type that borrows and is not offered as above,
-a method generic over a type no argument is of, a closure that is `Send`, a reference to a type
-that is not `Sized`, a type no crate gives a public path. Leaving one out never keeps the rest
+a method generic over a type no argument is of, a closure that is `Send`, a mutable reference
+to an unsized struct, a type no crate gives a public path. Leaving one out never keeps the rest
 of the program from building. An item of a kind Jac
 does not import (a constant the interface does not give, a static, a module, a macro) is E5138
 too, saying which it is, and a name the crate has no public item for is E1145. Rust items that
