@@ -64,7 +64,7 @@ docstring_target ::= STRING (test_decl | enum_decl | type_alias | global_vars | 
 
 default_element ::= "default" (global_vars | decorated)
 
-ability ::= decorators "comptime"? "override"? "class"? "static"? "async"? ("def" | "can") access_tag (NAME | "init" | "postinit")? ("[" type_params "]")? (event_sig | func_signature) where_clause? (block | ("by" expression | "abst")? ";")
+ability ::= decorators "comptime"? "override"? "class"? "static"? "async"? ("def" | "can") access_tag (PRIVATE_NAME | NAME | "init" | "postinit")? ("[" type_params "]")? (event_sig | func_signature) where_clause? (block | ("by" expression | "abst")? ";")
 
 global_vars ::= decorators "glob" ("*" | access_tag global_var ("," global_var)*) ";"
 
@@ -165,7 +165,8 @@ conformed_builtin ::=
     | "float"
 
 impl_target_name ::=
-    NAME
+    PRIVATE_NAME
+    | NAME
     | "init"
     | "postinit"
     | "entry"
@@ -251,7 +252,7 @@ atom ::=
     | "True"
     | "False"
 
-attr_name ::= KWESC_NAME | NAME | KEYWORD
+attr_name ::= PRIVATE_NAME | KWESC_NAME | NAME | KEYWORD
 
 index_slice ::= "[" ((kw_arg | slice_from | expression slice_from?) ("," (kw_arg | slice_from | expression slice_from?))* ","?)? "]"
 
@@ -288,7 +289,7 @@ logical_or ::= logical_and (("or" | "??") logical_and)*
 
 compr_clauses ::= compr_clause+
 
-has_var ::= NAME ":" pipe (":" expression)? ("=" expression | "postinit")? ("{" accessor* "}")?
+has_var ::= (PRIVATE_NAME | NAME) ":" pipe (":" expression)? ("=" expression | "postinit")? ("{" accessor* "}")?
 
 members_block ::= "{" archetype_member* "}"
 
@@ -354,7 +355,9 @@ brace_expr ::= "{" ("}" | dict_entry ("," dict_entry)* ","? "}" | expression (":
 
 slice_from ::= ":" expression? (":" expression?)?
 
-compare ::= cast (("==" | "!=" | "<" | ">" | "<=" | ">=" | "in" | "is" | "not in" | "is not") cast)*
+compare ::=
+    PRIVATE_NAME "in" cast
+    | cast (("==" | "!=" | "<" | ">" | "<=" | ">=" | "in" | "is" | "not in" | "is not") cast)*
 
 member_field ::= NAME ":" pipe ("=" expression)?
 

@@ -612,6 +612,37 @@ with entry {
 }
 ```
 
+### Private names
+
+A JavaScript class can declare a field, method or accessor with a private name. Prefix the
+`#` with a backtick so Jac reads the name instead of starting a comment. The same spelling
+selects that member or tests whether a receiver has it.
+
+<!-- example: not checked: runs in a node space -->
+```jac
+class Counter {
+    has `#value: int = 2;
+
+    def `#read -> int {
+        return self.`#value;
+    }
+
+    def read(other: any) -> any {
+        return other.`#read() if `#read in other else None;
+    }
+}
+
+with entry {
+    c = Counter();
+    print(c.read(c), c.read({}));
+}
+```
+
+This prints `2 None`. A subclass can declare its own `#value` without changing the base
+class's field. A property with the string key `"#value"` is a separate, public property.
+JavaScript enforces the receiver check even when a function is passed to other code.
+A private name is separate from Jac's `:priv` access control.
+
 ## A class with a JavaScript base
 
 On a JavaScript host, a class whose base is a JavaScript class (a global such as `Error`, or one an
