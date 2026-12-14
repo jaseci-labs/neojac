@@ -1188,6 +1188,11 @@ by a call, a field or an item of one
 - **A `glob` of an opaque record** (`glob first_counter: counter;`, C's `extern counter
   first_counter;`) is bound, and used through its address: `counter_next(addressof(
   first_counter))`. Reading it as a value is E1151, since its size is C's alone.
+- **`@weak glob limit: i32 = 5;`** uses weak linkage for a C global the Jac module
+  defines. Import `weak` from `jaclang.comptime`. The initializer must be constant.
+  If another object defines `limit` with strong linkage, the linker picks that
+  definition and both C and Jac use its storage. A private global has no public
+  symbol for the linker to replace.
 - **`@thread_local glob name: T;`** (`thread_local` from `jaclang.comptime`) binds a thread-local
   the library defines, C's `extern _Thread_local T name;`: each thread reads and writes its own.
   With a constant value it defines one in the program under the C name, made for each thread
