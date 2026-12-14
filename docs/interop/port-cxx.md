@@ -740,6 +740,11 @@ not trivial) has a destructor so too, its base's: a local of it is `own`, `kept:
 Held.make(k);` of `Held kept(k);`, and ends where its block ends, as C++ ends it, though
 nothing names it after it is made.
 
+A library class whose allocation operators prevent ordinary dynamic allocation can still
+have automatic objects. Port gives its constructor aligned storage in the caller's frame,
+using the size and alignment Clang records for that target. The owner calls the destructor
+at scope exit. The storage lasts until the function returns.
+
 ## Classes written as an `obj`
 
 A class with virtual functions is an `obj`, and so is a class the run makes with `new` anywhere

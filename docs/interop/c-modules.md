@@ -1802,6 +1802,13 @@ counted, and destroys it when its last reference goes, or where a `T | None` fie
 one only from where it is made, not from a managed place (E1637). A Jac class deriving such a
 class is one too.
 
+If a class restricts dynamic allocation, an automatic object can still live in the calling
+function’s stack frame. For a local such as `Scope guard(k);`, port uses the size and alignment
+Clang gives the declaration on each target. The generated Jac passes that storage to
+`Scope.make`. The C++ constructor runs there, and the owner runs the destructor at the end of
+the block. The storage belongs to the frame, so the destructor never calls `operator delete`
+on it.
+
 - **A C++ function's class parameters are borrows** (`def described(f: &Figure)` in the
   interface): an owner is lent for the call, and C++ copies a by-value parameter itself.
 - **`addressof(o)` of an owner is the class's handle**, as a library's function gives for a
