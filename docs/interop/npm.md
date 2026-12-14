@@ -160,15 +160,14 @@ graph import {
 - **A CommonJS file** (`.cjs`, or a `.js` where Node reads the place as CommonJS) that `require`s
   a Jac module is given it as CommonJS: its exports, and for `require` itself the module's
   default where it has one.
-- **A global is live, but a function's and the default.** What a file imports of a module's
-  `glob` is the global as it is when read, as an ES module's export is: a global the module
-  assigns again is seen anew. A global whose declared type is a function type
-  (`glob scale: Callable[[int], int] = twice;`) is given through its face, and the module's
-  `default` as itself, each as it stands once the module has started, as `export default` and
-  `module.exports =` are. A program that assigns such a global again while a file imports it is
-  refused (E2311): the file would keep the first. A CommonJS file's exports are live, all of them:
-  each is read from the module when used, and what JavaScript assigns to one replaces it, as a
-  CommonJS `exports` object takes it.
+- **What a later assignment changes.** A global exported by name is a live binding.
+  An ES module takes a function-typed global through its face and the default as it stands
+  after startup. Reassigning either while a JavaScript file imports it is E2311.
+  A CommonJS module gives each `require` the current value of its default. If the module
+  replaces that value later, a caller that kept the earlier object still has it. In
+  translated CommonJS, `exports` starts out referring to the same object as
+  `module.exports`. Assigning one leaves the other alone. Assigning a property changes
+  the object that binding holds at the time.
 - **A module JavaScript runs through its forwarder is named by the forwarder**: its `js_meta()`
   `url`, `filename` and `dirname` are the forwarder's place (`lib/util.js`, not the emitted
   `lib/util.mjs`), as a CommonJS module's `__filename` is the file that runs, so a ported
