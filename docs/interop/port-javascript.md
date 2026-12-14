@@ -158,7 +158,7 @@ to its `*rest` as JavaScript's spread.
 | `/a+/g` | `new(globalThis.RegExp, "a+", "g")` |
 | `new C(a)` of a class JavaScript keeps: a package's, or a file's that stays JavaScript | `new(C, a)` in a JavaScript space, `js_new(C, a)` in native code |
 | `typeof x === "string"`, `"boolean"`, `"number"`, `"undefined"`, `"function"`, `"object"` | `isinstance(x, str)`, `isinstance(x, bool)`, `(isinstance(x, float) or globalThis.Number.isInteger(x))`, `x is None`, `callable(x)`; of any other name `js_typeof(x) == "object"`, JavaScript's `typeof` |
-| `typeof x`, `typeof x === expected`, `typeof x === typeof y` | `js_typeof(x)` yields a string. A comparison with another expression evaluates both operands in source order and keeps JavaScript's strict or loose equality. |
+| `typeof x`, `typeof x === expected`, `typeof x === typeof y` | `js_typeof(x)` yields a string. A comparison with another expression evaluates both operands in source order and keeps JavaScript's strict or loose equality. An ES module tests the host's globals for `module` and `exports`. A CommonJS module tests its wrapper bindings. |
 | `delete o.p`, `delete o[k]`, in a module or a strict script, of an object of no class port writes as an `obj` | `js_delete(o, "p")`, JavaScript's `delete`, of a table's key too |
 | `void e` | `do { e; None }`; `e;` as a statement |
 | `[a, b] = [b, a];`, `[x, , y] = f();`, `[o.p = 1, ...tail] = xs;` | Iterate the right side once with `JsUnpack`. Evaluate each target before taking its item and assign it before advancing again. As an expression, give the original source. |
