@@ -124,7 +124,8 @@ walker:prot MyNotes {
    - **An edge type per relationship**, with its endpoints and any fields in its braces
      (`{ has since: int = 0; }`), connected with `a +>:Tagged:+> b`. `[a ->:Tagged:->]` reads
      it, `[b <-:Tagged:<-]` reads it backward, and `[edge a ->:Tagged:->]` gives the edges
-     with their fields.
+     with their fields. Owning is a relationship too: an order's items hang off it by
+     `order +>:Holds:+> item`. Only a top node hangs off `root` with a plain `++>`.
    - **A link is an edge, never an id**: not a list of ids on a node, and not an id inside a
      record kept in a list on a node. A record that points at a node is a node itself, with an
      edge to it.
