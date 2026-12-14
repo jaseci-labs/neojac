@@ -1159,7 +1159,10 @@ refused by name.
   them so. A name only one class of the library has keeps its last part (`Box`). Classes a class
   declares count among them, whatever a program names: v8's `Context::Scope` is
   `v8_Context_Scope`, since `Isolate::Scope` is also a `Scope`, in a program that names only the
-  first as in one that names both.
+  first as in one that names both. If the ported file defines its own class of the same
+  name, it keeps that name and imports the library class under an alias. For example,
+  `Pin as gauge_Pin` leaves `Pin` for a class the file defines. Overloads keep their
+  names from the library.
 - **A function of a namespace whose name a class has** (Node's `node::Buffer::Data`, beside v8's
   class `Data`) is named by its qualified name too, `node_Buffer_Data`, since a module holds one
   thing under a name. The class may be the function's own module's or any library's its module
