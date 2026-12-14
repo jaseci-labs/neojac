@@ -431,8 +431,12 @@ each call goes through a shim it compiles.
 - **A type parameter bound by `Fn`, `FnMut` or `FnOnce`** is given by the closure and is not
   named at the call: `apply[u32](n, f)` of `fn apply<T: Copy>(x: T, f: impl FnMut(u32) -> u32)`.
 - **A trait object's auto traits are part of its type.** A Jac class's face is neither `Send`
-  nor `Sync`, so a parameter that asks either of the trait object it is given (`Box<dyn Trait +
-  Send>`, `&(dyn Trait + Sync)`) leaves the function out, saying which it asks.
+  nor `Sync`. A parameter that asks either of a Jac object leaves the function out,
+  saying which it asks. A shared reference such as `&(dyn Trait + Sync)` can borrow
+  the native value of a Rust class when rustc finds one imported class with all the
+  required traits. A parameter of type `&[&(dyn Trait + Sync)]` can take a list of
+  those handles for the duration of a call. Passing one of them mutably as well
+  raises `RustPanic` before Rust receives the references.
 - **A trait object Rust makes or takes as a type of its own** (`Box<dyn Fn(u32) -> u32>`, a
   `dyn` of any trait, its arguments and associated types part of its type) is a class of the
   import, which a program holds and gives back as any other:
