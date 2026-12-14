@@ -361,8 +361,9 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   `std::string` from `libcxx`, as a header library that includes it does.
   An installed header can also belong to the translation unit itself. When the unit lists
   headers in several include directories, Clang reads their declarations and the requested
-  template instances together. A member template declared in an installed header can then
-  use the same types as the caller. Adding an include directory grants no access to private
+  template instances together. A request for a specialization uses the declarations already
+  read, so it works even when a header has no include guard. A member template declared in
+  an installed header can use the same types as the caller. Adding an include directory grants no access to private
   members of installed classes.
   A header library is such a module however the unit reaches it, through its table's `include`
   or by an `#include` of a path alone, and whether `jac.toml` or a `cmodule.toml` of its own holds
