@@ -381,8 +381,10 @@ shop/use.py -> replaced-by-neojac/shop/use.py
   A module ported from TypeScript gets a face beside it, `<stem>.d.ts`, with TypeScript's own
   declarations of the source, which the reader and the TypeScript files that stay read of the
   Jac module ([A project's own JavaScript](../interop/npm.md#a-projects-own-javascript)); the
-  journal records it with the change. A declaration file of the tree (`env.d.ts`) holds no code
-  and is never ported: `--check` says so of it.
+  journal records it with the change. Port keeps an existing declaration file. When
+  `view.js` and `view.d.ts` share a directory, a wire names `view` both before and after
+  port. A standalone declaration file such as `env.d.ts` holds no code and stays in place.
+  `--check` lists it in `declarations`.
 - **A ported npm tree's own tools see what they saw.** Its tests, its scripts and its build run
   on what its space emits, laid out as a tree of the source's shape: at each ported source's
   place a forwarder of the source's own name and extension that gives the module (`main.tsx`,
