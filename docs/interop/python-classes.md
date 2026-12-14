@@ -384,7 +384,9 @@ them, so they may read the body's names too: a base an import in the function gi
 (`import ctypes;` then `class iovec(ctypes.Structure) { ... }`), or an attribute made from a local
 (`static has wide: any = width;`). A base that names a class of the program is that class.
 
-On a JavaScript host, which makes a class in a code body too, such a class is refused (E5177).
+On a JavaScript host the base may also be a local value of type `any`. Each evaluation of
+the statement uses the current value of the base. A method or field that captures a local
+of the enclosing body is refused (E5177).
 
 ### In a space of another host
 
@@ -937,5 +939,5 @@ and a module that finds its files beside itself (`os.path.dirname(__file__)`) fi
 | E5175 | Outside a cpython space: an `if` among a class's members that is not `comptime` |
 | E5220 | Outside a cpython space: a `try` among a class's members |
 | E5176 | Outside a cpython space: a class in a code body |
-| E5177 | On a JavaScript host: a class in a code body that reads a name of that body |
+| E5177 | On a JavaScript host a method or field of a local class captures a name of the enclosing body |
 | E0077 | A member declared in two arms of a class body's `if` or `try`, but a static of one annotation |
