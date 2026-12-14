@@ -131,6 +131,9 @@ with entry {
 - **A C or C++ source is ported with the header of its name**: `geom.c` and `geom.h` are the
   module `geom`.
 - **A directory with a `Cargo.toml` is a Rust crate**, ported from its `src/lib.rs`.
+  Cargo selects its integration test targets, including tests with a declared path. Their
+  `#[test]` functions join the library's `src/lib.test.jac` annex and call the ported library.
+  Run them with `neojac test src/lib.jac`.
 - **A `.rs` file outside a Cargo project** is a standalone program. Its entry point runs only
   when the Jac file is the main module.
 

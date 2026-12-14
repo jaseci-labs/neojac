@@ -23,6 +23,11 @@ A crate's every file under `src/` is ported, each to a Jac file of its own, and 
 read with the features the project builds it with: its extension module's (`[extensions]`),
 else its defaults.
 
+When porting a crate directory, port also reads the integration test targets Cargo selects,
+including a test with an explicit path in the manifest. Each is compiled with its own
+dependencies. Calls to the crate under test go to the translated Jac library. Tests join
+that library's test annex. Run them with `neojac test src/lib.jac`.
+
 | Rust | Jac |
 |---|---|
 | `i32`, `u8`, `i64`, `u128`, `isize`, `usize`, `f64`, `f32`, `bool`; `i64::MAX`, `i64::max_value()`, `i16::min_value()`; `x as u64` of a `u128`, `x as i64` of a `u64`, `u128::from(n)` of a narrower integer; `io::Result<usize>`, `Vec<usize>`, `Vec<(usize, u32)>`, another crate's type whose argument is `usize` or `isize` | `i32`, `u8`, `int`, `u128`, `isize`, `usize`, `float`, `f32`, `bool`, as the import of Rust writes each: an `int` is the 64-bit signed int; `int.MAX`, `int.MAX`, `i16.MIN`; `u64.wrap(x)`, `int.wrap(x)`, `u128(n)`; `Result[usize, Error]`, `Vec[usize]`, `Vec[tuple[usize, u32]]`. The pointer-sized integers keep their own types in values, type arguments and trait implementations. The target determines their width. An `Option<usize>` becomes `usize \\| None` |
