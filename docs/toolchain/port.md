@@ -163,6 +163,12 @@ checkout of neojac too) is a system's, as one outside the project is: what it de
 system's, and its `static inline` functions are bound, where one of the project's that no C
 module holds is E4030.
 
+A C++ source can use classes and methods from headers installed outside the project. When a
+module or a wired dependency supplies the include directory, port resolves those names through
+the source file's own C++ interface, with its headers and flags for each target. For example,
+a source that includes `v8-locker.h` can call `v8::Locker::IsLocked` even if the module's public
+headers expose only a C API. The installed header stays in place.
+
 **Each file is read as its build reads it.** Python with its package, so a relative import names
 a module of the project; C with its module's table in `jac.toml` (its includes, its defines, its
 own file's flags), for the platforms the module compiles it for (one compiled for none is E4007);
