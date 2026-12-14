@@ -67,7 +67,9 @@ with entry:__main__ {
 
 - **The Jac is in neojac's one layout**, as [`neojac fmt`](fmt.md) writes it. Outside a project
   the source's comments and docstrings are in it, at the declarations and statements they belong
-  to. A project's source carries none, so there they go as [`fmt --fix`](lint.md#fmt---fix) has
+  to. When C or Rust declarations differ by target, a comment stays with its source
+  declaration. Identical comments on separate declarations remain separate.
+  A project's source carries none, so there they go as [`fmt --fix`](lint.md#fmt---fix) has
   them go: they are removed, or, where the project's `jac.toml` says `notes = true` under `[fmt]`,
   kept in the module's notes annex, `notes/<module>.md`, under the declarations they belong to
   ([The notes annex](lint.md#the-notes-annex)). A module of a `cpython` space keeps its
