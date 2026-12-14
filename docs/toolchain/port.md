@@ -378,6 +378,11 @@ shop/use.py -> replaced-by-neojac/shop/use.py
 - **A module imported by a file of no space** (a script outside every space and every Python
   project's tree) is refused (E4009): that file would have nothing to import.
 - **`-o` is for sources outside a project.** In one, the Jac is written beside its source.
+- **Port protects existing files, including during `--check`.** Before moving a source, port
+  checks the new Jac files, their annexes and the destinations under `replaced-by-neojac/`.
+  An occupied destination, a file where a directory would go or a symbolic link in the
+  destination path within the project stops that change (E4003). Review the existing file
+  and move it somewhere safe before retrying.
 - **One run at a time.** A run claims the project while it works (`.jac/port/claim`), and a
   second `neojac port` in the same project is refused until it is done; a run that dies lets the
   claim go.
@@ -386,7 +391,8 @@ shop/use.py -> replaced-by-neojac/shop/use.py
   before it is applied, and the journal goes once the change is final. Ctrl-C puts the change
   back at once; after a kill, the next `neojac port` in the project undoes what the journal
   holds, and says so, before it does anything else. Until then the project is neither as it was
-  nor as the port would leave it, and `neojac check` and `neojac build` refuse to read it (E4013).
+  nor as the port would leave it. Both `neojac check` and `neojac build` report E4013, even for a
+  source path the interrupted run has already moved.
 
 ## The runtime
 
