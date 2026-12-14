@@ -562,7 +562,7 @@ Task True False
 | E2194 | `yield` in an `async def` without an async generator return type |
 | E2337 | `yield from` in an `async def` without the three-argument JavaScript generator type |
 | E1208 | `wait` of something that is not a task |
-| E5090 | An `async def` nested inside a function |
+| E5090 | An `async def` nested inside a function on a host other than CPython or JavaScript |
 
 ```jac
 # expect: E2085, E1041, E1278
