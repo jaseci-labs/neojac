@@ -67,6 +67,12 @@ Windows's) is read where it runs, as a Python object: where the platform lacks i
 `AttributeError` there, so code that tests the platform first runs on every one. A name declared
 only for another Python version is still E1030.
 
+For classes with multiple bases, lookup follows Python's C3 method resolution order.
+A class object can also use methods from its metaclass. For example,
+`MutableSequence.register(Spare)` takes one argument because Python binds the class
+to the first parameter of `ABCMeta.register`. An instance of `MutableSequence` doesn't
+gain a `register` method from the metaclass.
+
 ```jac
 # expect: E1030, E1052, E1051, E1050, E1001
 import ast;
