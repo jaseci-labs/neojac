@@ -49,6 +49,11 @@ moves.
   struct's (`return &mut p;` of a struct local `p`) or a parameter's taken by
   value (`p: own Buffer`, a struct `p: Spot`). A function may return a borrow
   it was lent: `def lend_back(b: &Buffer) -> &Buffer`.
+  When a function returns a struct by borrow, each possible result must
+  lend a place that survives the call. This includes both branches of a
+  conditional, the final expression of a `do` block and a value carried by
+  `break` to that block. A shared borrow can only lend a shared result.
+  Writing through an `&mut` result changes the original struct.
 - **A result that borrows from an argument is as long-lived as what was
   lent.** `return lend_back(&p)` of an `own` local `p` returns a borrow of
   `p`, and is E1306 as `return &p` is; so is a chain of such calls
