@@ -288,3 +288,7 @@ kill $API_PID
 - `neojac docs graph import`: wires and edge rules.
 - `neojac docs host`: native, node, cpython spaces in one app.
 - `neojac docs E1212` (any code): its message and fix.
+- `examples/web_app` (https://github.com/jaseci-labs/neojac/tree/main/examples/web_app; a
+  release does not carry it): these steps as one small app to copy as a start, with sign-in, a
+  form, a stream the page reads, routes of their own paths and statuses, tests, and an
+  `AGENTS.md` that says which file holds each.
