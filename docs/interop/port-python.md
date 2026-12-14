@@ -19,10 +19,9 @@ variable of the module by its name, and a string as the string), which `check` r
 (outside a project, it is checked on that host), where an int is Python's.
 Scaffolding keeps Python's meaning where Jac's would differ: a name the module's code binds is a
 `glob` the code assigns, a local a nested function takes is declared at the top of its
-function, each unbound until it is bound. A nested function or lambda retains each default
-with `:=`. The enclosing scope supplies its value when the function is created, once for each
-function, including those created in a loop. A module function holds a nonconstant default
-in a variable made where the `def` runs. Generated module variables and imports such as
+function, each unbound until it is bound. Every function and lambda retains its defaults
+with `:=`. The enclosing scope supplies the values once when the function is created.
+A method can read earlier class members here. Generated imports such as
 `import builtins as _builtins;` use fresh names starting with `_` so a wildcard import
 does not expose them.
 

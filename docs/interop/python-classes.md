@@ -506,16 +506,11 @@ with entry {
 
 ### A default made once
 
-A default written with `=` is made each time a call leaves the parameter out, so a
-default that reads a global reads its value at the call. In a cpython space a module-level def's
-default that reads a global bound once is instead Python's own default value, made when the def is
-made, so `inspect.signature` and `__defaults__` show it and a library that reads the signature
-(typer, click) passes it. A global is bound once where it is given a value at its declaration and
-never again, or declared with none and stored once, by a top-level statement of a `with entry`
-block of the def's own file above the def; no write of it anywhere in the program (an attribute
-write of its name included) and no `del`. For a nested function or lambda, [`:=`](../language/functions.md#retaining-a-default) retains a
-default when the closure is created. The value belongs to that closure, even when several are
-created in a loop.
+A default written with `=` reads its value each time a call leaves the parameter out.
+Use [`:=`](../language/functions.md#retaining-a-default) to evaluate the default when the
+definition runs. Python keeps that object in the function's defaults, so tools such as
+`inspect.signature` see it. A method of a class made by Python can use names already bound in
+the class body. A function defined in a loop gets a separate set of defaults each time.
 
 <!-- example: not checked: runs in a cpython space -->
 ```jac
@@ -527,7 +522,7 @@ with entry {
     SHELF_DEFAULT = [1];
 }
 
-def shelved(where: any = SHELF_DEFAULT) -> any {
+def shelved(where: any := SHELF_DEFAULT) -> any {
     return where;
 }
 
@@ -540,10 +535,8 @@ with entry {
 (where=[1]) True
 ```
 
-Within the program nothing changes: the global holds that one value whenever a call reads it.
-**The one difference** is for a Python file of the space that rebinds the module's attribute
-after the def is made (`used.SHELF_DEFAULT = [2]`): the def's default is still the value it was
-made with, `[1]`, as Python's own default would be, where a per-call default would read `[2]`.
+If the module later sets `SHELF_DEFAULT = [2]`, `shelved()` still returns the original list.
+With `where: any = SHELF_DEFAULT`, it would return the new list.
 
 `import from __future__ { annotations }` is Python's own future statement in a cpython space:
 Python postpones the module's annotations, keeping each as its text, so a raw `__annotations__`

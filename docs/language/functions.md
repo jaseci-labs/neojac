@@ -170,7 +170,9 @@ with entry {
 
 Each execution of the nested definition creates its own defaults. For example, `items: list[int]
 := []` shares one list across calls to that function. Creating the function again creates another
-list. A top-level function or method takes defaults with `=` ([E2388](../reference/diagnostics/e23.md#e2388)).
+list. In a [cpython space](../interop/python-classes.md), a module function or method can also
+use `:=`. Its definition runs in source order, so a method on a Python class can retain an earlier
+class member. On other targets a top-level function or method takes defaults with `=` ([E2388](../reference/diagnostics/e23.md#e2388)).
 
 ## Calls
 
@@ -514,7 +516,7 @@ def scaled(a: int, scale) -> int {
 - A function with no parameters is written without parentheses: `def greet { ... }`.
 - Parameters are typed, and argument binding is checked at compile time.
 - `*rest` is a `list`, not a `tuple`.
-- A default written with `=` is evaluated at each call that needs it. Use `:=` in a closure to evaluate it once.
+- A default written with `=` is evaluated at each call that needs it. Use `:=` in a closure or a cpython space to evaluate it once.
 - There is no `nonlocal` or `global`: a nested function assigns the variable it names.
 - A closure in a loop keeps its own pass's variable.
 - A lambda has typed parameters and a braced body, and may hold statements.
