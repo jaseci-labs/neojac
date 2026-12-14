@@ -342,7 +342,9 @@ it, copies an object into it, gives it N arguments). A parameter that
 takes a library's class by reference is a borrow of it, as the interface declares it: `int
 Ag::Total(const std::vector<int> &v) const` is `impl Ag.Total(v: &std_vector[i32]) -> i32`. A
 `const char *` parameter is `ptr[i8]`, the pointer C++ passed: `void Tag::relabel(const char
-*name)` is `impl Tag.relabel(name: ptr[i8])`. A parameter that takes a class by value is a
+*name)` is `impl Tag.relabel(name: ptr[i8])`. A header function returning `const char *`
+to ported code also gives `ptr[i8]`. The pointer can be null or point inside a buffer
+that has no terminating zero. A parameter that takes a class by value is a
 mutable borrow of C++'s parameter object for the call, `&mut T`: C++ made that object from the
 caller's argument, so it is the callee's own, and the body changes it as C++'s does (assigns
 it or a field of it, calls a member that is not `const` on it), the caller's object untouched:
