@@ -486,8 +486,8 @@ A struct and a union have bit-fields too, laid out the same way
 ([Structs](../language/structs.md#bit-fields)); any other archetype has none (E2262).
 
 A field of type `array[T, N]`, `T` a number, a pointer, a C function pointer
-(`Callable[[P], R] | None`), a C record or an array of them, is a C array in the record, laid out
-as C lays it out: C's `const char *names[3];` is `names: array[ptr[i8], 3]`, and
+(`Callable[[P], R] | None`), a C record, a Jac struct of plain C data or an array of these,
+has C array layout in the record. For example, C's `const char *names[3];` is `names: array[ptr[i8], 3]`, and
 `void (*callbacks[32])(void);` is `callbacks: array[Callable[[], None] | None, 32]`. `r.name` is
 the array in place, so `r.name[0] = v` writes the record's memory, and assigning the field copies
 a whole array in.
@@ -551,7 +551,9 @@ An array of C records holds each record in place, laid out as C lays it out, its
 alignment the record's. An item is the record where it lies, as a nested record field is:
 `ps.items[2].weight = 4.0` writes the item in the outer record, and `held = ps.items[1]` holds
 that item, so writing `held.key` writes it there. A record declared opaque has no size, and an
-array of one is refused.
+array of one is refused. When a Jac struct replaces an element type, the array keeps the
+same layout and the outer record keeps the same calling convention. For instance, C can
+still pass and return a record holding two elements that each contain a `double`.
 
 ```jac
 import from c {
