@@ -73,8 +73,9 @@ construct in the table whose Jac would mean something else (E4005, or E4001 wher
   one variable, and Jac's a variable for each pass.
 - **`global x` in a function inside one whose local `x` is.** Assigning `x` in Jac assigns the
   enclosing function's local.
-- **A member declared in two arms of a class body's `if` whose test only the running program
-  knows** (E4001). A Jac class declares each member once.
+- **Competing declarations in a class body** (E4001). In a CPython class, the arms of
+  a runtime `if` may bind the same name with methods or assignments. Other declarations,
+  such as nested classes, require distinct names.
 - **`x is 1`, an int literal past 64 bits.**
 - **A string holding a surrogate pair** (`"\ud83d\udc4d"`) in a module of a JS host, whose strings
   are UTF-16 text, in which the pair is the character it stands for. Elsewhere, and a lone surrogate
