@@ -1,6 +1,6 @@
 ---
-description: Decorators, compile-time calls that record facts on the declaration they precede; the facts jaclang.comptime provides (inline, noinline, cold, align, packed, fast_math, reads, thread_local, weak, open_enum), writing your own and noting what it marks (note, noted), and what replaces a run-time wrapper, @staticmethod and @property.
-keywords: decorator, decorators, @, inline, noinline, cold, align, packed, fast_math, fast-math, reads, only_reads, thread_local, weak, open_enum
+description: Decorators, compile-time calls that record facts on the declaration they precede; the facts jaclang.comptime provides (inline, noinline, cold, align, packed, fast_math, reads, thread_local, weak, visibility, open_enum), writing your own and noting what it marks (note, noted), and what replaces a run-time wrapper, @staticmethod and @property.
+keywords: decorator, decorators, @, inline, noinline, cold, align, packed, fast_math, fast-math, reads, only_reads, thread_local, weak, visibility, open_enum
 grammar: decorators, decorated
 ---
 # Decorators
@@ -83,8 +83,8 @@ A decorator is `@` and a name, optionally called with arguments
 
 `jaclang.comptime` provides these. Each is of a function with a body, a
 method among them, but `packed`, which is of a [struct](structs.md),
-`align`, which is of either or of a global held in place, `thread_local` and `weak`, which are
-of globals, and `open_enum`, which is of an enum.
+`align`, which is of either or of a global held in place, `thread_local`, `visibility` and
+`weak`, which are of globals, and `open_enum`, which is of an enum.
 
 | Decorator | Fact |
 |---|---|
@@ -95,6 +95,7 @@ of globals, and `open_enum`, which is of an enum.
 | `@packed`, `@packed(n)` | Of a struct: its fields are laid out with no padding, or each at most `n`-aligned. See below. |
 | `@fast_math(*flags)` | Its float operations may be computed as LLVM's fast-math flags allow. See below. |
 | `@reads` | Calls of it may run at the same time as one another: it changes nothing but what it makes. The compiler holds it to that in the program's own code (E1643), and every override of a method declared so; a [parallel loop](flow-for.md) calls such a method on an object it shares; and a tool made of it is one a model's round runs with its other reads. See [By and sem](by-and-sem.md#tools-that-only-read-reads). `only_reads(f)` asks whether `f` was declared so. |
+| `@visibility(mode)` | Sets a [C global](../interop/c-libraries.md) definition’s native symbol visibility to `"default"`, `"hidden"` or, on Linux, `"protected"`. |
 | `@weak` | A native definition of a [C global](../interop/c-libraries.md) that a strong definition can replace when the program links. |
 | `@thread_local` | Of a `glob` of C plain data with a constant value: each thread has its own, made from the value. See below. |
 | `@open_enum` | Of an enum whose value type is an integer type: it holds every value of that type, a value no member names among them. See [Open enums](enums.md#open-enums). |

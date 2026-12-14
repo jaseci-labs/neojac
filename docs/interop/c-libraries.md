@@ -1188,6 +1188,11 @@ by a call, a field or an item of one
 - **A `glob` of an opaque record** (`glob first_counter: counter;`, C's `extern counter
   first_counter;`) is bound, and used through its address: `counter_next(addressof(
   first_counter))`. Reading it as a value is E1151, since its size is C's alone.
+- **`@visibility("hidden") glob limit: i32 = 5;`** keeps the native C symbol
+  within the linked image. Import `visibility` from `jaclang.comptime`. The modes
+  are `"default"`, `"hidden"` and, for Linux, `"protected"`. A protected symbol
+  is visible to other images. References within its defining image always use
+  that image's definition.
 - **`@weak glob limit: i32 = 5;`** uses weak linkage for a C global the Jac module
   defines. Import `weak` from `jaclang.comptime`. The initializer must be constant.
   If another object defines `limit` with strong linkage, the linker picks that
