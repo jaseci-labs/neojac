@@ -1161,7 +1161,8 @@ with entry {
 ```
 
 `addressof(x)` gives the address of a C global or of a C record value, as a `ptr[T]`, and of any
-other place of C plain data: a `glob`, a local, a parameter, a field or an item of one
+other place of C plain data: a `glob`, a local, a parameter, a mutable struct borrow returned
+by a call, a field or an item of one
 ([`addressof`](pointers-and-native-memory.md#addressof)). It takes nothing else (E1154).
 
 - **`glob:priv name: T = value;`** in an import block is C data that is the module's alone, as C's

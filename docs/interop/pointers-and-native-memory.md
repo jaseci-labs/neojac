@@ -463,6 +463,11 @@ place's type. A place is:
 
 - a `glob`, a C global of an import block among them;
 - a local variable or a parameter;
+- a mutable struct borrow returned by a call. If `pick(&mut row)` returns
+  `&mut Row`, both `addressof(pick(&mut row))` and
+  `addressof(pick(&mut row).items)` refer to storage in the original row.
+  A call that returns a struct by value or by shared borrow cannot supply
+  that mutable address;
 - a field of a place: `addressof(p.x)` of a struct `p`, a C record's field wherever the record is,
   and a field of an `obj` whose type is a C record, a struct or an array, kept in the object's own
   memory (`addressof(t.pair)`, [An object found by a record it keeps](#an-object-found-by-a-record-it-keeps));
@@ -847,7 +852,7 @@ with entry {
 | E1466 | `load` or `store` with no keyword |
 | E1467 | `load` or `store` of a C record or a struct |
 | E1410, E1411 | A vector of something that is no int or float type, or of a length that is not a power of two from 2 to 64 |
-| E1154 | `addressof()` of what is no place of C plain data: a call's value, an item of a `list`, a field an `obj` lays out |
+| E1154 | `addressof()` of what is no place of C plain data: a temporary value, an item of a `list`, a field an `obj` lays out |
 | E1635 | `hold()` of what is no counted object or callable, or `held[T]` of a `T` that is neither: `hold(5)`, `held[Pair](p)` |
 | E1638 | `held[T](f=p)` where `f` is no C record field `T` keeps in place, or `p` no `ptr` to that record: `held[Box](v=bare)` |
 
