@@ -286,6 +286,11 @@ module's too);
 `include from util { twice, counter as count }` takes those named, under the names given. A
 relative path takes no items for all of it: `include from .util`, with no `;`.
 
+A module can give its own binding a second name with `include { counter as count }`.
+An assignment through either name changes the same global. A private `counter` can have
+a public `count`. This form creates no dependency on another module. It is unavailable
+in a cpython space.
+
 - **It takes what the module itself says.** `include pkg;` takes what the package's
   `__init__.jac` declares and imports, and never a module of the package that some other module's
   `import pkg.part;` made a member of it there ([above](#importing)): what an including

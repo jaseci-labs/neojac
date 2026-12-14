@@ -52,7 +52,9 @@ graph_layers ::= "graph" "layers" "{" (layer_decl | STRING layer_decl | module_p
 
 type_alias ::= "type" access_tag (KEYWORD | NAME) ("[" type_params "]")? (":=" | "=") pipe ";"
 
-import_stmt ::= ("lazy" ("include" | "import") | "comptime"? ("include" | "import" "type"?)) ("from" from_path import_items | (STRING | (NAME | KEYWORD) ("." (NAME | KEYWORD))*) ("as" NAME)? ("," (STRING | (NAME | KEYWORD) ("." (NAME | KEYWORD))*) ("as" NAME)?)* ";")
+import_stmt ::=
+    "include" "{" any_word "as" NAME ("," any_word "as" NAME)* ","? "}"
+    | ("lazy" ("include" | "import") | "comptime"? ("include" | "import" "type"?)) ("from" from_path import_items | (STRING | (NAME | KEYWORD) ("." (NAME | KEYWORD))*) ("as" NAME)? ("," (STRING | (NAME | KEYWORD) ("." (NAME | KEYWORD))*) ("as" NAME)?)* ";")
 
 archetype ::= decorators "async"? ("union" | "struct" | "class" | "walker" | "edge" | "obj" | "node") access_tag NAME ("as" NAME)? ("[" type_params "]")? ("(" inherit_list ")")? (":" pipe "-->" pipe)? where_clause? ("{" archetype_member* "}" | ";")
 
@@ -108,6 +110,8 @@ access_tag ::= (":" ("prot" | "pub" | "priv"))?
 type_params ::= type_param ("," type_param)* ","?
 
 pipe ::= pipe_back ("|>" pipe_back)*
+
+any_word ::= NAME | KEYWORD
 
 from_path ::= ("." | "...")* (STRING | (NAME | KEYWORD) ("." (NAME | KEYWORD))*)?
 
@@ -282,8 +286,6 @@ asm_stmt ::=
     | any_word ("." any_word)* (asm_operand ("," asm_operand)*)? ";"
 
 stmts ::= stmt*
-
-any_word ::= NAME | KEYWORD
 
 logical_or ::= logical_and (("or" | "??") logical_and)*
 
