@@ -14,6 +14,10 @@ and port translates the typed tree rustc checks: macros expanded, every expressi
 type. Where the readings agree the Jac is written once; where they differ it is written as
 [C's](port-c.md) is.
 
+A Rust file outside a Cargo project is a program. Port calls its entry function from
+`with entry:__main__` so importing the translated module does not start the program.
+Port refuses a program that returns a termination status.
+
 A crate's every file under `src/` is ported, each to a Jac file of its own, and the crate is
 read with the features the project builds it with: its extension module's (`[extensions]`),
 else its defaults.
