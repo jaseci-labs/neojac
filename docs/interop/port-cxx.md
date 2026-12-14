@@ -399,7 +399,10 @@ the function keeps (one it binds a member, a reference or a pointer to, returns 
 address of, there or in a function it gives it to) alike, a member of a class that stays
 C++'s that the file defines among them: `void Link::link(Peer *p) { peer_ = p; }` is `impl
 Link.link(p: Peer | None)`, which the interface then declares so to every caller, and a
-ported caller gives it a handle (`l.link(addressof(p))`). A reference parameter the function
+ported caller gives it a handle (`l.link(addressof(p))`). A local const reference bound
+to an lvalue borrows it. When a call returns that reference, port names the handle once
+and borrows it, so a range over `bag.values()` selects the const overloads of `begin` and
+`end`. A reference parameter the function
 only uses is a borrow, lent for the call: `const C&` is `&C` and `C&` is `&mut C`
 (`const tally::Counter &c` is `c: &Counter`), a lambda's as a function's (`[](tally::Counter
 &k, int step)` is `lambda (k: &mut Counter, step: i32)`). One rule says what a pointer to an
