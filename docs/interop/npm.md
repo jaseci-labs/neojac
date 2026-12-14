@@ -577,6 +577,12 @@ runs when JavaScript calls `new`, including when the caller is a file that stays
 Calling the class from Jac constructs it the same way. An `obj` without a base keeps
 Jac's field constructor and value equality.
 
+An instance field initializer can use `self` to read earlier fields or call a method.
+JavaScript initializes fields in declaration order for each new object. A base
+class initializes them before the constructor body runs. A subclass initializes
+its own fields immediately after `super.init(...)` returns. A closure created in
+an initializer keeps that instance even when called later.
+
 The class inherits the properties of JavaScript functions, including `name` and
 `length`. A subclass can pass its own constructor through `super` to the base
 class, where `js_new_target()` reads it. A final `*args` on a constructor or
