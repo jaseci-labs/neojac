@@ -147,7 +147,9 @@ directory with a `jac.toml` above it ([Projects](projects.md)).
 A project's sources are read as the project builds them, and porting one moves its module from
 its language to Jac in one change.
 
-**What a path names is what `jac.toml` says.** A directory is every source of the trees
+**What a path names is what `jac.toml` says.** When a command names paths in several
+projects, each project's own manifest determines its exclusions.
+A directory is every source of the trees
 `jac.toml` describes under it, in every language, and not what `[project] exclude` leaves out
 nor what neojac set aside in `replaced-by-neojac/`. A directory with an `archwire.jac` of its own is
 read as that archwire describes it. A path `exclude` leaves out is E4006, one under a directory
