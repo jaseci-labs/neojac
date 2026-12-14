@@ -378,6 +378,8 @@ A thing in the store is kept while something holds it, and by nothing else:
 - **A program built with a path into the store, while it stands as it was built**, by its size and time: a plain build's program that loads its Rust modules' library from the store ([build](build.md#--release)), and one that reads Python's standard library where neojac wrote it out. Deleting the program, or building another over it, lets them go. An app's program is recorded where the build placed it: in its artifact, or at what `-o` names. A copy of the program, or the program moved elsewhere, holds nothing: once what it reads is collected it does not start until it is built again. A program built with `--release` or for a place holds what it needs itself, and reads nothing here.
 - **A command running now**, for everything it has named in the store, from the moment it names it.
 
+When a project holds an action, it also holds the outputs that action names now. Two projects can share an index of compiled units. If the second build adds a variant to that index and you then delete the second project, the first can still find its variant through the updated index.
+
 ### Collecting what nothing holds
 
 `neojac store collect` takes out of the store what nothing holds, and says how much:
