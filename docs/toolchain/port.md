@@ -442,10 +442,11 @@ and `rt/archwire.jac` together. A check undoes those changes. The runtime is cla
 a run on any path of it that a kill stopped is undone by the next `neojac port` on a path of it,
 and until then `neojac check` and `neojac build` of its files refuse them (E4013). The runtime a
 release's store wrote out into the cache is never changed: a path in it is E4051, with
-`--check` too. Nor are the files neojac itself runs from the runtime used for this run, its
-`rt/node/`, whose helpers read JavaScript, TypeScript and npm's locks for the very run: a path
-there is E4053, before anything is laid out, and they are ported with `NEOJAC_CARRIED` naming
-the parent of a different runtime.
+`--check` too.
+The runtime's `node_helpers` space names the scripts neojac runs to read JavaScript, TypeScript,
+imports and npm locks. Porting one of these scripts while using that runtime is E4053. To port
+them, point `NEOJAC_CARRIED` at the parent of a different runtime. This restriction applies to
+the helper scripts. Native modules such as `rt/node/embed` have their own C module tables.
 
 ## Outside a project
 
