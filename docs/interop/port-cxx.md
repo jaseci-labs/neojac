@@ -772,14 +772,13 @@ life (decided per class across the run), C holds the object from its `new` to it
 address with no count of its own, and `delete hub;` is `hub.destroy(); release(held_at(hub));`.
 A local of such a class is refused.
 
-A member of a library's class (`std::vector<int> xs;`) is a field that owns it,
-`has xs: own std_vector[i32] = std_vector[i32]();`, whatever its destructor. Where that runs
-code, `destroy` ends it after the destructor's body, `del self.xs;`, members in reverse
-declaration order and then `super.destroy();`, as C++ ends them at the `delete`, where the object
-itself ends only once nothing holds it; a class with
-such members and no destructor of its own is given that `destroy`. A member of a library class
-with no default constructor (`tally::Counter kept;`, which each constructor initializes) is a
-field with no default, `has kept: own Counter;`, which `init` sets.
+A class owns its library members. A member whose destructor runs code can be cleared
+when its lifetime ends. For example, `std::vector<int> xs;` becomes
+`has xs: own std_vector[i32] | None = std_vector[i32]();`. After the destructor body,
+`destroy` clears these fields in reverse declaration order with assignments such as
+`self.xs = None;`, then calls `super.destroy();` when the base has a destructor.
+Port generates `destroy` even if only the members need it. A library member with no default
+constructor, such as `tally::Counter kept;`, has no default value. Each `init` sets it.
 
 A local of such a class made by a constructor, `TempConverter conv(this);`, is
 `conv: TempConverter = TempConverter(self);` where no class of it declares a destructor, so
