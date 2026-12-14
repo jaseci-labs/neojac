@@ -371,8 +371,10 @@ shop/use.py -> replaced-by-neojac/shop/use.py
   names, its `default` and, in a CommonJS directory, its exports as the JavaScript module gave
   them. Node keeps the original CommonJS path (`./db.js` or `./db.cjs`) even after the last
   caller in the project ports. An external caller can still require a class by that path and
-  use it with `instanceof`. A module ported from TypeScript gets a face beside it,
-  `<stem>.d.ts`: TypeScript's own
+  use it with `instanceof`. For a standalone Node space, `emit-js` also writes the project's
+  `package.json` that governs each shipped module at the same relative path. Node reads the
+  package type and resolves a call like `require('../package.json')` there.
+  A module ported from TypeScript gets a face beside it, `<stem>.d.ts`, with TypeScript's own
   declarations of the source, which the reader and the TypeScript files that stay read of the
   Jac module ([A project's own JavaScript](../interop/npm.md#a-projects-own-javascript)); the
   journal records it with the change. A declaration file of the tree (`env.d.ts`) holds no code
