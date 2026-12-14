@@ -334,11 +334,11 @@ each call goes through a shim it compiles.
   and a `static mut`, which Rust's code may change at any time, are left out with their reason.
   A constant or a static the import gives is not assigned to, by `=` or by an operator's `+=`:
   `ExitCode.SUCCESS = c` is E1191.
-- **An enum** whose variants hold nothing is a class whose variants are its values:
-  `Ordering.Less`, `o.reverse()`, `o == Ordering.Less`, `case Ordering.Less:`; it prints as
-  `Ordering.Less`. A variant Rust has not made stable (`ErrorKind.InProgress`) is among its
-  values, as Rust gives it, and given to Rust it panics (`RustPanic`): a crate built with stable
-  Rust cannot name it.
+- **An enum whose variants are public, stable and hold no fields** has a Jac value for
+  each variant. For example, `Ordering.Less` prints as `Ordering.Less`. A program can use
+  `o.reverse()`, `o == Ordering.Less` and `case Ordering.Less:`. When a variant is unstable,
+  Rust keeps the enum value. Call the public, stable variants as constructors, such as
+  `ErrorKind.NotFound()` below.
 - **An enum any of whose variants holds fields is a sum**: a class of Rust's value, whose
   members a `match` names as a [sum's](../language/pattern-matching.md#sums) are named,
   `case IpAddr.V4(a):`, `case IpAddr.V6():`, by position for a tuple variant (its fields are
@@ -655,7 +655,7 @@ with entry {
     print(order);
     o = Ordering.Less;
     print(o.reverse(), Ordering.Equal.then_with(lambda -> Ordering { return o; }));
-    print(ErrorKind.NotFound, ErrorKind.NotFound == ErrorKind.Other);
+    print(ErrorKind.NotFound(), ErrorKind.NotFound() == ErrorKind.Other());
     pairs: own Vec[tuple[u64, u32]] = Vec[tuple[u64, u32]].new();
     pairs.push((u64(3), u32(7)));
     pairs[0] = (u64(4), u32(8));
@@ -671,7 +671,7 @@ with entry {
 ```output
 ['1/1', '2/1', '0/3']
 Ordering.Greater Ordering.Less
-ErrorKind.NotFound False
+entity not found False
 1 (4, 8)
 panic: called `Option::unwrap()` on a `None` value
 ```
@@ -719,7 +719,7 @@ with entry {
 ```
 
 ```output
-7 read in ErrorKind.InvalidData stream did not contain valid UTF-8
+7 read in invalid data stream did not contain valid UTF-8
 ```
 
 `BufRead` is given too, and `Cursor[Vec[u8]]` conforms to it by Rust's own impl; `bytes` does
