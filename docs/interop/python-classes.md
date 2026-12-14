@@ -66,7 +66,9 @@ Such a class is Python's, from its body:
   annotate a name without giving it a value. Its inherited constructor need not set that name.
 - **Its static fields are the body's plain assignments**, and its keywords are the class
   statement's.
-- **Its methods are as written.** Jac generates no constructor, `__eq__`, `__hash__` or
+- **Its methods are as written.** An override of a method on a Python base keeps its own
+  signature and annotations. Python binds arguments to the method selected at run time.
+  Jac generates no constructor, `__eq__`, `__hash__` or
   `__repr__` for it: its base's or its decorator's machinery reads the fields. Its `init` is
   Python's `__init__`, its constructor, and `super.init(...)` calls the base's `__init__`: a
   class Python makes is constructed as Python constructs it.
