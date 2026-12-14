@@ -192,8 +192,16 @@ manifest of the Rust that Jac takes from; its library, its features and the depe
 the port of the file that holds its `#[pymodule]`, its features dropped
 ([Extension modules](packages.md#extension-modules)). The `Cargo.toml` and `Cargo.lock` neojac
 writes from the table are written again from what it keeps; a run that is refused or stopped
-puts all of it back, as it puts back the rest. A C file a unity build compiles only through another
-source's `#include` is read in that source's translation unit, and ports with it: the source and
+puts all of it back, as it puts back the rest.
+
+When a crate no longer needs a Cargo manifest, port removes the crate from its workspace's
+`members` and `default-members`. If a member glob such as `crates/*` still matches the
+directory holding the translated Jac, port adds that directory to `exclude`. The glob still
+picks up other crates, including new ones. When only a `default-members` glob matches a
+directory removed from the explicit members, port lists the remaining matches by name.
+
+A C file a unity build compiles only through another source's `#include` is read in that
+source's translation unit, and ports with it: the source and
 the files it includes port together or not at all (E4010 for such a file ported alone or held
 back, E4043 for the source held back).
 
@@ -306,7 +314,9 @@ E4012 too, naming that one: modules that import each other port together.
   module (`user ++> caller;`) is rewired the same way: its Jac module is wired to each file of
   the C module that declares what the module gives, by those names
   (`user.src.lib --> caller.caller { db_close, db_open, db_use }`), the crate's own wire goes,
-  and a layer pattern that named the crate is widened (`user` becomes `user.*`);
+  and a layer pattern that named the crate is widened (`user` becomes `user.*`). A Jac
+  module can call the same crate directly. Its wire follows the translated function
+  (`user ++> main { twice }` becomes `user.src.lib ++> main { twice }`).
 - and makes all of it only if the project then checks. Otherwise nothing of that step is
   written (E4008, at its first source, after the errors the check found): its sources stay, and
   `archwire.jac`, `jac.toml` and every manifest written from it are as they were for it.
