@@ -356,7 +356,7 @@ compare ::= cast (("==" | "!=" | "<" | ">" | "<=" | ">=" | "in" | "is" | "not in
 
 member_field ::= NAME ":" pipe ("=" expression)?
 
-param ::= "comptime"? ("*" | "**")? ("self" | NAME) (":" ownership_prefix pipe)? ("=" expression)?
+param ::= "comptime"? ("*" | "**")? ("self" | NAME) (":" ownership_prefix pipe)? (("=" | ":=") expression)?
 
 walrus ::= by_expr (":=" by_expr)?
 

@@ -16,7 +16,7 @@ func_signature ::= ("(" func_params ")")? ("->" pipe)?
 
 func_params ::= (("*" | "/" | param) ("," ("*" | "/" | param))* ","?)?
 
-param ::= "comptime"? ("*" | "**")? ("self" | NAME) (":" ownership_prefix pipe)? ("=" expression)?
+param ::= "comptime"? ("*" | "**")? ("self" | NAME) (":" ownership_prefix pipe)? (("=" | ":=") expression)?
 
 return_stmt ::= "return" "tail"? expression? ";"
 ```
@@ -81,7 +81,8 @@ hello
 | Form | Kind |
 |---|---|
 | `x: T` | Positional or keyword: given by position or as `x=...` |
-| `x: T = default` | The same, and may be left out |
+| `x: T = default` | Evaluate the default each time a call omits the argument |
+| `x: T := default` | In a nested function or lambda, evaluate the default when the function is created |
 | `*rest: T` | Takes the extra positional arguments, as a `list[T]` |
 | `**opts: T` | Takes the extra keyword arguments, as a `dict[str, T]` |
 | `/` | The parameters before it are positional-only |
@@ -114,7 +115,7 @@ a=1 b=2 c=7 rest=[] key=k kw={} 6 10
 
 ### Defaults are evaluated at each call
 
-A default is an expression evaluated each time a call leaves its parameter out, in the function's
+With `=`, the default is an expression evaluated each time a call leaves its parameter out, in the function's
 own module, when the call is made. A default of `[]` is a new list for each call, a default that
 reads a global reads its value at that moment, and a default may be any call (`step: int =
 inc(0)`). A call missing a required argument fails before any default is evaluated.
@@ -139,9 +140,37 @@ with entry {
 [13] [0, 4]
 ```
 
-In Python a default is evaluated once, when the `def` runs, so a list default is shared between
-calls. Here it is not. The same holds for a lambda: a default that reads a variable the lambda
-captures reads it as it is at the call.
+A lambda or nested function can also read a captured variable in a default. With `=`, it
+reads the value the variable holds when the call needs it.
+
+### Retaining a default
+
+Use `:=` on a nested function or lambda to evaluate a default in the enclosing scope when the
+function is created. Every call that omits the argument uses that same value. Passing an argument
+overrides it for that call alone.
+
+```jac
+def example {
+    step = 3;
+    def read(first: int := step, current: int = step) -> int {
+        return first * 10 + current;
+    }
+    step = 5;
+    print(read(), read(7), read());
+}
+
+with entry {
+    example();
+}
+```
+
+```output
+35 75 35
+```
+
+Each execution of the nested definition creates its own defaults. For example, `items: list[int]
+:= []` shares one list across calls to that function. Creating the function again creates another
+list. A top-level function or method takes defaults with `=` ([E2388](../reference/diagnostics/e23.md#e2388)).
 
 ## Calls
 
