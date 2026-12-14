@@ -519,6 +519,7 @@ JavaScript's `null` itself.
 | `js_typeof(x)` | `typeof x` |
 | `js_item(o, k)`, `js_set_item(o, k, v)` | `o[k]`; `o[k] = v`, whose value is `v` |
 | `js_delete(o, k)` | `delete o[k]` in strict code: `True`, a `TypeError` where the property cannot be removed |
+| `js_try_delete(o, k)` | `delete o[k]` in non-strict code. Returns `False` for a non-configurable property |
 | `js_key(k)` | Converts `k` to a JavaScript property key once. A symbol stays a symbol. |
 | `js_spread(target, source)` | Copies the source's own enumerable properties onto the target in the order of an object spread. Each property becomes a writable data property, even if the target had a setter for that key. Returns the target. |
 | `js_proto(target, prototype)` | Applies an object literal's `__proto__` initializer. An object or `JsNull` sets the prototype. Other values leave it alone. Returns the target. |
