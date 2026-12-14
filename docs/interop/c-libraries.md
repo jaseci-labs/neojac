@@ -257,9 +257,10 @@ fmt: ptr[i8], ap: VaList) -> i32;` takes the list a function of C's `...` is giv
 ### Functions of C's variadic arguments
 
 A Jac function defined with `*args: VaList` last takes C's variadic arguments by the C ABI: it
-is compiled once, as the C function `int32_t say(const char *fmt, ...)` is, so C calls it through
-its module's face ([Calling Jac from C](c-modules.md#calling-jac-from-c)) and Jac calls it as an
-imported variadic function, with the same promotions (E1157). Its result is what any function C
+C calls it through its module's face ([Calling Jac from C](c-modules.md#calling-jac-from-c)).
+Jac calls it with the same promotions (E1157). A Jac caller can catch an exception it raises,
+even when the same function is exported to C. Only calls from C use the C boundary's exception
+handling. Its result is what any function C
 calls gives ([Calling Jac from C](c-modules.md#calling-jac-from-c)), an `i128` or a `u128` among
 them, given whole as the target's C calling convention gives one
 (`def:pub summed(n: int, *rest: VaList) -> u128`, called from C as
