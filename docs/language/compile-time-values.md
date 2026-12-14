@@ -31,6 +31,12 @@ compile-time member (`comptime ZERO: Version = Version();` in a struct, or a
 member an interface requires; see
 [Interfaces](interfaces.md#compile-time-members)).
 
+A member declared with `type` can hold a fixed array or vector type. For
+example, `comptime Row: type = array[i32, 3];` in `Batch` lets a program
+write `row: Batch.Row = array[i32, 3](1, 2, 3);`. The same rule applies
+to `simd[i32, 4]`. A local variable named `array` or `simd` keeps its
+usual indexing behavior.
+
 ## Ints
 
 Compile-time ints are exact and of any size, as Python's are: their
