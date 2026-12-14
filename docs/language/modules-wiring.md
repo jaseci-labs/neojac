@@ -133,7 +133,8 @@ A second wire from the same module can still load a different name eagerly.
 - An `include` wire with a payload gives the consumer those names as its own, as
   [`include from`](modules.md#include-and-a-re-export) does: a module that imports the consumer
   takes them from it, and the consumer need not use them itself (no E1146).
-- A payload names each name once (E0090), and an empty payload is an error (E0044).
+- A payload binds each local name once (E0090). You can bind one export under several names,
+  as in `view ++> main { render, render as draw }`. An empty payload is an error (E0044).
 - `comptime` and `type` before the provider are the wire forms of `comptime import` and
   `import type`.
 - The provider may be a `.py` file of a [cpython space](../apps/hosts.md): the wire binds what the
