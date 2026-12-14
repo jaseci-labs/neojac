@@ -457,6 +457,9 @@ fields) finds what the source said:
 - `Annotated[T, ...]` is carried with its metadata, and to the checker it is `T`;
 - a `type` alias over Python names is its value: `type SessionDep = Annotated[Session,
   Depends(get_db)];`;
+- a Python generic class or a global that holds a generic alias can take arguments in
+  an annotation. For example, `typing.get_type_hints` sees the argument in `Entry[int]`
+  and the result of applying `Entries[int]` when `Entries` holds `list[T]`.
 - a sized number (`i64`, `f32`) is `int` or `float`, and `any` inside a type (`list[any]`) is
   `typing.Any`;
 - a parameter written with no annotation, `def f(a, b: int)`, has none: `check` reads it as `any`,
