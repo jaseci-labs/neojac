@@ -337,6 +337,8 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   language, port writes `language = "c++"` or `language = "c"` under the translated file’s
   table. For example, `[files."embed.jac"]` can read `<memory>` as C++ while Jac callers keep
   using the module’s C interface. A native source’s suffix already determines its language.
+  With neither a `language` nor a `headers` list, a module made entirely of C++ sources and
+  their translated Jac files reads its implicit headers as C++.
 - **A Jac module of `jac` binds what its source's translation unit declared**: its files table
   holds `headers`, the headers its source included, in their order (a path from the module's
   directory, or `<name>` for one found on the include path), with each macro the source set
@@ -1063,9 +1065,9 @@ refused by name.
   it, its value crossing as its integer, so a value no enumerator names comes back as it is:
   `darker(darker(Shade.Light))` of a C++ function that gives `static_cast<Shade>(7)` is
   `Shade(7)`. An enum of `uint64_t` is `enum Flags: u64`, and what C++ gives back is made the
-  enum from that `u64` as it is (`Flags(v)`, [Open enums](../language/enums.md#open-enums)); an
-  enumerator whose value needs more than 63 bits (`1ull << 63`) is not declared yet, and a
-  value of 2^63 or above given back raises `ValueError`. An unscoped enum's enumerators are also names of the module, as C++ names them in
+  enum from that `u64` as it is (`Flags(v)`, [Open enums](../language/enums.md#open-enums)); both
+  named and unnamed values keep all 64 bits, including `1ull << 63` and `UINT64_MAX`.
+  A negative Jac `int` still raises `ValueError`. An unscoped enum's enumerators are also names of the module, as C++ names them in
   the enum's scope: with `enum Flag { FlagNone, FlagRead, FlagWrite }`, `FlagWrite` is
   `Flag.FlagWrite`. An enum of the translation unit's own scope that is not scoped is C's: its
   enumerators are integer constants.
