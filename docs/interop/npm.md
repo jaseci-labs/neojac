@@ -160,6 +160,9 @@ graph import {
 - **A CommonJS file** (`.cjs`, or a `.js` where Node reads the place as CommonJS) that `require`s
   a Jac module is given it as CommonJS: its exports, and for `require` itself the module's
   default where it has one.
+- **Function identity.** A function passed to JavaScript keeps one callable identity. Its
+  original export, an alias stored in a global of type `any` and a property on another
+  function all expose the same JavaScript function.
 - **What a later assignment changes.** A global exported by name is a live binding.
   An ES module takes a function-typed global through its face and the default as it stands
   after startup. Reassigning either while a JavaScript file imports it is E2311.
