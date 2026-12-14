@@ -1213,16 +1213,17 @@ called `Result::unwrap()` on an `Err` value: Fault { code: 5 }
 Rust's `Box<dyn Error>`, with any of `Send` and `Sync` after it, is `rust`'s `DynError`
 wherever a Rust item names it: a function's result, a method's (`unwrap_err` of the `Result` it
 is in, and `map` of it, whose result holds no borrow of it), and a `&dyn Error` or `&(dyn Error
-+ 'static)` parameter, which a `DynError` is lent to for the call. A `DynError` holds how `{}`
-and `{:?}` print the error, as `shown` and `debug`, which its `str()` and `repr()` give; one
-Rust made also holds the error itself, as a `held` conforming to `rust`'s interface
-`RustError`, so `e.source()` is the error's `source()`, a `DynError` lent from the one it came
-from (`None` where Rust gives none, and of one Jac made), and `e.downcast_ref[T]()` is
++ 'static)` parameter, which a `DynError` is lent to for the call. A `DynError` can carry a concrete error in `held`, which conforms to
+`rust`'s interface `RustError`. Calling `str(e)` or `repr(e)` formats that error at the time of
+the call, as Rust's `{}` and `{:?}` do. For a text-only error, supply `shown` and `debug`
+directly. The call `e.source()` returns the error's cause as a lent `DynError` or `None`
+when the error has no cause. The default implementation returns `None`, and `e.downcast_ref[T]()` is
 `downcast_ref::<T>()`: a `&T` for a class of the import (every class the import gives lists
 `rust`'s `RustType`, whose static `rust_type()` names the Rust type it is), and, for a class
 the program made that conforms to `RustError` and is held, that object; `None` otherwise. A
-`DynError` the program made is given to Rust as an error whose `{}` and `{:?}` print its
-`shown` and `debug`. `neojac port` writes a `Result<T, Box<dyn Error>>` as
+`DynError` the program made is given to Rust as an error whose `{}` and `{:?}` print the
+text returned by `str(e)` and `repr(e)` when it crosses into Rust.
+`neojac port` writes a `Result<T, Box<dyn Error>>` as
 `Result[T, DynError]`, and `?` of an error moves it into the `DynError`, as Rust moves it into
 the box (`boxed: DynError = fault.into();`): another crate's error by the `Into` the import
 gives it (with `import from std.convert { Into }`), and `rust`'s own `TryFromIntError` or
@@ -1266,12 +1267,15 @@ reaches it and `source()` its cause. An error class the import gives conforms to
 `DynError`, Rust's own `From<E> for Box<dyn Error>`: `d: DynError = Failure(...).into()` moves
 the `Failure` into the box Rust makes of it (`Box<dyn Error + Send + Sync>` where the error is
 both, as an error mostly is), and `d.downcast_ref[Failure]()` gives it back. Given to a function
-that takes a `Box<dyn Error>` by value, a `DynError` gives Rust that box back, where its auto
-traits are all the function asks: after the call the `DynError` keeps its texts and holds
-nothing (`source()` is `None`). One a program made of texts, one whose box lacks an auto trait
-the function asks, and one something was lent from (its `source()` or a `downcast_ref` gave a
-value, which points into its box) are given as an error made of their texts, which Rust prints
-as they do and downcasts to nothing.
+that takes a `Box<dyn Error>` by value, a `DynError` returns the original box if it owns the
+box exclusively and the box satisfies the function's auto traits. After that call the Jac
+value retains the error's text and debug representation. Its `source()` returns `None`.
+
+A cause returned by `source()` and a reference returned by `downcast_ref` each keep the
+native error alive. While either holds the box, passing the error by value gives Rust an
+error made from its current text and debug representation. The same applies to a text-only
+error or a box lacking a required auto trait. Rust can print this error but cannot downcast
+it to the original type.
 
 Written as a type argument, `DynError` is the boxed error the crates' own items name there,
 whatever its auto traits: `Result[bool, DynError]` in a Jac class conforming to a trait whose
