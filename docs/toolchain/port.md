@@ -223,7 +223,10 @@ array.
 the plan: each module after the modules of the project it imports, so that each step leaves a
 project that builds, and modules that import each other as one group that ports together.
 `--json` writes one JSON document to standard output. It lists `ports`, `refused`,
-`declarations` and `plan`. A TypeScript declaration file stays in `declarations`. When port has
+`declarations` and `plan`. Each entry in `ports` pairs a source with an output. When two
+Rust files supply tests to the same annex, each has an entry for that annex. A source
+can also have entries for both a module and its test annex. They port together (E4054).
+A TypeScript declaration file stays in `declarations`. When port has
 other notices, such as a header that must stay in place, they appear in `notices`. Diagnostics
 go to standard error. A check leaves the project as it found it. What it tries in
 place (`jac.toml`, `archwire.jac`, and every manifest written from `jac.toml`: a crate's
@@ -599,6 +602,7 @@ tail.py:3:1: error[E4005]: port writes no Jac yet that keeps the meaning of modu
 | E4049 | A C file a header gives a name, where the header is no part of the file and no module (its path holds a dot but for its extension): it stays C |
 | E4051 | A source of the runtime this neojac carries, as its store wrote it out into the cache: port changes nothing the store wrote out |
 | E4052 | A source whose stem, kept as written, would make its Jac an annex or a variant: it is renamed first |
+| E4054 | A source that shares a module or annex with a refused source stays in place |
 
 - **An object in memory nothing constructed is never ported** (E4001): a C++ placement `new` into
   storage the program gives, an explicit destructor call, and an object used in memory no
