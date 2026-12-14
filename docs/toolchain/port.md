@@ -428,12 +428,16 @@ The Jac is held to the rules a project that names none keeps. A C module of the
 runtime is a dependency's, one module whole, so a ported file and the C its module still holds
 are wired as such a module is, whole, never by one of its C files: what the Jac uses of the C by
 `cpython.embed ++> cpython.embed.monitoring { ... }`, through the module's interface, its
-`headers`. A [host library](../interop/c-modules.md) retains its external C entry points for
-native callers such as the interpreter's own startup code. Within a runtime C module, files that call each
-other port in one run (`neojac port rt/cpython/embed`), as one step of the plan, whole or not at
-all, and a run that would leave a C file of
-the runtime calling what it makes Jac is refused, naming the caller and the name (E4002):
-`neojac port rt/cpython/embed/monitoring.c` alone is, since `embed.c` calls it. A C module
+`headers`.
+
+A native runtime file can keep calling a translated function with external C linkage. Port
+writes `def:pub` for the entry point and keeps the C name. For example,
+`neojac port rt/cpython/embed/monitoring.c` leaves `embed.c` calling
+`pyembed_mon_version_word`. Building the [host](../interop/c-modules.md) from the changed
+runtime needs its native inputs. If a definition has no matching C entry point, port the
+caller in the same run. Otherwise E4002 names the caller and the missing name.
+
+A C module
 ported whole leaves no module of the runtime naming it: each wire from it and each import of it
 names the Jac module that now gives the name, and the modules that call it are checked with the
 port and say at each call what the C interface did, as a project's are
@@ -566,7 +570,7 @@ tail.py:3:1: error[E4005]: port writes no Jac yet that keeps the meaning of modu
 | Code | Refuses |
 |---|---|
 | E4001 | A construct outside the language's mapping |
-| E4002 | Outside a project or in the runtime, a C file whose functions a source left in C still calls |
+| E4002 | A native caller would lose its entry point outside a project or in the runtime |
 | E4003 | An output that is already there |
 | E4004 | A file that is no source port translates |
 | E4005 | A construct whose Jac would mean something else |

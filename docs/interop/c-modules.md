@@ -443,7 +443,7 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   host's private symbols available inside the host. You need the native build inputs for
   that target, including the archives. A release carries the finished libraries alone.
 
-  In a Jac module listed by a host, a top-level `def:pub` also gives native code a function
+  In a Jac module listed by a runtime C module, a top-level `def:pub` also gives native code a function
   with that name and the C calling convention. Port writes it for a definition with external
   C linkage. For example, CPython's path setup can still call `pyembed_prefix` when its
   definition moves to Jac. A file-local C function has no such entry point.
