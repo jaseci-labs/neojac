@@ -111,7 +111,10 @@ graph import {
 
 - `{ shout }` binds the export `shout`, `{ default as pick }` the default export, and a wire with
   no names the module's namespace, under the name `as` gives it. A module wired whole under a
-  dotted name and no `as` is loaded for its effect.
+  dotted name and no `as` is loaded for its effect. In a Node or browser space you can
+  pass the namespace of a project module as a value. For an ES module, JavaScript and
+  Jac receive the same namespace object. It exposes the module's public exports,
+  including `default` when present.
 - A wired name the file does not export is E1145, read from the file by TypeScript. A CommonJS
   file states no exports, so any name is taken of it.
 - The file writes its own imports, of packages and of other files of the project. Each import of
@@ -159,8 +162,9 @@ graph import {
   (E2314), and each of the same kind, a value or a type (E2315). A module with no face of its
   own still has one for TypeScript, its forwarder's names, each `any`.
 - **A CommonJS file** (`.cjs`, or a `.js` where Node reads the place as CommonJS) that `require`s
-  a Jac module is given it as CommonJS: its exports, and for `require` itself the module's
-  default where it has one.
+  a CommonJS forwarder gets the module's default when it has one, otherwise its named
+  exports. Calling `require` on an ES module follows Node's ES module rules. Its
+  namespace has no extra `module.exports` property.
 - **Function identity.** A function passed to JavaScript keeps one callable identity. Its
   original export, an alias stored in a global of type `any` and a property on another
   function all expose the same JavaScript function.
