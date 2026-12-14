@@ -9,8 +9,12 @@ as the file does on a `node` space, or refuses it ([port](../toolchain/port.md))
 the mapping: each construct port translates and the Jac it becomes. It is printed from the table
 the translation itself reads (`neojac port --mapping javascript`).
 
-The pinned TypeScript reads the file, a JavaScript file too, and gives every expression its
-type. TypeScript's types are erased, so a port checks no type at run time that the source did
+The pinned TypeScript compiler reads JavaScript and TypeScript with the nearest
+`tsconfig.json` or `jsconfig.json`, including its inherited options and ambient declarations.
+This also applies when writing a standalone file with `-o`. Without a configuration file or
+a Jac project, each source is read separately with TypeScript's ES2023 library.
+
+TypeScript's types are erased, so a port checks no type at run time that the source did
 not test: a place keeps its type only where every value that reaches it has that type with no
 conversion from `any`, and is `any` where a value TypeScript took on trust (an `any`, a cast
 that is no upcast, `v!`) reaches it. A sum of strings stays a concatenation. Numeric
