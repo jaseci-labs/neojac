@@ -654,11 +654,12 @@ of it.
   that way ask in turn (a name one takes from another module, an instance its own signatures
   call) is the next round, which reads again only the readings whose asks grew; a reading no
   one takes a new name from is not read again, and the program stands when a round grows none.
-- **A reading is kept by what makes it**: Clang's reading of a unit (its rows) under the LLVM
-  glue that read it and the reading's inputs (the headers, the flags, the instances and names
-  asked, and every file the reading opened), and the interface rendered from those rows under
-  the compiler that renders it. A neojac built again with the same glue reads no C++ again: it
-  renders the interfaces from the rows it kept.
+- **The store keeps Clang's reading of a unit separately from the Jac interface.** It keys
+  precompiled headers, indexes and declaration rows by the Clang reader that made them and the
+  reading's inputs, including flags, requested names and instances, and every file the reader
+  opened. The reader's identity covers its source, the headers and file system it uses, its
+  build options and the linked LLVM release. A change elsewhere in neojac can render a new
+  Jac interface from those rows without running Clang again.
 - **An instance a reading cannot make is left out of it**, and the rest is read: an instance or a
   call the program asks for that does not compile against the library's headers (a class no
   header the library lists declares, a member the library keeps to itself) binds nothing, and
