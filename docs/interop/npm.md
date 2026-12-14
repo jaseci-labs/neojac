@@ -503,6 +503,8 @@ JavaScript's `null` itself.
 | `js_same(a, b)`, `js_loose_eq(a, b)` | `a === b`; `a == b`, JavaScript's own loose equality (`not js_loose_eq(a, b)` is `a != b`) |
 | `js_in(key, object)` | JavaScript's `key in object` includes inherited properties. It evaluates the key expression first and the object second, then converts the key. A proxy can intercept the lookup with its `has` trap. |
 | `js_array(items)` | JavaScript's own array of `items`, which crosses to JavaScript as itself, not as a copy as a Jac list does; natively a `JsObject` |
+| `js_array_append(a, value)` | Defines a new own element at the end of the JavaScript array. An inherited setter for that index never runs. |
+| `js_array_extend(a, source)` | Reads the source iterator once in order and defines each value at the end of the array. Spreading a sparse array reads each missing slot as a value. |
 | `js_typeof(x)` | `typeof x` |
 | `js_item(o, k)`, `js_set_item(o, k, v)` | `o[k]`; `o[k] = v`, whose value is `v` |
 | `js_delete(o, k)` | `delete o[k]` in strict code: `True`, a `TypeError` where the property cannot be removed |
