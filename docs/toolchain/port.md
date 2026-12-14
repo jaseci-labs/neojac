@@ -204,7 +204,10 @@ the text) is left as it was, and the check refuses it.
 **The plan.** `neojac port --check` prints what would port and what is refused, and in a project
 the plan: each module after the modules of the project it imports, so that each step leaves a
 project that builds, and modules that import each other as one group that ports together.
-`--json` prints the same as data. A check leaves the project as it found it: what it tries in
+`--json` writes one JSON document to standard output. It lists `ports`, `refused`,
+`declarations` and `plan`. A TypeScript declaration file stays in `declarations`. When port has
+other notices, such as a header that must stay in place, they appear in `notices`. Diagnostics
+go to standard error. A check leaves the project as it found it. What it tries in
 place (`jac.toml`, `archwire.jac`, and every manifest written from `jac.toml`: a crate's
 `Cargo.toml`, a C module's `cmodule.toml`, a tree's `package.json` or `pyproject.toml`) is put back with its text and its times of
 change, so a build or another check after it finds nothing changed, and a second check of a
