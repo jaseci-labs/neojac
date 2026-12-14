@@ -497,7 +497,7 @@ written as that operator where it stands, with nothing imported for it: `js_add(
 `a + b`. These are `js_truthy`, `js_typeof`, `js_number`, `js_neg`, `js_bnot`, `js_add`,
 `js_sub`, `js_mul`, `js_div`, `js_pow`, `js_mod`, `js_lt`, `js_le`, `js_gt`, `js_ge`, `js_shl`,
 `js_shr`, `js_ushr`, `js_band`, `js_bor`, `js_bxor`, `js_same`, `js_loose_eq`, `js_in`, `js_item`,
-`js_set_item`, `js_delete`, `js_import`, `js_meta` and `js_new_target`, `js_method` and
+`js_set_item`, `js_delete`, `js_arguments`, `js_import`, `js_meta` and `js_new_target`, `js_method` and
 `js_global` where the method's or the global's name is written as a string, and `new(C, ...)`.
 The others are functions of the JavaScript host's runtime. `JsNull` is written there as
 JavaScript's `null` itself.
@@ -531,6 +531,7 @@ JavaScript's `null` itself.
 | `js_promise(co)` | The promise JavaScript's `await` takes of `co`: of a Jac coroutine, one that runs it at once to its first wait, as JavaScript runs an async function where it is called, its rejection JavaScript's unhandled rejection where nothing handles it; on a JS host, of any other value `Promise.resolve`'s. `await js_promise(f())` waits as JavaScript's `await f()` does, a microtask after the promise settles, where Jac's `await f()` runs the coroutine in place |
 | `js_iter(x)`, `js_for_in(o)` | the values of `for ... of`, even when the iterator has only `next`. Leaving the loop early calls its `return` if present. The second function yields the keys `for (k in o)` visits |
 | `with JsUnpack(o) as items { ... }` | Opens the iterator once. Use `items.take()` for each value, `items.take(False)` for a hole and `items.rest()` for the remaining values. A missing value is `None`. Evaluate each default before taking the next item. Leaving the block closes an unfinished iterator. If a default throws, its exception survives a failure during close. |
+| `js_arguments()` | A JavaScript method’s original `arguments` object. It includes extra arguments and keeps omitted arguments distinct from explicit `undefined` values. |
 | `js_import(specifier, options)` | A dynamic import in the calling JavaScript module. It returns a promise for the module namespace. Pass `None` for no options. In an npm tree, relative paths start at the forwarder. |
 | `js_meta()` | The calling module's `import.meta`: its `url`, `filename`, `dirname` and `main`, the forwarder's place where JavaScript runs the module through one, and every other member the module's own (`js_meta().env`), as a bundler rewrites it ([above](#a-projects-own-javascript)) |
 | `js_new_target()` | `new.target` of the call that reached the function it is written in: the function JavaScript called with `new`, else `None` ([below](#a-class-with-a-javascript-base)) |
