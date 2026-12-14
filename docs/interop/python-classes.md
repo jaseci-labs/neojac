@@ -37,6 +37,9 @@ A class is made by Python, as its `class` statement runs, when it has any of the
   (`@retry_on_failure()`, [below](#a-class-decorated-by-a-function-of-the-program));
 - **an `if` among its members that is not `comptime`**, whose test is known only as the program
   runs, or **a `try` among its members** ([below](#a-class-bodys-try)).
+- **an assignment to names in a `class` body**, including a chain such as
+  `first = second = make();`. The class namespace receives the same value under each
+  name, from left to right. The second store needs no lookup of the first name.
 - **a static field whose value reads a global its module's code makes** (`glob POSIX: any;`
   set in `with entry`, then `static has kinds: any = ["a"] if POSIX else [];`): made where its
   statement stands, after that code has run, as Python would. Natively, the class's statics are
