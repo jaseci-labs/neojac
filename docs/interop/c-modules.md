@@ -2711,7 +2711,10 @@ impl Stock.scaled(k: i32) -> i32 {
   declares `struct discount_s`, a top-level `struct discount_s` in that unit's Jac module
   gives the type of a header field such as `const struct discount_s *rate`. Jac reads
   `rate[0]` using the fields of that struct. A union can complete a union tag in the same
-  way. A tag without a definition stays opaque. A record with a definition whose layout
+  way. A caller can still pass a record containing that pointer when only the callee
+  defines the tag. The caller sees an opaque pointer. If different units give the tag
+  distinct Jac definitions, their enclosing records stay distinct.
+  A tag without a definition stays opaque. A record with a definition whose layout
   Clang cannot expose remains opaque too.
 - **A record a C header of the module only names is that class too**, in the header's C
   declarations as in its C++ ones: with `typedef struct env__ *env;` in a C header and
