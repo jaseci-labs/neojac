@@ -2713,7 +2713,10 @@ impl Stock.scaled(k: i32) -> i32 {
   `rate[0]` using the fields of that struct. A union can complete a union tag in the same
   way. A caller can still pass a record containing that pointer when only the callee
   defines the tag. The caller sees an opaque pointer. If different units give the tag
-  distinct Jac definitions, their enclosing records stay distinct.
+  distinct Jac definitions, their enclosing records stay distinct. When a Jac module
+  provides the record, a consumer sees its own completion on field reads and writes
+  only where Clang finds the declaration in that provider's header for the consumer's
+  translation unit. Changing the headers the unit reads also changes the types it sees.
   A tag without a definition stays opaque. A record with a definition whose layout
   Clang cannot expose remains opaque too.
 - **A record a C header of the module only names is that class too**, in the header's C
