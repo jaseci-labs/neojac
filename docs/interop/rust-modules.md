@@ -1514,6 +1514,11 @@ RefCell already mutably borrowed
   `other = rows; held = rows.as_slice();`, calling `other.clear()` before the
   last use of `held` is E1302. If you reassign `other` to a fresh vector,
   clearing it leaves the borrowed vector intact.
+  A borrow of a native handle stored in a Jac object field also guards that handle.
+  For example, `opt = state.first.front_mut()` prevents a call to `state.first.clear()`
+  while `opt` is in use. The check follows copies of the field into local variables,
+  assignments through local aliases of `state` and the arguments of a field constructor.
+  A separate deque stored in `state.second` stays available.
   A method that takes a borrowing receiver by value (`unwrap` of an
   `Option[&Vec[u8]]`) gives a result that borrows what the receiver borrowed, not the receiver,
   as Rust's signature says: an item taken out of a lending iterator's `Option` outlives the
