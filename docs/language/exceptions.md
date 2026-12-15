@@ -179,9 +179,13 @@ raise_stmt ::= "raise" expression? ("from" expression)? ";"
 | Form | Meaning |
 |---|---|
 | `raise ValueError("msg");` | Raise an exception object. A class must be called: `raise ValueError;` is an error (E1090). |
-| `raise;` | In an `except` clause, raise again the exception that clause is handling, even after a `try` inside the clause has handled another (E2125 outside a clause) |
+| `raise;` | In an `except` clause, raise again the exception that clause is handling, even after a `try` inside the clause has handled another (E2125 outside a clause except in a cpython space) |
 | `raise E("new") from e;` | Raise `E("new")`, recording `e` as its `__cause__` |
 | `raise E("new") from None;` | Raise it with no cause |
+
+In a cpython space, `raise;` uses the exception Python is handling when the statement
+runs. A helper called from an `except` clause can re-raise that same exception. Calling
+the helper with no active exception raises `RuntimeError`.
 
 ```jac
 def again -> str {
@@ -433,7 +437,7 @@ program with status `n` and prints nothing.
 | E1206 | `except` naming something that is not an exception class |
 | E1161 | `from` with something that is neither an exception nor `None` |
 | E0150 | `raise from e;` with nothing to raise |
-| E2125 | A bare `raise;` outside an `except` clause |
+| E2125 | A bare `raise;` outside an `except` clause on a host other than cpython |
 | E1453 | `except ... as name` where `name` is already a local |
 | E5090 | `try ... awaiting` |
 
