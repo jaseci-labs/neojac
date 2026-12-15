@@ -157,6 +157,24 @@ graph import {
   beside the module's JavaScript. [`neojac port`](../toolchain/port.md) writes it of a module it
   made from TypeScript, as TypeScript's own declaration output for the source. A `.d.ts` file of
   the project's own holds no code, and is never ported.
+- **A package can name a TypeScript source in its export map.** Suppose the package
+  `kit` maps `"."` to `{ "source": "./src/index.ts" }` and its `tsconfig.json` lists
+  `"source"` in `customConditions`. Run `neojac port --check src/index.ts`, then
+  `neojac port src/index.ts`. A consumer that still writes `import { bump } from "kit"`
+  resolves to `src/index.jac` through `src/index.d.ts`. Its npm scripts load the
+  `src/index.ts` forwarder. The same package condition applies when a later run
+  ports the consumer.
+- **A namespace can also be the default.** For a module with
+  `import * as api from "./client.js"`, `export * from "./client.js"` and
+  `export { api, api as default }`, the default and `api` refer to one object.
+  If the client changes an exported `count`, the next read of `api.count` sees
+  the new value. An exported interface stays available to TypeScript and adds
+  no property to that object.
+- **A TypeScript enum has runtime members.** For `enum Size { Small, Large = 4 }`,
+  `Size[4]` is `"Large"`. A string member only maps its name to its value.
+  TypeScript usually inlines reads of a `const enum` and drops the import when it
+  has no other use. `preserveConstEnums` keeps the object. With `isolatedModules`
+  the reads go through the object, so the importing module also starts its provider.
 - **A face is held to its module.** `neojac check` has TypeScript read it, and each name it
   declares must be one the module gives (E2313), each name the module gives one it declares
   (E2314), and each of the same kind, a value or a type (E2315). A module with no face of its
