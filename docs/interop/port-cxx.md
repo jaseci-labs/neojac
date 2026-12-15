@@ -238,8 +238,9 @@ that makes an aggregate from its fields (`duo::Entry e = {name, true};` of `stru
 std::string name; bool on; };`) is a call of the class with the fields' values in order,
 `e: own Entry = Entry(name, True);`, the fields the list leaves out given as C++ gives them;
 a field declared as an lvalue reference to a class borrows the object supplied for it
-for the aggregate's lifetime. Any other braced list that initialises a library's class
-is refused. Port reads a library's
+for the aggregate's lifetime. Transferring that owner through a raw handle would lose
+the borrow's lifetime, so `disown` and `adopt` refuse it. Any other braced list that
+initialises a library's class is refused. Port reads a library's
 interface for what
 the source names, its classes and the members its calls name, from the library's headers
 parsed once ([C modules](c-modules.md#what-a-program-binds-of-a-c-module)); and the source
