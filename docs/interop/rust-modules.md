@@ -898,9 +898,11 @@ b'ab<7>'
   map's borrowed key are two of them. A type indexed by several keys is subscripted by each, the
   key's type choosing the impl, as Rust's does: `thir[e]` of an `ExprId` is `impl Index<ExprId>
   for Thir`'s `Expr`, and `thir[b]` of a `BlockId` the `Block` of `Index<BlockId>`. An item of
-  another crate's type is lent, a borrow of what was subscripted (E1302 while it is used); one
-  of a number is copied. `Index` and `IndexMut` are named in the import's `import from rust`, and
-  in a program only where it says them itself.
+  another crate's class is lent. A number is copied. Changing the collection through any
+  alias while a borrowed item is still in use gives E1302. For a class with a Rust `Copy`
+  value that holds no borrow, `v[i] = item` copies `item` into the indexed place through
+  Rust's `IndexMut`. The import names `Index` and `IndexMut` in its `import from rust`.
+  A program imports them only where it names them.
 - **A shared reference to a number crosses as the number**: `Option<&u32>` is `Option[u32]`, the
   number copied, as Rust's own `.copied()` gives it.
 - **A range of a slice or a `str`** is a function of `rust`: `slice_bytes(b, start, end)` and
@@ -1026,9 +1028,11 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   captures `&self`'s (`+ '_`) borrows the receiver, as a method's `&` result does. The class
   is one that borrows either way (a local-only value): the trait object's own lifetime is
   erased with the rest of the signature's.
-- **A `Vec` of another crate's values lends its item by index**: `v[i]` is Rust's `&v[i]`
-  (`Index::index`, its panic past the end), a borrow of `v`, which is not changed while the item
-  is used (E1302). A `Vec` of numbers gives the number.
+- **A `Vec` of another crate's values lends its item by index.** In Jac, `v[i]` is Rust's
+  `&v[i]` for an item represented by a native class. Rust checks the index and panics past
+  the end. To save an independent `Copy` value before replacing the item, import `identity`
+  from `std.convert` and write `saved = identity(v[i]);`. Rust takes the item by value.
+  A `Vec` of numbers gives the number directly.
 - **A type parameter that is the type of an argument is taken from the argument**, of a method
   and of a function alike: `e.label("title")` calls `pub fn label(self, s: impl Into<String>)`,
   or `label<S: Into<String>>(self, s: S)`, with `&str`, and `e.label(owned)` with a `String`,
