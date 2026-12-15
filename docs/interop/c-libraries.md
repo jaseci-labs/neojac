@@ -251,6 +251,18 @@ call as every parameter of a C function is ([Passing addresses](#passing-address
 into what the caller also lends (`s.c_str()` of a string) may be given. `*args: own VaList` takes
 them over, so a borrow given to it is E1306.
 
+In native code, `Callable[[i32, ...], i32]` is a pointer to a C variadic function taking an
+`i32` followed by zero or more arguments. The ellipsis comes last inside the parameter list.
+The call checks the fixed arguments and applies the same default promotions to the rest as a
+direct call. For example, a `u8` is promoted to C's `int`, and an `f32` is promoted to `double`.
+A function declared or defined with `*args: VaList` can supply the pointer. A fixed-arity
+function cannot. Arguments are lent for the call. A variadic function that takes ownership
+of an argument cannot supply this pointer (E5090).
+
+Use `Callable[[i32, ...], i32] | None` when the pointer can be null. A cast from a nullable
+pointer keeps the null when Jac infers the result. Calling a null pointer raises `TypeError`.
+A destination that requires a non-null pointer still requires a null check (E1121).
+
 A parameter typed `VaList` without the star is C's `va_list`: `def vsnprintf(buf: ptr[i8], n: int,
 fmt: ptr[i8], ap: VaList) -> i32;` takes the list a function of C's `...` is given.
 
