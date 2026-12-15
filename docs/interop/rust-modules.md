@@ -595,6 +595,9 @@ each call goes through a shim it compiles.
   given: a program's Jac runs on the threads the program starts. The method or function that
   takes it is left out, and a call of it says so (E5138).
 - **A panic** is the Jac exception `RustPanic`, of `import from rust { RustPanic }`.
+  A Jac exception raised in a callback travels through Rust in the panic payload.
+  If Rust catches and drops that payload, the exception is handled. If Rust resumes
+  unwinding with it, Jac receives that same exception, even after other callbacks have raised.
 - **A call that Rust could not have written is refused before Rust runs**, with `RustPanic`:
   a value borrowed mutably while the call borrows it another way (`given(&mut c, c)`, `a
   value is borrowed mutably while it is borrowed`; a Jac `obj` that conforms to a trait lent
