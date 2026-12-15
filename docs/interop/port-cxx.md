@@ -656,6 +656,11 @@ a virtual base is refused. A member function of a virtual base is called on the 
 which the interface gives it as its class's own, and C++ finds the base where the object holds
 it: `url.good()` of a `std::ostringstream url` is `url.good()`.
 
+A pointer to a library class can address a sequence of objects. For `const Slice *keys`,
+`keys[i]` and `*(keys + i)` borrow the object at the same address. Port uses the size Clang
+gives `Slice` on that target, including padding. The owner of the array keeps its elements
+alive and destroys them.
+
 A pointer to a pointer to a library object is what the library's interface writes for one, `ptr[ptr]`:
 a place that holds the object's address. `Spot **p = new Spot *(&t);` is `p: ptr[ptr]` made by
 C++'s own `operator new` and given `addressof(t).__neojac_part()`; `*p` is the handle it holds,
