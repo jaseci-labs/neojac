@@ -20,7 +20,7 @@ parameter`), and give classes type parameters, described on
 ```ebnf
 type_params ::= type_param ("," type_param)* ","?
 
-type_param ::= "*" NAME | "comptime"? NAME (":" pipe)? ("=" pipe)?
+type_param ::= (("*" | "**") NAME | "comptime"? NAME (":" pipe)?) ("=" pipe)?
 ```
 
 The brackets go after the name of a function, a method, an archetype or a

@@ -16,7 +16,7 @@ func_signature ::= ("(" func_params ")")? ("->" pipe)?
 
 func_params ::= (("*" | "/" | param) ("," ("*" | "/" | param))* ","?)?
 
-param ::= "comptime"? ("*" | "**")? ("self" | NAME) (":" ownership_prefix pipe)? (("=" | ":=") expression)?
+param ::= "comptime"? ("*" | "**")? ("self" | NAME) ("as" "tuple")? (":" ownership_prefix pipe)? (("=" | ":=") expression)?
 
 return_stmt ::= "return" "tail"? expression? ";"
 ```
