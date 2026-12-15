@@ -191,7 +191,7 @@ wire_target ::= wire_module_path ("|" wire_module_path)* wire_payload?
 
 name_list ::= NAME ("," NAME)* ";"
 
-type_param ::= "*" NAME | "comptime"? NAME (":" pipe)? ("=" pipe)?
+type_param ::= (("*" | "**") NAME | "comptime"? NAME (":" pipe)?) ("=" pipe)?
 
 pipe_back ::= logical_or ("<|" logical_or)*
 

@@ -168,7 +168,7 @@ with entry {
 
 ## Type parameter packs
 
-A type parameter written `*Ts` is a pack: it stands for the types of every
+In native Jac, a type parameter written `*Ts` is a pack: it stands for the types of every
 argument a call gives the function's `*` parameter, each its own, so the `*`
 parameter is written `*args: *Ts`. Each call is compiled for its
 arguments' types, as a call of any generic function is for its type
@@ -226,6 +226,21 @@ such a function ([Porting C](../interop/port-c.md)).
   the call does not know where it is compiled, is E1618.
 - Parameters after the `*` parameter are keyword-only, as for any `*`
   parameter (`sep` above).
+
+### Type parameters in a cpython space
+
+Python creates the type parameters of an ordinary generic function or class
+when it creates the declaration. Its `__type_params__` tuple holds those
+same objects across calls. For example, `def token[T]() -> any { return T; }`
+returns the first item of `token.__type_params__` even though the call has
+no argument from which to infer `T`.
+
+- `def collect[**P](*args as tuple: P.args, **kw: P.kwargs)` declares a
+  Python parameter specification. Both annotations refer to the same `P`.
+- `class Shape[*Axes]` declares a Python type variable tuple. A use such
+  as `Shape[int, str]` supplies two types.
+- `def pack[*Ts](*values as tuple: *Ts)` keeps the unpacked annotation
+  and receives the values as a tuple. See [parameters](functions.md#parameters).
 
 ## What a type parameter provides
 
@@ -515,11 +530,12 @@ obj Sub(Base) {
 
 ## Differences from Python and from the reference design
 
-- **Python's `def first[T](...)` declares a type parameter for a type
-  checker, and the program ignores it; here the compiler checks the body
-  against the bounds and each call against the parameters.**
-- **In Python a call never writes its type arguments; here `first[int](xs)`
-  may**, and a parameter no argument fixes must be written.
+- A native Jac function checks its body against the declared bounds and
+  checks each call against the parameters. A call can supply type arguments
+  explicitly, as in `first[int](xs)`. It must supply any parameter that
+  has no default and cannot be inferred.
+- An ordinary Python function exposes its type parameters at runtime.
+  A Python call such as `first(xs)` leaves the declaration intact.
 - **In the reference design a call cannot write its type arguments** (`first[int](xs)` fails
   as it runs); here it may.
 
