@@ -632,7 +632,13 @@ variable a pack takes by reference is given as its place, as a number is: `duo::
 name)` of a `const char *name` is `initials[&mut ptr[i8]](k, addressof(name))`. A mutable
 reference to a function pointer (`void (*&callback)(void*)`) takes the pointer's address,
 `ptr[Callable[[ptr], None] | None]`. A local or parameter whose address is taken keeps the
-native function pointer in the frame so a replacement is visible at its next call. An array
+native function pointer in the frame so a replacement is visible at its next call. In a
+template argument, `Callable[[ptr], None] | None` names `void (*)(void*)`, while
+`Callable[[ptr], None]` names `std::function<void(void*)>`. The function type itself,
+`void(void*)`, is `c_function[[ptr], None]`. A forwarding constructor
+keeps the reference to the pointer in its template arguments, as in
+`std_thread.make[&mut (Callable[[ptr], None] | None), &mut ptr]`. A function given directly
+deduces a reference to the function, `&c_function[[ptr], None]`. An array
 taken by reference (`const char (&)[N]`) is the array's place, a `ptr[array[T, N]]`, and a
 string literal given to it is the address of its bytes: `duo::firsts("ab")` is
 `firsts(ptr[array[i8, 3]]("ab"))`, and `duo::lettered("name")` of `template <unsigned

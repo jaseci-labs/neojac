@@ -705,6 +705,7 @@ Nothing needs to be `extern "C"`.
 | A parameter that is a class by value (`int take(Mark m)`) | A borrow, `m: &Mark`, of which C++ takes its copy. A class a program cannot copy (`void keep(std::unique_ptr<Mark> m)`) is moved from, as a parameter that takes it by `&&` is given: the Jac object is left as C++ leaves one moved from. A member that takes by value a class a program neither copies nor moves is not bound |
 | A record C could declare (a C struct, or a record of an `extern "C"` block), by value, by const or rvalue reference, or by pointer | The C record, one type across the program by its tag and members, given and taken by value as C passes it, and `ptr[R]` by pointer. By non-const reference it is not bound: Jac would copy it, where C++ writes through |
 | A pointer to a function of C++ types (`int (*f)(Counter &, int)`) | Its Jac form, `Callable[[Counter, i32], i32]`, given a def or a static method by its name, for a member's parameter or a free function's ([below](#a-jac-function-c-calls-back)); a pointer to a function of C types (`int (*f)(int)`) the same, `h.scaled(plus_one, i32(5))`, and one whose result is a pointer (Node-API's `napi_callback`, `napi_value (*)(napi_env, napi_callback_info)`) gives C the pointer the def returns, `Callable[[ptr[napi_env__], ptr[napi_callback_info__]], ptr[napi_value__]]` |
+| A reference to a function (`void (&work)(void *)`) | Give a named definition or static method. A reference always names a function, so `None` is rejected. |
 | A pointer to a member function of the class a Jac class derives (`int (T::*m)(int)`) | A method of the Jac class by its class, `Drop.plus_size` ([below](#a-jac-method-c-calls-through-a-pointer-to-a-member-function)) |
 | A `std::function<R(A...)>` parameter, by value, by `const &` or by `&&` (`void keep(std::function<int(Counter &, int)> &&f)`) | `Callable[[A, ...], R]`, `Callable[[Counter, i32], i32]`, which takes any Jac callable, a closure among them, kept by the library for as long as it keeps the `std::function` ([below](#a-callable-c-keeps-in-a-stdfunction)); `Callable[[A, ...], R] \| None = None` where C++ defaults it to `nullptr` or to an empty function. One that is a result or a class template's argument, or that is taken by a non-const reference, is not bound (E5133), and a field of one is not given (E1030); one that is a function or member template's argument is the instance at a callable's type ([below](#a-callable-c-keeps-in-a-stdfunction)) |
 | `std::initializer_list<E>`, by value or `const &` | A Jac list, `list[E]`, its items made into `E`s one by one as braces make them: `total(std::initializer_list<int>)` is `total([i32(1), i32(2)])`, and one of the library's enum takes its open enum's values, `shades_weight([Shade.Light, Shade.Dark])`. Where `E`'s constructors, copy and move aside, are exactly one, public and no template, from one class or C record, the list holds those (`list[R]`); an `explicit` one raises `ValueError` when the call runs. Any other class's list holds its own objects, a standard container's constructor from a list among them: `std::vector<std::string> args = {"node"}` is `std_vector[std_string].make_list([std_string.make_ptr_i8(ptr[i8]("node"))])`. The overload is named `list` among its set's (`define_ptr_i8_list_ptr`). A `const std::vector<E> &` stays `&std_vector[E]` |
@@ -1404,6 +1405,18 @@ given, `int with_counter(int (*f)(Counter &, int), int start)`. A Jac function i
 its name, or as a lambda that captures nothing, as a C callback is
 ([Callbacks](c-libraries.md#callbacks)), and C++ calls it through a function the interface writes
 for that pointer type and that Jac function.
+
+When a constructor forwards its arguments, the template argument records what C++ deduced.
+For example, `std::thread worker(increment, arg)` with `void increment(void *)` and a local
+`void *arg` becomes `std_thread.make[&c_function[[ptr], None], &mut ptr](increment, addressof(arg))`.
+The constructor takes the function by reference. A function, a pointer and a wrapper
+have distinct template arguments.
+
+| C++ | Jac template argument |
+|---|---|
+| `void(void *)` | `c_function[[ptr], None]` |
+| `void (*)(void *)` | `Callable[[ptr], None] \| None` |
+| `std::function<void(void *)>` | `Callable[[ptr], None]` |
 
 - **The parameter is the pointer's Jac form**, `Callable[[Counter, i32], i32]` for the member
   above, and the function given must have exactly that signature. A class the pointer takes,
