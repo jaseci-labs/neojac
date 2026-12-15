@@ -666,9 +666,9 @@ each call goes through a shim it compiles.
   Rust's `map` at `U = Ipv4Addr`, which the import makes because the program's lambda gives an
   `Ipv4Addr` at a call of `map`, and to which `check` binds the call by the lambda's result
   type. A bound on the parameter (`T: Termination`) holds by rustc's own answer for that
-  instance. The closure may give a number, a `bool` or a value of a class the import gives, which
-  Rust takes as it takes an argument by value: a `Copy` one copied, another moved out of the Jac
-  object.
+  instance. A lambda declared `-> None` selects Rust's unit type `()`. The closure may also
+  give a number, a `bool` or a value of a class the import gives. Rust takes that result by
+  value, copying a `Copy` value and moving any other value out of the Jac object.
 - **A closure Rust keeps** (`pub fn new(f: impl Fn(i64) -> i64 + 'static) -> Hook`, which the
   `Hook` holds and calls whenever it is fired) is a Jac lambda too, given to a method or to a
   function, by value: one that carries a borrow is E1306 there. It lives, with what it captured, until Rust drops what holds it, as a closure a Jac
