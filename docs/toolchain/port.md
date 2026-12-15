@@ -640,6 +640,7 @@ tail.py:3:1: error[E4005]: port writes no Jac yet that keeps the meaning of modu
 | E4051 | A source of the runtime this neojac carries, as its store wrote it out into the cache: port changes nothing the store wrote out |
 | E4052 | A source whose stem, kept as written, would make its Jac an annex or a variant: it is renamed first |
 | E4054 | A source that shares a module or annex with a refused source stays in place |
+| E4055 | A file that port needs to change is a symbolic link or lies under one |
 
 - **An object in memory nothing constructed is never ported** (E4001): a C++ placement `new` into
   storage the program gives, an explicit destructor call, and an object used in memory no
