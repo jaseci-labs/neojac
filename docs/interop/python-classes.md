@@ -449,6 +449,14 @@ its decorators run. Where Python would apply the wrapper among other decorators,
 it in its place: `@builtins.staticmethod` on a `static def`, `@builtins.classmethod` on a
 `class def`. On any other method it is E2241.
 
+A plain Python function in a class can have no positional parameters at all.
+With `import from jaclang.comptime { python_function }`, put `@python_function`
+on a `static def` in a class Python makes. It leaves the function itself in the
+class dictionary. Reading it through the class returns the function. Reading it
+through an instance binds that instance, so a call with no argument passes one
+argument. A variadic function can accept it. A zero-argument function raises
+`TypeError` on such a call, just as in Python.
+
 ## Annotations
 
 Every function's annotations are Python's, as `inspect.signature` and `typing.get_type_hints`
