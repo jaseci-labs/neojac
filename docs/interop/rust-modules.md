@@ -212,7 +212,9 @@ each call goes through a shim it compiles.
   file inside a crate names the crate's dependencies by their Rust paths
   (`import from adder { Bag }`), and a file outside it does not. A dependency has the name
   cargo gives it in the crate's Rust: its library's name, or the name the manifest renames it
-  to, whichever table of the manifest declares it.
+  to, whichever table of the manifest declares it. In a package with only binary targets,
+  Jac uses the dependencies Cargo resolves for the binaries. The binaries must agree on
+  those bindings. Importing the package itself still requires a library target.
   A module's test annex
   (`count.test.jac`, [Tests](../language/tests.md)) also names the crate's dev-dependencies,
   which are part of a build made for its tests, as they are of `cargo test`'s, and of no other
