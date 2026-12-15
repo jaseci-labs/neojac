@@ -44,7 +44,7 @@ does not expose them.
 | `for x in xs:`, `for k, v in d.items():` | `for x in xs { }`, `for (k, v) in d.items() { }` |
 | `return`, `break`, `continue`, `assert c`, `assert c, m` | The same, each with its `;`; `assert c, m` whose message is no str literal or f-string is `if not c { raise AssertionError(m); }`, as Jac's `assert` takes a str |
 | `pass`, or `...` as a class statement | An empty block is `{}` |
-| `raise E(...)`, `raise E`, `raise E(...) from c`, `raise` | `raise E(...);`, `raise E();` for a class, `raise E(...) from c;`, `raise;` |
+| `raise E(...)`, `raise E`, `raise E(...) from c`, `raise` | `raise E(...);`, `raise E;`, `raise E(...) from c;`, `raise;`. In a cpython space Python instantiates a raised exception class after evaluating its explicit cause. |
 | `with a() as x, b():`, a tuple of targets after `as` | `with a() as x, b() { }`, each name bound by `as` declared before it |
 | `try:` with `except E as e:`, `except (A, B):`, `except:`, `else:` and `finally:` | `try { } except E as e { } except (A, B) { } except BaseException { } else { } finally { }`. When `e` also has another binding, the handler assigns the exception to that variable and clears it in a `finally` block on every exit. |
 | `try` with `except* E as group` | `try { } except* E as group { }` in a cpython space. Each handler receives its matching subgroup. CPython combines reraised and unhandled exceptions. |
