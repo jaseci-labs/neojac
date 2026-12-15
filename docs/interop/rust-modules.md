@@ -1569,7 +1569,7 @@ RefCell already mutably borrowed
   its exclusive loan of the map to `slot`. Calling it on the wrong variant raises
   `RustPanic`. Jac supplies `take_<Variant>` for a single non-`Copy` field held as a
   Rust object when the variant has a complete field list, the enum has no destructor
-  of its own and the name is free.
+  of its own and the name is free on both the enum and its `Deref` target.
 - **Unsupported borrows.** Jac refuses a result that borrows the storage of a consumed
   receiver or a copy made for the call (a number, a char or an enum's value). It also refuses
   a bare reference into the bytes of a temporary buffer or a call that could keep a borrow of
