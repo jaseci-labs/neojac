@@ -2034,8 +2034,13 @@ module's function gives is the string another's takes.
 - **A `std` template that takes a callable deduces it from a def**, as a header library's member
   template does ([A Jac function C++ calls back](#a-jac-function-c-calls-back)):
   `std_call_once(flag, started_once)` runs `started_once` once for the `std_once_flag`. A def
-  taking a class of a C module is E1641: `libcxx`'s instances are made over its own classes and
-  numbers alone. A function a header of a C module declares, given by its name to a `std`
+  taking a class from a project header cannot be deduced in `libcxx` alone (E1641). When
+  sorting a vector of pointers to that class, give the iterator and comparator types explicitly.
+  For example, port translates `std::sort(v.begin(), v.end(), newer)` for a vector of
+  `Record *` with a `bool newer(Record *, Record *)` comparator to
+  `std_sort_T0_T0_T1[std_vector_iterator[ptr[Record]], Callable[[Record | None, Record | None], bool] | None](v.begin(), v.end(), newer)`.
+  The unit that sees the header instantiates the algorithm and binds the callback.
+  A function a header of a C module declares, given by its name to a `std`
   function or template that takes a pointer to a function (`std_set_new_handler(started_here)`),
   is given as that C++ function, as it is to a C module's function: `std::get_new_handler()` gives
   `&started_here` back.
