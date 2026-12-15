@@ -464,8 +464,17 @@ each call goes through a shim it compiles.
   borrow, and the compiler checks every caller for aliases. A managed alias,
   an outstanding loan or a receiver kept in module state prevents the call.
   The worker cannot keep the receiver, nest another worker loan or take a
-  second borrowed native handle alongside it. The loan ends when Rust
-  returns or unwinds, including when a Jac exception crosses a worker join.
+  shared handle to another caller-owned object alongside it. The loan ends
+  when Rust returns or unwinds, including when a Jac exception crosses a
+  worker join.
+- **A worker can also read a slice of a fresh native value.** For example,
+  `read(make_args().as_slice(), &mut callbacks)` lends a Rust `&[String]`
+  from the `Vec<String>` that `make_args()` returns by value. The call holds
+  the vector alive until the worker finishes. Both the vector and the
+  slice must be `Sync`. The slice method must borrow only its receiver,
+  and the worker function cannot keep the slice. Use the direct expression.
+  A stored slice, a named vector or a function returning a reference to a
+  vector can have other aliases, so the compiler refuses these forms.
 - **Independent worker calls can overlap.** Separate Jac tasks can lend
   distinct receivers to Rust at the same time. The runtime assigns each
   loan a fresh key. It locks the registry only while looking up or updating
