@@ -113,6 +113,24 @@ A compile-time global or local can be used
 - in a type's arguments: `tensor[f32, LAYOUT.rows, 2]`, `Vec[N + 1]`;
 - where code runs, where it is the value's literal.
 
+A fixed array of compile-time values can supply both a later declaration and a
+runtime lookup. The compiler evaluates `ACTIVE` when it reads the declaration.
+At runtime, `flagged` reads the [array in the program's image](../accel/arrays.md#data-in-the-image)
+at the index its caller supplies.
+
+```jac
+comptime:priv FLAGS: array[bool, 4] = [False, True, False, False];
+comptime ACTIVE: bool = FLAGS[1];
+
+def flagged(i: int) -> bool {
+    return FLAGS[i];
+}
+
+with entry {
+    print(ACTIVE, flagged(0), flagged(1));
+}
+```
+
 An initializer that reads something known only as the program runs is an
 error (E0033): a `glob`, a parameter, a local. A compile-time name is fixed:
 code that runs cannot assign it (E2197), by `=`, an augmented assignment, a
