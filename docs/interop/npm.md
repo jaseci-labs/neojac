@@ -733,6 +733,8 @@ are JavaScript's, so `instanceof`, a stack trace and the base's own methods see 
   object. Each path that returns or reaches the end of `init` must call it exactly once (E2253).
   An `if` and its `else` may each contain a call. A branch that raises can skip it. Only read or
   set `self` after the call (E2252), including in the expressions that compute arguments.
+  A lambda can capture `self` or `super` before the call. If you invoke it early and it needs
+  that receiver, JavaScript raises a `ReferenceError`.
 - **Its `has` fields are the object's**, its methods the class's, and the base's are inherited as
   JavaScript inherits them.
 - **It derives from the JavaScript class alone** (E2251).
