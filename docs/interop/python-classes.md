@@ -452,7 +452,8 @@ with entry {
 A `static def` is Python's `staticmethod` and a `class def` its `classmethod`, made one after
 its decorators run. Where Python would apply the wrapper among other decorators, the method names
 it in its place: `@builtins.staticmethod` on a `static def`, `@builtins.classmethod` on a
-`class def`. On any other method it is E2241.
+`class def`. A function marked `@python_function` can also take an explicit
+`@builtins.classmethod`. Other mismatches give E2241.
 
 A plain Python function in a class can have no positional parameters at all.
 With `import from jaclang.comptime { python_function }`, put `@python_function`
@@ -461,6 +462,13 @@ class dictionary. Reading it through the class returns the function. Reading it
 through an instance binds that instance, so a call with no argument passes one
 argument. A variadic function can accept it. A zero-argument function raises
 `TypeError` on such a call, just as in Python.
+
+The same declaration keeps an explicit receiver in the function signature.
+For example, Python's `def read(obj, self)` uses `obj` for the instance and
+accepts `self` as a separate keyword. In a class method like
+`def read(meta, cls)`, `@builtins.classmethod` binds `meta` to the class.
+The caller still supplies `cls`. Both names remain visible on the underlying
+function when inspected with `inspect.signature`.
 
 ## Annotations
 
