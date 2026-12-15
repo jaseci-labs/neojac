@@ -96,10 +96,32 @@ method among them, but `packed`, which is of a [struct](structs.md),
 | `@fast_math(*flags)` | Its float operations may be computed as LLVM's fast-math flags allow. See below. |
 | `@reads` | Calls of it may run at the same time as one another: it changes nothing but what it makes. The compiler holds it to that in the program's own code (E1643), and every override of a method declared so; a [parallel loop](flow-for.md) calls such a method on an object it shares; and a tool made of it is one a model's round runs with its other reads. See [By and sem](by-and-sem.md#tools-that-only-read-reads). `only_reads(f)` asks whether `f` was declared so. |
 | `@link_name(symbol)` | Binds a public [C global](../interop/c-libraries.md#globals) declaration or definition to a native symbol while keeping its Jac name. |
+| `@link_section(name)` | Places a native global with a constant initializer in the named object-file section. See [Placing global data](#placing-global-data). |
 | `@visibility(mode)` | Sets a [C global](../interop/c-libraries.md) definition’s native symbol visibility to `"default"`, `"hidden"` or, on Linux, `"protected"`. |
 | `@weak` | A native definition of a [C global](../interop/c-libraries.md) that a strong definition can replace when the program links. |
 | `@thread_local` | Of a `glob` of C plain data with a constant value: each thread has its own, made from the value. See below. |
 | `@open_enum` | Of an enum whose value type is an integer type: it holds every value of that type, a value no member names among them. See [Open enums](enums.md#open-enums). |
+
+### Placing global data
+
+Import `link_section` from `jaclang.comptime` to give a `glob` of plain data
+a section in the native object file. Its initializer must be constant so the
+bytes are present before the program starts (E1492). A global can have only
+one section, and cannot also be `@thread_local` (E1494).
+
+```jac
+import from jaclang.comptime { link_section, target }
+
+@link_section("__DATA,__token" if target().os == "darwin" else ".token")
+glob token: array[u8, 4] = array[u8, 4](65, 66, 67, 0);
+```
+
+Names use ASCII letters, digits, dots, underscores, dollar signs and hyphens.
+Linux takes a single name and Windows takes up to eight characters. macOS
+takes a segment and a section separated by a comma, up to 16 characters each
+(E1053). Choose a section suitable for the data and the target linker.
+Section placement leaves the global’s visibility and lifetime unchanged.
+The compiler and linker may still discard unused data.
 
 ### align of a struct
 
