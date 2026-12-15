@@ -467,6 +467,14 @@ each call goes through a shim it compiles.
   shared handle to another caller-owned object alongside it. The loan ends
   when Rust returns or unwinds, including when a Jac exception crosses a
   worker join.
+- **A synchronous Rust closure can forward the exclusive loan.** A free
+  function can pass its `&mut` parameter through an inline lambda to a Rust
+  function whose only argument is a borrowed `FnOnce`. For example,
+  `once(lambda -> u32 { return run(code, &mut callbacks); })` lets `run`
+  borrow the receiver on a worker. The lambda must be the parameter's only
+  use, and it must use that capture only to forward the loan. The compiler
+  checks the free function's callers for aliases. A closure that Rust may
+  keep or invoke repeatedly cannot forward the loan.
 - **A worker can also read a slice of a fresh native value.** For example,
   `read(make_args().as_slice(), &mut callbacks)` lends a Rust `&[String]`
   from the `Vec<String>` that `make_args()` returns by value. The call holds
