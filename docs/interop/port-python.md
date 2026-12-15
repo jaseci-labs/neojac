@@ -53,7 +53,7 @@ does not expose them.
 | `yield v`, `x = yield v`, `yield from xs` | `yield v;`, `x = (yield v);`, `yield from xs;`. A `yield` gives what `send` sent. CPython keeps the function's return annotation, including its absence. On a native host the result is `Generator[any, any, any]`. |
 | `async def`, `await`, `async with`, `async for` | Asynchronous functions and methods keep their binding, including `static async def` and `class async def`. A nested `async def` retains its decorators and closure. Asynchronous generators keep their yields. Each comprehension clause keeps its own `for` or `async for`. An asynchronous `__init__` is refused. |
 | `del x, xs[i], d[k]`; `del o.a` | `del x, xs[i], d[k];`; `delattr(o, "a");`, and a method's `del self.a` makes its class one Python makes. In a class body, `del x, y;` removes the names from the class namespace at that point. |
-| An int, a float, a str, bytes, `True`, `False`, `None`, `...` | The same literal |
+| An int, a float, a str, bytes, `True`, `False`, `None`, `...` | The same literal. A cpython space keeps the full value of an integer of any size. |
 | A name that is a Jac keyword, such as `by`; a Python builtin function used as a value (`key=min`); a builtin type used as a value (`defaultdict(tuple)`); a dunder of a builtin class or function (`BaseException.__init__(self, *args)`); in a cpython space, a name only Python's builtins have (`compile`, `exec`, `__builtins__`) | The name behind a backtick, `` `by ``; the builtin through `_builtins` (`key=_builtins.min`); `int`, `float`, `str`, `bytes` and `bool` as they are, and other types through `_builtins` so Python constructs runtime aliases (`_builtins.list[int]`, `defaultdict(_builtins.tuple)`); the dunder of Python's own class or function, through `_builtins`, `__init__` written `init` (`_builtins.BaseException.init(self, *args)`); the same name, which a cpython space reads as Python's. A global read with no declaration becomes a `glob` with no initializer. The name can arrive through `globals()` or a wildcard import. If no value is bound when Python reads it, the read raises `NameError`. A module that accesses its global namespace through Python builtins gets `glob *;` so callers can import names it creates at runtime. |
 | `+ - * / // % ** @ << >> & \| ^`, `- + ~ not`, `and`, `or` | The same operators |
 | `== != < <= > >= in`, `not in`, `is`, `is not`, chained | The same comparison in a CPython space. Python keeps a rich comparison's result, tests its truth when needed and evaluates each middle operand once in a chain such as `a < b < c`. |
@@ -72,7 +72,7 @@ construct in the table whose Jac would mean something else (E4005, or E4001 wher
 - **Competing declarations in a class body** (E4001). In a CPython class, the arms of
   a runtime `if` may bind the same name with methods or assignments. Other declarations,
   such as nested classes, require distinct names.
-- **`x is 1`, an int literal past 64 bits.**
+- **`x is 1`, an int literal past 64 bits outside a cpython space.**
 - **A string holding a surrogate pair** (`"\ud83d\udc4d"`) in a module of a JS host, whose strings
   are UTF-16 text, in which the pair is the character it stands for. Elsewhere, and a lone surrogate
   everywhere, it is written with its surrogates as escapes, which a Jac string holds apart, as Python's does.

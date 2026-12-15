@@ -128,7 +128,8 @@ with entry {
   Port uses [`for:shared`](../language/functions.md) for this target. An ordinary Jac
   comprehension gives each iteration a separate variable.
 - **Port refuses a translation that would change the meaning.** A Python integer literal
-  outside Jac’s signed 64-bit range is one example (E4005).
+  keeps its full precision in a CPython space. Port reports E4005 for a literal outside
+  the signed 64-bit range when the target uses native Jac integers.
 
 ## What a path names
 
