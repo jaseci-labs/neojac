@@ -89,6 +89,8 @@ hello
 | `/` | The parameters before it are positional-only |
 | `*` | The parameters after it are keyword-only |
 
+In a cpython space, an unannotated `*args as tuple` or `**opts` keeps its calling convention when the function reassigns the name. For example, `(first, *args) = args;` binds `args` to a list for the rest of the function. Any reference saved before the assignment still holds the original tuple. With an explicit element type, assignments must preserve the declared container type.
+
 The kinds come in this order: positional-only, `/`, positional-or-keyword, `*rest` or a bare `*`,
 keyword-only, `**opts`.
 
