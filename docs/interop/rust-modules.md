@@ -1192,12 +1192,19 @@ b'\x03\x07\t' 17
 
 ### Types that are not `Sized`, and enums with unstable variants
 
-- **A shared reference to an unsized struct** carries its address and size. In Jac,
-  `import from std.path { Path }` names Rust's `&Path`. Pass the result of
-  `p.as_path()` to a function that expects a `&Path`. Its `as_os_str()` in turn gives
-  an `&OsStr`. Both borrow the original `PathBuf`, so changing it while either
-  reference is still in use gives E1302. Jac cannot pass the unsized struct by
-  value or bind a parameter of type `&mut Path` (E5138).
+- **A shared reference to an unsized struct** keeps the original address and any
+  pointer metadata. In Jac, `import from std.path { Path }` names Rust's `&Path`.
+  Pass the result of `p.as_path()` to a function that expects a `&Path`. Its
+  `as_os_str()` in turn gives an `&OsStr`. Both borrow the original `PathBuf`, so
+  changing it while either reference is still in use gives E1302. Jac cannot
+  pass the unsized struct by value or bind a parameter of type `&mut Path`
+  (E5138).
+- **Trait implementations on shared references** belong to the same class.
+  For an unsized `Chunk<T>`, Jac's `Chunk[u8]` holds Rust's `&Chunk<u8>`.
+  A call to `Score[u32].score(value, k)` selects the implementation of
+  `Score<u32>` for `&Chunk<u8>`, even when `Chunk<u8>` has an inherent `score`
+  method. A trait implemented on `Chunk<u8>` alone supplies no such method.
+  A trait whose mutable receiver could replace the stored reference is unavailable.
 - **An enum with a variant that is not stable** (`std::io::ErrorKind`) is not a Jac enum: Rust
   gives values of it that no variant a program can name is. It is an object Rust holds, as a
   struct's is. Each variant that is public and stable is made by calling it
