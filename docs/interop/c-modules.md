@@ -2423,26 +2423,31 @@ True True True
 True
 ```
 
-`libcxx` also gives C++'s replaceable allocation functions, so that memory C++ allocates is freed
-as C++ frees it, and the reverse: `op_new(n)` and `op_delete(p)` are `::operator new` and
-`::operator delete`, `op_new_array(n)` and `op_delete_array(p)` `::operator new[]` and
-`::operator delete[]`. `n` is a `u64` count of bytes and the result a `ptr`; where C++ would throw
-`std::bad_alloc`, they raise `MemoryError`. This is what `neojac port` writes for C++'s `new[]`
-and `delete[]` of numbers and pointers ([Porting C++](port-cxx.md)).
+The replaceable C++ allocation functions are available from `libcxx`. `op_new(n)` calls
+`::operator new` and `op_new_array(n)` calls `::operator new[]`. Both take a `u64` byte
+count and return a `ptr`. Their matching deallocators are `op_delete(p)` and
+`op_delete_array(p)`. A C++ `std::bad_alloc` raises `MemoryError` in Jac.
+
+For [C++ arrays of numbers and pointers](port-cxx.md), `neojac port` uses
+`op_new_array_items(count, width, clear)`. This checks the element count and byte width
+against the target's object size limit before multiplying. An overflow raises `MemoryError`.
+An empty C++ initializer (`new int[n]()` or `new int[n]{}`) sets `clear` to `True` so the
+elements start at zero. Without an initializer, it passes `False` and leaves the storage
+uninitialized.
 
 ```jac
 import from jaclang.comptime { sizeof }
-import from libcxx { op_new, op_delete, op_new_array, op_delete_array }
+import from libcxx { op_new_array_items, op_delete_array }
 
 with entry {
-    xs = ptr[i32](op_new_array(u64(4) * u64(sizeof(i32))));
+    xs = ptr[i32](op_new_array_items(u64(4), u64(sizeof(i32)), True));
     for i in range(4) {
         xs[i] = i32(i * 10);
     }
     print(xs[3]);
     op_delete_array(ptr(xs));
     try {
-        op_new(u64(1) << u64(62));
+        op_new_array_items(u64(1) << u64(62), u64(4), False);
     } except MemoryError {
         print("MemoryError");
     }
