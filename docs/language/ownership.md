@@ -266,6 +266,19 @@ with entry {
 8 9
 ```
 
+Freezing checks where a value came from on every path. For example, if
+`b: own Buffer = shared` takes a managed reference, another name might
+still refer to that buffer. Both `imm b` and `d: imm Buffer = b` are E1311.
+Assigning a fresh `Buffer()` to `b` on every path before freezing it is safe.
+The same check applies to mutable fields of a newly built object.
+
+When a function freezes an `own` or `lin` parameter, each caller must supply a
+unique value, even through another function that forwards the parameter.
+This requirement works for direct calls to free functions. A function
+value cannot carry it (E5090), and a parameter with a default cannot
+require it. If the compiler cannot establish a unique origin, for example
+through a custom initializer or an opaque factory, it reports E1311.
+
 An `imm` value may be read from a `flow for` body and sent to a `flow` task
 (see `neojac docs "flow for"`).
 
