@@ -12,7 +12,7 @@ parts of it to names in one step.
 ## Syntax
 
 ```ebnf
-match_stmt ::= "match" expression "{" match_case* "}"
+match_stmt ::= "match" (":" "cpython")? expression "{" match_case* "}"
 
 match_case ::= "case" pattern ("if" expression)? ":" stmt*
 
@@ -24,7 +24,7 @@ single_pattern ::=
     list_pattern
     | tuple_pattern
     | mapping_pattern
-    | atom
+    | singleton_pattern
     | literal_pattern
     | name_pattern
     | expression
@@ -39,11 +39,15 @@ mapping_pattern ::= "{" (mapping_entry ("," mapping_entry)* ","?)? "}"
 
 mapping_entry ::= "**" NAME | mapping_key ":" pattern
 
-mapping_key ::= signed_number | multistring
+mapping_key ::= signed_number | multistring | singleton_pattern | NAME pattern_attr+
+
+singleton_pattern ::= "True" | "False" | "None"
+
+pattern_attr ::= "." any_word
 
 literal_pattern ::= signed_number | multistring | expression
 
-name_pattern ::= (NAME ("." any_word)* | KEYWORD) class_pattern?
+name_pattern ::= (NAME pattern_attr* | KEYWORD) class_pattern?
 
 class_pattern ::= "(" (class_pattern_arg ("," class_pattern_arg)* ","?)? ")"
 
@@ -496,7 +500,32 @@ def test_point(p: Pt, n: int) {
 }
 ```
 
+## Python matching in a cpython space
+
+Use `match:cpython` for Python's structural pattern matching. This is the form
+`neojac port` writes for Python. For example, this function accepts a mapping
+whose payload is a nonempty sequence.
+
+```jac
+def payload(event: any) -> any {
+    match:cpython event {
+        case {"data": [head, *tail]} if head is not None:
+            return (head, tail);
+        case _:
+            return None;
+    }
+}
+```
+
+CPython evaluates the subject once and uses Python's sequence, mapping and
+class protocols. A string does not match a sequence pattern. Positional class
+patterns consult `__match_args__`. Mapping keys can also be `True`, `False`,
+`None` or a dotted value such as `Keys.data`. A guard sees the bindings of
+the successful pattern. They remain bound if the guard fails.
+
 ## Differences from Python
+
+These differences apply to ordinary `match`.
 
 - A sequence pattern is written in brackets only.
 - A class pattern's positional arguments follow the class's field order; there is no

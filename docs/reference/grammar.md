@@ -325,7 +325,7 @@ do_block ::= "do" (":" NAME)? "{" do_stmts "}"
 
 try_stmt ::= "try" block ("awaiting" block)? except_clause* else_stmt? ("finally" block)?
 
-match_stmt ::= "match" expression "{" match_case* "}"
+match_stmt ::= "match" (":" "cpython")? expression "{" match_case* "}"
 
 switch_stmt ::= "switch" (":" NAME)? expression "{" switch_case* "}"
 
@@ -453,7 +453,7 @@ single_pattern ::=
     list_pattern
     | tuple_pattern
     | mapping_pattern
-    | atom
+    | singleton_pattern
     | literal_pattern
     | name_pattern
     | expression
@@ -468,9 +468,11 @@ tuple_pattern ::= "(" seq_item ")"
 
 mapping_pattern ::= "{" (mapping_entry ("," mapping_entry)* ","?)? "}"
 
+singleton_pattern ::= "True" | "False" | "None"
+
 literal_pattern ::= signed_number | multistring | expression
 
-name_pattern ::= (NAME ("." any_word)* | KEYWORD) class_pattern?
+name_pattern ::= (NAME pattern_attr* | KEYWORD) class_pattern?
 
 shift ::= arithmetic (("<<" | ">>") arithmetic)*
 
@@ -480,11 +482,13 @@ mapping_entry ::= "**" NAME | mapping_key ":" pattern
 
 signed_number ::= "-"? (FLOAT | INT)
 
+pattern_attr ::= "." any_word
+
 class_pattern ::= "(" (class_pattern_arg ("," class_pattern_arg)* ","?)? ")"
 
 arithmetic ::= term (("-|" | "+|" | "-%" | "+%" | "+" | "-") term)*
 
-mapping_key ::= signed_number | multistring
+mapping_key ::= signed_number | multistring | singleton_pattern | NAME pattern_attr+
 
 class_pattern_arg ::= pattern | (NAME | KEYWORD) "=" pattern
 
