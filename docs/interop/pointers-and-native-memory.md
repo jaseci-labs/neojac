@@ -538,7 +538,9 @@ with entry {
 
 Of a variable or a field that holds an object of a C++ library's class it is that class's
 handle, the object a library's function gives for a `C *`: `addressof(m)` of `m: own Module` is a
-`Module`, which does not own the C++ object. It takes nothing from `m`, which stays its owner and
+`Module`, which does not own the C++ object. If a Jac class derives from `Module`,
+`addressof` of an owner of that subclass also gives a `Module` handle.
+It takes nothing from `m`, which stays its owner and
 ends it where its scope ends, and nothing checks that the object outlives the handle, as nothing
 checks C++'s pointer ([C modules](c-modules.md#c-values-whose-destructor-runs-code)). It is taken
 of an `own` place alone, a global aside: a variable or a field with no ownership annotation is a

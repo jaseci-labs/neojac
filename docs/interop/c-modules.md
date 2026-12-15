@@ -1885,8 +1885,10 @@ on it.
   interface): an owner is lent for the call, and C++ copies a by-value parameter itself.
 - **`addressof(o)` of an owner is the class's handle**, as a library's function gives for a
   `C *`: an object of the class that does not own the C++ object, so `o` stays its owner and ends
-  it where its scope ends ([`addressof`](pointers-and-native-memory.md#addressof)). Of a managed
-  place, which could end the object while the handle is used, it is E1333.
+  it where its scope ends ([`addressof`](pointers-and-native-memory.md#addressof)). For a Jac
+  subclass the handle has the type of its nearest imported C++ base. Calls through that
+  base still reach the Jac overrides. A managed place could end the object while the handle
+  is used, so taking its handle gives E1333.
 - **`ptr(o)` is the address of the C++ object**, an untyped `ptr`, where C++ gives a `T *` for
   a `void *` (a callback's user data, a tracing argument): `read_back(ptr(w))`. Of `None` it is
   the null pointer. Of an owner it is a loan of the object, kept while the pointer is used and
