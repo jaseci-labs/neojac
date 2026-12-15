@@ -682,17 +682,18 @@ pyproject.toml: pytest tests --import-mode=append
 - **A module of the wheel may be Jac**: `files` lists it by its `.jac` file
   (`fastlib/api.jac`), as `neojac port` writes it when it ports the module. The build emits the
   project's cpython space ([archwire](../apps/archwire.md#a-space-of-a-tree)) and puts in the wheel
-  Python's own module for it, a sourceless `fastlib/api.pyc`, which starts where Python first
-  imports it, with the runtime it needs under a name of the wheel's own (`_jac_fastlib.py`). Its
-  bytecode is the interpreter's, so such a wheel's tag is that interpreter's
-  (`cp315-cp315-<platform>`). A Python file of another cpython space, the `_dev` space's tests,
-  imports it as the package's, in its own process, as it imports the package's Python modules.
+  the generated Python module, `fastlib/api.py`. Python starts the module on first import, with
+  the runtime under a name of the wheel's own (`_jac_fastlib.py`). Tools such as `inspect` can
+  read the installed source. A traceback from the wheel points into that file. An application
+  started by neojac keeps the original Jac locations.
+  The wheel targets the CPython version that compiled and checked the generated code. A pure
+  wheel can carry `cp315-none-any`. A wheel with native extensions also names the ABI and
+  platform. A Python test in the `_dev` space imports the package in its own process.
 - **A module only another platform's program loads is that platform's wheel's.** Where
   `fastlib/api.jac` imports `fastlib/_plan9.jac` under `comptime if target().os == "plan9"`, the
   space's program for this platform never loads `_plan9`, so this platform's wheel holds no code
   of it and is tagged for its platform (`Root-Is-Purelib: false`); the wheel built for the
-  platform whose program loads it holds it. A `.pyc` belongs to the program its space emitted it
-  for, so one platform's cannot stand in another's.
+  platform whose program loads it holds it. Each build uses its own program to select modules.
 - **`tag` is recorded where the build names one the interpreter would not**: `cp38-abi3`, for
   extension modules built against CPython's stable ABI.
 - **`[test.pypi."<directory>"]` is the project's own suite**: `command`, run by `neojac test`
