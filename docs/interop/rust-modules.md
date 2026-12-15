@@ -334,10 +334,11 @@ each call goes through a shim it compiles.
   and a `static mut`, which Rust's code may change at any time, are left out with their reason.
   A constant or a static the import gives is not assigned to, by `=` or by an operator's `+=`:
   `ExitCode.SUCCESS = c` is E1191.
-- **An enum whose variants are public, stable and hold no fields** has a Jac value for
-  each variant. For example, `Ordering.Less` prints as `Ordering.Less`. A program can use
-  `o.reverse()`, `o == Ordering.Less` and `case Ordering.Less:`. When a variant is unstable,
-  Rust keeps the enum value. Call the public, stable variants as constructors, such as
+- **A fieldless `Copy` enum** has a Jac value for each variant if the enum has no generic
+  parameters, every variant is public and stable, and every discriminant fits a signed 64-bit
+  integer. For example, `Ordering.Less` prints as `Ordering.Less`. A program can use
+  `o.reverse()`, `o == Ordering.Less` and `case Ordering.Less:`. Rust keeps other fieldless
+  enums as Rust values. Call their public, stable variants as constructors, such as
   `ErrorKind.NotFound()` below.
 - **An enum any of whose variants holds fields is a sum**: a class of Rust's value, whose
   members a `match` names as a [sum's](../language/pattern-matching.md#sums) are named,
