@@ -268,9 +268,15 @@ each call goes through a shim it compiles.
   is an `Option[u32]`; `char.is_alphanumeric(c)` answers as Rust does, which is not always as
   Python's `isalnum` does). A text of another length raises `ValueError`. A method that changes
   its `char` in place (`make_ascii_uppercase`) is not given: a text is not changed.
-  `std.primitive` gives only `char`. Asking it for a primitive for which Jac
-  has a type of its own (`u32`, `str`, `bool`, ...) is E5138, "Jac has u32 of its own, which
-  std.primitive does not shadow"; a number's and a text's own methods are Jac's.
+- **Rust's `str` requires an alias** such as `import from std.primitive { str as rust_str }`.
+  Call methods on the alias with the text as the first argument. For example,
+  `rust_str.len("é")` counts two UTF-8 bytes and Jac's `len("é")` counts one character.
+  `rust_str.parse[u64]("42")` gives Rust's `Result<u64, ParseIntError>`, including
+  Rust's own error for an out-of-range value. An iterator such as `rust_str.chars(text)`
+  keeps its UTF-8 buffer alive. A raw pointer to that temporary storage would outlive it,
+  so `rust_str.as_ptr(text)` is refused. Mutable methods cannot change Jac text.
+  Importing Rust's `str` under its own name or asking `std.primitive` for Jac's numeric
+  and boolean types is E5138.
 - **A `u128` and an `i128` cross as Jac's `u128` and `i128`** on every target whose C interface
   carries a 128-bit integer ([C libraries](c-libraries.md)). On windows-x86_64, where the C
   calling convention passes one through memory and returns it in a vector register, they do not
