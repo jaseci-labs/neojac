@@ -1265,7 +1265,9 @@ figure/4/9 4
   (given to Jac borrowed), and gives nothing, a number, a pointer, an enum, a C record by value,
   a class by value, or a pointer or
   a reference to a class, which gives C++ the address of the object the Jac method gives (the
-  null pointer for `None`) and owns nothing, as in the C++. An enum
+  null pointer for `None`) and owns nothing, as in the C++. A character pointer result keeps
+  its address too. For example, an override of `virtual const char *name() const` returns
+  `ptr[i8]`, whose bytes must stay alive for as long as C++ uses them. An enum
   crosses as it crosses the other way: its integer, made the interface's open enum on the Jac
   side (`Grade(p)`), and given back by its value (`.value`). A class given back by value is
   moved into C++'s result once (copied where the class has no move constructor), and the Jac
