@@ -1423,6 +1423,12 @@ for that pointer type and that Jac function.
   captures, or a def or a lambda of another signature is
   [E1639](../reference/diagnostics/e16.md#e1639): a library that takes those takes a
   `std::function` ([below](#a-callable-c-keeps-in-a-stdfunction)).
+- **Forwarding a native address** works when every parameter and the result use C types.
+  In a Jac implementation of `void Relay::store(int (*fn)(int))`, the parameter is
+  `fn: Callable[[i32], i32] | None`. Assigning `self.saved = Callable[[i32], i32](fn)`
+  or calling `self.keep(Callable[[i32], i32](fn))` gives the C++ field or member the same
+  address. C++ can compare it with the original function pointer and call it after `store`
+  returns. A null pointer stays null.
 - **A function a header declares is given as that C++ function**: a function or a static member
   of a header, whether C++ defines it or a Jac module of the C module does
   ([below](#a-member-of-a-c-class-a-jac-module-defines)), given by its name (`Tag.named`,
@@ -3128,7 +3134,7 @@ freestanding C, compiled into it:
 | E2347 | A decorator of the program's own on a declaration a wire gives C, where the header needs the facts as themselves |
 | E2387 | A `glob` with a value in an import from a module other than `c`: a global a Jac module defines for C is declared in `import from c` |
 | E1637 | A C++ value whose destructor runs code, taken from a managed place into an `own` binding |
-| E1639 | What is given for a C++ pointer to a function is no def given by its name, or lambda that captures nothing, of exactly its signature: a lambda that captures, a bound method, another signature |
+| E1639 | A C++ function pointer received a bound method, a lambda with captures, or a function or explicit C pointer of another signature |
 | E1335 | `held[D](b)` of a handle of a class `D` does not derive |
 | E5090 | In a build for `wasm32-wasi`: a C++ module, or a C module's `shared`, `prebuilt_shared` or `host` library. In a bare program: those, a module that links libraries, archives or crates, and a call of a function that takes C's `...`. On macOS or Windows, an `object` of several sources |
 | E5276 | In a bare program: a C file that calls what no file of the program defines |

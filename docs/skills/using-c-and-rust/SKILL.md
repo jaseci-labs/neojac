@@ -105,8 +105,11 @@ traceback printed on standard error.
 `ptr[u16]("text")` and `ptr[u32]("text")` are C's `u"text"` and `U"text"`, of a literal only.
 A C++ library's pointer to a function of C++ types (`int (*f)(Counter &, int)`), a member's
 parameter or a free function's, takes a def or a static method by its name, of exactly its Jac
-form (`def bump_by(c: Counter, step: i32) -> i32`); a lambda, a bound method or another
-signature is E1639. A pointer to a member function of the class a Jac class derives
+form (`def bump_by(c: Counter, step: i32) -> i32`), or a lambda that captures nothing.
+A capturing lambda, a bound method or a different signature raises E1639. For a pointer
+with a C signature, forward the original address with the matching explicit conversion
+(`self.saved = Callable[[i32], i32](fn)`). A null address stays null.
+A pointer to a member function of the class a Jac class derives
 (`int (T::*m)(int)`) takes a method by its class (`Drop.plus_size`), E1623 otherwise. C++ must
 call it on the thread that called into C++: from a thread of the library's own the program ends,
 naming the function. In an extension module or a Node addon, a thread of the loading process that
