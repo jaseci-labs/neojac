@@ -164,6 +164,11 @@ graph import {
   resolves to `src/index.jac` through `src/index.d.ts`. Its npm scripts load the
   `src/index.ts` forwarder. The same package condition applies when a later run
   ports the consumer.
+- **A star re-export keeps unambiguous names.** When both `export * from "./a.js"`
+  and `export * from "./b.js"` provide `count` from the same declaration, the module
+  exposes that live binding once. If each module declares its own `count`, the
+  name is absent from the namespace. To choose one, add
+  `export { count } from "./a.js"`. Both modules still run.
 - **A namespace can also be the default.** For a module with
   `import * as api from "./client.js"`, `export * from "./client.js"` and
   `export { api, api as default }`, the default and `api` refer to one object.
