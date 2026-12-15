@@ -1445,6 +1445,18 @@ True False 4 4 None True None
 True 3
 ```
 
+Where a Rust function takes `&mut Option<String>`, `neojac port` writes
+`&mut Place[str | None]`. The `rust` module's `Place[T]` is a struct with a single
+field, `value`. A local lent to the function holds its optional value there.
+Passing the loan on lends the same storage, so `*slot = None` writes
+`slot.value = None` and the caller sees the change. Jac checks the loan even
+if the caller names it and uses it again. A call with `&mut None` borrows
+fresh storage. A local that never lends its storage stays `str | None`.
+
+This also works for an optional number or boolean. An exported C function
+cannot use this representation for its argument or result. The layout of
+`Place[T]` is independent of Rust's layout for `Option` (E4001).
+
 Rust's `RefCell<T>` of what `neojac port` writes as Jac's own is `rust`'s `RefCell[T]`.
 `borrow()` gives a `Ref[T]` and `borrow_mut()` a `RefMut[T]`: a guard, which an `own` local holds
 until its scope ends, as Rust's does, and what it lends is `guard.cell.value`. A `borrow_mut()`
