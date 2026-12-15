@@ -883,8 +883,9 @@ reference a call gives to an object of a library's class or of a class port writ
 `obj`, the object is held first in a local, then the temporary is made, then the call:
 `noisy_pointer(c, "pointer")->add(noisy_value(c, "after"))` is `was_4: Counter | None =
 noisy_pointer(addressof(c), ptr[i8]("pointer"));` and
-`was_4.add_[i32](noisy_value(c, ptr[i8]("after")))` in a `do` block; an object that is a
-class value the effect makes, and a callee with an effect, are refused. The `->` of a `std::unique_ptr` over a class of the file reads the handle, which has no effect: `session->Name(std::move(name))` is `do { was_1: own std_string = std_string.make_move(name); session.Name(addressof(was_1)); }`. `int &r = k;` is `r: ptr[i32] = addressof(k);`, `Counts &k = c->tally();`
+`was_4.add_[i32](noisy_value(c, ptr[i8]("after")))` in a `do` block. A temporary of a
+library class that receives the call is an `own` local in that block, made before the
+temporary argument and ended after it. A callee with an effect is refused. The `->` of a `std::unique_ptr` over a class of the file reads the handle, which has no effect: `session->Name(std::move(name))` is `do { was_1: own std_string = std_string.make_move(name); session.Name(addressof(was_1)); }`. `int &r = k;` is `r: ptr[i32] = addressof(k);`, `Counts &k = c->tally();`
 is `k: ptr[Counts] = c.tally();`, `Counts &tally() { return counts; }` is
 `def tally -> ptr[Counts] { return addressof(self.counts); }`, `tally_at(1) = 20;` of a
 function giving `int &` is `tally_at(1)[0] = 20;`, and a member `int &at;` is
@@ -913,7 +914,8 @@ C++ standard library over an instance a header library's reading makes (`p == nu
 port does not write as an `obj`, an rvalue reference to what is no class object, a reference
 to a number a field of an `obj` holds, a reference to a temporary made where C++ evaluates it
 only sometimes but one a parameter binds, a reference to a temporary a parameter binds where the
-call's callee has an effect (the `->` of a `std::unique_ptr` over a class of the file has none) or its object is a class value an effect makes, but one made of
+call's callee has an effect (the `->` of a `std::unique_ptr` over a class of the file has none) or its object is a class value an effect makes, except a temporary of a library
+class or one made of
 constants alone (`.FromMaybe(false)`), whose making no effect can tell from C++'s order, a
 member operator
 that takes a reference to what is no class object, lambdas,
