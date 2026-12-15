@@ -363,8 +363,11 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   headers in several include directories, Clang reads their declarations and the requested
   template instances together. A request for a specialization uses the declarations already
   read, so it works even when a header has no include guard. A member template declared in
-  an installed header can use the same types as the caller. Adding an include directory grants no access to private
-  members of installed classes.
+  an installed header can use the same types as the caller. When a local header and its
+  caller both include an installed class, the defining file and the fully qualified C++
+  type identify the same Jac class in both places. This also applies to a specific template
+  instance. Conflicting definitions are diagnosed at the units that read them.
+  Adding an include directory grants no access to private members of installed classes.
   A header library is such a module however the unit reaches it, through its table's `include`
   or by an `#include` of a path alone, and whether `jac.toml` or a `cmodule.toml` of its own holds
   its table: every reading of the project that sees its class, record, enum or class template
