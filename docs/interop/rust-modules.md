@@ -466,6 +466,11 @@ each call goes through a shim it compiles.
   The worker cannot keep the receiver, nest another worker loan or take a
   second borrowed native handle alongside it. The loan ends when Rust
   returns or unwinds, including when a Jac exception crosses a worker join.
+- **Independent worker calls can overlap.** Separate Jac tasks can lend
+  distinct receivers to Rust at the same time. The runtime assigns each
+  loan a fresh key. It locks the registry only while looking up or updating
+  a loan, then releases that lock before running the callback or waiting for
+  Rust. A second entry into the same exclusive loan is refused.
 - **Formatting supertraits use the Jac implementation.** If a trait requires
   Rust's `Debug`, define `__repr__` on the Jac class. For `Display`, define
   `__str__`. A worker that formats a borrowed implementation calls these
