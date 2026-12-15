@@ -316,6 +316,11 @@ parameters are), but nothing is generated for it:
   so an instance is a dict key or a set member. As in Python, a class that
   defines `__eq__` and no `__hash__` is not hashable (E1180).
 
+In a cpython space a plain class body can assign several names at once.
+For example, `(first, *rest) = items;` unpacks the iterable once and
+makes both names available to subsequent class members. Nested targets
+and chained assignments use the same class dictionary.
+
 ```jac
 class Handler {
     has name: str = "h",
