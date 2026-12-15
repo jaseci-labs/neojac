@@ -362,7 +362,7 @@ with entry {
 ## Type aliases
 
 ```ebnf
-type_alias ::= "type" access_tag (KEYWORD | NAME) ("[" type_params "]")? (":=" | "=") pipe ";"
+type_alias ::= "lazy"? "type" access_tag (KEYWORD | NAME) ("[" type_params "]")? (":=" | "=") pipe ";"
 ```
 
 `type Name = T;` at a module's top level gives a type another name. The alias and the type it
@@ -429,8 +429,20 @@ FileNotFoundError True
 An alias written above the class it names is a type only: used as a value it is refused
 (E5090).
 
-`type Name := T;`, a distinct type, is refused today (E5090). An alias is a module-level
-declaration; inside a function it is a syntax error.
+A distinct type written `type Name := T;` is refused with E5090.
+An ordinary `type` declaration belongs at module level.
+
+### Lazy aliases in a cpython space
+
+Write `lazy type` in an entry block, a function or a Python class to
+create a Python type alias when the statement runs. For example,
+`lazy type Pair[T] = tuple[T, T];` binds `Pair` immediately. Reading
+`Pair.__value__` evaluates the right side and caches the result on the
+alias. The name `T` refers to the parameter in `Pair.__type_params__`.
+
+The right side may refer to the alias itself, a later definition or a
+name in the enclosing class. If a name is still missing when the value
+is read, Python raises `NameError` at that read.
 
 ## Types as values
 

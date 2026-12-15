@@ -50,7 +50,7 @@ graph_spaces ::= "graph" "spaces" NAME? "{" (space_decl | app_decl | package_dec
 
 graph_layers ::= "graph" "layers" "{" (layer_decl | STRING layer_decl | module_pattern ("|" module_pattern)* ";")* "}"
 
-type_alias ::= "type" access_tag (KEYWORD | NAME) ("[" type_params "]")? (":=" | "=") pipe ";"
+type_alias ::= "lazy"? "type" access_tag (KEYWORD | NAME) ("[" type_params "]")? (":=" | "=") pipe ";"
 
 import_stmt ::=
     "include" "{" any_word "as" NAME ("," any_word "as" NAME)* ","? "}"
@@ -123,7 +123,7 @@ inherit_list ::= (call_arg ("," call_arg)* ","?)?
 
 where_clause ::= "where" expression ("," expression)?
 
-archetype_member ::= (STRING? (ability | has_stmt | members_if | members_try | comptime_global | archetype | enum_decl | impl_def | module_code | stmt))?
+archetype_member ::= (type_alias | STRING? (ability | has_stmt | members_if | members_try | comptime_global | archetype | enum_decl | impl_def | module_code | stmt))?
 
 atomic_chain ::= atom ("?" (("<." | "." | ".>")? attr_name | index_slice) | ("<." | "." | ".>") attr_name | "(" ("=" (kw_arg ("," kw_arg)* ","?)? | call_args) ")" | "[" filter_body | index_slice)*
 
@@ -206,7 +206,8 @@ members_if ::= "comptime"? "if" expression members_block ("elif" expression memb
 members_try ::= "try" members_block ("except" expression members_block)* ("else" members_block)? ("finally" members_block)?
 
 stmt ::=
-    jsx_element ";"?
+    type_alias
+    | jsx_element ";"?
     | comptime_stmt
     | import_stmt
     | if_stmt

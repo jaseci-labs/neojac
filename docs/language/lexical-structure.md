@@ -368,7 +368,8 @@ def count -> int {
 
 ```ebnf
 stmt ::=
-    jsx_element ";"?
+    type_alias
+    | jsx_element ";"?
     | comptime_stmt
     | import_stmt
     | if_stmt
