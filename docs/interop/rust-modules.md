@@ -534,7 +534,7 @@ each call goes through a shim it compiles.
 - **A function Rust marks `unsafe` that takes a raw pointer** (`CStr::from_ptr`) is given, a
   `*const T` or `*mut T` of a number a `ptr[T]`: what it requires of the pointer is what the
   program's own `ptr[T]` already answers for. Any other `unsafe` function is left out with its
-  reason. A result whose lifetime is the function's own and that nothing it is given names
+  reason. A result whose lifetime is the function's own and that no input can supply
   (`from_ptr`'s `&'a CStr`) carries nothing a caller lends.
 - **`fmt::Arguments` crosses as a `str`**, the text it formats, for every parameter of that
   type: `write!(w, "a {} b", x)` is `w.write_fmt(f"a {x} b")`. Rust formats the arguments
@@ -1427,10 +1427,12 @@ RefCell already mutably borrowed
 - **A value lent by a `str` or `bytes` argument keeps it.** `from_utf8(b)` gives a
   `Result[&str, Utf8Error]` that borrows the bytes made of `b` for the call: the value holds them
   for as long as it lives, and what it lends on (`decoded.ok()`, `unwrap()`) holds them too.
-- **A result is lent by the inputs whose lifetimes its own are**, as rustc resolved the
-  signature: `get(&self, k: &Did) -> Option<&V>` by the receiver alone,
-  `out_of<'a>(&self, of: &'a Table<V>, k: &Did) -> Option<&'a V>` by `of` alone, and one that
-  borrows several of its inputs by each.
+- **Rust's signature determines which inputs lend the result.** In
+  `get(&self, k: &Did) -> Option<&V>`, the receiver alone lends it. In
+  `out_of<'a>(&self, of: &'a Table<V>, k: &Did) -> Option<&'a V>`, only `of` does. An input can
+  lend a result for a shorter lifetime. For example, `narrow<'a, 'b: 'a>(x: &'b Table) -> &'a Table`
+  borrows `x` because `'b` outlives `'a`. Jac follows chains of these bounds too. If several
+  inputs can lend the result, Jac keeps each borrow live while the result is in use.
 - **What is not offered**: a function or method whose result borrows its receiver taken by value
   or by `&mut`, or an argument Jac gives Rust as a copy made for the call (a number, a char, an
   enum's value), a reference into the bytes it is given, and one that may keep a borrow of an
