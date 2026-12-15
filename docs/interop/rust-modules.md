@@ -1649,6 +1649,11 @@ RefCell already mutably borrowed
   `RustPanic`. Jac supplies `take_<Variant>` for a single non-`Copy` field held as a
   Rust object when the variant has a complete field list, the enum has no destructor
   of its own and the name is free on both the enum and its `Deref` target.
+  When that field is a tuple, `value = result.take_Ok_1();` moves the second
+  element of the tuple in `Ok`. Rust drops the other elements in field order during
+  the call. Jac supplies `take_<Variant>_<index>` for a non-`Copy` enum and an
+  element represented by a Rust object that carries no borrow. Indices begin at
+  zero. The same tag, destructor and name checks apply.
 - **Unsupported borrows.** Jac refuses a result that borrows the storage of a consumed
   receiver or a copy made for the call (a number, a char or an enum's value). It also refuses
   a bare reference into the bytes of a temporary buffer or a call that could keep a borrow of
