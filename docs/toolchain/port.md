@@ -557,6 +557,12 @@ itself a file for one platform, named so. Python's tests of `sys.platform` and `
 `comptime if` the same way; Python and JavaScript are read once, so nothing else of theirs
 differs by target.
 
+For C, C++ and Rust, port chooses a name for the platform query that is free across all
+target variants. For example, if a function is named `target` and its parameter becomes
+`target_2`, the module imports `target as target_3` and its guards call `target_3()`.
+Generated imports of `math` and `sys` can also use aliases so that source calls keep their
+original meaning.
+
 A Python `if` whose test joins a platform test to tests made as the program runs, where the
 platform test comes first and guards them (`if not (WINDOWS and err.winerror == 6):`), is split:
 `comptime if` on the platform, and in each arm what the platform leaves of the test, so that
