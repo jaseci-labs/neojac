@@ -20,7 +20,10 @@ In a `#![no_std]` crate the reader recognizes the same standard library items th
 
 A Rust file outside a Cargo project is a program. Port calls its entry function from
 `with entry:__main__` so importing the translated module does not start the program.
-Port refuses a program that returns a termination status.
+For a `main` that returns `std::process::ExitCode`, the generated Rust adapter uses the
+pinned toolchain's `process_exitcode_internals` to convert the opaque value with the same
+`ExitCode::to_i32` used by Rust's runtime on the target. The entry calls `sys.exit` with
+that status. Port refuses other user-defined or library `Termination` results.
 
 A crate's every file under `src/` is ported, each to a Jac file of its own, and the crate is
 read with the features the project builds it with: its extension module's (`[extensions]`),
