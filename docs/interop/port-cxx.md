@@ -749,6 +749,8 @@ the module of the file that defines it gives it to the others.
 
 ## Classes whose objects have one owner
 
+A member declared `= delete` supplies no executable operation. It neither makes an overload
+of another member nor gives a class ownership through a deleted copy or move constructor.
 A class of the file with a destructor, a copy constructor or a move constructor of its own, or
 a member of such a class held by value (`struct Holder { Closer c; };`, whose objects C++ ends
 with the member), with
