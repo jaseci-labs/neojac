@@ -2612,8 +2612,11 @@ impl Stock.scaled(k: i32) -> i32 {
   move constructor moves there; every local of the member, the one moved from among them, then
   ends as C++ ends them, in the reverse of the order they were declared in. A `return` of
   anything else is
-  [E5281](../reference/diagnostics/e51-2.md#e5281) where it stands. The
-  interface declares a member that gives back a class by value `-> own T`, whichever side
+  [E5281](../reference/diagnostics/e51-2.md#e5281) where it stands. For a module function
+  that other Jac code calls directly, use
+  [`@cxx_placed`](../language/decorators.md) with `-> own T` to forward the caller's result
+  storage through that function. A call without a destination gets an owned object.
+  The interface declares a member that gives back a class by value `-> own T`, whichever side
   defines it, since a Jac caller cannot tell which, and the `impl` restates it (W3010
   otherwise), as a Jac override of such a virtual member does
   ([E2199](../reference/diagnostics/e21-2.md#e2199) otherwise): it gives an owner what it made, and a `return` of a place it does not make

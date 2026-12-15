@@ -371,7 +371,10 @@ the constructor; `return ticket_of(n);`, a call of C++'s that gives the class by
 there by it, including a virtual call; `return ok ? Ticket(n) : ticket_of(n);`, a
 conditional whose two arms are each made there, `return Ticket.make(n) if ok else
 ticket_of(n);`, the arm C++ takes made there; `return t;` and `return std::move(t);` of a
-local, `return Ticket.make_move(t);`, moved there, the locals ended after, in C++'s order. A
+local, `return Ticket.make_move(t);`, moved there, the locals ended after, in C++'s order.
+A source-local function returning such a class by value, `static Ticket stamp(int n)`,
+is `@cxx_placed def stamp(n: i32) -> own Ticket`. A caller returning `stamp(n)` forwards
+its result storage to the function, so the call makes a single object there. A
 `return` of anything else in such a member, of a class whose copy, move or end the program
 defines, a conditional with an arm that is a local among them (C++ copies or moves it out),
 is refused saying which. One
@@ -395,11 +398,7 @@ super.init(id + 1); Rail.init(self, w * 2); self.seen_ = id; }`, and one that gi
 second base arguments opens with `Rail.init(self, w * 2);` alone. A constructor that gives a
 virtual base arguments,
 gives a base, a member or a delegation an argument C++ makes as a temporary, or binds a reference member to what
-is no class, is refused (E4001) saying which initialiser; so are a result that is a reference to
-what is no
-class, and a result by value of a class whose copy constructor, move constructor or
-destructor the program defines, which C++ moves out of the Jac result once where it guarantees no
-move for a temporary it gives back.
+is no class, is refused (E4001) saying which initialiser. A reference result must refer to a class.
 
 Each constructor, method, operator and conversion a call names is the member the class's
 interface binds for that very declaration, by the name the interface gives it, on each target:
