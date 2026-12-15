@@ -260,7 +260,14 @@ async def relay -> AsyncGenerator[int, str, str] {
 ```
 
 An **async comprehension** has an `async for` clause: `[s async for s in ticker(3)]`, and the same
-in dict and set comprehensions. It too belongs inside an `async def`.
+in dict and set comprehensions. These comprehensions run where they appear, inside an
+`async def` or in module code.
+
+A generator expression such as `(s async for s in ticker(3))` returns an
+`AsyncIterator[str]` when `ticker` yields strings. A regular function can return this
+iterator. Calling the function evaluates `ticker(3)`. Advancing the iterator drives the
+loop. An `await` in the item or a filter also makes the expression an async generator,
+even when the loop uses a regular `for`.
 
 `async for` is also how a page, or any code on a JavaScript host, reads a stream of another
 space: a call of a function there that gives an iterator gives an `AsyncIterator[T]` here
