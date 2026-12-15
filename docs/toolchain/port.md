@@ -234,14 +234,21 @@ passes the null pointer for it; a result is
 left as the pointer. What is no such call (a function passed as a value, a `bytes` given for
 the text) is left as it was, and the check refuses it.
 
-**Checking reuse.** Run `neojac port --check --explain src` to see which C and C++ files
-required work. For example, `tree app/show.cpp:linux-x86_64 read` means Clang read that
+**Checking reuse.** Run `neojac port --check --explain src` to see what changed for C, C++
+and Rust. For example, `tree app/show.cpp:linux-x86_64 read` means Clang read that
 translation unit for that target. When the source, flags and headers match a stored reading,
 the line ends in `found`. A `uses merged C:` line identifies the combined import graph by
 digest. It can be reused in another checkout when the inputs and file ownership agree.
-The same report includes any interfaces the check used. A port that
-writes files also accepts `--explain`. With `--check --json`, the lines are in the `explain`
-array.
+The report includes any interfaces the check used.
+
+For Rust, a `cargo` line names the package, target, Cargo command and plan identifier.
+It ends in `planned` when Cargo had to resolve the plan and `found` on reuse. Editing
+a function body can reuse the plan while rustc reads the new source. A `uses Rust:` line
+identifies an import graph for a crate. Reuse depends on the source files, Cargo
+configuration, environment and dependency inputs.
+
+A port that writes files also accepts `--explain`. With `--check --json`, the lines are
+in the `explain` array.
 
 A completed `port --check` report keeps its readings in the [store](store.md) even when
 it lists refusals and exits with status 1. The next completed check replaces that set.
