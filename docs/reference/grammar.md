@@ -395,7 +395,7 @@ with_item ::= expression ("as" expression)?
 
 do_stmts ::= stmt* expression?
 
-except_clause ::= "except" expression ("as" NAME)? block
+except_clause ::= "except" "*"? expression ("as" NAME)? block
 
 match_case ::= "case" pattern ("if" expression)? ":" stmt*
 

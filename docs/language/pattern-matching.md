@@ -1,7 +1,7 @@
 ---
 description: The match statement and every kind of pattern: literals, captures and _, dotted values, or-patterns and as, sequence, mapping and class patterns, a sum's members, and guards.
 keywords: match, case, pattern, pattern matching, wildcard, capture pattern, class pattern, sequence pattern, mapping pattern, or-pattern, guard
-grammar: match_stmt, match_case, pattern, or_pattern, single_pattern, list_pattern, tuple_pattern, mapping_pattern, literal_pattern, name_pattern, seq_item, mapping_entry, mapping_key, class_pattern, class_pattern_arg
+grammar: match_stmt, match_case, pattern, or_pattern, single_pattern, list_pattern, tuple_pattern, mapping_pattern, literal_pattern, name_pattern, seq_item, mapping_entry, mapping_key, singleton_pattern, pattern_attr, class_pattern, class_pattern_arg
 ---
 # Pattern matching
 
@@ -506,6 +506,7 @@ Use `match:cpython` for Python's structural pattern matching. This is the form
 `neojac port` writes for Python. For example, this function accepts a mapping
 whose payload is a nonempty sequence.
 
+<!-- example: cpython -->
 ```jac
 def payload(event: any) -> any {
     match:cpython event {

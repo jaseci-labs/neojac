@@ -17,7 +17,7 @@ are those of Python; see `neojac docs builtin exceptions`.
 ```ebnf
 try_stmt ::= "try" block ("awaiting" block)? except_clause* else_stmt? ("finally" block)?
 
-except_clause ::= "except" expression ("as" NAME)? block
+except_clause ::= "except" "*"? expression ("as" NAME)? block
 ```
 
 1. The `try` block runs.
@@ -144,6 +144,31 @@ finally runs
   A name the function already uses as a local is refused (E1453).
 - **The class is checked**: one that is not an exception class is an error (E1206).
 - `try ... awaiting { ... }`, which the grammar takes, is refused today (E5090).
+
+### Exception groups in a cpython space
+
+Use `except*` to handle the members of an exception group by type. CPython
+passes each matching subgroup to its handler, keeping the nesting of the
+original group. More than one handler can run. After the last handler,
+CPython combines unhandled members with exceptions raised by the handlers
+and propagates them.
+
+<!-- example: cpython -->
+```jac
+def process(work: Callable) {
+    try {
+        work();
+    } except* ValueError as invalid {
+        print(invalid.exceptions);
+    } except* TypeError as wrong_type {
+        print(wrong_type.exceptions);
+    }
+}
+```
+
+Use either `except` or `except*` throughout one `try`. A `return`, `break` or
+`continue` cannot leave an `except*` handler. A loop inside it can still
+break or continue.
 
 ## `raise`
 
