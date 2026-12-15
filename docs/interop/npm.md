@@ -200,6 +200,12 @@ graph import {
   body. With `"module": "preserve"`, the caller receives `1` because the
   assignment runs in source order. Exporting an interface this way adds only
   a declaration.
+- **A TypeScript import assignment** such as `import run = require("./run.cjs")`
+  loads the CommonJS module at that statement. Port `run.cts` with its consumer
+  to keep a load that follows other statements in order. If the only use is
+  `ReturnType<typeof run>` and TypeScript erases the import, the provider stays
+  unstarted. A qualified alias like `import Open = Api.Stream` refers to the same
+  object as `Api.Stream`.
 - **Function identity.** A function passed to JavaScript keeps one callable identity. Its
   original export, an alias stored in a global of type `any` and a property on another
   function all expose the same JavaScript function.
