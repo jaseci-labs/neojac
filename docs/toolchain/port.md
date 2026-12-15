@@ -450,6 +450,13 @@ shop/use.py -> replaced-by-neojac/shop/use.py
   holds, and says so, before it does anything else. Until then the project is neither as it was
   nor as the port would leave it. Both `neojac check` and `neojac build` report E4013, even for a
   source path the interrupted run has already moved.
+- **Edits after a stop are protected.** The journal records the digest of each planned
+  output before port writes it. Recovery checks the whole change first. A file that differs
+  from both its original contents and the recorded outputs, or a source recreated alongside
+  its moved copy, blocks recovery with E4013. Move the named file somewhere safe, rerun
+  `neojac port --check` on the original path, then reapply your edits. Keep the journal in
+  place until recovery succeeds. An older journal without output digests may require you
+  to set aside generated files as well.
 
 ## The runtime
 
