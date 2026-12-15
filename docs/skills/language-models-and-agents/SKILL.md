@@ -19,7 +19,8 @@ Load `writing-jac` first. The server a chat runs on: `building-an-app`; its pane
 ## Before you start
 
 ```sh
-neojac docs by-and-sem      # by, sem, tools, streaming, conversations, every argument of llm()
+neojac docs by-and-sem      # by, sem, tools, streaming
+neojac docs llm             # every argument of llm(), ByError, the plugins, conversations
 neojac docs crossings       # how a page reads a stream: "Calling a stream"
 ```
 
@@ -136,10 +137,10 @@ with entry {
      ```
 
      Another provider with an OpenAI-compatible API (Gemini, Together, Groq, Ollama) is the
-     same plugin with its `address` and a model it serves (`neojac docs by-and-sem`, "The model
+     same plugin with its `address` and a model it serves (`neojac docs llm`, "The model
      plugins").
    - A second model is a class deriving from `LLM` (`obj Fast(LLM) {}`, `by Fast()`), bound in
-     `jac.toml` under `[llm.models.Fast]`: `neojac docs by-and-sem`, "More than one model".
+     `jac.toml` under `[llm.models.Fast]`: `neojac docs llm`, "More than one model".
 
 ```sh
 neojac check agent.jac                                  # prints nothing
@@ -216,7 +217,8 @@ the tool's arguments.
 
 ## Where to look things up
 
-- `neojac docs by-and-sem`: `llm()`'s other arguments, the plugins' settings (`rates`, `timeout`),
-  `ByUsage`, `Message`, `latest_turns`, an answerer or plugin of one's own, `visit ... by llm()`.
+- `neojac docs llm`: `llm()`'s other arguments, the plugins' settings (`rates`, `timeout`),
+  `ByUsage`, `Message`, `latest_turns`. `neojac docs by-answerers`: an answerer or plugin of
+  one's own. `neojac docs visit`: `visit ... by llm()`.
 - `neojac docs apps/server`: streams, calls answered at once, `commit()` in a long stream.
 - `neojac docs E1229` (any code): its message and fix.

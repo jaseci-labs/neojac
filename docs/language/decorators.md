@@ -1,5 +1,5 @@
 ---
-description: Decorators, compile-time calls that record facts on the declaration they precede; the facts jaclang.comptime provides (inline, noinline, cold, align, packed, fast_math, reads), writing your own and noting what it marks (note, noted), and what replaces a run-time wrapper, @staticmethod and @property.
+description: Decorators, compile-time calls that record facts on the declaration they precede; the facts jaclang.comptime provides (inline, noinline, cold, align, packed, fast_math, reads, and what the compiler holds reads to), writing your own and noting what it marks (note, noted), and what replaces a run-time wrapper, @staticmethod and @property.
 keywords: decorator, decorators, @, inline, noinline, cold, align, packed, fast_math, fast-math, reads, only_reads
 grammar: decorators, decorated
 ---
@@ -86,7 +86,7 @@ method among them, but `packed`, which is of a [struct](structs.md), and
 | `@align(n)` | Its code starts at a multiple of `n` bytes, `n` a power of two up to 4096 (E1495). Of a struct and of a global, see below. |
 | `@packed`, `@packed(n)` | Of a struct: its fields are laid out with no padding, or each at most `n`-aligned. See below. |
 | `@fast_math(*flags)` | Its float operations may be computed as LLVM's fast-math flags allow. See below. |
-| `@reads` | Calls of it may run at the same time as one another: it changes nothing but what it makes. The compiler holds it to that in the program's own code (E1643), and every override of a method declared so; a [parallel loop](flow-for.md) calls such a method on an object it shares; and a tool made of it is one a model's round runs with its other reads. See [By and sem](by-and-sem.md#tools-that-only-read-reads). `only_reads(f)` asks whether `f` was declared so. |
+| `@reads` | Calls of it may run at the same time as one another: it changes nothing but what it makes. The compiler holds it to that in the program's own code (E1643, [below](#reads)), and every override of a method declared so; a [parallel loop](flow-for.md) calls such a method on an object it shares; and a tool made of it is one a model's round runs with its other reads. See [By and sem](by-and-sem.md#tools-that-only-read-reads). `only_reads(f)` asks whether `f` was declared so. |
 
 ### align of a struct
 
@@ -256,6 +256,38 @@ with entry {
 ```output
 6.5
 ```
+
+### reads
+
+`@reads` declares that calls of a function may run at the same time as one
+another ([a model's round](by-and-sem.md#tools-that-only-read-reads) runs such
+tools at once). The compiler holds the declaration to what it can see. A
+`@reads` function is E1643, reported at the statement, when in the program's
+own code it or what it calls
+
+- assigns a name outside the call: a module's global, a captured name;
+- changes an object the call did not make: an argument, a global's value,
+  its own object (`self.n += 1`), a cache it fills;
+- changes or walks a graph: `++>`, `del`, `spawn`, `visit`;
+- reads stdin, or prints to a file it is given.
+
+An object is the call's own when every value bound to its local is made
+there: a display (`[]`, `{}`), a comprehension, a constructor call,
+`list()`, `set()`, `sorted()`, or a list joined, repeated or sliced. What a
+function returned and an item read back out of a container are not, even a
+container the call made.
+
+A destructor (`__del__`) is the call's where the call makes an object of
+its class: that object ends with the call, so what its `__del__` changes,
+the call changes. The destructor of an object the call is given is not the
+call's.
+
+What it reaches in the runtime's modules and in C (a file read, a
+subprocess, a request) the compiler does not follow: that it changes
+nothing is the declaration's word. So is what a value whose class the
+compiler does not know (an `any`, what the runtime returned) does when it
+is called, compared, printed or iterated. A function that is not declared
+is never run alongside another, so leaving `@reads` off is always safe.
 
 ## Writing your own
 
