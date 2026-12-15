@@ -154,6 +154,9 @@ A function a header of the module declares and another source defines is named a
 header's module names it, by the member Clang resolved: beside `int poke(int, int)`,
 `poke(5)` is `poke_i32(5)`, and port's wire names each member the file calls
 (`shop.poke ++> shop.user { poke_i32 }`).
+When both sources move to Jac together, the header's module still imports the definition,
+even if the function keeps its original name. A consumer can use the header's native classes
+through that module too, including as base classes and as the elements of a C++ array.
 
 Functions of one name in different scopes that a file calls from different modules, or one
 beside the file's own function of that name, are each imported under a name of its own: its
