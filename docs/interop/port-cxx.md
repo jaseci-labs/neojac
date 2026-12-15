@@ -629,7 +629,10 @@ parameter that is a pointer to a function is given the function by its name:
 int)> int named(T *wrap, int n)` is `named[Wrap, near]`, and a C library's function is named
 the same way (`summed_by[Pool, cpool_total]`). A pointer
 variable a pack takes by reference is given as its place, as a number is: `duo::initials(k,
-name)` of a `const char *name` is `initials[&mut ptr[i8]](k, addressof(name))`. An array
+name)` of a `const char *name` is `initials[&mut ptr[i8]](k, addressof(name))`. A mutable
+reference to a function pointer (`void (*&callback)(void*)`) takes the pointer's address,
+`ptr[Callable[[ptr], None] | None]`. A local or parameter whose address is taken keeps the
+native function pointer in the frame so a replacement is visible at its next call. An array
 taken by reference (`const char (&)[N]`) is the array's place, a `ptr[array[T, N]]`, and a
 string literal given to it is the address of its bytes: `duo::firsts("ab")` is
 `firsts(ptr[array[i8, 3]]("ab"))`, and `duo::lettered("name")` of `template <unsigned
