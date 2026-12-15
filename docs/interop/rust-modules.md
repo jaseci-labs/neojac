@@ -1468,7 +1468,11 @@ RefCell already mutably borrowed
   value. A
   `&T` result is a borrow of the Rust value
   (`got.unwrap()` above is a `&Vec[u8]`), and a `&mut self` method lends its receiver mutably for
-  the call. A method that takes a borrowing receiver by value (`unwrap` of an
+  the call. A slice also protects the vector through local aliases. After
+  `other = rows; held = rows.as_slice();`, calling `other.clear()` before the
+  last use of `held` is E1302. If you reassign `other` to a fresh vector,
+  clearing it leaves the borrowed vector intact.
+  A method that takes a borrowing receiver by value (`unwrap` of an
   `Option[&Vec[u8]]`) gives a result that borrows what the receiver borrowed, not the receiver,
   as Rust's signature says: an item taken out of a lending iterator's `Option` outlives the
   `Option`, and holds the iterator's owner. A result borrows what its type holds a reference
