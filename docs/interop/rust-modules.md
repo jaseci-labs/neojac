@@ -459,6 +459,12 @@ each call goes through a shim it compiles.
   through a local alias, use mutable module state, call raw C, or start a task.
   These checks apply to helpers too. The compiler refuses a call when it
   cannot establish which implementation will run.
+- **A callback may write to an output that Rust lends exclusively.** A trait
+  method taking `&self` and `out: &mut Output` may use `out.push(value)` on the
+  Jac side. The compiler checks the original parameter against the Rust
+  declaration. Reassigning the parameter loses that permission. The receiver
+  and its fields stay shared. Required associated functions without a receiver
+  undergo the same checks on the code they call.
 - **A trait object Rust makes or takes as a type of its own** (`Box<dyn Fn(u32) -> u32>`, a
   `dyn` of any trait, its arguments and associated types part of its type) is a class of the
   import, which a program holds and gives back as any other:
