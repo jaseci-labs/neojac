@@ -2863,8 +2863,8 @@ double shapes_jac_scaled(double x, int32_t *calls) {
 - **The named functions are C functions of the program** of those names, as a wire into a crate
   makes them. A C file's use of one is held to its wires as any import of C is (E1575, E1147).
 - **A function C calls takes and gives** `int`, `i8` to `u64`, `isize`, `usize`, `i128`, `u128`, `float`, `f32`
-  and `ptr[...]` (a pointer to anything but a number is `void *` in the header), and a tagged C
-  record or union by value. The header spells `isize` as `intptr_t` and `usize` as `uintptr_t`,
+  and `ptr[...]`, a tagged C record or union by value, and the plain numeric structs below.
+  A pointer to anything except a number or one of these structs is `void *` in the header. The header spells `isize` as `intptr_t` and `usize` as `uintptr_t`,
   each the width of a pointer on the target. A C caller with a header that describes a ported Jac struct
   passes and receives the struct by value, including arrays of plain structs in its fields.
   The target's C calling convention applies (`def:pub moved(p: point, step: float) -> point` is
@@ -2879,6 +2879,15 @@ double shapes_jac_scaled(double x, int32_t *calls) {
   windows-x86_64, whose C interface carries no 128-bit integer, such a function is E5090. C data
   a wire gives C is not of either: Jac holds a 128-bit integer in a cell of its own, which C
   cannot read in its place (E1237).
+- **A plain numeric Jac struct** declared alongside a function can cross by value or by
+  address. For `struct Pair { has tag: u8, amount: float; }` and a function `adjust` that
+  takes and returns `Pair`, the generated header defines `struct Pair` with fields
+  `uint8_t tag;` and `double amount;`. A C file using both names from the header declares both
+  on its wire, for example `words --> m.s { Pair, adjust }`. A caller declaring its own
+  `struct Pair` and prototype takes only `adjust` from the Jac module. neojac checks the
+  prototype Clang read for the target, including field types, offsets, size, alignment and the
+  calling convention (E1249). Use named, naturally aligned fields of integers up to 64 bits,
+  `f32` or `float`. Generic structs, bitfields and custom packing or alignment are excluded.
 - **The header of a Jac module that replaces a C source** (one a C module's table lists under
   `jac`) declares only what no header of its C module declares, whether or not the source
   included that header: those headers are what the module's C goes on including, and they
