@@ -440,13 +440,16 @@ each call goes through a shim it compiles.
   or in a list) is refused when it is made, as Rust refuses a value borrowed mutably while it is
   borrowed; the import asks it of the object itself, whatever form the program gives it in, and
   a refused call holds nothing of what it was given.
-- **A parameter written `impl Trait`** is one of the function's type parameters, named at the
-  call like the others, after them: `run_impl[Given](g)` of `fn run_impl(p: impl Put)`. Rust
-  deduces it, so the call the import makes leaves it out of its turbofish. A class of the
-  program that conforms to the trait is given by value: Rust holds the object until it drops
-  it.
-- **A type parameter bound by `Fn`, `FnMut` or `FnOnce`** is given by the closure and is not
-  named at the call: `apply[u32](n, f)` of `fn apply<T: Copy>(x: T, f: impl FnMut(u32) -> u32)`.
+- **A parameter written `impl Trait`** is a type parameter of a function or method.
+  Jac names these after the explicit type parameters. For example, call
+  `fn run_impl(p: impl Put)` as `run_impl[Given](g)`. Rust infers the type of
+  `impl Put` from the argument. A class of the program that conforms to the
+  trait is given by value. Rust holds the object until it drops it.
+- **A type parameter bound by `Fn`, `FnMut` or `FnOnce`** is supplied by the
+  closure. Jac leaves it out of the type argument list. For example, call
+  `fn apply<F: FnMut(u32) -> u32, T: Copy>(x: T, f: F)` as `apply[u32](n, f)`.
+  The generated Rust call uses `apply::<_, u32>` so Rust infers `F` in its
+  declared position.
 - **A trait object's auto traits are part of its type.** A shared reference
   such as `&(dyn Trait + Sync)` can borrow a native value when rustc identifies an
   imported class with the required traits. A parameter of type
