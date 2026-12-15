@@ -430,13 +430,28 @@ each call goes through a shim it compiles.
   it.
 - **A type parameter bound by `Fn`, `FnMut` or `FnOnce`** is given by the closure and is not
   named at the call: `apply[u32](n, f)` of `fn apply<T: Copy>(x: T, f: impl FnMut(u32) -> u32)`.
-- **A trait object's auto traits are part of its type.** A Jac class's face is neither `Send`
-  nor `Sync`. A parameter that asks either of a Jac object leaves the function out,
-  saying which it asks. A shared reference such as `&(dyn Trait + Sync)` can borrow
-  the native value of a Rust class when rustc finds one imported class with all the
-  required traits. A parameter of type `&[&(dyn Trait + Sync)]` can take a list of
-  those handles for the duration of a call. Passing one of them mutably as well
-  raises `RustPanic` before Rust receives the references.
+- **A trait object's auto traits are part of its type.** A shared reference
+  such as `&(dyn Trait + Sync)` can borrow a native value when rustc identifies an
+  imported class with the required traits. A parameter of type
+  `&[&(dyn Trait + Sync)]` can borrow a list of such handles. Passing one of them
+  mutably as well raises `RustPanic` before Rust receives the references.
+- **A worker can call a checked Jac implementation during the call.** For a
+  shared `&(dyn Trait + Sync)` or a slice of these references, the import keeps
+  each Jac receiver alive until Rust returns. Rust borrows an adapter for that
+  call. A worker enters the Jac runtime to invoke a method, with the original
+  caller's execution lock released while it waits. The receiver must be of the
+  exact checked class. Its fields and reachable methods must be safe to share.
+  An owned `Box<dyn Trait + Send>` transfers ownership and cannot use this
+  borrowing protocol. A slice may mix native values and Jac implementations.
+  Rust cannot retain a scoped reference after the call.
+- **The compiler checks the fields and the code the worker can reach**
+  ([E1542](../reference/diagnostics/e15-2.md#e1542)). A numeric field is safe
+  to read. An imported Rust value must be one rustc proves is `Sync`. Keep
+  mutable collections and outstanding loans out of the object. A method can
+  read a ticket through its `&self` method. It cannot change the ticket, even
+  through a local alias, use mutable module state, call raw C, or start a task.
+  These checks apply to helpers too. The compiler refuses a call when it
+  cannot establish which implementation will run.
 - **A trait object Rust makes or takes as a type of its own** (`Box<dyn Fn(u32) -> u32>`, a
   `dyn` of any trait, its arguments and associated types part of its type) is a class of the
   import, which a program holds and gives back as any other:
