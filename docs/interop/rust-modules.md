@@ -1519,6 +1519,10 @@ RefCell already mutably borrowed
   while `opt` is in use. The check follows copies of the field into local variables,
   assignments through local aliases of `state` and the arguments of a field constructor.
   A separate deque stored in `state.second` stays available.
+  The borrow remains exclusive when a call consumes the value holding it. For example,
+  `queue.front_mut().unwrap().push(u8.wrap(queue.len()))` is E1302. The first element
+  already holds the mutable borrow when Jac evaluates `queue.len()`. Read the length
+  before borrowing the element, or wait until its last use.
   A method that takes a borrowing receiver by value (`unwrap` of an
   `Option[&Vec[u8]]`) gives a result that borrows what the receiver borrowed, not the receiver,
   as Rust's signature says: an item taken out of a lending iterator's `Option` outlives the
