@@ -473,7 +473,11 @@ each call goes through a shim it compiles.
   borrow. A worker may call shared methods such as `self.out.is_absolute()`.
   It cannot replace the field or borrow it mutably. A named path or a
   reference returned by another function could have an alias, so give the
-  constructor the owned Rust result directly.
+  constructor the owned Rust result directly. A free function or static
+  method can also return that constructor call directly. For example,
+  `Api.new(PathBuf.from("result"))` works when `new(out)` simply returns
+  `Api(out=out)`. The compiler checks which arguments supply native fields
+  and rechecks callers when the factory changes.
 - **A synchronous Rust closure can forward the exclusive loan.** A free
   function can pass its `&mut` parameter through an inline lambda to a Rust
   function whose only argument is a borrowed `FnOnce`. For example,
