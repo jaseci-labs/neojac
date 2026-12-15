@@ -1479,9 +1479,14 @@ have distinct template arguments.
   function raises, printing the function and the pointer's C++ type (`the Jac function
   jmain.bump_refused raised an exception through the C++ pointer to a function int
   (*)(tally::Counter &, int), in C++ built without exceptions`) and the exception's traceback.
-- **In a program, it is called on the thread that called into C++.** Jac never runs beside the
-  thread running Jac, so a library that calls the function from a thread of its own ends the
-  program there, printing the function and the rule the call breaks: `neojac: the Jac function bump_by was
+- **A Jac callback passed to a `std::thread` constructor runs on its worker.** The constructor
+  brings in the Jac thread runtime. The worker enters Jac with the runtime lock held and
+  releases it when it finishes. A call to `join()` from Jac gives up the lock while it waits,
+  so the worker can run. An exception that escapes the worker ends the program and prints
+  the exception and its traceback.
+- **Other C++ callbacks in a program run on the thread that called into C++.** A library
+  that calls the function from a thread of its own ends the program there, printing the
+  function and the rule the call breaks, for example `neojac: the Jac function bump_by was
   called from C++ on a thread other than the one that started the program, while the program
   runs Jac on that one thread alone`, or, where the program has started threads of its own, `on
   a thread whose state the Jac runtime never set up`.
