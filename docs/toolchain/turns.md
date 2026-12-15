@@ -28,8 +28,8 @@ one is written. The client sends requests; the server answers each, and sends a 
 notification for each thing that happens, with the session it happened in.
 
 ```text
-> {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":8}}
-< {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":8,"role":"drive","reads":[...],"server":{...},"project":{...},"sessions":[],...}}
+> {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":9}}
+< {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":9,"role":"drive","reads":[...],"server":{...},"project":{...},"sessions":[],...}}
 > {"jsonrpc":"2.0","id":2,"method":"session/prompt","params":{"text":"Add a Clear done button"}}
 < {"jsonrpc":"2.0","id":2,"result":{"session":"20260301-101500","turn":1}}
 < {"jsonrpc":"2.0","method":"session/event","params":{"session":"20260301-101500","event":{"n":2,"kind":"turn","turn":1,...}}}
@@ -38,7 +38,7 @@ notification for each thing that happens, with the session it happened in.
 > {"jsonrpc":"2.0","id":3,"method":"session/answer","params":{"session":"20260301-101500","request":"ask5","option":"yes"}}
 ```
 
-- **The protocol has a version,** now 8, which `initialize` answers with. `neojac turns --schema`
+- **The protocol has a version,** now 9, which `initialize` answers with. `neojac turns --schema`
   prints the version, each method with its `params` and whether a watcher may call it (`watch`),
   and each event with its fields, as JSON; a name ending in `?` may be left out. Its `eventsSince`
   is the oldest version whose events are the ones this version declares ([below](#sessions)).
@@ -126,7 +126,11 @@ A watcher may call a method marked yes; a caller who drives may call them all.
 | `session/withdraw` | `session`, `id` | no | Takes back what waits by that id, so that it is not asked. What an agent has been handed is not taken back |
 | `session/cancel` | `session` | no | Stops the turn that is running in it; what waits there is then the next turn |
 | `session/undo` | `session`, `turn` | no | Puts the project's files back as they stood before that turn of the session, whatever changed them since |
-| `session/show` | `session`, `focus?`, `view?`, `file?`, `line?`, `app?` | no | Shows something to whoever follows the session, as a `shown` event: a layer or a module (`focus`, by its name), the `layers` or the `spaces` (`view`), a file's code at a line; or, with `app`, that app where a client runs apps, and nothing of the picture. A name, a file or an app the project has none of is refused. It is what the tool `show` of [neojac's tools for an agent](code.md#neojacs-tools-for-an-agent) calls |
+| `session/page` | `session`, `method`, `given` | no | Requests `observe`, `discover`, `act`, `wait` or `ask` in an active turn. Returns a session-local `ticket`. Pass the [tool arguments](code.md#neojacs-tools-for-an-agent) in `given` |
+| `session/claim` | `session`, `ticket` | no | Claims one pending viewer command from the state's `tickets`, returning its method and arguments once. Questions go to the conversation instead |
+| `session/reply` | `session`, `ticket`, `reply` | no | Reports the viewer's result for a claimed command. The viewer has 30 seconds from the request |
+| `session/result` | `session`, `ticket`, `withdraw?` | no | Returns `waiting` or consumes the `reply`. Set `withdraw` to discard the request. Ending a turn retires its tickets |
+| `session/preview` | `session`, `app` | no | Offers the app on the App card as a `shown` event |
 | `session/setMode` | `session`, `mode` | no | Sets the agent's own mode of asking, by its id |
 | `session/setOption` | `session`, `id`, `value` | no | Sets one of the agent's own options |
 | `session/close` | `session` | no | Puts an idle session away: its agent is stopped, and its log is kept and listed |
@@ -161,9 +165,10 @@ were sent, one a line, the first of them `opened`.
 | `tool` | `id`, `title`, `tool`, `status`, `files`, `input`, `said`, `diffs`, `images` | A tool call as it now stands, sent again each time it changes: its kind (`read`, `edit`, `execute`, ...), its status (`pending`, `in_progress`, `completed`, `failed`, `cancelled`), and the files it names, each with its box in the picture. `input` is what the agent called the tool with, as the agent names it (a command is its `command`); `said` is what the tool gave back, as Markdown; each of `diffs` is a change to one `file`: whether the file is `made` by it, the lines `added` and `removed`, and its `lines` as a unified diff's, with the number `left` out of a long one. A long text is cut in its middle, and says so there. Each of `images` is an image the tool's result holds (a picture the agent read), its `mime` and the `file` it is kept in beside the turn's; [`session/image`](#methods) gives one back by the call's id. One that is no PNG, JPEG, GIF or WebP, or is larger than 8 MB, is not kept, and `said` says so |
 | `plan` | `entries` | The agent's own list of steps, each with its status |
 | `request` | `id`, `call`, `options` | The agent asks to do something, and waits: the tool call, and the answers it offers. neojac's own tool `repo` asks the same way before it acts on a repository's host ([neojac's tools for an agent](code.md#neojacs-tools-for-an-agent)): its `call` has what is to be done as its `title` and the words to be sent as `said`, and its options are `allow` and `refuse` |
-| `answer` | `id`, `option` | A request was answered, with that option or, where it is empty, refused |
+| `question` | `id`, `question`, `choices` | The agent waits for a text answer. Use `session/answer` with the id as `request` and the text as `option`, empty to skip. The agent receives `answer` and `skipped`. Only a person can answer through the viewer |
+| `answer` | `id`, `option` | A permission decision or the text answering a question. An empty value refuses or skips it |
 | `changed` | `files` | Files of the project were seen to differ from where the turn began, whatever changed them; each with its box in the picture |
-| `shown` | `focus`, `view`, `file`, `line`, `app?`, `tool?` | The agent showed something: the box the picture is to open (`focus`, a box's id, empty for the whole project), the view, and the file and line whose code is to be open beside it (empty and 0 for none). With `app`, it is that app that is shown, running, and the picture stays as it is. `tool` is the id of the tool call that showed it, where the agent had one running with these arguments: a client may put this in that call's place. A client that follows the session goes there |
+| `shown` | `focus`, `view`, `file`, `line`, `app?`, `tool?`, `command?`, `args?`, `status?` | A viewer command and its arguments with status `applied` or `paused`, or the app offered for preview. Clicking the row repeats the command. Reading the log never executes a command |
 | `usage` | `used`, `size`, `cost`, `currency` | What the agent says of its context and its cost |
 | `end` | `stop`, `before`, `rev`, `how`, `files?`, `added?`, `removed?`, `outside?`, `plan?`, `drift?` | A turn ended: why, and the revisions it began and ended at. Where it has both, it says what changed in the project between them: how many `files`, and the lines `added` and `removed`. A plan turn names the files it changed `outside` the plan; a build names the `plan` it built and, as `drift`, the wiring it changed after it |
 | `error` | `text`, `mends?` | Something failed: the agent stopped, or refused. `mends` names what would mend it where a client can offer that: `sign-in`, when the agent is not signed in, whether it refused the session or what was asked in it |

@@ -997,18 +997,27 @@ server is given the command `neojac mcp`, started in the project (or with `--pro
 
 Each call reads the project as it stands, so an answer is never of a file as it was.
 
-An agent at work in `neojac code` is given three tools more, which act on the page of the one it
-works with, and through it:
+In `neojac code`, the agent also has the following tools for the current session.
 
 | Tool | Does |
 |---|---|
-| `show` | Shows something on the page as the agent speaks of it: a layer opened or a module with what it takes and gives (`focus`), the spaces (`view`), a file's code at a line beside the picture (`file`, `line`). A name or a file the project has none of is refused, and the agent is told |
+| `discover` | Lists the viewer commands, their arguments, required fields and current availability |
+| `observe` | Reads the active view, selection, visible boxes with dependency counts, camera, source location, history, activity, panels and repository state |
+| `act` | Runs a named `command` with an `args` object. The viewer reports `applied` with its state, `paused` if following has stopped, or an error |
+| `wait` | Waits up to 20 seconds for the top-level fields in `until` to match the observed state |
+| `ask` | Presents a `question` with up to twelve optional `choices`. You can edit a suggested answer, write your own or skip the question |
 | `app` | Runs the project's apps in the page's [App card](#running-an-app), by `do`: `list` says the apps, what each shows and which is running; `start` runs one (`app`, `args`), waits until it is built and up and says how that went with what it printed; `stop` ends it; `output` is what it has printed; `calls` lists what of it can be called from outside; `call` calls one (`name`, and `given`, its arguments as a JSON object) and gives the status and the answer |
 | `repo` | Reads [the repository](#the-repository) and its host as the Repo view shows them, with neojac's sign-in, by `ask`: `state`, `log`, `commit`, `diff`, `branches`, and of the host `about`, `found`, `pull`, `pull_files`, `issue`, `workflows`, `runs`, `run` and `job_log`, a job's log up to its first error. With `do`, it acts on the host: a pull request opened, edited, made ready, updated, reviewed, commented on or merged, a thread answered or resolved, reviewers asked, an issue opened or edited, a run or a job run again, a run cancelled, a workflow started. `given` holds what either takes, as a JSON object |
 
-- **An agent is told of `show` and `app` as its session begins:** that you are looking at the page, that it
-  goes where the agent shows, and that the App card runs what the agent starts. So an agent
-  asked where something is, or whether it works, shows it and runs it without being asked to.
+For example, ask the agent to take you to the most recently started workflow still running.
+It can read `runs` with `status` set to `in_progress`, compare the runs by `run_started_at`,
+then call `act` with `{"command":"repo.open_run","args":{"run":123}}` for run 123.
+For a closer look at dependencies, it can open a layer with `architecture.open`, read the
+boxes with `observe`, and pass their ids to `architecture.frame` in `boxes`.
+
+- **Questions are separate from permission requests.** A suggested answer fills the text box.
+  **Send answer** sends the text to the waiting agent. **Skip** sends no text. Ending the turn
+  closes outstanding questions, which otherwise expire after fifteen minutes.
 - **The page goes where the agent shows,** and the conversation has a line for it (**Showed
   logic.calc module**), which a click follows again later.
 - **It follows until you look elsewhere.** Once you move the picture yourself while a turn runs,
@@ -1029,7 +1038,7 @@ works with, and through it:
   changes nothing of the repository here, and neither signs in nor publishes: an agent commits and
   pushes with its own tools, under its own rules.
 - **The tools are their session's alone.** `neojac code` gives each session's agent a key of its
-  own for them, which reaches that session's showing, and the app, and nothing else of the page:
+  own. The page accepts only the commands its viewers offer. The key is scoped to the session and
   an agent cannot answer what it asked you, or reach another session, by it. `neojac mcp` started
   by anything else has no such tools.
 
