@@ -197,9 +197,16 @@ receipts.jac: 2 passed
 - **A stand-in fails as the model would by raising `ByError`.** A reply its
   `call.decode` refuses reaches the caller as `CodecError`, where `llm`
   raises `ByError` once its `max_output_retries` are used.
-- **A stand-in given a `conversation` appends to it only if it does so
-  itself.** `llm` appends each call's turns, to a parameter's list or to one
-  it was made with ([Conversations](llm.md#conversations)).
+- **A streamed function is kept the same way**, in a `dyn ByStreams`
+  global (`glob talker: dyn ByStreams = llm(tools=TOOLS,
+  conversation=history);`), and its stand-in conforms to `ByStreams`, as
+  `Echo` below does. A stand-in sees the conversation only if it is made
+  with the same list (`talker = Scripted(conversation=history);`), and
+  appends to it only if it does so itself; `llm` appends each call's turns
+  ([Conversations](llm.md#conversations)).
+- **Tests of another module that replace the global take it by an
+  `include` wire** (`include receipts ++> main { reader }`): only the tests
+  use it ([Module wiring](modules-wiring.md)).
 - **A test annex (`receipts.test.jac`) sees its module's imports and no
   others:** a stand-in written there imports `ByCall` itself when the
   module does not (else E2018, `unknown type 'ByCall'`).

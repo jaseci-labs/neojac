@@ -110,7 +110,8 @@ An answerer keeps the tools it is given (`llm(tools=[lookup])`).
 **A function, or a method of an object, given where a `ByTool` is taken is
 its tool.** The compiler makes the `ByTool` there: its `name` is the
 function's, its `doc` the function's `sem`, and its schema the parameters'
-types, each described by its `sem`.
+types, each described by its `sem`. A parameter with a default is not in the
+schema's `required`, so the model may leave it out.
 
 | Tool | Written | Called as |
 |---|---|---|
