@@ -256,8 +256,8 @@ neojac desktop [<directory>]...
 - **The welcome is shown where a window has no project to show,** on a `neojac code --welcome`
   the app starts for it. A project opened from it takes its place in the window, and **File >
   Welcome** shows it there again.
-- **The app ends when its last window closes,** and the projects that are open are open still
-  when it starts again.
+- **Closing the last window** ends the app unless you choose **Keep running** during a turn.
+  The app remembers open projects for the next launch.
 - **It takes the environment of your shell.** An app the Finder or a desktop's menu starts has
   none of what a terminal's shell sets: `PATH` for one, by which an agent finds `git`, `node` and its own tools.
   The app starts your shell as a terminal does (a login, interactive one), takes the environment
@@ -323,13 +323,13 @@ sessions.
 
 - **Closing a window ends nothing while another is open.** The projects stay open, each with its
   `neojac code`, and their agents go on working.
-- **Closing the last window asks first where it would end work.** It ends the app, and with it
-  the `neojac code` of every open project: a turn that is running in any of them, and an app a
-  page runs. Where there is one, the window stays open and the page asks: `Close this window?`
-  with what closing ends (`A turn is running. Closing the window ends it.`, `2 turns are running
-  and an app is being run. Closing the window ends them.`). **Close** closes it; **Cancel**
-  leaves everything as it is. A server a terminal started is not the app's to end, and counts
-  for nothing here.
+- **Closing the last window while a turn is running** offers **Keep running**,
+  **Stop and close** and **Cancel**. Keep running closes the window and leaves the
+  project servers and their agents running. Open the desktop again to return to an
+  active conversation, including any question or permission request waiting for you.
+  Once all turns finish, the app exits if no window is open. Stop and close ends the
+  turns and any app running in a project’s App card. Cancel leaves the window open.
+  A project server started separately from a terminal keeps its own lifetime.
 - **A release that is ready is said at the top of every window:** `Neojac <version> is ready.
   Restart to use it: it takes over when no other neojac command is running.`, with **Restart**.
   The app looks for one as it starts and once a day while it runs ([update](update.md#an-app)).
@@ -796,6 +796,15 @@ keeps it for every name under that domain, so one choice holds across the host's
 The page is also where a coding agent is put to work on the project. An agent is a program that
 speaks the [Agent Client Protocol](https://agentclientprotocol.com): Claude, Codex,
 Antigravity and the others its registry lists, or one of your own.
+
+**Picking up a conversation.** Select a running session in the sidebar to return
+to its live turn. To look for a conversation started outside the desktop, select
+the same agent, then choose **Resume from agent** below **New session**. Select
+a conversation or use **Load more**. Only sessions for this project appear.
+The selected agent must support ACP session listing and loading or resuming.
+An agent that supports loading can show the earlier text here. A resume-only
+agent keeps the context on its side. Either can decline to open a conversation
+that another client is using. [How resuming works](turns.md#resuming-a-conversation).
 
 ```sh
 neojac agent registry claude                           # what the registry has by that word

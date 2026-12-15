@@ -28,8 +28,8 @@ one is written. The client sends requests; the server answers each, and sends a 
 notification for each thing that happens, with the session it happened in.
 
 ```text
-> {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":9}}
-< {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":9,"role":"drive","reads":[...],"server":{...},"project":{...},"sessions":[],...}}
+> {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":10}}
+< {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":10,"role":"drive","reads":[...],"server":{...},"project":{...},"sessions":[],...}}
 > {"jsonrpc":"2.0","id":2,"method":"session/prompt","params":{"text":"Add a Clear done button"}}
 < {"jsonrpc":"2.0","id":2,"result":{"session":"20260301-101500","turn":1}}
 < {"jsonrpc":"2.0","method":"session/event","params":{"session":"20260301-101500","event":{"n":2,"kind":"turn","turn":1,...}}}
@@ -38,7 +38,7 @@ notification for each thing that happens, with the session it happened in.
 > {"jsonrpc":"2.0","id":3,"method":"session/answer","params":{"session":"20260301-101500","request":"ask5","option":"yes"}}
 ```
 
-- **The protocol has a version,** now 9, which `initialize` answers with. `neojac turns --schema`
+- **The protocol has a version,** now 10, which `initialize` answers with. `neojac turns --schema`
   prints the version, each method with its `params` and whether a watcher may call it (`watch`),
   and each event with its fields, as JSON; a name ending in `?` may be left out. Its `eventsSince`
   is the oldest version whose events are the ones this version declares ([below](#sessions)).
@@ -63,7 +63,8 @@ A session is one conversation with an agent: its turns, the agent's own process 
 its log. A project has as many as are begun, and any number of them work at the same time.
 
 - **`session/prompt` and `session/prepare` can begin a session.** Leave out `session` to
-  start a new one and receive its id. Other `session/` methods require that id. Each
+  start a new one and receive its id. `session/join` returns an id for a conversation selected from the agent.
+  Other `session/` methods require the local id. Each
   `session/event` identifies its session, which counts its turns and events from 1.
 - **`sessions/list` says what each is doing:** its `session` id, its `title` (initially the first
   line of its first prompt), whether it is `open`, its `state` (`idle`, `starting`, `working`), the
@@ -109,6 +110,30 @@ its log. A project has as many as are begun, and any number of them work at the 
   agent of the session the undo was asked in knows a turn that is no longer so: it is stopped,
   and at the next turn begins a new session of its own, told what was said and what was undone.
 
+### Resuming a conversation
+
+For a session already running on this server, select its id from `sessions/list`.
+Read `session/events` from the last event you received. The same turn continues and
+pending requests keep their ids. A client joining for the first time starts at zero.
+
+To find work from another client, call `sessions/discover` with no parameters. The
+selected agent must advertise ACP session listing and either loading or resuming.
+Only conversations whose working directory resolves to this project appear.
+
+1. Keep the returned `search` id. While `pending` is true, poll `sessions/discover` with
+   that id. The result gives the agent name, `history` indicating support for text
+   replay, and a page of `sessions` with `remote`, `title` and `updated`.
+2. If `more` is true, pass `more: true` once with the search id for the next page.
+   To abandon the search, pass `cancel: true`. An unused results page expires after
+   five minutes.
+3. Call `session/join` with `search` and one of the returned `remote` ids. If the
+   result is pending, poll `sessions/discover` as before. Use the resulting local
+   `session` id for events and future prompts. A failed join returns an error.
+
+When available, ACP `session/load` supplies earlier user and agent text. Otherwise
+`session/resume` continues the agent's context without replay. The agent decides
+whether another client can join a conversation and whether work is still active.
+
 ### Methods
 
 A watcher may call a method marked yes; a caller who drives may call them all.
@@ -119,6 +144,8 @@ A watcher may call a method marked yes; a caller who drives may call them all.
 | `sessions/list` | `session?` | yes | Every session the project has kept, as [above](#sessions), with the agent `chosen` for a new turn, its `check` as `agents/check` answers it (`null` until one is made) and the project's `stamp`, which moves when a file the picture reads has changed; with `session`, that session's `state` too, as `session/state` answers |
 | `session/state` | `session` | yes | The session's state: its `title`, its `state` (`idle`, `starting`, `working`), its `turn`, how many seconds that turn has run (`ran`) and how many its agent has sent nothing (`quiet`), both 0 when no turn runs, the `agent`, the agent's `modes` and `options`, the revision the project `stands` at, the number of the `last` event, and the project's `stamp` |
 | `session/events` | `session`, `since?` | yes | The session's events numbered after `since`, to the end of the run of 64 that `since` falls in, with the `next` to ask from and whether the run is `whole` ([above](#sessions)): for a client that polls, and to replay a session |
+| `sessions/discover` | `search?`, `more?`, `cancel?` | no | Starts or polls a search for conversations the selected agent keeps in this project. See [Resuming a conversation](#resuming-a-conversation) |
+| `session/join` | `search`, `remote` | no | Reuses a matching local session or asks the agent to open the selected conversation. No prompt is sent |
 | `session/prepare` | `session?` | no | Connects the selected agent to a new or idle session so the caller can choose a model before the first prompt. Returns the session id without starting a turn |
 | `session/prompt` | `text`, `session?`, `scope?`, `plan?`, `agent?`, `images?`, `submission?` | no | The caller can supply a `submission` string to identify the resulting `turn` or `queued` event. Starts a turn in the session, or with no `session` in a new one, and answers with the `session` and its `turn`. While a turn runs in that session, what is asked waits instead and the answer is its `queued` id. An agent that takes a prompt while a turn runs is handed it at once ([below](#what-is-asked-while-a-turn-runs)); otherwise what waits is asked as the next turn when this one ends, several plain messages of one agent as one. `scope` is ids of the picture's boxes (`layer:core`, `module:core.clock`) sent with what is asked; `plan` asks for the change as architecture first; `agent` names one in place of the one in use; `images` are sent with what is asked, each its `mime` (`image/png`, `image/jpeg`, `image/gif`, `image/webp`) and its `data` in base64, eight at most and 8 MB each, and are refused for an agent that takes none |
 | `session/image` | `session`, `turn`, `index`, `tool?` | yes | An image a turn was asked with, counted from 0: its `mime` and its `data` in base64. With `tool`, the id of a tool call of that turn, an image that call's result holds |
@@ -156,8 +183,9 @@ were sent, one a line, the first of them `opened`.
 
 | Kind | Fields | Says |
 |---|---|---|
-| `opened` | `protocol`, `session` | A session began, by this id, its events those of this version of the protocol |
+| `opened` | `protocol`, `session`, `title?` | A session began, by this id, its events those of this version of the protocol |
 | `turn` | `text`, `scope`, `before`, `agent`, `how`, `images`, `queued?`, `submission?` | A turn began: what was asked, the revision the project stood at, and `how` (`""`, `plan`, or `build:<turn>`). Each of its `images` is its `mime` and the `file` it is kept in, under `.jac/arch/<session>/`; [`session/image`](#methods) gives one back. `queued` is the ids of what had waited and is asked with it |
+| `history` | `role`, `text` | Earlier text returned by the agent during an explicit load, with role `User` or `Agent`. These entries have no local checkpoints or actions |
 | `agent` | `name`, `id`, `how` | The session of its own that the agent is in for the turns from this one on: the agent's `name`, the `id` the agent knows that session by, and `how` it came to be in it. `new`: it began with this session. `resumed` and `loaded`: it is the one the agent was in before it was stopped, taken up again with all it knew, by ACP's `session/resume` or its `session/load`. `retold`: it is a new one, in which the agent was told what was said, the earlier one being one it could not take up. `lost`, with an empty `id`: the agent stopped as it took the earlier one up, so the turn failed, and that one is not asked for again |
 | `queued` | `id`, `text`, `scope`, `how`, `images`, `submission?` | What was asked while a turn ran, waiting by its `id`; its `images` are their `mime`s |
 | `handed` | `id` | What waited by that id was given to the agent, which takes it up when it can; it can no longer be taken back |
