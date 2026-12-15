@@ -1484,6 +1484,13 @@ have distinct template arguments.
   releases it when it finishes. A call to `join()` from Jac gives up the lock while it waits,
   so the worker can run. An exception that escapes the worker ends the program and prints
   the exception and its traceback.
+- **A C++ wrapper that waits for another thread also gives up the Jac lock.** The interface
+  follows direct calls through the definitions Clang can see, including recursive calls. For
+  example, a method that calls a helper that waits on a `std::condition_variable` lets a Jac
+  worker signal it. A wait inside an uncalled lambda or a discarded `if constexpr` branch
+  does not count. When the wait is behind a function pointer or in a separately compiled
+  definition the header does not expose, use [`wait flow`](../language/async.md#tasks-flow-and-wait)
+  at the call from Jac.
 - **Other C++ callbacks in a program run on the thread that called into C++.** A library
   that calls the function from a thread of its own ends the program there, printing the
   function and the rule the call breaks, for example `neojac: the Jac function bump_by was
