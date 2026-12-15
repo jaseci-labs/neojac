@@ -378,6 +378,9 @@ there by it, including a virtual call; `return ok ? Ticket(n) : ticket_of(n);`, 
 conditional whose two arms are each made there, `return Ticket.make(n) if ok else
 ticket_of(n);`, the arm C++ takes made there; `return t;` and `return std::move(t);` of a
 local, `return Ticket.make_move(t);`, moved there, the locals ended after, in C++'s order.
+When Clang selects a copy constructor, `return first;` from a member that reads its
+`first` field becomes `return self.first.__copy__();`. The copy constructor writes
+directly into the caller's result storage, so there is one copy and no extra move.
 A source-local function returning such a class by value, `static Ticket stamp(int n)`,
 is `@cxx_placed def stamp(n: i32) -> own Ticket`. A caller returning `stamp(n)` forwards
 its result storage to the function, so the call makes a single object there. A
