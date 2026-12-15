@@ -431,6 +431,13 @@ promise it awaits settles; its exception is the promise's rejection. A Jac `asyn
 JavaScript's async iterables, anything with a `Symbol.asyncIterator` (an async generator, a
 stream), on every host.
 
+For JavaScript’s `for await` semantics, import `JsAsyncIter` from `jaclang.js_iteration` and
+use `async with JsAsyncIter(source) as it { async for item in it { ... } }`. The iterator
+takes the asynchronous protocol first and awaits the result of each step. If the source
+has only a synchronous iterator, it awaits each value, including promises in an array.
+Leaving early calls the iterator’s `return` method if present. A failure during cleanup
+preserves an exception that was already leaving the loop.
+
 <!-- example: not checked: runs in a node space -->
 ```jac
 import from "node:vm" { runInThisContext }
