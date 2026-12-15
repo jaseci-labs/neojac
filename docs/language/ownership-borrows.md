@@ -211,7 +211,7 @@ moves.
   any value of the type, a managed list's item among them
   (`for el in xs { n: &str = el; }`), lends nothing, and is no borrow for any
   rule: no E1323, and what it was read from may be moved or ended while it is
-  used. A `&` local of a struct, an object or a pointer is a borrow of it.
+  used. A `&` local of a struct, a fixed array, an object or a pointer borrows it.
 - **A field that borrows holds the reference: what it is given is lent**,
   whatever the field's type. The rule above is about a place that holds the
   value, a local; `has src: &str;` holds the text it is given, and
@@ -235,6 +235,13 @@ moves.
 - **A mutable borrow reaches storage**: `&mut x` of an `int` local is E1330,
   since a scalar is copied. Lend what holds it (an object, a list, a struct
   variable).
+- **A fixed array can be borrowed as a whole.** A parameter, local or result
+  of type `&array[u8, 4]` reads the original array. A shared field can hold
+  that borrow too. While the borrow is live the array cannot be changed.
+  Use `&mut array[u8, 4]` for a parameter, local or result that writes the
+  caller's elements or replaces the whole array. Assigning the result to
+  an ordinary local makes an independent copy. The array must outlive every
+  borrow. A field of type `&mut array[u8, 4]` remains unsupported (E5090).
 - **A borrow of a struct is its place**: a local declared `&mut P` and a
   function declared `-> &mut P` reach the struct they lend, and change it,
   rather than a copy ([Places](structs.md#places)).
