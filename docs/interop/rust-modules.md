@@ -443,7 +443,10 @@ each call goes through a shim it compiles.
   exact checked class. Its fields and reachable methods must be safe to share.
   An owned `Box<dyn Trait + Send>` transfers ownership and cannot use this
   borrowing protocol. A slice may mix native values and Jac implementations.
-  Rust cannot retain a scoped reference after the call.
+  Rust cannot retain a scoped reference after the call. A separate argument
+  such as `&Statement` can accompany the callback when rustc proves the native
+  value is `Sync` and it carries no other borrow. The call keeps that shared
+  loan active until the worker finishes.
 - **The compiler checks the fields and the code the worker can reach**
   ([E1542](../reference/diagnostics/e15-2.md#e1542)). A numeric field is safe
   to read. An imported Rust value must be one rustc proves is `Sync`. Keep
