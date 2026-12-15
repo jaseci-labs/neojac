@@ -430,6 +430,10 @@ shop/use.py -> replaced-by-neojac/shop/use.py
 - **A module imported by a file of no space** (a script outside every space and every Python
   project's tree) is refused (E4009): that file would have nothing to import.
 - **`-o` is for sources outside a project.** In one, the Jac is written beside its source.
+  When `-o` names a directory, a file named on the command line goes directly into it.
+  A directory named on the command line keeps the relative paths of the files inside it.
+  JavaScript and TypeScript imports between the translated files follow their output
+  paths. If two sources would write the same Jac file, port refuses both (E4003).
 - **Port protects existing files, including during `--check`.** Before moving a source, port
   checks the new Jac files, their annexes and the destinations under `replaced-by-neojac/`.
   A C++ header generated for a class that stays in C++ (`<stem>.kept.h`) has the same protection
