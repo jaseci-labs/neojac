@@ -194,6 +194,12 @@ graph import {
   a CommonJS forwarder gets the module's default when it has one, otherwise its named
   exports. Calling `require` on an ES module follows Node's ES module rules. Its
   namespace has no extra `module.exports` property.
+- **A TypeScript export assignment** gives a caller of `require` the value itself.
+  For example, in a CommonJS module with `let x = 1; export = x; x = 2;`, the
+  caller receives `2` because TypeScript emits the assignment after the module
+  body. With `"module": "preserve"`, the caller receives `1` because the
+  assignment runs in source order. Exporting an interface this way adds only
+  a declaration.
 - **Function identity.** A function passed to JavaScript keeps one callable identity. Its
   original export, an alias stored in a global of type `any` and a property on another
   function all expose the same JavaScript function.
