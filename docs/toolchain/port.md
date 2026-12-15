@@ -569,6 +569,11 @@ itself a file for one platform, named so. Python's tests of `sys.platform` and `
 `comptime if` the same way; Python and JavaScript are read once, so nothing else of theirs
 differs by target.
 
+For named imports in C, C++ and Rust, port compares each imported name and its local
+alias across targets. If every target uses `item_take` but only Windows uses `item_worth`
+from the same module, the import of `item_take` appears once outside the guard. Only the
+import of `item_worth` goes inside the Windows branch.
+
 For C, C++ and Rust, port chooses a name for the platform query that is free across all
 target variants. For example, if a function is named `target` and its parameter becomes
 `target_2`, the module imports `target as target_3` and its guards call `target_3()`.
