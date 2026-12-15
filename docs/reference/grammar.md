@@ -377,7 +377,7 @@ asm_operand ::= ("int" | "float" | "i8" | "u8" | "i16" | "u16" | "i32" | "u32" |
 
 logical_and ::= logical_not ("and" logical_not)*
 
-compr_clause ::= "async"? "for" atomic_chain "in" pipe ("if" walrus)*
+compr_clause ::= "async"? "for" (":" "shared")? atomic_chain "in" pipe ("if" walrus)*
 
 accessor ::= ("deleter" | "getter" | "setter") func_signature? (block | ";")
 

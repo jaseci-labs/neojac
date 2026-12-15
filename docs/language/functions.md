@@ -308,6 +308,12 @@ function's variables.
   on assigning: `i = 99` after the loop changes what the last closure returns. A comprehension's
   variable is new at each item too: `[lambda -> int { return x; } for x in range(3)]` holds three
   functions returning 0, 1 and 2.
+- **`for:shared` gives a comprehension one target variable for all its iterations.**
+  `[lambda -> int { return x; } for:shared x in range(3)]` saves three functions that
+  all return 2. Evaluating the comprehension again creates a separate variable.
+  Each clause chooses independently. This also works for `async for:shared` and for
+  generator expressions, where a saved closure reads the current value as the generator
+  advances.
 - **A variable the body assigns, other than the target, is one variable of the function.**
   Closures made in successive passes all see its last value.
 - A `lambda` or a `def` inside a module's `with entry` block reads and assigns that block's
