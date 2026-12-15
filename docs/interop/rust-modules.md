@@ -466,6 +466,16 @@ each call goes through a shim it compiles.
   declaration. Reassigning the parameter loses that permission. The receiver
   and its fields stay shared. Required associated functions without a receiver
   undergo the same checks on the code they call.
+  You can pass the original output to another Rust method with a scoped
+  mutable parameter, including through a generic function. A value created
+  inside the worker can be changed there. Replacing it with a field of the
+  shared receiver loses that permission.
+- **A borrowed callback argument is valid only during the callback.** A
+  reference to a native object can be used while Rust lends it. Keeping
+  the handle in a Jac field does not extend the loan. On either return or
+  exception, the handle expires. Using it again raises `RustPanic`. A mutable
+  loan lets you modify the value but does not transfer ownership. Returning
+  a `Copy` value copies it while the loan is valid.
 - **A trait object Rust makes or takes as a type of its own** (`Box<dyn Fn(u32) -> u32>`, a
   `dyn` of any trait, its arguments and associated types part of its type) is a class of the
   import, which a program holds and gives back as any other:
