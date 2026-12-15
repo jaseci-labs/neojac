@@ -27,7 +27,7 @@ export function prepare(jobPath) {
     // Its npm packages are those of the space's npm tree: jac.toml's [npm."<directory>"], which
     // neojac writes as the package.json of that directory and `neojac install` installs beside it.
     if (!job.tree) {
-        console.error("a hermes space needs an npm tree, with expo and react-native: jac.toml declares none ([npm."<directory>"])");
+        console.error('a hermes space needs an npm tree, with expo and react-native: jac.toml declares none ([npm."<directory>"])');
         process.exit(1);
     }
     const manifest = path.join(job.tree, "package.json");
