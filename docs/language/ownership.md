@@ -279,6 +279,13 @@ value cannot carry it (E5090), and a parameter with a default cannot
 require it. If the compiler cannot establish a unique origin, for example
 through a custom initializer or an opaque factory, it reports E1311.
 
+A reference to a field or item of a frozen object stays read-only. Saving
+that reference in a local, taking it through a loop or passing it along
+does not grant permission to write. Pass it to a shared reader with an
+`&` parameter. Passing it to an operation that can change it, or returning
+it as a writable reference, is E1309. Replacing a local with a fresh
+object leaves the frozen object untouched and lets you edit the new one.
+
 An `imm` value may be read from a `flow for` body and sent to a `flow` task
 (see `neojac docs "flow for"`).
 
@@ -551,7 +558,7 @@ def frozen_param(b: Buffer) {
 | E1301 | An owner is read after its value was moved. |
 | E1305 | A `lin` binding is not consumed on every path. |
 | E1308 | A live borrow is sent across a `flow` boundary. |
-| E1309 | A field is written through an `imm` binding. |
+| E1309 | A frozen value or one of its fields or items is written or exposed for writing. |
 | E1311 | `imm` of a value that may be aliased, such as a parameter. |
 | E1507 | A struct binding is marked `own`, `lin` or `imm`. |
 | E1637 | A value of a scoped class is taken from a managed place into an owner. |
