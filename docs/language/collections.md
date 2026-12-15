@@ -171,7 +171,8 @@ dict; the empty set is `set()`.
   iteration`.
 - Keys and set items must be hashable: numbers, strings, bytes, tuples of hashable values,
   enum members, and objects whose class defines `__hash__`. A list is not (a `TypeError` when the
-  display runs); an `obj` without `__hash__` is refused at compile time (E1180).
+  display runs); an `obj` without `__hash__` is refused at compile time (E1180). A borrowed
+  key or set member uses the same hashability rule as the value it borrows.
 - `d[k]` raises `KeyError` when `k` is absent; `d.get(k)` gives `None`, and `d.get(k, default)` the
   default.
 - A set display drops duplicates. Do not rely on the order in which a set's items are iterated.
