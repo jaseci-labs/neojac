@@ -337,6 +337,7 @@ Three kinds of scope hold names: a module, a function, and a comprehension.
 
 | A name assigned in... | is... |
 |---|---|
+| a function that selects the name with `glob count;` | **the module variable**, even if an enclosing function has a local of the same name |
 | a nested function, when an enclosing function has a local of that name | **that enclosing local**, shared with the enclosing function, even where the module has a global of that name: the nearest wins, as it does for a read. A `for` loop's target and a `with ... as` name there are that local too: the loop leaves it at its last item |
 | a function, when no enclosing function has a local of that name and the module has a global of that name | **that global**. The assignment rebinds it. |
 | a function, with an annotation (`count: str = "a"`) | a new local of that function, even where a global or an enclosing local has the name; those keep their values |
@@ -344,6 +345,30 @@ Three kinds of scope hold names: a module, a function, and a comprehension.
 | a `with entry` block, when the module has a global of that name | that global |
 | a `with entry` block, otherwise | a local of the module's code: later entry blocks see it, functions do not |
 | a comprehension's `for` | a variable of the comprehension only |
+
+A bare `glob count;` in a function selects a variable the module already declares. It takes
+effect for the whole function, including nested functions that use the name without declaring
+a local of their own. Select it before the first use. List several names with commas.
+Keep types, initial values and access modifiers on the module declaration.
+
+```jac
+glob count = 7;
+
+def outer -> int {
+    count: int = 4;
+    def inner {
+        glob count;
+        count += 1;
+    }
+    inner();
+    return count;
+}
+
+with entry {
+    assert outer() == 4;
+    assert count == 8;
+}
+```
 
 - **Blocks do not make scopes.** A name first assigned inside an `if`, a loop or a `try` is a local
   of the whole function and is still bound after the block.
