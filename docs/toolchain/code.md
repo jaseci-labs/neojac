@@ -513,20 +513,17 @@ opens [the welcome](#the-welcome-no-project) and no project.
 
 ## The picture and the code
 
-- **A click on a box chooses it, and a double click opens it.** A box that is chosen is outlined,
-  and the picture marks what it is wired to, as it does while the pointer rests on a box. A layer
-  that is chosen says what it is for in a card at the picture's upper left: its kind, its name,
-  its summary and the rest of its docstring, with **Open** for what a double click does and `×` to
-  choose nothing. A module that is chosen shows its code, as below, and has no
-  card. Escape, or a click on the picture's background, chooses nothing. The address keeps what is
-  chosen (`chosen=layer%3Acore`).
+- **Click a box to select it.** The diagram highlights its direct dependencies and the boxes
+  that depend on it. Select a layer to read its description or a module to see its source.
+  Click another box to switch selections. Click the background or press Escape to clear the
+  highlights and close the source. The URL records the selection (`chosen=layer%3Acore`).
   - **A double click on a layer or a module opens it:** the picture becomes the picture of what
     it holds. The line of crumbs at the top left of the picture, under its bar, says where it is,
     and each part of that line goes back.
   - **From the keyboard,** Enter on a box opens it, or chooses it where it does not open, and
     Space chooses it.
 - **The picture's bar**, above the crumbs, holds what the picture shows: **Layers** and
-  **Spaces**, the profile, **Words** and **Holds**, **Trace**, **Weights** and **Changes**. The
+  **Spaces**, the profile, **Summary** and **Contents**, **Trace**, **Weights** and **Changes**. The
   cards Trace and Weights open, and the card of a layer that is opened or chosen, stand at the
   picture's upper left under it, and the picture is fitted again beside them where the window has
   the room.
@@ -548,42 +545,37 @@ opens [the welcome](#the-welcome-no-project) and no project.
   the box whose code is shown and of where an agent is. It lists only the marks the picture shown
   has, each drawn as the picture draws it, so it changes with the picture. A click on **Legend**
   puts the list away or shows it again, and the page keeps that choice.
-- **Resting on an arrow says what it carries:** which box takes how many names from which, and
-  the edge rules that admit them. **A click lists the names**, in a card beside the line that
-  Escape or a click elsewhere puts away. The card says what each rule that admits the arrow is
-  there for: its summary, and the rest of its docstring. Where lines join into one, a branch answers for its own
-  arrow and the shared line for all of them.
+- **Hover over an arrow** to see who imports from whom, how many names are imported and
+  which rules allow the import. Click the arrow to list the names and read the rules.
+  Click a name to see its declaration in the source panel without leaving the diagram.
+  For names without a project declaration, such as imports from external packages, the panel
+  shows the import site. A shared line lists imports for all its branches.
+  Press Escape or click elsewhere to dismiss the list.
 - **Find** looks up a layer, a module or a wired name as it is typed (`/` goes to it). A layer or
   a module is opened; a name opens the module that provides it, with its code at the name's
   declaration.
 - **Layers and Spaces** switch the view, in a project of more than one space, and a project
   with profiles has a list of them.
-- **Words and Holds** say what a layer's box shows, where a box of the picture has a
-  [docstring](../language/modules-layers.md#what-a-box-says-it-is-for): **Words** what each layer
-  is for, its summary, and **Holds** what each holds. A module's box shows its summary either way.
-  The choice is in the address (`say=members` for Holds).
-- **Resting the pointer on a box** lights it, the boxes an arrow joins it to and those arrows.
-  Where its docstring says more than the box shows, a card under the box says it: the summary
-  and the paragraph after it, for a box that shows its summary alone, and for a layer that lists
-  what it holds under **Holds**.
+- **Summary and Contents** switch between each layer’s
+  [description](../language/modules-layers.md#what-a-box-says-it-is-for) and a list of its
+  members. Module boxes always show descriptions. The URL records Contents as `say=members`.
+- **Hover over a box** to highlight its direct connections and read more of its description.
 - **A layer opened says what it is for**: where it has a docstring, a card holds its name, its
   summary and the rest of the docstring as Markdown, which **Less** folds and **More** opens
   again. A layer that is chosen takes the card's place until nothing is chosen.
 - **Trace** follows the wires from a box. Pressed, a click on a box traces it in place of choosing
   it, and a click with Shift held does so whether Trace is pressed or not.
-  - **One box:** what it provides to, or with **Takes from** what it takes from, directly or
-    through others. The card lists each box reached, with how many arrows away it is and, for a
-    box of several modules, how many of them are reached, and counts the modules reached outside
-    the picture.
+  - Select a box and choose **Used by** to see which modules depend on it, or **Depends on**
+    to see its dependencies. Both lists include indirect connections and show the distance in wires.
   - **A second box:** the way between the two, by the shortest chain of wires, in whichever
     direction one exists. The card lists each wire on the way, in order, with the names it
     carries, and a click on one shows it in `archwire.jac`.
-  - **Draw only these**, on until it is taken off, draws only the boxes and arrows traced; off,
+  - **Show only traced boxes**, on until it is taken off, draws only the boxes and arrows traced; off,
     the whole picture is drawn with them lit. Escape takes back the second box, then the first,
     then puts Trace away. The trace is in the address (`trace=`, `to=`, `reach=up`, `all=1`).
 - **Weights** draws each arrow as thick as the number of names it carries, and opens a card that
   lists every box with the names it provides and how many boxes it provides them to, and the
-  names it takes and how many boxes it takes them from. **Provides** and **Takes** sort the list,
+  names it imports and how many boxes it imports them from. **Provides** and **Imports** sort the list,
   and a click on a box shows it in the picture. The address keeps it (`weigh=1`).
 - **Changes** always carries the lines added and removed since the revision it compares with,
   whatever is shown. Pressed, it marks [what has changed](arch.md#what-has-changed---diff) on the
@@ -602,20 +594,16 @@ opens [the welcome](#the-welcome-no-project) and no project.
     or changed shows its wire in `archwire.jac`.
 
   `neojac code --diff` opens the page with it on.
-- **A module chosen or opened shows its code on the picture.**
-  The module's file is a card over the picture's lower right, half the picture's height, and the
-  picture is fitted again in the room beside it; the card's left edge drags to make it wider or
-  narrower. A layer and the spaces show none. The `×` at its right puts the code away, and it
-  stays away while the picture shows the same place; a double click on the module's box, or a
-  click on another module's, shows code again. In a narrow window the card lies across the foot
-  of the picture. The browser's Back returns to what was shown before.
+- **Select or open a module to read its source.** Drag the left edge of the source panel to
+  resize it. On narrow screens the panel opens below the diagram. Click `×` to close it and
+  clear the selection. The panel stays closed when the diagram refreshes. Select a module
+  to reopen it. The browser’s Back button returns to the previous view.
 - **A name in the code is what the language server says of it.** Resting on a name shows what it
   is. A click marks its other uses in the file; a click with Ctrl or Cmd held, or a double click, goes to its
   definition, and from there to its declaration: on a function whose body is in an impl annex, it
   goes back and forth between the declaration and the impl. The list at the right of the file's
   name is its outline: what the file declares. Names are colored by what they are, and a diagnostic is underlined where it is. The code's text is selected by a drag and copied as any text is, without
-  its line numbers, and the click that ends a drag marks nothing. When the code is of another module than the picture's,
-  **Show ... in the picture** opens that module.
+  its line numbers, and the click that ends a drag marks nothing.
 - **The page follows the project.** It asks the server each second whether a file it read has
   changed, and the server reads the project again when one has.
 - **A wiring error is drawn where it is.** `neojac code` does not refuse a project with errors: it
