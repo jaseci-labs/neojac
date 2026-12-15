@@ -237,7 +237,9 @@ the text) is left as it was, and the check refuses it.
 **Checking reuse.** Run `neojac port --check --explain src` to see which C and C++ files
 required work. For example, `tree app/show.cpp:linux-x86_64 read` means Clang read that
 translation unit for that target. When the source, flags and headers match a stored reading,
-the line ends in `found`. The same report includes any interfaces the check used. A port that
+the line ends in `found`. A `uses merged C:` line identifies the combined import graph by
+digest. It can be reused in another checkout when the inputs and file ownership agree.
+The same report includes any interfaces the check used. A port that
 writes files also accepts `--explain`. With `--check --json`, the lines are in the `explain`
 array.
 
