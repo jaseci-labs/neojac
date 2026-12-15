@@ -206,7 +206,8 @@ the tool's arguments.
 | E1229, E0109 | A result type with no JSON schema: `any`, a `tuple`, a function type | An `obj` of fields that have one |
 | E1229, E0109: `a File is shown to a model, which makes none` | A `File` in a `by` function's result type, or in a tool's parameter | Give the model the `File` as an argument, or have a tool return it; a tool takes text |
 | `ByError`: `file-1 is audio/mpeg, which the model does not read` | The model's plugin does not take that type, or that many bytes | Another model, or the plugin's `kinds` setting where the model does read it |
-| E1643 | A `@reads` tool changes something: a global, an object it was given, the graph | Drop `@reads`: the tool then runs alone, in order |
+| E1643 | A `@reads` tool, or what it calls, changes what the call did not make (a global, an argument, a field or item read back out of an object, even a new one) or changes or walks the graph (`++>`, `del`, `spawn`) | Build in locals and make the object last; reading edges is fine (`neojac docs decorators`). Or drop `@reads`: the tool then runs alone |
+| E1482 on `By` | An answerer kept in a variable is typed by its interface | `dyn By` (`dyn ByStreams` for a streamed one) |
 | E1229 on a tool | The function is not a tool: generic, `async`, a generator, a static method | A plain function or a method, with typed parameters |
 | E2234 on `llm` | `llm` is imported | Drop the import: `llm` is built in |
 | E2198 on a `sem` | It describes a type declared in another module | Write it in that module |
@@ -219,6 +220,7 @@ the tool's arguments.
 
 - `neojac docs llm`: `llm()`'s other arguments, the plugins' settings (`rates`, `timeout`),
   `ByUsage`, `Message`, `latest_turns`. `neojac docs by-answerers`: an answerer or plugin of
-  one's own. `neojac docs visit`: `visit ... by llm()`.
+  one's own, and tests that must not call the model (keep the answerer in a `dyn By` global,
+  and a test assigns a stand-in). `neojac docs visit`: `visit ... by llm()`.
 - `neojac docs apps/server`: streams, calls answered at once, `commit()` in a long stream.
 - `neojac docs E1229` (any code): its message and fix.
