@@ -226,6 +226,7 @@ stmt ::=
     | ctrl_stmt
     | raise_stmt
     | assert_stmt
+    | capture_stmt
     | delete_stmt
     | global_vars
     | visit_stmt
@@ -337,6 +338,8 @@ yield_expr ::= "yield" "from"? expression?
 ctrl_stmt ::= ("break" (":" NAME expression?)? | "continue" (":" NAME)? | "skip" | "disengage") ";"
 
 raise_stmt ::= "raise" expression? ("from" expression)? ";"
+
+capture_stmt ::= "capture" NAME ("," NAME)* ";"
 
 delete_stmt ::= "del" expression ("," expression)* ";"
 

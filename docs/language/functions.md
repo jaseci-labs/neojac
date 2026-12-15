@@ -305,6 +305,12 @@ function's variables.
 - **It shares the variables, it does not copy them.** It sees assignments the enclosing function
   makes after it was created, and an assignment in it changes the enclosing function's variable.
   There is no `nonlocal`; see [Variables](variables.md#scope).
+- **A CPython closure can retain a cell without reading it.** Write `capture value;`
+  in a nested function to keep the enclosing function's variable in its
+  `__closure__`. The cell can still be empty when the nested function runs.
+  Later assignments to `value` update the same cell. Use `capture first, second;`
+  to retain several cells. Ordinary reads and assignments capture their variables
+  automatically.
 - **Each pass of a `for` loop has its own target variable.** A closure made in the body shares
   that pass's variable, and sees what the rest of the pass assigns to it (an item of a nested
   target such as `(a, (b, c))` too). The last pass's variable is the one code after the loop goes

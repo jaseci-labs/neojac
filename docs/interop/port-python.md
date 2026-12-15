@@ -51,7 +51,7 @@ does not expose them.
 | `with a() as x, b():`, a tuple of targets after `as` | `with a() as x, b() { }`, each name bound by `as` declared before it |
 | `try:` with `except E as e:`, `except (A, B):`, `except:`, `else:` and `finally:` | `try { } except E as e { } except (A, B) { } except BaseException { } else { } finally { }`. When `e` also has another binding, the handler assigns the exception to that variable and clears it in a `finally` block on every exit. |
 | `try` with `except* E as group` | `try { } except* E as group { }` in a cpython space. Each handler receives its matching subgroup. CPython combines reraised and unhandled exceptions. |
-| `global x`, `nonlocal x` | `glob x;` selects a module variable at function entry. An enclosing local is shared directly. |
+| `global x`, `nonlocal x` | `glob x;` selects a module variable at function entry. On CPython, `capture x;` retains the enclosing cell even if the function never reads or writes it. |
 | `lambda x, y=1: x + y` | `(lambda (x, y := 1) -> any { x + y }) as Callable` |
 | `f(*xs, **kw)`, `[*xs, y]`, `{**d, k: v}` | The same |
 | `(x := v)` | `(x := v)` |
