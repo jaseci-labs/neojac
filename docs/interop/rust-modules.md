@@ -456,6 +456,16 @@ each call goes through a shim it compiles.
   such as `&Statement` can accompany the callback when rustc proves the native
   value is `Sync` and it carries no other borrow. The call keeps that shared
   loan active until the worker finishes.
+- **A worker can borrow an implementation exclusively.** A free Rust function
+  taking `&mut (dyn Trait + Send)` can borrow a freshly built Jac object for
+  one call. Give the function `&mut receiver`. Its `&mut self` methods may
+  update the object's scalar, text or immutable byte fields. The caller sees
+  those changes when the worker returns. A direct function may forward the
+  borrow, and the compiler checks every caller for aliases. A managed alias,
+  an outstanding loan or a receiver kept in module state prevents the call.
+  The worker cannot keep the receiver, nest another worker loan or take a
+  second borrowed native handle alongside it. The loan ends when Rust
+  returns or unwinds, including when a Jac exception crosses a worker join.
 - **Formatting supertraits use the Jac implementation.** If a trait requires
   Rust's `Debug`, define `__repr__` on the Jac class. For `Display`, define
   `__str__`. A worker that formats a borrowed implementation calls these
