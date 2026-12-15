@@ -267,7 +267,12 @@ how many times it runs. So the only statements its body may hold are:
 - assignments;
 - calls of hooks (below), and calls of functions of the packages its `ui` plugin owns.
 
-Any other statement, `print("rendering");` for one, is E1216: move it into an effect.
+A ported method call such as `js_method(React, "useEffect", run, deps)` counts as setup
+when `React` names an import from a package the plugin owns. The method name must be a
+string literal. Aliasing the import keeps this behavior. A parameter with the same name
+is a different binding.
+
+Other statements, such as `print("rendering");`, belong in an effect (E1216).
 
 A function that assigns state and then reads a local derived from it does not read the same
 value under every `ui` plugin: under a rerender plugin the local is still the one for the state
