@@ -1032,7 +1032,8 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   `&v[i]` for an item represented by a native class. Rust checks the index and panics past
   the end. To save an independent `Copy` value before replacing the item, import `identity`
   from `std.convert` and write `saved = identity(v[i]);`. Rust takes the item by value.
-  A `Vec` of numbers gives the number directly.
+  Name a type that carries a borrow at the call, as in `identity[Ty](v[i])`. The copy
+  still carries the loan. A `Vec` of numbers gives the number directly.
 - **A type parameter that is the type of an argument is taken from the argument**, of a method
   and of a function alike: `e.label("title")` calls `pub fn label(self, s: impl Into<String>)`,
   or `label<S: Into<String>>(self, s: S)`, with `&str`, and `e.label(owned)` with a `String`,
