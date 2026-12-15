@@ -402,6 +402,12 @@ each call goes through a shim it compiles.
   cannot: `std.io.Read` must be given `read`, which takes a `&mut [u8]`, so a Jac type that lists
   it is E5090, naming the method. The type is then one that does not conform to it, and the check
   goes on: a use of it as a `Read` is the error that says so (E1283), reported with the rest.
+- **A callback may use a borrowed argument only during the call.** When Rust calls
+  `after_analysis(&mut self, compiler: &Compiler, cx: Ctx<'_>)`, the Jac method can
+  declare `compiler: Compiler, cx: Ctx`. The compiler infers the shared loan from
+  the Rust signature. An argument declared `&mut T` is lent exclusively. A local
+  struct can hold `cx` while the callback runs. Saving the loan or the struct in
+  a global or on the receiver is an error (E1306).
 - **A function that takes `&dyn Trait` or `&[&dyn Trait]`**, the trait one the import gives as
   an interface with no associated type or constant, takes `&dyn Trait` or `list[dyn Trait]` of
   the program's `obj`s that conform to it: `run(&g)`, `run_all([g, h])`. Each object is lent to
