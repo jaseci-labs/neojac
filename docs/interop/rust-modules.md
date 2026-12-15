@@ -1518,8 +1518,13 @@ RefCell already mutably borrowed
   keeps any object it refers to: `v = t.view(); it = t.evens(); t = Tray.new(u32(2));` still
   reads the first tray through `v` and `it`, which hold it until they end. Kept in another Rust
   value (`views.push(t.view())` of a `Vec<View<'_>>`), it is kept with what it holds: the `Vec`
-  holds the tray until the `Vec` ends, though the local that owned the tray ended first. A
-  method's receiver
+  holds the tray until the `Vec` ends, though the local that owned the tray ended first.
+  Jac tracks these loans through helpers that take ordinary native handles. If
+  `def view(t: Tray) -> View { return t.view(); }` returns a view of the tray, the caller
+  cannot change the tray while using the result. The same rule applies when a helper
+  inserts the view into a vector supplied by the caller. An exclusive loan also
+  prevents the caller from reading the tray through another handle.
+  A method's receiver
   is the one Rust takes: `def view(self: &Tray) -> TrayView` for `&self`, `self: &mut Tray` for
   `&mut self`, and `def total(self: own Tray) -> u64` for `self` of a type that is not `Copy`. A
   call lends a `&` or `&mut` receiver as a written `&` does; a call of a method that takes
