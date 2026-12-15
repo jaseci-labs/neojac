@@ -239,7 +239,11 @@ that makes an aggregate from its fields (`duo::Entry e = {name, true};` of `stru
 std::string name; bool on; };`) is a call of the class with the fields' values in order,
 `e: own Entry = Entry(name, True);`, the fields the list leaves out given as C++ gives them;
 a field declared as an lvalue reference to a class borrows the object supplied for it
-for the aggregate's lifetime. Transferring that owner through a raw handle would lose
+for the aggregate's lifetime. When a local aggregate `Reading r{s};` binds the local object
+`s` to a mutable reference field `in`, port can write `s.next()` as `r.in.next()` by borrowing
+through that field within the block. This requires both objects to be used there only as
+receivers or for field access. A capture, assignment to either object or explicit destruction
+prevents the change. Transferring that owner through a raw handle would lose
 the borrow's lifetime, so `disown` and `adopt` refuse it. Any other braced list that
 initialises a library's class is refused. Port reads a library's
 interface for what
