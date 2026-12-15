@@ -945,7 +945,10 @@ library's base class bound to a local object of a derived class lends that objec
 Base &b = h;` is `b: &Base = addressof(h);`), and a
 `const` member's `for (int x : v)` binds `__range1: &std_vector[i32] = self.v;`, whose
 `begin()` and `end()` are the `const` ones C++ calls; a `const` reference to what a call gives
-(the item of a range `for`) is its handle.
+(the item of a range `for`) is its handle. A call taking a C record by mutable lvalue or
+rvalue reference receives its address. Both `touch(s)` and `touch(std::move(s))` can
+change `s`. The chosen C++ overload sees the original storage, or a temporary kept for
+the call when the argument makes a new record.
 
 ## What is refused
 
@@ -960,7 +963,8 @@ local a call gives it to, a `std::bind` (refused once, at the bind: what its obj
 a non-member operator the library's interface does not bind, among them an operator of the
 C++ standard library over an instance a header library's reading makes (`p == nullptr` of a
 `std::unique_ptr<tally::Counter>`), the destructor of a class
-port does not write as an `obj`, an rvalue reference to what is no class object, a reference
+port does not write as an `obj`, an rvalue reference to anything other than a class object
+or a C record, a reference
 to a number a field of an `obj` holds, a reference to a temporary made where C++ evaluates it
 only sometimes but one a parameter binds, a reference to a temporary a parameter binds where the
 call's callee has an effect (the `->` of a `std::unique_ptr` over a class of the file has none) or its object is a class value an effect makes, except a temporary of a library
