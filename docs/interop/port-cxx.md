@@ -950,8 +950,9 @@ library's base class bound to a local object of a derived class lends that objec
 Base &b = h;` is `b: &Base = addressof(h);`), and a
 `const` member's `for (int x : v)` binds `__range1: &std_vector[i32] = self.v;`, whose
 `begin()` and `end()` are the `const` ones C++ calls; a `const` reference to what a call gives
-(the item of a range `for`) is its handle. A call taking a C record by mutable lvalue or
-rvalue reference receives its address. Both `touch(s)` and `touch(std::move(s))` can
+(the item of a range `for`) is its handle. A call taking a C record by reference receives
+its address, including through a function pointer. A `const` reference can observe updates
+through another parameter. Both `touch(s)` and `touch(std::move(s))` can
 change `s`. The chosen C++ overload sees the original storage, or a temporary kept for
 the call when the argument makes a new record.
 
