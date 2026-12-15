@@ -450,13 +450,14 @@ With several bases, `super.m()` follows the method resolution order described in
 [Inheritance](inheritance.md). A call to a missing base method is E1030.
 Outside a method and in a `static def`, `super` is E2127.
 
-In a JavaScript space's `class`, a method can also read or write a property
-through `super.x` or `super[key]`, or call `super[key](args)`. JavaScript
+In a JavaScript space's `class`, a method or an instance field initializer can
+also read or write a property through `super.x` or `super[key]`, or call
+`super[key](args)`. JavaScript
 looks up the property on the base prototype and gives the getter, setter or
 method the current receiver. In a `class def`, lookup starts on the base
 constructor and the receiver is `cls`. A property read alone leaves a function
-unbound. A lambda in the method keeps that receiver and the declaring class
-for `super`. It looks up the property when the lambda runs, even if the method
+unbound. A lambda keeps that receiver and the declaring class for `super`.
+It looks up the property when the lambda runs, even if the method
 has already returned or suspended.
 
 In native Jac, a field read `super.x` and Python's `super().m()` are refused
