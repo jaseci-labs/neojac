@@ -901,7 +901,9 @@ b'ab<7>'
   another crate's class is lent. A number is copied. Changing the collection through any
   alias while a borrowed item is still in use gives E1302. For a class with a Rust `Copy`
   value that holds no borrow, `v[i] = item` copies `item` into the indexed place through
-  Rust's `IndexMut`. The import names `Index` and `IndexMut` in its `import from rust`.
+  Rust's `IndexMut`. A native `Vec[T]` also accepts a `Copy` value of `T` that carries
+  borrows. The vector keeps those borrows, including when a function fills a slot of
+  a vector passed to it. The import names `Index` and `IndexMut` in its `import from rust`.
   A program imports them only where it names them.
 - **A shared reference to a number crosses as the number**: `Option<&u32>` is `Option[u32]`, the
   number copied, as Rust's own `.copied()` gives it.
