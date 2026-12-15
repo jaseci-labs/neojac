@@ -673,7 +673,10 @@ is `p[0] = e.__neojac_part();` (`p[0] = ptr();` for `nullptr`, and
 `op_delete(ptr(p));`; and `p` is given as it is to a library's function
 that takes a `Spot **`. In `Spot *q = (*p = next());`, evaluate `next()` once before
 locating the slot. Store its address and give `q` the object or `None`. The same order
-applies when a C struct holds the pointer. The pointer read or set through its own
+applies when a C struct holds the pointer. A local or parameter whose address another
+function takes has one native slot. For `WritableFile *file; open(&file);`, the call is
+`open(addressof(file));` and a subsequent read of `file` borrows the object at the address
+the call stored there. The pointer read or set through its own
 address, `*&s`, as a macro given `&s` for its out-parameter writes it (Node's
 `ASSIGN_OR_RETURN_UNWRAP(&ctx, ...)`), is the pointer itself: `*&s = Slot::FromHandle(h);` is
 `s = Slot.FromHandle(h);`, and `*&s == nullptr` is `s is None`.
