@@ -247,6 +247,10 @@ each call goes through a shim it compiles.
   `get` of a `HashMap[u32, tuple[String, bool]]` holds) is read as a row of what it holds,
   `tuple[&String, bool]`: each Rust value lent, each number and `bool` copied, the row borrowing
   what it was read from.
+- **Rust’s never type `!` as a type argument** is `Never` from `rust`. For example,
+  `Outcome[Never]` names `Outcome<!>` and `Outcome[None]` names `Outcome<()>`.
+  Only the latter has a value for its type argument. The generated adapter
+  uses the pinned Rust compiler's `never_type` feature to name `!`.
 - **Rust's `usize` and `isize` are Jac's [pointer-sized integers](../language/numbers.md)**.
   Use the same type for a value and a type argument. For example, `io::Result<usize>` is
   `Result[usize, Error]`, and `Result[usize, Error].Ok(usize(3)).unwrap()` gives a `usize`.
