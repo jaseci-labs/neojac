@@ -368,7 +368,7 @@ member that gives back a class by value
 is `-> own T` (`impl Stock.lotted(l: &Lot) -> own Lot`), the object made in the place C++'s
 caller gives, as C++ makes it: `return Ticket(n);` is `return Ticket.make(n);`, made there by
 the constructor; `return ticket_of(n);`, a call of C++'s that gives the class by value, made
-there by it, unless it is of a virtual member; `return ok ? Ticket(n) : ticket_of(n);`, a
+there by it, including a virtual call; `return ok ? Ticket(n) : ticket_of(n);`, a
 conditional whose two arms are each made there, `return Ticket.make(n) if ok else
 ticket_of(n);`, the arm C++ takes made there; `return t;` and `return std::move(t);` of a
 local, `return Ticket.make_move(t);`, moved there, the locals ended after, in C++'s order. A

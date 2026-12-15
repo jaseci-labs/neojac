@@ -2605,8 +2605,8 @@ impl Stock.scaled(k: i32) -> i32 {
   whose copy, move or end the program defines, is made in the place C++'s caller gives, as C++
   makes it, with no move and no second end: each `return` gives an object made there, by a
   constructor (`impl Stock.lotted(l: &Lot) -> own Lot { return Lot.make(self.total() + l.n); }`
-  makes one `Lot`, in C++'s result) or by a call that gives the class by value, other than a
-  virtual member's, or by a conditional whose two arms are each one (`return Lot.make(1) if ok
+  makes one `Lot`, in C++'s result) or by a call that gives the class by value, including a
+  virtual call, or by a conditional whose two arms are each one (`return Lot.make(1) if ok
   else Lot.make(2);`, the arm taken made there), or it gives an owned local, which the class's
   move constructor moves there; every local of the member, the one moved from among them, then
   ends as C++ ends them, in the reverse of the order they were declared in. A `return` of
