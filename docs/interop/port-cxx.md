@@ -671,7 +671,8 @@ and destroys them.
 A pointer to a pointer to a library object is what the library's interface writes for one, `ptr[ptr]`:
 a place that holds the object's address. `Spot **p = new Spot *(&t);` is `p: ptr[ptr]` made by
 C++'s own `operator new` and given `addressof(t).__neojac_part()`; `*p` is the handle it holds,
-which owns nothing. Read `p[0]` once and use `None if address.is_null() else
+which owns nothing. The same rule applies to `p[i]` in a sequence of pointer slots.
+Read the selected address once and use `None if address.is_null() else
 Spot.__neojac_wrap(address, False)`. The assignment `*p = e;`
 is `p[0] = e.__neojac_part();` (`p[0] = ptr();` for `nullptr`, and
 `(e.__neojac_part() if e is not None else ptr())` for an `e` that may be null); `delete p;` is
