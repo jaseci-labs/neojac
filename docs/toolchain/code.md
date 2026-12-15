@@ -256,8 +256,8 @@ neojac desktop [<directory>]...
 - **The welcome is shown where a window has no project to show,** on a `neojac code --welcome`
   the app starts for it. A project opened from it takes its place in the window, and **File >
   Welcome** shows it there again.
-- **The app ends when its last window closes,** and the projects that are open are open still
-  when it starts again.
+- **Closing the last window** ends the app unless you choose **Keep running** during a turn.
+  The app remembers open projects for the next launch.
 - **It takes the environment of your shell.** An app the Finder or a desktop's menu starts has
   none of what a terminal's shell sets: `PATH` for one, by which an agent finds `git`, `node` and its own tools.
   The app starts your shell as a terminal does (a login, interactive one), takes the environment
@@ -323,13 +323,13 @@ sessions.
 
 - **Closing a window ends nothing while another is open.** The projects stay open, each with its
   `neojac code`, and their agents go on working.
-- **Closing the last window asks first where it would end work.** It ends the app, and with it
-  the `neojac code` of every open project: a turn that is running in any of them, and an app a
-  page runs. Where there is one, the window stays open and the page asks: `Close this window?`
-  with what closing ends (`A turn is running. Closing the window ends it.`, `2 turns are running
-  and an app is being run. Closing the window ends them.`). **Close** closes it; **Cancel**
-  leaves everything as it is. A server a terminal started is not the app's to end, and counts
-  for nothing here.
+- **Closing the last window while a turn is running** offers **Keep running**,
+  **Stop and close** and **Cancel**. Keep running closes the window and leaves the
+  project servers and their agents running. Open the desktop again to return to an
+  active conversation, including any question or permission request waiting for you.
+  Once all turns finish, the app exits if no window is open. Stop and close ends the
+  turns and any app running in a project’s App card. Cancel leaves the window open.
+  A project server started separately from a terminal keeps its own lifetime.
 - **A release that is ready is said at the top of every window:** `Neojac <version> is ready.
   Restart to use it: it takes over when no other neojac command is running.`, with **Restart**.
   The app looks for one as it starts and once a day while it runs ([update](update.md#an-app)).
@@ -427,6 +427,9 @@ distribution first.
   Windows' own, opened on the distribution's files, and what is chosen is told to the page as
   Linux names it. A folder of Windows, or of another distribution, is refused: `<folder> is not
   in Ubuntu: what Ubuntu's page asks for is a folder of Ubuntu's.`
+- **The App card waits for Windows to reach the preview port.** A server can be ready inside
+  the distribution before Windows forwards its port. The card uses `localhost` so a preview
+  forwarded over either IPv4 or IPv6 can open, including Expo's web preview.
 - **The servers in a distribution end with the app,** as its others do, and a distribution's
   welcome ends when no window shows it.
 - **A Neojac built from source has no release to fetch,** and says so.
@@ -546,8 +549,8 @@ opens [the welcome](#the-welcome-no-project) and no project.
   chevron of a box that opens, a solid arrow and a dotted one, lines that join, the words beside
   an arrow, the colors of what has changed and what a change does not reach, and the outlines of
   the box whose code is shown and of where an agent is. It lists only the marks the picture shown
-  has, each drawn as the picture draws it, so it changes with the picture. A click on **Legend**
-  puts the list away or shows it again, and the page keeps that choice.
+  has, each drawn as the picture draws it, so it changes with the picture. The list starts folded to keep the diagram clear.
+  Click **Legend** to open or close it. The page remembers your choice.
 - **Resting on an arrow says what it carries:** which box takes how many names from which, and
   the edge rules that admit them. **A click lists the names**, in a card beside the line that
   Escape or a click elsewhere puts away. The card says what each rule that admits the arrow is
@@ -603,9 +606,10 @@ opens [the welcome](#the-welcome-no-project) and no project.
 
   `neojac code --diff` opens the page with it on.
 - **A module chosen or opened shows its code on the picture.**
-  The module's file is a card over the picture's lower right, half the picture's height, and the
-  picture is fitted again in the room beside it; the card's left edge drags to make it wider or
-  narrower. A layer and the spaces show none. The `×` at its right puts the code away, and it
+  The file opens in the lower right. Drag its left edge to resize it. For longer lines,
+  use the diagonal arrows beside `×` to expand the file across the picture. Click them again
+  to restore the same file beside the diagram. The conversation stays in place. A layer and
+  the spaces show no code. The `×` at the right puts the code away, and it
   stays away while the picture shows the same place; a double click on the module's box, or a
   click on another module's, shows code again. In a narrow window the card lies across the foot
   of the picture. The browser's Back returns to what was shown before.
@@ -765,8 +769,8 @@ in place of the picture, of the swarm or of the repository. The sessions and the
 where they are,
 so a page can be read beside what an agent says.
 
-- **The map is at the left**, by the documentation's sections, with the page being read marked, and
-  the page beside it, set for reading. Its Jac is colored by neojac's own lexer, as the code is.
+- **The map marks the page you are reading.** It sits to the left of the article and moves
+  above it when the reading pane is narrow. The code view and the docs use the same Jac lexer.
 - **A link to another page moves the reader there**, to the heading it names. The page read and
   its heading are in the address (`#docs=language%2Fwalkers&sect=spawn`), beside what else it
   holds, so an address opens the docs where they were, and the browser's Back goes back.
@@ -777,8 +781,8 @@ so a page can be read beside what an agent says.
   clears the box.
 - **A diagnostic's code opens its entry.** Resting on a diagnostic in the code shows it with its
   code; a click on the code opens the docs at what it means and how to fix it.
-- **`×`, or Docs again, shows the picture**, as do Layers, Spaces, Changes and Find, which show
-  something in it.
+- **`×` closes the reader** and returns to the previous view. Choose **Code** to return to
+  the diagram directly.
 
 The pages are the ones this neojac carries, read by `neojac code`'s server when the page first
 asks for them; [a page served apart](#the-page-apart-from-its-server) asks its server, as it does for
@@ -786,16 +790,29 @@ the picture. A recording has no Docs.
 
 ## Dark and light
 
-The page is dark. The sun at the right of the top bar makes it light, and the moon then makes it
-dark again. The choice is kept for a year in the cookie `neojac_theme` (`light` or `dark`), for
-the whole site: a page whose host names a `site` in [`where.json`](#the-page-apart-from-its-server)
-keeps it for every name under that domain, so one choice holds across the host's pages.
+Open **Settings** from the gear in the top bar. Under **Appearance**, choose **Dark** (the
+default), **Light** or **System** to follow your device. Under **Palette**, choose **Neutral**
+for black and gray or **Blue tint** for cooler shades. Neutral is the default. Changing the
+theme keeps your palette.
+
+Both choices take effect immediately. The page saves them for a year in the cookies
+`neojac_theme` and `neojac_palette`. If the host names a `site` in
+[`where.json`](#the-page-apart-from-its-server), the choices apply across that domain.
 
 ## Working with an agent
 
 The page is also where a coding agent is put to work on the project. An agent is a program that
 speaks the [Agent Client Protocol](https://agentclientprotocol.com): Claude, Codex,
 Antigravity and the others its registry lists, or one of your own.
+
+**Picking up a conversation.** Select a running session in the sidebar to return
+to its live turn. To look for a conversation started outside the desktop, select
+the same agent, then choose **Resume from agent** below **New session**. Select
+a conversation or use **Load more**. Only sessions for this project appear.
+The selected agent must support ACP session listing and loading or resuming.
+An agent that supports loading can show the earlier text here. A resume-only
+agent keeps the context on its side. Either can decline to open a conversation
+that another client is using. [How resuming works](turns.md#resuming-a-conversation).
 
 ```sh
 neojac agent registry claude                           # what the registry has by that word
@@ -864,9 +881,10 @@ neojac agent signin codex-acp chatgpt                  # sign it in by one of th
   or a turn of it is answered. Where the conversation begins, the page says the agent in use is
   ready, or, once a check or a turn has found otherwise, that it is not, and why.
 
-The panel beside the picture is the agent's, under **Agent**. The line between it and the
-picture drags to size it, and the button at the far left of the top bar puts it away and brings
-it back:
+The conversation sits beside the picture. Drag the line between them to resize it.
+The two buttons beside the logo show and hide the project list and the conversation
+independently. Narrowing the window folds the list. On a phone, the conversation opens
+below the picture.
 
 - **Agents work in sessions, as many at a time as you begin.** A session is one conversation with
   an agent, which keeps its own context. The pane at the far left lists
@@ -877,19 +895,25 @@ it back:
   |---|---|
   | **Needs you** | Waits for your answer: its agent asked before it acts |
   | **Working** | Has a turn running |
-  | **Open** | Is idle, its agent still held; a green dot says it finished a turn you have not seen |
+  | **Open** | Is idle with its agent still held. A green bar marks a finished turn you have not seen |
   | **Earlier** | Was put away: its agent is stopped and its conversation kept |
 
   A row says the session's title, its agent, what it is doing or how many turns it has had, and
   when it last did anything. A click shows that conversation beside the pane, opening the session
-  again if it was put away; the others go on working. **New session**, at the pane's head under
-  the project's name, is begun by what you ask in it. A row's two buttons, shown when the pointer
-  is on it, put an idle session away and delete it; **Delete**, at a second click, removes the
-  conversation for good. The agent in use is at the pane's foot, and opens **Agents**.
-  - **The pane and the conversation are hidden and shown apart,** by the two buttons at the left
-    of the top bar. With the pane hidden, its button carries a dot while any session works or
-    waits, and a session that waits for your answer says so above the form, with **Show** to go to
-    it.
+  again if it was put away. The others go on working. Hover over a row or focus it to rename
+  the session, put an idle session away or delete it. A second click on **Delete** removes the
+  conversation for good. The agent at the pane's foot opens **Agents**.
+  - **New session** opens a draft. With an agent added, choose **Explain the architecture** or
+    **Review changes** to add a suggested prompt to your draft. Edit the text before sending.
+    The session begins when you send the first message.
+  - **When the project list is hidden**, its button shows activity. A session waiting for your
+    answer appears above the form. Choose **Show** to go to it.
+  - **The agent can use the [store](store.md) across projects.** When an agent supports
+    additional directories, neojac includes its store when it opens or resumes a session.
+    This lets commands take the store lock and reuse builds in a sandbox that allows writes
+    to workspace directories. The agent still controls its permissions. If you set
+    `NEOJAC_STORE_DIR`, use a dedicated directory because the agent can have access to the
+    whole directory.
   - **The picture shows where the others are.** The box the shown session's agent is in is
     outlined as below; a box another session's agent is working in has a dotted outline.
   - **The sessions share the project's files,** and each agent is told when another is at work.
@@ -913,13 +937,13 @@ it back:
   claude-acp for 7m 29s`. An agent says nothing while it thinks, while it writes a long command
   and while a command it started runs, and that can be minutes. The agent's program is running
   for as long as the line is there: a turn whose agent has stopped ends, and says so.
-- **Each thing the agent does is one line:** what it is, the command beside it where it ran one,
-  the lines an edit added and removed, how long it took when that was a second or more, and
-  whether it failed. A click opens it to the whole of it: the command, the files (a click shows
-  one in the code), what it was called with, an edit as a diff, and what it gave back, each
-  with a button that copies it. A run of more than three is folded to one line that counts
-  them by kind once the agent goes on to say something, and opens again at a click. The agent's
-  reasoning, where it shares it, is one line that opens the same way.
+- **Each step shows what the agent did.** Click a step to see the command, its inputs and
+  output, the files it touched or the diff of an edit. Click a file to open it in the code.
+  A failed command opens automatically with its output first. The agent can also report
+  an exit code or a signal, even when the command printed nothing.
+  When the agent continues, a group of more than three steps folds into a count by kind
+  unless a step is open or you have already toggled the group. Click the count to expand it.
+  The agent's reasoning, where it shares it, is one line that opens the same way.
 - **An image the agent looks at is shown in the conversation,** under the step that read it: a
   screen capture it took, a picture it opened. A click shows it whole.
 - **The conversation stays where you are reading it.** While its end is in view it follows what
@@ -997,18 +1021,27 @@ server is given the command `neojac mcp`, started in the project (or with `--pro
 
 Each call reads the project as it stands, so an answer is never of a file as it was.
 
-An agent at work in `neojac code` is given three tools more, which act on the page of the one it
-works with, and through it:
+In `neojac code`, the agent also has the following tools for the current session.
 
 | Tool | Does |
 |---|---|
-| `show` | Shows something on the page as the agent speaks of it: a layer opened or a module with what it takes and gives (`focus`), the spaces (`view`), a file's code at a line beside the picture (`file`, `line`). A name or a file the project has none of is refused, and the agent is told |
+| `discover` | Lists the viewer commands, their arguments, required fields and current availability |
+| `observe` | Reads the active view, selection, visible boxes with dependency counts, camera, source location, history, activity, panels and repository state |
+| `act` | Runs a named `command` with an `args` object. The viewer reports `applied` with its state, `paused` if following has stopped, or an error |
+| `wait` | Waits up to 20 seconds for the top-level fields in `until` to match the observed state |
+| `ask` | Presents a `question` with up to twelve optional `choices`. You can edit a suggested answer, write your own or skip the question |
 | `app` | Runs the project's apps in the page's [App card](#running-an-app), by `do`: `list` says the apps, what each shows and which is running; `start` runs one (`app`, `args`), waits until it is built and up and says how that went with what it printed; `stop` ends it; `output` is what it has printed; `calls` lists what of it can be called from outside; `call` calls one (`name`, and `given`, its arguments as a JSON object) and gives the status and the answer |
 | `repo` | Reads [the repository](#the-repository) and its host as the Repo view shows them, with neojac's sign-in, by `ask`: `state`, `log`, `commit`, `diff`, `branches`, and of the host `about`, `found`, `pull`, `pull_files`, `issue`, `workflows`, `runs`, `run` and `job_log`, a job's log up to its first error. With `do`, it acts on the host: a pull request opened, edited, made ready, updated, reviewed, commented on or merged, a thread answered or resolved, reviewers asked, an issue opened or edited, a run or a job run again, a run cancelled, a workflow started. `given` holds what either takes, as a JSON object |
 
-- **An agent is told of `show` and `app` as its session begins:** that you are looking at the page, that it
-  goes where the agent shows, and that the App card runs what the agent starts. So an agent
-  asked where something is, or whether it works, shows it and runs it without being asked to.
+For example, ask the agent to take you to the most recently started workflow still running.
+It can read `runs` with `status` set to `in_progress`, compare the runs by `run_started_at`,
+then call `act` with `{"command":"repo.open_run","args":{"run":123}}` for run 123.
+For a closer look at dependencies, it can open a layer with `architecture.open`, read the
+boxes with `observe`, and pass their ids to `architecture.frame` in `boxes`.
+
+- **Questions are separate from permission requests.** A suggested answer fills the text box.
+  **Send answer** sends the text to the waiting agent. **Skip** sends no text. Ending the turn
+  closes outstanding questions, which otherwise expire after fifteen minutes.
 - **The page goes where the agent shows,** and the conversation has a line for it (**Showed
   logic.calc module**), which a click follows again later.
 - **It follows until you look elsewhere.** Once you move the picture yourself while a turn runs,
@@ -1029,7 +1062,7 @@ works with, and through it:
   changes nothing of the repository here, and neither signs in nor publishes: an agent commits and
   pushes with its own tools, under its own rules.
 - **The tools are their session's alone.** `neojac code` gives each session's agent a key of its
-  own for them, which reaches that session's showing, and the app, and nothing else of the page:
+  own. The page accepts only the commands its viewers offer. The key is scoped to the session and
   an agent cannot answer what it asked you, or reach another session, by it. `neojac mcp` started
   by anything else has no such tools.
 
@@ -1228,8 +1261,9 @@ host too:
 
 ```text
 default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline';
-img-src 'self' data: blob: https://avatars.githubusercontent.com; connect-src 'self';
-frame-src http://127.0.0.1:*; object-src 'none'; base-uri 'none';
+img-src 'self' data: blob: https://avatars.githubusercontent.com;
+connect-src 'self' http://127.0.0.1:*/__neojac/desktop/switch;
+frame-src http://127.0.0.1:* http://localhost:*; object-src 'none'; base-uri 'none';
 frame-ancestors 'self' http://127.0.0.1:*
 ```
 
