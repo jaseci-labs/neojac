@@ -211,8 +211,9 @@ it (`import from . { util as u }`); `import from .. { util }` takes the one a di
 
 A module keeps its file's name though the stem is no identifier (`sqlite-error.jac`, as a
 JavaScript package names its files), and is imported by its path, quoted, from the importing
-file's directory and without the extension: `import from "./sqlite-error" { SqliteError }`. The
-quoted path stands wherever a module's path does: in an import in a code body, in `include from`,
+file's directory and without the extension: `import from "./sqlite-error" { SqliteError }`.
+To bind the whole module, give the quoted path an alias with `import "./sqlite-error" as errors;`.
+You can then refer to `errors.SqliteError`. The quoted path stands wherever a module's path does: in an import in a code body, in `include from`,
 and in a wire and in `graph layers`, from the archwire's directory
 (`"lib/sqlite-error" ++> main { SqliteError }`, `"lib/sqlite-error";`). A
 stem that holds a dot is no identifier either: `types.gen.jac` is imported as
