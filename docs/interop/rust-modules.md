@@ -951,6 +951,12 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
 
 ### Slices, iterators and generic methods
 
+- **An unsized slice in a native Rust type argument** uses the Rust spelling `[T]`.
+  For example, write `NonNull[[u8]]` for Rust's `NonNull<[u8]>`. The enclosing value
+  stays in Rust and carries the slice length. The element can be a numeric type, a
+  `bool` or a sized type imported from Rust. A parameter that requires `Sized`,
+  such as the element of `Vec`, rejects `[T]`.
+
 - **A slice, `&[T]`, is `rust`'s `Slice[T]`**, a borrowed run of the items of what it is a
   slice of, from a start to an end. What it is depends on `T`:
   - **of a number** (`Slice[u32]`), it is Rust's own `&[u32]`, the import's class of it;
