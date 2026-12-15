@@ -13,6 +13,8 @@ The pinned TypeScript compiler reads JavaScript and TypeScript with the nearest
 `tsconfig.json` or `jsconfig.json`, including its inherited options and ambient declarations.
 This also applies when writing a standalone file with `-o`. Without a configuration file or
 a Jac project, each source is read separately with TypeScript's ES2023 library.
+If a configuration or one it extends has an invalid option, port reports the TypeScript
+diagnostic at the option. An explicit source may still be outside the configured file set.
 
 TypeScript's types are erased, so a port checks no type at run time that the source did
 not test: a place keeps its type only where every value that reaches it has that type with no
