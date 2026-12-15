@@ -337,7 +337,10 @@ Jac types ([Components](../apps/components.md)).
 
 An array that is JavaScript's own (one JavaScript gave, or `js_array` made) is such an object:
 held as an `any`, what is put into it is handed over likewise, by JavaScript's `push`, by
-`append`, `insert` and `extend`, and by an item set (`xs[0] = d;`).
+`append`, `insert` and `extend`, and by an item set (`xs[0] = d;`). In a JS space, a constructor
+result or callback argument keeps its identity even for frozen arrays and proxies. The runtime
+recognizes nested arrays as the program reads them. Passing an array back to JavaScript does
+not read its length or its elements.
 
 A Jac function or object stays one JavaScript value for as long as JavaScript holds it, and comes
 back to Jac as itself: `ee.off("x", cb)` removes the listener `ee.on("x", cb)` added.
