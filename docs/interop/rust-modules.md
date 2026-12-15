@@ -377,6 +377,9 @@ each call goes through a shim it compiles.
   equal values hash alike wherever they are, and a set or a dict is keyed by it
   (`{Ipv4Addr.LOCALHOST}`, `{PathBuf.from("a"): 1}`). One that is `Eq` without `Hash`
   (`Utf8Error`) is not hashable (E1180).
+  For a wide `NonNull` pointer, Rust compares both the address and the metadata.
+  Two `NonNull[str]` values at the same address with different byte lengths compare
+  unequal. Comparing the pointers does not read the text.
 - **`<`, `<=`, `>` and `>=`** of two values of a type that implements `PartialOrd<Self>` are
   Rust's own comparison, which the import gives the class as `__lt__`, `__le__`, `__gt__` and
   `__ge__`, so `sorted` and `sort` order such values as Rust does: a path by its components,
