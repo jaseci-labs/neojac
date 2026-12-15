@@ -575,6 +575,11 @@ each call goes through a shim it compiles.
   program's own `ptr[T]` already answers for. Any other `unsafe` function is left out with its
   reason. A result whose lifetime is the function's own and that no input can supply
   (`from_ptr`'s `&'a CStr`) carries nothing a caller lends.
+- **A raw pointer result** to a number crosses as `ptr[T]`. For example,
+  `CStr.from_ptr(p).as_ptr()` returns the address `p`. Keep the original storage alive while
+  using the pointer, and respect Rust's rules for reading or writing it. A raw pointer does
+  not keep its owner alive. The import refuses a pointer result when it would pass a receiver
+  by value or make a temporary copy of borrowed data, including a scalar, text or bytes.
 - **`fmt::Arguments` crosses as a `str`**, the text it formats, for every parameter of that
   type: `write!(w, "a {} b", x)` is `w.write_fmt(f"a {x} b")`. Rust formats the arguments
   between writes; Jac's are formatted before the first, which differs only where formatting
