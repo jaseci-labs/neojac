@@ -912,6 +912,19 @@ and a module that finds its files beside itself (`os.path.dirname(__file__)`) fi
   (`raise HTTPException(status_code=404)`) is raised as it is, and an object that is no exception
   raises Python's `TypeError`.
 
+## Template strings
+
+In a cpython space, `import jaclang.templates as forms;` gives you CPython's
+`Template` and `Interpolation` types. For example, the Python template
+`t"Total {amount!r:>4}"` becomes
+`forms.Template("Total ", forms.Interpolation(amount, "amount", "r", ">4"))`.
+The interpolation keeps the value and the Python spelling of the expression separately.
+A consumer decides how to format the value.
+
+When you build a wheel, neojac includes the Jac runtime modules your code imports.
+Their Python names are private to the distribution. Import them by their Jac names
+in the source.
+
 ## Other forms Python reads as it runs
 
 - **`super()` in a `class def` of a class Python makes** is Python's: it reaches the base's
