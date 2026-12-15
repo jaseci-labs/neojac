@@ -55,6 +55,7 @@ pointer to anything else is refused where it is indexed (E1152).
 | `ptr[T](x)` | `x` as a `ptr[T]`: `x` is an `int` address, another pointer (a cast), or a `str` (the address of its UTF-8 bytes, for as long as the program holds the str) |
 | `ptr[T]()`, `ptr()` | The null pointer, as a value. An argument to a C function's pointer parameter is written `None` |
 | `ptr(o)` | The address of the C++ object `o`, a value of a [C++ module's](c-modules.md) class, as C++ converts a `T *` to `void *`; null where `o` is `None`. Of an owner it is a loan of the object, as [a pointer into it](c-modules.md#a-pointer-into-an-object) is |
+| `with hold(x) { ... }` | On a native target, register the local `x` for the block. Jac releases this reference on every exit, including a return or an exception. This form also accepts a [view](../language/ownership-borrows.md#views) for a synchronous callback |
 | `held[T](p)` of a [C++ module's](c-modules.md) class `T` and a pointer | The handle of the `T` at the address `p`, as C++'s `static_cast<T *>` of a `void *` is, unchecked; `None` where `p` is null, so its type is `T \| None` |
 | `p[i]` | The `T` at `p + i`. `i` may be negative. Unchecked |
 | `p[i] = v`, `p[i] += v` | Writes the `T` at `p + i`. The index is evaluated once |
@@ -217,6 +218,13 @@ it will call later:
 | `held[T](f=p)` | The `T` C holds whose field `f`, a C record it keeps in place, is at `p`: the object found by the address of a record inside it. `TypeError` as for `held[T](p)` |
 | `held_at(x)` | The address C holds the object or the callable `x` at, with no reference of its own: what `hold(x)` gave. `TypeError` where C holds none of `x` |
 | `release(p)` | C's reference goes. What it held is freed when nothing else holds it. `TypeError` where C holds nothing at `p` |
+
+For a callback that finishes before the call returns, a local view can borrow data from the
+caller. Pass `held_at(view)` directly to the call inside `with hold(view)`. In the callback,
+`held[View](p)` borrows the registered view from the local pointer `p`. The class must match
+the registered view exactly. Taking a base class would lose the loan. Storing the address or
+returning the view from the callback is E1306. The foreign function must finish using the
+address before the block ends. Jac releases the registration itself.
 
 ```jac
 import from c {
