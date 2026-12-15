@@ -447,6 +447,10 @@ each call goes through a shim it compiles.
   such as `&Statement` can accompany the callback when rustc proves the native
   value is `Sync` and it carries no other borrow. The call keeps that shared
   loan active until the worker finishes.
+- **Formatting supertraits use the Jac implementation.** If a trait requires
+  Rust's `Debug`, define `__repr__` on the Jac class. For `Display`, define
+  `__str__`. A worker that formats a borrowed implementation calls these
+  methods under the same checks as a regular trait method.
 - **The compiler checks the fields and the code the worker can reach**
   ([E1542](../reference/diagnostics/e15-2.md#e1542)). A numeric field is safe
   to read. An imported Rust value must be one rustc proves is `Sync`. Keep
