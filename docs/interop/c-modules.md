@@ -1432,12 +1432,17 @@ for that pointer type and that Jac function.
   captures, or a def or a lambda of another signature is
   [E1639](../reference/diagnostics/e16.md#e1639): a library that takes those takes a
   `std::function` ([below](#a-callable-c-keeps-in-a-stdfunction)).
-- **Forwarding a native address** works when every parameter and the result use C types.
+- **Forwarding a native address** preserves the function pointer C++ gave Jac.
   In a Jac implementation of `void Relay::store(int (*fn)(int))`, the parameter is
   `fn: Callable[[i32], i32] | None`. Assigning `self.saved = Callable[[i32], i32](fn)`
   or calling `self.keep(Callable[[i32], i32](fn))` gives the C++ field or member the same
   address. C++ can compare it with the original function pointer and call it after `store`
   returns. A null pointer stays null.
+- **A callback taking a C++ class by reference** can also enter a Jac definition.
+  A parameter `int (*fn)(const Relay&)` becomes `fn: Callable[[&Relay], i32] | None`.
+  Calling `fn(v)` gives the callback the C++ object `v` refers to. Forwarding
+  `Callable[[&Relay], i32](fn)` to another member passes the original native address.
+  This applies to class references and pointers with a scalar or void result.
 - **A function a header declares is given as that C++ function**: a function or a static member
   of a header, whether C++ defines it or a Jac module of the C module does
   ([below](#a-member-of-a-c-class-a-jac-module-defines)), given by its name (`Tag.named`,
