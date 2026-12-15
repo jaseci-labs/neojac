@@ -621,7 +621,9 @@ cpool_total }`).
 
 A call of an instance of a function template is named by its template arguments, as a member
 template's is, every template argument written, a deduced one too, and a pack's in order; the
-instance is the ported module's, made in its unit, which includes what the source includes. A
+instance is the ported module's, made in its unit, which includes what the source includes.
+An empty member template pack is written `[]`. For example, `Matches::count<>(7)` becomes
+`Matches.count[](7)`, distinct from an ordinary overload `Matches.count(7)`. A
 library's template is named as an overload set's member is, by the parameters it does not make,
 so that a function of its name that is no template is named by its own: `tally::kept(c)` is
 `kept_[Counter](c)`, `tally::kept("four")` is `kept_ptr_i8("four")`, and `kit::boxed(&st)` of
