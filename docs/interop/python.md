@@ -58,7 +58,9 @@ with examples, is in [Python values](python-values.md) (`neojac docs PyObject`).
 
 A Python module's names and signatures come from its stubs: a `<package>-stubs` distribution, the
 package's `.pyi` files, or a `py.typed` package's annotations, in that order, and typeshed's for
-CPython's standard library. Where the stubs declare everything a module or class has, a name it
+CPython's standard library. For a private function, class or variable that typeshed omits,
+neojac also reads the corresponding standard library source it carries. An explicit stub
+declaration takes precedence. Where the stubs declare everything a module or class has, a name it
 lacks is a compile error, and so is a call its signature does not bind. The type of what an
 attribute or a call gives follows from the stubs, so a chain (`np.linalg.inv(a).sum()`) is checked
 through. A module with no stubs is dynamic and checks nothing. A name the stubs declare only
