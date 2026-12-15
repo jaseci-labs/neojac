@@ -619,8 +619,9 @@ with Windows' system headers. So a C record a system header declares with other 
 another target (`struct stat`) is that target's record in that target's check, and meets no
 other declaration of it ([one record across the program](../interop/c-libraries.md#one-record-across-the-program)). A module only another platform's C table holds (a Linux source, from macOS) is checked under
 that platform, with its C module's interface read for it. A C or C++ source read for several
-targets is one module, and the C module's `jac` names its file. Where a target's check fails, the file stays C,
-which its C module builds there as it is, with that check's errors shown (E4015).
+targets is one module, and the C module's `jac` names its file. If the generated Jac fails a target's check,
+port reports the affected platforms and keeps the original source (E4015). The same rule
+applies to Rust files in a crate.
 
 **A source is read for the platforms its libraries are built for.** Where the include path of a
 source's C module holds a library's headers (another C module, such as LLVM's of headers and
