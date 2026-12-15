@@ -9,11 +9,12 @@ or refuses it ([port](../toolchain/port.md)). This page is the mapping: each Pyt
 port translates and the Jac it becomes. It is printed from the table the translation itself
 reads (`neojac port --mapping python`).
 
-Every name is `any`, which is what a name in Python is: its operations are resolved as the
-program runs, and raise `TypeError` where Python does. An annotation is carried as the Python
-object the source names (`skip: _builtins.int = 0`, a class by its name; on a cpython space a
-variable of the module by its name, and a string as the string), which `check` reads as
-`any` and a cpython space hands Python as written. In a module that postpones its annotations
+Python resolves operations when the program runs. In a cpython space, an annotation keeps
+the Python object the source names. For example, `skip: _builtins.int = 0` names the builtin
+integer class. A module variable keeps its name and a quoted annotation stays a string.
+When a class or type parameter would impose a Jac type, the port uses `PythonAnnotation[T]`
+from `jaclang.comptime`. Jac checks the value as `any` and Python sees `T` in the signature.
+In a module that postpones its annotations
 (`from __future__ import annotations`), each annotation is the source's text, as written
 (`int`, `Decimal | None`), which `check` reads as `any` and Python keeps as that text. The port is a program of a cpython space
 (outside a project, it is checked on that host), where an int is Python's.

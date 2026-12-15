@@ -517,6 +517,14 @@ abab 9
 A Python name used as a type (`EmailStr`, `uuid.UUID`, `Literal["a", "b"]`) is `any` to the
 checker, on every host.
 
+In a cpython space, `import from jaclang.comptime { PythonAnnotation }` lets a signature
+carry a Python class or type parameter as metadata. For example, the return annotation
+`-> PythonAnnotation[Record]` gives Python the class `Record`. The function can return any
+value. The checker still resolves the name `Record`. The wrapper itself has no runtime
+representation. This lets `neojac port` preserve a Python abstract method whose body
+falls through and a generic decorator that writes an attribute on the function it receives.
+An ordinary Jac return type such as `-> Record` keeps its usual static checks.
+
 **An annotation may name a variable of the module, and may be a string**, as Python's may. A
 `glob` named where a type stands (`Annotated[Kind, "which"]`, where module code binds
 `Kind = typing.Literal["a", "b"]`) is `any` to the checker, which checks the name as a read of the
