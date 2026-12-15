@@ -78,7 +78,9 @@ go False
 ```
 
 - **`E.NAME`** is the member. `m.name` is its name as a `str`, and `m.value`
-  the value it was declared with.
+  the value it was declared with. Both are available at compile time,
+  as in `comptime assert Level.MID.value == 6;`. For an open enum with
+  a sized integer type, `.value` keeps that type's width and signedness.
 - **A member with no value gets one more than the last int value before
   it**, and 1 when there is none: `FIRST` is 1, and `MID` after `LOW = 5`
   is 6.
