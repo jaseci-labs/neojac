@@ -2578,7 +2578,7 @@ impl Stock.scaled(k: i32) -> i32 {
   order, as it makes them for a constructor of C++'s; it then calls the rest of the `impl`. The
   first statement that is neither, or that names a base or a member out of the class's order or
   a second time, begins the rest, where `self.f = value` assigns and a base's construction is an
-  error: C++ has made the base by then. A `const` member and a reference member
+  [E2391](../reference/diagnostics/e23.md#e2391). C++ has made the base by then. A `const` member and a reference member
   of a class (`has r: Tick`, a field with no setter, as any member of a class is) are given their
   value there and nowhere else: an assignment to either in the rest is
   [E1005](../reference/diagnostics/e10-1.md#e1005). An argument the crossing cannot carry is E5133
