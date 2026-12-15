@@ -170,6 +170,12 @@ graph import {
   If the client changes an exported `count`, the next read of `api.count` sees
   the new value. An exported interface stays available to TypeScript and adds
   no property to that object.
+- **A TypeScript namespace can create a runtime object.** In
+  `export namespace Stats { export let count = 0; export function add() { count++; } }`,
+  a caller can set `Stats.count = 10` and call `Stats.add()` to reach 11. A second
+  `namespace Stats` block in the same module sees the same exports. Each block
+  keeps its own private declarations. A namespace containing only types stays
+  in the declaration file.
 - **A TypeScript enum has runtime members.** For `enum Size { Small, Large = 4 }`,
   `Size[4]` is `"Large"`. A string member only maps its name to its value.
   TypeScript usually inlines reads of a `const enum` and drops the import when it
