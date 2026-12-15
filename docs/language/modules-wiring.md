@@ -307,6 +307,12 @@ These are judged by every command, over every module the `archwire.jac` governs
 ([What a command judges](#what-a-command-judges)). An `archwire.jac` with other errors is not
 judged at all: what its rules admit is not known yet.
 
+An edge rule can name a module by the same quoted path as its wire. For example,
+`edge Types: "lib/types.gen" --> screen;` admits imports from the module placed as
+`"lib/types.gen"` in `graph layers`. A separate rule using `lib.types.gen` names
+`gen` inside the `lib/types` directory. A quoted path with a non-identifier part
+that resolves to a local module takes precedence over an external package of the same name.
+
 ### Rules over imports written in modules
 
 An import of something that is not a module of the project stays in the module that needs it. A
