@@ -1016,7 +1016,7 @@ server is given the command `neojac mcp`, started in the project (or with `--pro
 | `find` | Where a layer, a module or a wired name is: what it is, the module that provides it, its file |
 | `changes` | What has changed since a revision (`base`, or where the branch left the main branch): the modules and layers, and each file with its module and its lines |
 | `check` | What `neojac check` prints for the project, and the status it ended with |
-| `symbols` | What a Jac file declares, with each name's line and column |
+| `symbols` | Declarations in a Jac file, with locations, access modifiers, decorators, field types and signatures |
 | `docs` | A page or section (`apps/server#who-is-calling`), what defines a word, or the list of pages |
 
 Each call reads the project as it stands, so an answer is never of a file as it was.
