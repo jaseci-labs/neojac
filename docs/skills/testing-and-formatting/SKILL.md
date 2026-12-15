@@ -96,8 +96,6 @@ A failure is a diagnostic at the line the test stopped at: `FAILED[rt <exception
 | 1 | A test failed, a runner did not build, or the command line was wrong |
 | 5 | No tests found under the paths, or `-k` matched none |
 
-Naming a module that has no tests exits 0, with `0 passed; 1 of 1 module passed`: check the pass count.
-
 `neojac test prices.jac -o runner` builds the runner without running it; `./runner -k label` runs it, for a debugger or another platform.
 
 ### 3. Format only the files you changed

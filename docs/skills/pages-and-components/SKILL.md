@@ -192,8 +192,8 @@ JAC_WEB_LISTEN=127.0.0.1:8302 neojac run web
 ```sh
 neojac browse open 127.0.0.1:8302/
 neojac browse wait --text "hello jac"   # a page renders after its awaits: wait for it
-neojac browse snapshot -i               # what can be acted on, each with [ref=e3]
-neojac browse click @e3                 # a ref is written @e3, or use a CSS selector
+neojac browse snapshot -i               # what can be acted on, each with a ref
+neojac browse click @e3                 # a ref from the snapshot, or a CSS selector
 neojac browse fill 'input' apple
 neojac browse press Enter
 neojac browse get html main             # the DOM itself
