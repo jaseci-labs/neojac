@@ -309,6 +309,15 @@ each call goes through a shim it compiles.
   is E5138, saying why: `Spot(x=u32(1), span=[u64(1), u64(2)], label="a")` of a `Spot` with a
   private field is `'Spot' of the Rust module 'ffi' cannot be bound: its field kept is not
   public, so that Rust makes it in its own crate alone`.
+- **A borrowed `Copy` struct can combine native handles.** For example, a public
+  `Pair<'a>` with fields `left: Ty<'a>`, `right: Ty<'a>` and `n: u32` is made as
+  `Pair(left=x.ty(), right=y.ty(), n=1)`. The pair keeps both owners alive.
+  Neither owner may be changed while the pair is in use. The struct and
+  each borrowed field must be `Copy` types with only lifetime parameters
+  and no extra bounds. rustc must establish covariance so each loan can
+  shorten to the lifetime of the pair. Other fields can be primitive
+  numbers, characters or booleans. A field that requires an exact lifetime
+  identity still needs a Rust constructor.
 - **A `&'static str` parameter or field takes a constant of the program**, a text literal or a
   `comptime` text, which the program holds for its whole run: Rust is given the constant's own
   bytes, with no copy made, and may keep them as long as it likes
