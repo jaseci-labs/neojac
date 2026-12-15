@@ -446,11 +446,19 @@ with entry {
 leaf 2 > base x
 ```
 
-`super` is followed by a method call. Python's `super().m()` and a field
-read `super.x` are refused (E5090), `super` outside a method or in a static
-method is E2127, and a method no base has is E1030. With several bases,
-"next" follows the method resolution order; see
-[Inheritance](inheritance.md).
+With several bases, `super.m()` follows the method resolution order described in
+[Inheritance](inheritance.md). A call to a missing base method is E1030.
+Outside a method and in a `static def`, `super` is E2127.
+
+In a JavaScript space's `class`, a method can also read or write a property
+through `super.x` or `super[key]`, or call `super[key](args)`. JavaScript
+looks up the property on the base prototype and gives the getter, setter or
+method the current receiver. In a `class def`, lookup starts on the base
+constructor and the receiver is `cls`. A property read alone leaves a function
+unbound.
+
+In native Jac, a field read `super.x` and Python's `super().m()` are refused
+with E5090.
 
 ## Special methods
 
@@ -495,7 +503,7 @@ Abilities, `here`, `visitor` and the order they run in are described in
 | E1053, E1021, E1040, E1023 | `len`, iteration, indexing or a call of an object whose class has no method for it |
 | E0034 | `can` without an event clause |
 | E2087 | A method declared with `;` that no `impl` gives a body |
-| E5090 | `comptime def` in an archetype; `super()` or `super.field`; a method with type parameters taken as a value |
+| E5090 | `comptime def` in an archetype; `super()` or `super.field` in native Jac; a method with type parameters taken as a value |
 
 ```jac
 # expect: W3004, W3001
@@ -553,8 +561,7 @@ with entry {
   (W3005), on methods, functions and lambdas alike.
 - **In Python the constructor is `__init__`; here it is `init`.** The other
   special methods keep Python's names.
-- **In Python `super().m()` is a call; here `super` is a word followed by
-  the method:** `super.m()`.
+- **Base calls use `super.m()`.** Python spells this `super().m()`.
 - **In Python a name starting with two underscores is mangled inside a
   class; here it is not.**
 - **In Python `@staticmethod`, `@classmethod` and `@property` are
