@@ -709,6 +709,11 @@ if a C++ `Shelf` holds `Box boxes[3]`, a ported method that calls `boxes[i].put(
 the element inside the shelf. The field lends the first box, and indexing uses the size of
 `Box` on the selected target. C++ constructs and destroys the boxes with the shelf.
 
+When a reference starts at a member reached through an indexed pointer, the port keeps
+a local handle to the member. For example, `const Key& k = rows[i]->key;` still reads
+the original key after an update. A class pointer stored in a C-layout header record
+keeps its native address in the record, including the null address.
+
 A pointer to a pointer to a library object is what the library's interface writes for one, `ptr[ptr]`:
 a place that holds the object's address. `Spot **p = new Spot *(&t);` is `p: ptr[ptr]` made by
 C++'s own `operator new` and given `addressof(t).__neojac_part()`; `*p` is the handle it holds,

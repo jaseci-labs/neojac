@@ -1910,6 +1910,11 @@ on it.
 
 ### A pointer into an object
 
+A mutating C++ method needs a mutable receiver. For example, while a pointer from
+`s.c_str()` is still in use, `s.clear()` would invalidate it and the checker rejects
+the call. Read accessors can share a receiver, so a range can use both `begin()` and
+`end()` on the same vector.
+
 A pointer a C++ class's non-static member gives may point into the object it was called on. Where
 C++ declares that it does, the result is a shared loan of the object, as `&s` is
 ([Borrows](../language/ownership-borrows.md)): a member marked `[[clang::lifetimebound]]`, and the
@@ -2568,10 +2573,11 @@ impl Stock.scaled(k: i32) -> i32 {
   with access checks off (`-fno-access-control`). Jac checks those marks as it checks any, which
   within a program is not at all ([Inside one program](../language/access.md#inside-one-program)).
   A header library's private and protected members stay unbound: a program is no member of a
-  library's class. A destructor that is private or protected is the class's own members' to
-  run, as C++ has it: in an `impl` of the class, `adopt(r)` of its handle is C++'s `delete r;`
-  in that member, and a local `own` of the class ends there; anywhere else the class has no
-  destructor a program can call ([E1336](../reference/diagnostics/e13-2.md#e1336)).
+  library's class. Within a C++ module with sources, an implementation of the class or of
+  a class it explicitly names as a friend in the same binding may call its private or
+  protected destructor. In those members, `adopt(r)` performs the work of `delete r;`.
+  A member that consumes a pointer parameter takes it as `own`. Other callers still get
+  [E1336](../reference/diagnostics/e13-2.md#e1336).
 - **A virtual or overriding member is the same**: C++ calls it through its class's table of
   virtual members, a call through a base's pointer or reference among them, and so does a Jac
   call of it on a handle whose object is of a class deriving it. A class's key function (its
