@@ -31,6 +31,11 @@ A class is made by Python, as its `class` statement runs, when it has any of the
 
 - **a base that is a Python name** (`NamedTuple`, `enum.Flag`, a SQLModel or pydantic model), or
   a base that is such a class;
+- **an import in the class body**. Python executes it when the class is created.
+  For example, after `import math as numbers;` the class can define
+  `answer = numbers.isqrt(1764);`. The alias is a class attribute. A function
+  imported with `import from helpers { display }` binds the instance when
+  called through it, just like a method.
 - **a subscripted base in a `class` statement**, such as `typing.Generic[T]` or
   `Visitor[builtins.int]`. Python evaluates the subscription and resolves the bases.
   The class retains the original generic argument in `__orig_bases__` when Python
