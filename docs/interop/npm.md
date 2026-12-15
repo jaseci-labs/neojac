@@ -708,6 +708,11 @@ class's field. A property with the string key `"#value"` is a separate, public p
 JavaScript enforces the receiver check even when a function is passed to other code.
 A private name is separate from Jac's `:priv` access control.
 
+The JavaScript runtime also uses private instance fields on the `obj` types it implements
+as JavaScript classes. A membership test such as `` `#instance in value `` checks the receiver
+without reading a property or asking a proxy for its prototype. In application code, declare
+JavaScript private names on a `class`.
+
 ## A class with a JavaScript base
 
 On a JavaScript host, a class whose base is a JavaScript class (a global such as `Error`, or one an
