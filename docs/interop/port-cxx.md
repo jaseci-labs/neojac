@@ -429,7 +429,11 @@ the function keeps (one it binds a member, a reference or a pointer to, returns 
 address of, there or in a function it gives it to) alike, a member of a class that stays
 C++'s that the file defines among them: `void Link::link(Peer *p) { peer_ = p; }` is `impl
 Link.link(p: Peer | None)`, which the interface then declares so to every caller, and a
-ported caller gives it a handle (`l.link(addressof(p))`). A local const reference bound
+ported caller gives it a handle (`l.link(addressof(p))`). A file-local function called
+directly that only uses a pointer to a retained C++ object borrows that object for the
+call. For example, `static void set(Key *k) { k->put(21); }` takes `k: &mut Key` and
+can update a member through `set(row.second)`. A function that only reads the object
+takes `k: &Key`. A local const reference bound
 to an lvalue borrows it. When a call returns that reference, port names the handle once
 and borrows it, so a range over `bag.values()` selects the const overloads of `begin` and
 `end`. A reference parameter the function
