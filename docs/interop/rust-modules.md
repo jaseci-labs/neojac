@@ -467,6 +467,13 @@ each call goes through a shim it compiles.
   shared handle to another caller-owned object alongside it. The loan ends
   when Rust returns or unwinds, including when a Jac exception crosses a
   worker join.
+- **An exclusive receiver may hold a native value for shared reads.** For
+  example, `Api(out=PathBuf.from("result"))` gives the receiver a fresh
+  path. The native type must be both `Send` and `Sync`, with no outstanding
+  borrow. A worker may call shared methods such as `self.out.is_absolute()`.
+  It cannot replace the field or borrow it mutably. A named path or a
+  reference returned by another function could have an alias, so give the
+  constructor the owned Rust result directly.
 - **A synchronous Rust closure can forward the exclusive loan.** A free
   function can pass its `&mut` parameter through an inline lambda to a Rust
   function whose only argument is a borrowed `FnOnce`. For example,
