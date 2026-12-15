@@ -2578,8 +2578,12 @@ impl Stock.scaled(k: i32) -> i32 {
   library's class. Within a C++ module with sources, an implementation of the class or of
   a class it explicitly names as a friend in the same binding may call its private or
   protected destructor. In those members, `adopt(r)` performs the work of `delete r;`.
-  A member that consumes a pointer parameter takes it as `own`. Other callers still get
-  [E1336](../reference/diagnostics/e13-2.md#e1336).
+  Other callers still get [E1336](../reference/diagnostics/e13-2.md#e1336).
+- A member with a single unconditional final `delete p;` takes `p` as `own` and uses `del p;`.
+  When a retained class pointer is deleted on only some paths, the member takes a raw handle
+  and uses `adopt(p);` where C++ deletes the object. On an early return the caller can still
+  hold the same handle. Jac callers must pass a raw handle and account for any paths that
+  leave the object live ([E1334](../reference/diagnostics/e13-2.md#e1334)).
 - **A virtual or overriding member is the same**: C++ calls it through its class's table of
   virtual members, a call through a base's pointer or reference among them, and so does a Jac
   call of it on a handle whose object is of a class deriving it. A class's key function (its
