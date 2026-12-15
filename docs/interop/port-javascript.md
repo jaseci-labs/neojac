@@ -124,7 +124,7 @@ to its `*rest` as JavaScript's spread.
 | `for (const x of xs) { }`, `for (const [k, v] of Object.entries(o)) { }`, `for await (const x of g) { }` | `for x in xs { }`; of any other value `for x in js_iter(v) { }`, JavaScript's iterator values (including a Map's entries); a pattern is taken apart first in the body, as a declaration's is; `for await` is `async for x in g { }`, which takes a Jac async generator and JavaScript's async iterable. An existing target receives each value at the start of the iteration, including assignments to an array pattern |
 | `for (const k in o) { }`, `for (obj[key()] in o) { }` | `for k in js_for_in(o) { }`: the keys JavaScript visits, as it visits them. An existing target is evaluated and assigned for each visited key |
 | `return v;`, `break;`, `continue;` | The same |
-| `3`, `2.5`, `0xff` | `3.0`, `2.5`, `255.0`: a number is a float |
+| `3`, `2.5`, `0xff`, `1_000`, `1e500` | `3.0`, `2.5`, `255.0`, `1000.0`, `js_global("Infinity")`. TypeScript supplies the rounded number. Overflow keeps its value even when a local binding shadows `Infinity`. |
 | `10n`, in a JavaScript space | `globalThis.BigInt("10")`: JavaScript's own big integer, and its arithmetic JavaScript's, through `js`'s operators (`js_add`, `js_lt`), as of any value that is no number |
 | `"a"`, `'a'`, `` `a${s}b` `` of strings | `"a"`, `"a" + s + "b"` |
 | `null`, `x === null`, `x == null` | `JsNull`, `x is JsNull`, `js_loose_eq(x, JsNull)`. A JavaScript space writes `JsNull` as JavaScript's `null` and compares the value of `x` once. |
