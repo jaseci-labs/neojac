@@ -2980,6 +2980,13 @@ graph import {
   is wired into, and to the Jac ported from that file. A files table's `headers` is one
   translation unit's prelude: what a source included, in order, under what it defined first
   (`defines = ["Py_BUILD_CORE"]`), since what a header declares depends on that.
+- A C++ Jac file can supply storage for a constant that its header initializes in the class.
+  For example, when a file defines `const int kit::Limits::count;` and the header declares
+  `static const int count = 73;`, port records `static_members = ["kit::Limits::count"]`
+  under that file's `[files]` entry. The C++ compiler reads its `headers` and compiles one
+  definition with the member's declared type. A C++ consumer can take its address. An inline
+  member, including a `constexpr` member in C++17 or later, already has a definition in the
+  header and needs no entry.
 - A name each platform defines in a file of its own, `heap_info` in `arch/linux/heap.c` and in
   `arch/osx/heap.c`, is wired from each: a use belongs to the file that defines the name for
   the platform the use was read for. Where a platform has no file that defines it, the use is
