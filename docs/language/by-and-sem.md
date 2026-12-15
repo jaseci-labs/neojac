@@ -60,7 +60,9 @@ and gives it a string; several adjacent strings are joined (`sem f = "One "
 1. evaluates `e`, which must give a value of a class conforming to the
    interface `By` (below), once per call. `e` is an expression of the
    module like any other: `llm` is built in, any other answerer is a
-   name the module has, and a name it does not have is W2001;
+   name the module has, and a name it does not have is W2001. So a test
+   may replace the answerer a global holds
+   ([Standing in for the model](by-answerers.md#standing-in-for-the-model-in-tests));
 2. encodes the arguments by their types, as `encode` (from `stdjac`) does,
    into a dict from parameter name to JSON value (an enum member by its name,
    an object as a dict of its fields). A `File` among them is not its bytes
@@ -206,18 +208,20 @@ with entry {
 [('read_file', False), ('post_comment', True)]
 ```
 
-The compiler holds the declaration: a `@reads` function that assigns a name
-outside the call, changes an object it did not make or changes the graph is
-E1643 ([Decorators](decorators.md#reads) has the rules). Leaving `@reads` off
-is always safe.
+The compiler holds the declaration (E1643): [Decorators](decorators.md#reads)
+lists what a `@reads` function may not do, from changing an object it did not
+make to walking a graph (`spawn`, `visit`). Leaving `@reads` off is always
+safe.
 
 ### A parameter the answerer takes whole
 
-A parameter passed whole to the answerer as a keyword argument, as `history` is in
+A parameter passed whole as a keyword argument of a call in the `by` expression, as `history` is in
 `def chat(message: str, history: list[Message]) -> str by llm(conversation=history);`, is the
 answerer's, not the model's: it is not among the arguments sent as JSON, its `sem` is not sent, and
-the answerer gets the caller's own object, so what it appends the caller sees. A parameter inside a
-larger expression (`tools=[r.read_file]`) is still an argument
+the answerer gets the caller's own object, so what it appends the caller sees. The call may be any
+function that gives an answerer (`by chatter(conversation=history)`). A parameter passed by position
+(`by chatter(history)`) or inside a larger expression (`tools=[r.read_file]`) is still an argument,
+sent with the others
 ([An answerer of your own](by-answerers.md#a-parameter-the-answerer-takes-whole) shows what `ByCall` holds).
 
 ### A file among the arguments
@@ -255,6 +259,8 @@ def pick_cover(album: list[Photo]) -> int by llm();
 - **A model reads what its plugin says it reads**
   ([The model plugins](llm.md#the-model-plugins)). A file of another type, or of more bytes,
   raises `ByError` before any request is made, wherever in the arguments it is.
+- **A `File` whose bytes are not its type's is refused when it is made,** with
+  `FileError`, not `ByError` ([Files](../apps/files.md#in-a-space)).
 
 What an answerer is given of the files, a tool's result that holds one, and a
 `File` in a page: [Shown to a model](../apps/files.md#shown-to-a-model).

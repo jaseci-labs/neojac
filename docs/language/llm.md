@@ -78,8 +78,8 @@ where its events are read. A call that raises adds nothing to its
 
 | `str(e)` | When |
 |---|---|
-| `ANTHROPIC_API_KEY isn't set` | The `anthropic` plugin has no key where the call runs. The program starts, and its first call raises. `openai` sends no key, for a local server |
-| `the model's API answered <status>: <body>` | The API refused the request, with its own reply as `<body>`: 401 for a wrong key, at once for any status but 408, 409, 429 and 5xx, and for those once the plugin's `retries` are used up (0 by default) |
+| `ANTHROPIC_API_KEY isn't set` | The `anthropic` plugin has no key where the call runs. The program starts, and its first call raises. `openai` sends the request with no key, for a local server, so a missing key shows only as the API's refusal (below): to tell it from a wrong key, check `OPENAI_API_KEY` and `JAC_LLM_KEY` yourself |
+| `the model's API answered <status>: <body>` | The API refused the request: 401 for a wrong key. It raises at once for any status but 408, 409, 429 and 5xx, and for those once the plugin's `retries` are used up (0 by default). `<body>` is the API's reply as it was sent, often JSON over several lines |
 | `the model's API can't be reached: <reason>` | No connection (`<reason>` names the system's error, such as `Connection refused`), or nothing from the API for `timeout` seconds after it is asked (`timed out`) |
 | `the model's API failed: <message>` | The API reported an error in the middle of a streamed reply |
 | `<function>: the model declined this request` | The model refused |

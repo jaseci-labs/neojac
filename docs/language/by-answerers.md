@@ -1,6 +1,6 @@
 ---
-description: Answerers and model plugins of your own - a class conforming to By, ByStreams or ByChooser that answers a by function, what a ByCall carries, decoding a reply (CodecError), a parameter the answerer takes whole, an answerer that streams, a model plugin for another provider (Model, ModelRequest, ModelReply, Reads), and how by differs from Python and the reference design.
-keywords: answerer, By, ByCall, ByStreams, ByChooser, ByChoice, Shown, Model, ModelRequest, ModelReply, Reads, Stop, model plugin
+description: Answerers and model plugins of your own - a class conforming to By, ByStreams or ByChooser that answers a by function, what a ByCall carries, decoding a reply (CodecError), standing in for the model in tests (a dyn By global), a parameter the answerer takes whole, an answerer that streams, a model plugin for another provider (Model, ModelRequest, ModelReply, Reads), and how by differs from Python and the reference design.
+keywords: answerer, By, dyn By, stand-in, fake model, mock, test without a model, ByCall, ByStreams, ByChooser, ByChoice, Shown, Model, ModelRequest, ModelReply, Reads, Stop, model plugin
 ---
 # Answerers and model plugins of your own
 
@@ -14,15 +14,17 @@ asks a model through `llm` needs neither.
 
 An answerer is a class that conforms to `By`, an
 [interface](interfaces.md) with one method. A program imports the interfaces,
-`ByCall`, `ByTool`, `ByChoice`, `ByEvent`, `ByEventKind`, `ByEnd`, `ByUsage`
-and `ByError` from `stdjac` (`import from stdjac { By, ByCall }`):
+`ByCall`, `ByTool`, `Shown`, `ByChoice`, `ByEvent`, `ByEventKind`, `ByEnd`,
+`ByUsage`, `ByError`, `CodecError` and `Message` from `stdjac`
+(`import from stdjac { By, ByCall }`). `File` is built in, and is not
+imported (E2234).
 
 | Name | What it is |
 |---|---|
 | `By` | The interface of an answerer that gives a result: `def invoke(call: ByCall) -> any abst;` |
 | `ByStreams` | The interface of one that answers as it goes: `def stream(call: ByCall) -> Iterator[ByEvent] abst;` |
 | `ByChooser` | The interface of one that chooses a walker's way: `def choose(choice: ByChoice) -> list[int] abst;` ([visit](visit.md#visit--by)) |
-| `ByCall` | One call: `name: str`, `doc: str`, `args: dict[str, any]`, `arg_docs: dict[str, str]`, `files: dict[str, any]` (each `File` the arguments hold, by its name in them: `f: File = call.files["file-1"]`), `result_schema: dict[str, any]`, `decode: Callable[[any], any] \| None` |
+| `ByCall` | One call: `name: str`, `doc: str`, `args: dict[str, any]`, `arg_docs: dict[str, str]`, `files: dict[str, any]` (each `File` the arguments hold, by its name in them: `f: File = call.files["file-1"]`), `result_schema: dict[str, any]`, `decode: Callable[[any], any] \| None` (`None` for a streamed call) |
 | `ByTool` | A tool ([Tools](by-and-sem.md#tools)): `name: str`, `doc: str`, `schema: dict[str, any]`, `call: Callable[[dict[str, any]], Shown]`, `alone: bool` (`False` for a `@reads` function's) |
 | `Shown` | What a tool gave, as an answerer is shown it: `value`, the result as JSON, and the files it holds. `call.shows(shown)` gives the value with each file named in the call, the new ones added to `call.files` |
 | `ByEvent`, `ByEventKind`, `ByEnd` | One event of a streamed call, what it says, and why the call ended ([A `by` function that streams](by-and-sem.md#a-by-function-that-streams)) |
@@ -128,14 +130,88 @@ with entry {
 CodecError: .n: expected an int, got 'seven'
 ```
 
+## Standing in for the model in tests
+
+A test that must not ask a model keeps the answerer in a global and replaces
+it. `By` and `ByStreams` are interfaces, so the global is typed `dyn By`
+(`By` alone is E1482), and `llm(...)` is both a `dyn By` and a
+`dyn ByStreams`. The `by` expression is evaluated on every call, so the
+function is answered by what the global holds when it is called. Each test
+runs in a process of its own ([Tests](tests.md)), so what one test assigns
+no other test sees:
+
+```jac
+import from stdjac { By, ByCall, ByError }
+
+obj Reading {
+    has shop: str,
+        total: float;
+}
+
+def read(text: str) -> Reading by reader;
+
+sem read = "Read a till receipt's text.";
+
+glob reader: dyn By = llm(max_output_retries=2);
+
+"""Answers each call with the same reply, or fails as the model's API would."""
+obj Fixed(By) {
+    has reply: dict[str, any] = {},
+        asked: int = 0;
+
+    def invoke(call: ByCall) -> any {
+        self.asked += 1;
+        if not self.reply {
+            raise ByError("the model's API can't be reached: Connection refused");
+        }
+        return call.decode(self.reply);
+    }
+}
+
+test "the reply is decoded as a Reading" {
+    fixed = Fixed(reply={"shop": "Corner Shop", "total": 4.5});
+    reader = fixed;
+    assert read("CORNER SHOP 4.50").total == 4.5;
+    assert fixed.asked == 1;
+}
+
+test "a failure reaches the caller as ByError" {
+    reader = Fixed();
+    try {
+        read("?");
+        assert False, "no ByError";
+    } except ByError as e {
+        assert "can't be reached" in str(e);
+    }
+}
+```
+
+```sh
+neojac test receipts.jac
+```
+
+```text
+receipts.jac: 2 passed
+```
+
+- **A stand-in fails as the model would by raising `ByError`.** A reply its
+  `call.decode` refuses reaches the caller as `CodecError`, where `llm`
+  raises `ByError` once its `max_output_retries` are used.
+- **A stand-in given a `conversation` appends to it only if it does so
+  itself.** `llm` appends each call's turns, to a parameter's list or to one
+  it was made with ([Conversations](llm.md#conversations)).
+- **A test annex (`receipts.test.jac`) sees its module's imports and no
+  others:** a stand-in written there imports `ByCall` itself when the
+  module does not (else E2018, `unknown type 'ByCall'`).
+
 ## A parameter the answerer takes whole
 
 A parameter that the `by` expression passes whole as a keyword argument
 (`by llm(conversation=history)`, `history` a parameter) is the answerer's. It
 is not among the call's arguments (`ByCall.args`), and its `sem` is not among
 `arg_docs`: the answerer is given the value itself, the same object the caller
-passed. A parameter used inside a larger expression (`tools=[r.read_file]`)
-is still an argument.
+passed. A parameter passed by position (`by chatter(history)`) or used inside
+a larger expression (`tools=[r.read_file]`) is still an argument.
 
 Here `r` is an argument and the owner of a tool, and `notes` is the
 answerer's, which adds to the caller's list:

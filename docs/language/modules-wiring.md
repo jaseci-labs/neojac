@@ -11,8 +11,10 @@ in scope there as if the module had imported them. Imports of anything else (`im
 or npm package) stay in the module. **Edge rules** say which [layers](modules-layers.md) may feed
 which boxes.
 
-`archwire.jac` holds `graph` blocks and nothing else: no statement, comment or docstring of its own
-(E2089), and a `graph import` block anywhere else is E2088. A wire takes no docstring (E0001). A
+`archwire.jac` holds `graph` blocks and nothing else: no statement and no comment, inside a block
+or out (E2089), and a `graph import` block anywhere else is E2088. A docstring opens only a layer
+or an edge rule ([What a box says it is for](modules-layers.md#what-a-box-says-it-is-for)): one
+outside the blocks is E2089, and one before a wire E0001. A
 module of no project, and one of a [project of fixtures](../toolchain/projects.md#a-project-of-fixtures)
 that no `archwire.jac` governs, writes ordinary `import` statements ([Modules](modules.md)).
 
@@ -33,16 +35,21 @@ A wire is `provider ++> consumer`, read "the provider feeds the consumer".
   wire. Add the wire, delete the import.
 - A payload `{ ... }` lists names, each once (E0090), and is never empty (E0044). A wire without a
   payload binds the module and ends with `;`.
-- **`|` names several consumers** that take the same payload:
-  `core.clock ++> main | app.view { now }`. A bracketed list gives each consumer its own:
-  `core.clock ++> [main { now }, app.view { Tick }]`. A wire names one provider (E0087).
+- **`|` names several consumers** that take the same payload, and each uses every name in it
+  (E1146): `core.clock ++> main | app.view { now }`. Where they take different names, a bracketed
+  list gives each consumer its own: `core.clock ++> [main { now }, app.view { Tick }]`. A wire
+  names one provider (E0087).
 - `as` on the provider aliases the module, on a wire without a payload (E0089); a name is
   aliased inside the payload.
 - **Every name a wire binds is used where it lands** (E1146). A wire that binds a module with no
   alias need not be: it loads the module for its `with entry` code.
-- **A name only the module's tests use is an `include` wire.** A test annex (`main.test.jac`) sees
-  what is wired into its module, but a build leaves the annex out, so a plain wire of a name only
-  the tests spell is E1146 when the program is built. `include store ++> main { reset }` gives
+- **Every name a module uses from another needs a wire**, also a type written only in an
+  annotation (`xs: list[Spot]`), and an edge type written only in an edge operator
+  (`a +>:Link:+> b`, `[a ->:Link:->]`).
+- **A name only the module's tests use is an `include` wire**, also when the test annex
+  (`main.test.jac`) reports it as not wired (E2346 for a type). The annex sees what is wired into
+  its module, but a build leaves the annex out, so a plain wire of a name only the tests spell is
+  E1146 when the program is built. `include store ++> main { reset }` gives
   `main` the name as its own, which it need not use (no E1146), and which modules that import
   `main` take from it, as [`include from`](modules.md#include-and-a-re-export) does.
 - The provider may be a `.py` file of a [cpython space](../apps/hosts.md): `helper ++> api { shout }`
@@ -100,7 +107,8 @@ graph import {
 
 Each of the four modules is a box of its own, placed by name: a project of four boxes has no
 layer ([Layers](modules-layers.md)), and a wire between modules placed by name needs no edge rule.
-Each opens with its docstring. One wire joins each provider to each consumer.
+Each opens with its docstring. A provider may feed one consumer by more than one wire, such as
+an `include` wire for its tests beside a plain one.
 
 `core/clock.jac`:
 

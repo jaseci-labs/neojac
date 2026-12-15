@@ -259,8 +259,9 @@ with entry {
 
 ### reads
 
-`@reads` declares that calls of a function may run at the same time as one
-another ([a model's round](by-and-sem.md#tools-that-only-read-reads) runs such
+`@reads` (`import from jaclang.comptime { reads }`) declares that calls of a
+function may run at the same time as one another
+([a model's round](by-and-sem.md#tools-that-only-read-reads) runs such
 tools at once). The compiler holds the declaration to what it can see. A
 `@reads` function is E1643, reported at the statement, when in the program's
 own code it or what it calls
@@ -271,11 +272,64 @@ own code it or what it calls
 - changes or walks a graph: `++>`, `del`, `spawn`, `visit`;
 - reads stdin, or prints to a file it is given.
 
+Reading a graph is allowed: an edge reference such as `[b ->:Holds:->]`,
+with its conditions.
+
 An object is the call's own when every value bound to its local is made
 there: a display (`[]`, `{}`), a comprehension, a constructor call,
 `list()`, `set()`, `sorted()`, or a list joined, repeated or sliced. What a
-function returned and an item read back out of a container are not, even a
-container the call made.
+function returned, an item read back out of a container and a field read
+back out of an object are not, even one the call made. So build in locals,
+change a container by assigning its items, and make the object last:
+
+```jac
+# expect: E1643 x2
+import from jaclang.comptime { reads }
+
+obj Fit {
+    has good: list[str] = [];
+}
+
+@reads
+def group(words: list[str]) -> dict[str, list[str]] {
+    d: dict[str, list[str]] = {};
+    for w in words {
+        d.setdefault(w[0], []).append(w);
+    }
+    return d;
+}
+
+@reads
+def fit(words: list[str]) -> Fit {
+    f = Fit();
+    f.good.append(words[0]);
+    return f;
+}
+```
+
+```jac
+import from jaclang.comptime { reads }
+
+obj Fit {
+    has good: list[str] = [];
+}
+
+@reads
+def group(words: list[str]) -> dict[str, list[str]] {
+    d: dict[str, list[str]] = {};
+    for w in words {
+        d[w[0]] = d.get(w[0], []) + [w];
+    }
+    return d;
+}
+
+@reads
+def fit(words: list[str]) -> Fit {
+    good: list[str] = [];
+    good.append(words[0]);
+    return Fit(good=good);
+}
+```
 
 A destructor (`__del__`) is the call's where the call makes an object of
 its class: that object ends with the call, so what its `__del__` changes,

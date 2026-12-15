@@ -13,8 +13,9 @@ needs an [edge rule](modules-wiring.md#edge-rules) that admits it.
 
 ## A project with no layers
 
-A project of up to ten modules names each at the top of `graph layers`, and has no layer.
-`neojac create` writes `graph layers { main; }`; add each new module to that line:
+A project of up to ten modules may name each at the top of `graph layers`, with no layer: layers
+are never required until the eleventh. `neojac create` writes `graph layers { main; }`; add each
+new module to that line when you write its file, since a name with no module is E2098:
 
 <!-- example: not checked: a graph layers block is valid only in a file named archwire.jac, beside the modules it groups -->
 ```jac
@@ -39,9 +40,9 @@ graph layers {
 
 ## A project with layers
 
-From five boxes, a project may group its modules in layers. A layer is `layer <name> { ... }`,
-holds two to ten boxes, and opens with a docstring that says what it holds. A wire into or out of
-a layer needs an `edge` rule:
+From five boxes, a project may group its modules in layers, and from eleven it must. A layer is
+`layer <name> { ... }`, holds two to ten boxes, and opens with a docstring that says what it
+holds. A wire into or out of a layer needs an `edge` rule:
 
 <!-- example: not checked: a graph layers block is valid only in a file named archwire.jac, beside the modules it groups -->
 ```jac
@@ -74,7 +75,8 @@ graph import {
   is E2099, and the message gives the rule to add: `edge Store: store --> main;`. A wire from a
   module placed by name into a layer needs one the same way.
 - One rule names all of a box's targets: `edge Kept: store --> screen | main;`. Write it with
-  its first wire: a rule no wire uses is E2205.
+  its first wire, and add each target with the first wire that needs it: a rule no wire uses is
+  E2205, and a target no wire reaches is E2206.
 
 ## The shape of a project
 
@@ -92,12 +94,13 @@ to need.
   one of its boxes, however many modules it holds.
 - **Layers go no deeper than the project's boxes need** (E2381). Count the project's boxes: each
   module written by name is one, and each pattern in a layer is one. The top is level 1, and what
-  a layer at the top holds is level 2:
+  a layer at the top holds is level 2. The table gives the most levels a project may have, not
+  the number it must have:
 
-  | Boxes | Levels | What may stand where |
+  | Boxes | Levels at most | What may stand where |
   |---|---|---|
   | 1 to 4 | 1 | Modules at the top. No layer, except one that holds a pattern (`layer lib { lib.*; }`) |
-  | 5 to 16 | 2 | Layers at the top, holding modules and patterns |
+  | 5 to 16 | 2 | Modules and layers at the top, the layers holding modules and patterns |
   | 17 to 64 | 3 | Layers inside those ([Nested layers](#nested-layers)) |
   | 65 to 256 | 4 | Layers inside those |
 
