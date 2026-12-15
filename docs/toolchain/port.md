@@ -237,6 +237,10 @@ the line ends in `found`. The same report includes any interfaces the check used
 writes files also accepts `--explain`. With `--check --json`, the lines are in the `explain`
 array.
 
+A completed `port --check` report keeps its readings in the [store](store.md) even when
+it lists refusals and exits with status 1. The next completed check replaces that set.
+A check leaves the readings from the last successful port that wrote files in place.
+
 **The plan.** `neojac port --check` prints what would port and what is refused, and in a project
 the plan: each module after the modules of the project it imports, so that each step leaves a
 project that builds, and modules that import each other as one group that ports together.
