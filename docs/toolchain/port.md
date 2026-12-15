@@ -123,9 +123,12 @@ with entry {
   run-time check is written that the source did not write as a test. What TypeScript did check is
   kept, so typed code stays typed where its types are true. A Python annotation is carried as the
   Python object it names, which Jac reads as `any` ([Porting Python](../interop/port-python.md)).
-- **What has no such Jac is refused.** A Python comprehension has one variable, which a
-  function made in it closes over, where Jac's comprehension has a variable for each pass, so
-  such a comprehension is refused (E4005).
+- **Closures keep the source language’s binding rules.** In Python,
+  `[lambda: x for x in range(3)]` returns three functions that all read the last value, 2.
+  Port uses [`for:shared`](../language/functions.md) for this target. An ordinary Jac
+  comprehension gives each iteration a separate variable.
+- **Port refuses a translation that would change the meaning.** A Python integer literal
+  outside Jac’s signed 64-bit range is one example (E4005).
 
 ## What a path names
 

@@ -62,15 +62,13 @@ does not expose them.
 | `[a, b]`, `{k: v}`, `{a, b}` | The same displays |
 | `a if c else b` | `(a as any) if c else (b as any)`. Evaluate only the selected expression and keep its Python type and value. An integer stays exact even if the other branch gives a float. |
 | `f"{x!r:>4} and {y}"` | The same f-string |
-| `[e for x in xs if c]`, and the set, dict and generator forms | The same comprehension, a tuple of targets in parentheses |
+| `[e for x in xs if c]`, and the set, dict and generator forms | The same comprehension, with tuple targets in parentheses. A nested function or generator that captures a target shares its cell across iterations with `for:shared x in xs`. |
 
 ## What is refused
 
 Anything not in the table is refused with E4001, and nothing is written for the file. So is a
 construct in the table whose Jac would mean something else (E4005, or E4001 where marked):
 
-- **A comprehension whose variable a function made in it takes.** Python's comprehension has
-  one variable, and Jac's a variable for each pass.
 - **`global x` in a function inside one whose local `x` is.** Assigning `x` in Jac assigns the
   enclosing function's local.
 - **Competing declarations in a class body** (E4001). In a CPython class, the arms of
