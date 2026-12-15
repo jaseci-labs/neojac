@@ -412,7 +412,9 @@ shop/use.py -> replaced-by-neojac/shop/use.py
   `view.js` and `view.d.ts` share a directory, a wire names `view` both before and after
   port. A standalone declaration file such as `env.d.ts` holds no code and stays in place.
   `--check` lists it in `declarations`.
-- **A ported npm tree's own tools see what they saw.** Its tests, its scripts and its build run
+- **A ported npm tree keeps its source paths.** For tools that read the declarations
+  themselves, see [file-based code generators](../interop/npm.md#a-projects-own-javascript).
+  The project's tests, scripts and build run
   on what its space emits, laid out as a tree of the source's shape: at each ported source's
   place a forwarder of the source's own name and extension that gives the module (`main.tsx`,
   `auth.setup.ts`, `counter.mts`), a TypeScript module where the source was one, and what the

@@ -138,9 +138,9 @@ graph import {
   the forwarder of a ported module has the source's own name and extension (`util.ts`,
   `main.tsx`, `counter.mts`), a TypeScript module typed by the module's face where the source was
   TypeScript, and the face is laid with the emission in the laid tree's `.jac/`, not among the
-  tree's files; a value the module never assigns again is declared in the forwarder's own text
-  (`export const LIMIT = $m.LIMIT`), so that a tool reading the text finds it, and any other
-  global is given live from the module. The Jac source itself stands at its place too, a link
+  tree's files. A forwarder may declare a fixed value (`export const LIMIT = $m.LIMIT`)
+  or re-export a binding (`export { Route } from "./.jac/login"`). A binding stays live
+  as its module updates the value. The Jac source itself stands at its place too, a link
   to the project's file, and the source maps name it there, so a test runner reports a ported
   test's failure at `tests/login.spec.jac:24:5`. The laid tree's top
   links the project's entries beside the tree, so a path that leaves the tree (`../../.env`)
@@ -150,6 +150,16 @@ graph import {
   Several callers share one initialization of each dependency. In a browser space
   the bundler resolves the import to the forwarder ([Vite](../apps/ui-bindings.md#vite)),
   and the module starts as the bundle imports it.
+- **Check what each code generator reads.** A generator that scans source for
+  `export const Route = createFileRoute(…)` can miss a route that an ordinary
+  import finds through a forwarder. If you still generate the route tree, keep the
+  route declarations and the generated tree in TypeScript. You can port the
+  components and services they import independently. If you port the declarations
+  and the tree together, remove the route generator from the build and maintain
+  the tree in Jac. Make this change in the project's configuration. The next npm
+  command can recreate the laid tree. Run a clean build, check the route list and
+  open a route directly in the browser. If a plugin also split the bundle by
+  route, check the resulting bundle sizes.
 - **A `.d.ts` beside a Jac module of its stem** (`kinds.d.ts` beside `kinds.jac`) is that
   module's face to TypeScript, as a C header beside a module is its face to C: TypeScript reads
   the module's types there, and a type a TypeScript file imports of the module is held to it. It
