@@ -271,7 +271,7 @@ member_fields ::= member_field ("," member_field)* ","?
 
 func_params ::= (("*" | "/" | param) ("," ("*" | "/" | param))* ","?)?
 
-lambda_expr ::= "lambda" ("(" func_params ")")? ("->" expression)? ("{" expression "}" | block)
+lambda_expr ::= "lambda" ("(" func_params ")")? ("->" expression)? ("{" expression stmts? "}" | block)
 
 concurrent ::= ("flow" | "wait") concurrent | walrus
 
