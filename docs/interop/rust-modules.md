@@ -1558,11 +1558,15 @@ RefCell already mutably borrowed
   lend a result for a shorter lifetime. For example, `narrow<'a, 'b: 'a>(x: &'b Table) -> &'a Table`
   borrows `x` because `'b` outlives `'a`. Jac follows chains of these bounds too. If several
   inputs can lend the result, Jac keeps each borrow live while the result is in use.
-- **What is not offered**: a function or method whose result borrows its receiver taken by value
-  or by `&mut`, or an argument Jac gives Rust as a copy made for the call (a number, a char, an
-  enum's value), a reference into the bytes it is given, and one that may keep a borrow of an
-  argument (`HashSet<&str>::insert`): a Jac `str` or `bytes` is otherwise lent to Rust only for
-  the call.
+- **Native views keep exclusive loans.** A method on `&mut self` can return a mutable
+  reference or a value that borrows its receiver. For example, `map.entry(key)` returns an
+  `Entry` whose lifetime is implicit in Jac. In `bucket = map.entry(key).or_default()`,
+  the call consumes the entry and lends `bucket` the vector stored in the map. Access to
+  `map` resumes after the last use of `bucket`.
+- **Unsupported borrows.** Jac refuses a result that borrows the storage of a consumed
+  receiver or a copy made for the call (a number, a char or an enum's value). It also refuses
+  a bare reference into the bytes of a temporary buffer or a call that could keep a borrow of
+  a temporary argument, such as `HashSet<&str>::insert`.
 - **A Rust value prints as Rust shows it**: `repr()` is its `Debug` (`{:?}`), and `str()` and
   `print` its `Display` where it has one, else its `Debug`. A type with neither prints as its Rust
   type, `<adder::Bag>`. Its class is named as the program writes it, `HashSet[u32]`, in messages
