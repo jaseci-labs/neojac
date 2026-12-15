@@ -247,6 +247,12 @@ each call goes through a shim it compiles.
   `get` of a `HashMap[u32, tuple[String, bool]]` holds) is read as a row of what it holds,
   `tuple[&String, bool]`: each Rust value lent, each number and `bool` copied, the row borrowing
   what it was read from.
+- **A Rust array type argument** uses `array[T, N]`, with an integer literal for the length.
+  For a function that takes this array by value, give it a Rust `Vec[T]` with exactly
+  `N` elements. For example, `counted[array[Item, 2]](items)` calls Rust with
+  `[Item; 2]`. The adapter checks the length before moving the vector into an array.
+  A mismatch raises `RustPanic` and leaves the vector intact. Rust also accepts
+  `[Item; 0]`, spelled `array[Item, 0]` in an import's type argument.
 - **Rust’s never type `!` as a type argument** is `Never` from `rust`. For example,
   `Outcome[Never]` names `Outcome<!>` and `Outcome[None]` names `Outcome<()>`.
   Only the latter has a value for its type argument. The generated adapter
