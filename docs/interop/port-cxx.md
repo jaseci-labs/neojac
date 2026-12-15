@@ -983,6 +983,10 @@ are no class or number type among them), a member of a library class with no def
 constructor in a class port writes as a struct, and a field of a C++ class a system header
 declares that C could not declare.
 
+A file-local C++ class object at namespace scope declared `thread_local` stays in the
+source's `.kept.h` header. Each use in Jac reads it through a native accessor on the
+calling thread. C++ constructs the object for that thread and destroys it at thread exit.
+
 A `static` local whose initializer runs code is a guard and a place beside its function, as
 the table's row says: C++ makes it where its declaration is first reached, once, and
 `std_call_once` does that. One of a class port writes as an `obj` is a place that holds
