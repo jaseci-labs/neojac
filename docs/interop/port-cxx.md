@@ -868,6 +868,10 @@ address with no count of its own, and `delete hub;` is `hub.destroy(); release(h
 For an automatic object passed through a native pointer, a local owner holds its address.
 Leaving the scope runs the object's destructor if it has one and releases that address,
 including when the function returns early.
+When a local callback object stores the address of a reference parameter, the field
+borrows the object. For example, `const Options* options;` becomes
+`options: &Options | None = None`. The block `with hold(state) { ... }` registers the view
+for synchronous calls. The callback reads `held[State](arg)` and cannot keep the view.
 
 A class owns its library members. A member whose destructor runs code can be cleared
 when its lifetime ends. For example, `std::vector<int> xs;` becomes
