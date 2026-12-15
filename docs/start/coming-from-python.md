@@ -270,7 +270,7 @@ True False <class 'Point'>
 | `del x` only unbinds the name | The same for a local, a list item or a dict entry; but `del n` of a variable typed as a node or an edge also takes it out of the graph. A declared field always exists: `del o.f` is E0083, and a field that can be empty is typed `T \| None` and given `None` |
 | An `except ... as e` may reuse a local's name | A clause binds a name of its own; an existing local of that name is E1453 |
 | `self.__x` is mangled to `_C__x` | No name mangling |
-| `*args` is a tuple | `*args` is a `list` |
+| `*args` is a tuple | `*args` is a `list`. In a cpython space, `*args as tuple` keeps the tuple. |
 | `Box[int]` and `Box[str]` are one class at run time | A generic class keeps its type arguments, and they are checked |
 | An uncaught exception prints a traceback | The same, without the source lines |
 | `isinstance(True, int)` is True and `True + 1` is 2 | The same; only a declared `int` refuses a `bool` |

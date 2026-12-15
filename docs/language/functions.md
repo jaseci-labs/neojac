@@ -84,6 +84,7 @@ hello
 | `x: T = default` | Evaluate the default each time a call omits the argument |
 | `x: T := default` | In a nested function or lambda, evaluate the default when the function is created |
 | `*rest: T` | Takes the extra positional arguments, as a `list[T]` |
+| `*rest as tuple: T` | In a cpython space, keep the incoming tuple of extra positional arguments. The annotation names the element type. |
 | `**opts: T` | Takes the extra keyword arguments, as a `dict[str, T]` |
 | `/` | The parameters before it are positional-only |
 | `*` | The parameters after it are keyword-only |
