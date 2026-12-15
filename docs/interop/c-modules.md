@@ -3014,6 +3014,11 @@ graph import {
   is wired into, and to the Jac ported from that file. A files table's `headers` is one
   translation unit's prelude: what a source included, in order, under what it defined first
   (`defines = ["Py_BUILD_CORE"]`), since what a header declares depends on that.
+- When port moves a C++ header into Jac, the file's `functions` list preserves the qualified
+  names and symbols of its free functions. Suppose two headers declare `duo::counted` and
+  `other::counted`. Porting the second header keeps the first function available under
+  `duo_counted` to callers translated earlier. Declarations with the same symbol count once.
+  The file's target tables carry declarations specific to each platform.
 - A C++ Jac file can supply storage for a constant that its header initializes in the class.
   For example, when a file defines `const int kit::Limits::count;` and the header declares
   `static const int count = 73;`, port records `static_members = ["kit::Limits::count"]`
