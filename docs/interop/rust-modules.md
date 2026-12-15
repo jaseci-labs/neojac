@@ -982,6 +982,11 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   `bool` or a sized type imported from Rust. A parameter that requires `Sized`,
   such as the element of `Vec`, rejects `[T]`.
 
+- **A tuple can carry a native slice.** For a type `Item` imported from Rust,
+  `items.split_first()` on a `Slice[Item]` returns `Option[tuple[&Item, Slice[Item]]]`.
+  The first item and the remaining slice refer to the original elements. Either
+  keeps the original owner borrowed through its last use.
+
 - **A slice, `&[T]`, is `rust`'s `Slice[T]`**, a borrowed run of the items of what it is a
   slice of, from a start to an end. What it is depends on `T`:
   - **of a number** (`Slice[u32]`), it is Rust's own `&[u32]`, the import's class of it;
