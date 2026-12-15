@@ -703,6 +703,11 @@ difference between two pointers counts elements. Updating a local or a field wit
 `+=` or `-=` advances it by the same stride. The owner of the array keeps its elements alive
 and destroys them.
 
+The same rule applies to a fixed array of class objects in a retained header. For example,
+if a C++ `Shelf` holds `Box boxes[3]`, a ported method that calls `boxes[i].put(n)` updates
+the element inside the shelf. The field lends the first box, and indexing uses the size of
+`Box` on the selected target. C++ constructs and destroys the boxes with the shelf.
+
 A pointer to a pointer to a library object is what the library's interface writes for one, `ptr[ptr]`:
 a place that holds the object's address. `Spot **p = new Spot *(&t);` is `p: ptr[ptr]` made by
 C++'s own `operator new` and given `addressof(t).__neojac_part()`; `*p` is the handle it holds,
