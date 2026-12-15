@@ -1622,6 +1622,11 @@ RefCell already mutably borrowed
   lend a result for a shorter lifetime. For example, `narrow<'a, 'b: 'a>(x: &'b Table) -> &'a Table`
   borrows `x` because `'b` outlives `'a`. Jac follows chains of these bounds too. If several
   inputs can lend the result, Jac keeps each borrow live while the result is in use.
+  For example, a method of `Saved<'a>` with signature
+  `store(&mut self, src: &'a [Item]) -> &'a [Item]` can return either a previously
+  saved slice or the new one. Both owners stay borrowed. The call's mutable borrow of
+  `Saved` ends when the method returns. With `-> &[Item]`, Rust instead ties the
+  returned slice to the mutable borrow of `self`, which lasts through the slice's final use.
 - **Native views keep exclusive loans.** A method on `&mut self` can return a mutable
   reference or a value that borrows its receiver. For example, `map.entry(key)` returns an
   `Entry` whose lifetime is implicit in Jac. In `bucket = map.entry(key).or_default()`,
