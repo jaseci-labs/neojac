@@ -1264,6 +1264,9 @@ recorded = ["linux-aarch64"]
   `manifest`, `table`, `lock` and the tree it is a `member_of`), `data`, `open` (each with its
   `kind`, the file it is `at`, and what it `says`), `locks` (what of each other tool's lock is
   reproduced), and after an `absorb` that wrote, `wrote` and the count of `problems`.
+  With `--record`, the document also reports `recorded` when the build produces entries.
+  The package manager and build tools report progress and errors separately from that
+  document, including when another program reads standard output through a pipe.
 - **A step that fails leaves every file as it was**: a manifest that cannot be taken whole
   (E5156, E5157) is refused, and nothing of the others stays written.
 - **Absorbing again changes nothing**, and takes in what was added since.
