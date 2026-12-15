@@ -42,6 +42,11 @@ by an interface.
 
 ## Reflecting on a type parameter
 
+A class pattern can use the type a call gives. In `case T(x):`, `x` binds
+the first field of that class. In `case T.Found(value):`, `Found` names a
+variant of that sum, including a Rust enum imported as a sum. The compiler
+checks the variant and its fields separately for each specialization.
+
 A body may use a type parameter as a value: `T(x)` makes a `T`, `T.BYTES`
 reads a [compile-time member](interfaces.md), `fields(T)` takes it apart
 (see [Reflection](reflection.md)), `T is None` tests it, `isinstance(x, T)`
