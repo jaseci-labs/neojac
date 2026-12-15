@@ -933,8 +933,18 @@ b'ab<7>'
   borrows. The vector keeps those borrows, including when a function fills a slot of
   a vector passed to it. The import names `Index` and `IndexMut` in its `import from rust`.
   A program imports them only where it names them.
-- **A shared reference to a number crosses as the number**: `Option<&u32>` is `Option[u32]`, the
-  number copied, as Rust's own `.copied()` gives it.
+- **Shared references to numbers normally cross by value.** For example,
+  `Option<&u32>` becomes `Option[u32]`, just as Rust's `.copied()` copies the number.
+  When a free Rust function takes a shared reference to one number or `bool`,
+  `same(row, &row[i])` can lend the actual element of a native `Vec` to Rust.
+  A function using `std::ptr::eq` can tell this apart from `same(row, row[i])`,
+  which passes a copy. Jac evaluates the owner and index once and checks the
+  index before any later argument runs. Rust borrows the element at that
+  index for the call, checking it again if later arguments changed the vector.
+  This works for safe, non-generic free functions that return a number or
+  `bool`, whose other inputs are numbers, `bool`s or shared references to
+  vectors of those values, and whose signature allows a temporary borrow.
+  Functions called through a waiting adapter use the ordinary value conversion.
 - **A range of a slice or a `str`** is a function of `rust`: `slice_bytes(b, start, end)` and
   `slice_bytes_from(b, start)` for `&b[start..end]` and `&b[start..]`, `slice_str` and
   `slice_str_from` for a `&str`, whose bounds are UTF-8 byte offsets. Each panics where Rust
