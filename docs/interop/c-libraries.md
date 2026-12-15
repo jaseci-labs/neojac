@@ -1188,6 +1188,12 @@ by a call, a field or an item of one
 - **A `glob` of an opaque record** (`glob first_counter: counter;`, C's `extern counter
   first_counter;`) is bound, and used through its address: `counter_next(addressof(
   first_counter))`. Reading it as a value is E1151, since its size is C's alone.
+- **`@link_name("library_limit") glob limit: i32;`** binds the Jac name `limit` to the
+  native symbol `library_limit`. Import `link_name` from `jaclang.comptime`. The same
+  decorator on a definition exports its storage under that symbol. Only a public
+  global in a native import block can have a link name. It must be a nonempty string
+  on one line without a NUL byte. When porting a C++ namespace variable, port uses
+  the symbol Clang supplies for the target.
 - **`@visibility("hidden") glob limit: i32 = 5;`** keeps the native C symbol
   within the linked image. Import `visibility` from `jaclang.comptime`. The modes
   are `"default"`, `"hidden"` and, for Linux, `"protected"`. A protected symbol

@@ -95,6 +95,7 @@ method among them, but `packed`, which is of a [struct](structs.md),
 | `@packed`, `@packed(n)` | Of a struct: its fields are laid out with no padding, or each at most `n`-aligned. See below. |
 | `@fast_math(*flags)` | Its float operations may be computed as LLVM's fast-math flags allow. See below. |
 | `@reads` | Calls of it may run at the same time as one another: it changes nothing but what it makes. The compiler holds it to that in the program's own code (E1643), and every override of a method declared so; a [parallel loop](flow-for.md) calls such a method on an object it shares; and a tool made of it is one a model's round runs with its other reads. See [By and sem](by-and-sem.md#tools-that-only-read-reads). `only_reads(f)` asks whether `f` was declared so. |
+| `@link_name(symbol)` | Binds a public [C global](../interop/c-libraries.md#globals) declaration or definition to a native symbol while keeping its Jac name. |
 | `@visibility(mode)` | Sets a [C global](../interop/c-libraries.md) definition’s native symbol visibility to `"default"`, `"hidden"` or, on Linux, `"protected"`. |
 | `@weak` | A native definition of a [C global](../interop/c-libraries.md) that a strong definition can replace when the program links. |
 | `@thread_local` | Of a `glob` of C plain data with a constant value: each thread has its own, made from the value. See below. |
