@@ -46,7 +46,7 @@ does not expose them.
 | `raise E(...)`, `raise E`, `raise E(...) from c`, `raise` | `raise E(...);`, `raise E();` for a class, `raise E(...) from c;`, `raise;` |
 | `with a() as x, b():`, a tuple of targets after `as` | `with a() as x, b() { }`, each name bound by `as` declared before it |
 | `try:` with `except E as e:`, `except (A, B):`, `except:`, `else:` and `finally:` | `try { } except E as e { } except (A, B) { } except BaseException { } else { } finally { }`. When `e` also has another binding, the handler assigns the exception to that variable and clears it in a `finally` block on every exit. |
-| `global x`, `nonlocal x` | Nothing: assigning a global's name, or an enclosing function's local, assigns it |
+| `global x`, `nonlocal x` | `glob x;` selects a module variable at function entry. An enclosing local is shared directly. |
 | `lambda x, y=1: x + y` | `(lambda (x, y := 1) -> any { x + y }) as Callable` |
 | `f(*xs, **kw)`, `[*xs, y]`, `{**d, k: v}` | The same |
 | `(x := v)` | `(x := v)` |
@@ -69,8 +69,6 @@ does not expose them.
 Anything not in the table is refused with E4001, and nothing is written for the file. So is a
 construct in the table whose Jac would mean something else (E4005, or E4001 where marked):
 
-- **`global x` in a function inside one whose local `x` is.** Assigning `x` in Jac assigns the
-  enclosing function's local.
 - **Competing declarations in a class body** (E4001). In a CPython class, the arms of
   a runtime `if` may bind the same name with methods or assignments. Other declarations,
   such as nested classes, require distinct names.
