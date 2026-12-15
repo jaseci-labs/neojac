@@ -436,6 +436,9 @@ shop/use.py -> replaced-by-neojac/shop/use.py
 - **`-o` is for sources outside a project.** In one, the Jac is written beside its source.
   When `-o` names a directory, a file named on the command line goes directly into it.
   A directory named on the command line keeps the relative paths of the files inside it.
+  C and C++ files outside a project import one another relative to their Jac outputs.
+  A name that needs quoting keeps its spelling. For example, `main.c` calling a function
+  from `parts/stock-items.c` can produce `import from "./parts/stock-items" { item_take }`.
   Python files keep the package directories whose `__init__.py` files are part of the
   translation. For example, naming `shop/__init__.py` and `shop/prices.py` together puts
   both outputs under `shop/`, so `from shop.prices import price_of` still names the module.
