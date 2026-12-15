@@ -712,8 +712,9 @@ npm package exports) is made by JavaScript: it is a JavaScript `class ... extend
 are JavaScript's, so `instanceof`, a stack trace and the base's own methods see what they expect.
 
 - **Its `init` is the constructor**, and `super.init(...)` is `super(...)`, which makes the
-  object. `init` calls it once, as a statement of its own body (E2253), and reads or sets `self`
-  only after it (E2252): what an argument needs is worked out before it.
+  object. Each path that returns or reaches the end of `init` must call it exactly once (E2253).
+  An `if` and its `else` may each contain a call. A branch that raises can skip it. Only read or
+  set `self` after the call (E2252), including in the expressions that compute arguments.
 - **Its `has` fields are the object's**, its methods the class's, and the base's are inherited as
   JavaScript inherits them.
 - **It derives from the JavaScript class alone** (E2251).
