@@ -405,6 +405,11 @@ each call goes through a shim it compiles.
   cannot: `std.io.Read` must be given `read`, which takes a `&mut [u8]`, so a Jac type that lists
   it is E5090, naming the method. The type is then one that does not conform to it, and the check
   goes on: a use of it as a `Read` is the error that says so (E1283), reported with the rest.
+- **Rust keeps responsibility for unsafe trait implementations.** You can call a safe
+  method on a Rust implementation even when the trait is `unsafe` or other methods are
+  `unsafe`. The interface leaves out unsafe methods, including those with a default body.
+  A Jac type cannot supply an `unsafe impl` or implement a trait that requires an unsafe
+  method (E5090).
 - **A callback may use a borrowed argument only during the call.** When Rust calls
   `after_analysis(&mut self, compiler: &Compiler, cx: Ctx<'_>)`, the Jac method can
   declare `compiler: Compiler, cx: Ctx`. The compiler infers the shared loan from
