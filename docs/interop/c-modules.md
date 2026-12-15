@@ -2318,11 +2318,14 @@ is `std::pair<iterator, bool>`, is `s.insert_move(...)` in a program that never 
   `pos == stop` compare two as C++ does, `op_deref()` reads the item and `op_deref_at()[0] = x`
   stores through it, `op_inc()` steps. A comparison's function is no name a program calls
   (E1654 for `pos.op_ne(stop)`); `a is b` asks whether two are the same object.
-- **A method and its `const` twin are one method** (`begin()` and `begin() const`), chosen as C++
-  chooses, by the receiver: through a shared borrow (`v: &std_vector[i32]`) or a `const[T]` the
-  `const` one, whose result here is a `std_vector_const_iterator[i32]`; through an owner or a
-  `&mut` the other, a `std_vector_iterator[i32]`. A twin whose result is a reference or a pointer
-  (`front`, `back`, `at`, `data`) is not chosen so yet, and is the earlier overload's.
+- **A method and its `const` twin share a name** (`begin()` and `begin() const`). Through a
+  shared borrow (`v: &std_vector[i32]`) or a `const[T]`, `v.begin()` returns a
+  `std_vector_const_iterator[i32]`. Through an owner or a `&mut` it returns a
+  `std_vector_iterator[i32]`. In an implementation of a C++ `const` method, `self` and the
+  objects it contains by value select the `const` overload too. This applies through nested
+  fields such as `self.values.items.begin()`. A `mutable` field keeps mutable access, and a
+  reference or pointer field follows the type it refers to. Twins that return references or
+  pointers (`front`, `back`, `at`, `data`) still use the earlier overload.
 - **An overload set is named as any member's**: `std::unordered_map`'s `begin()` and `end()` have
   a bucket's overload beside them, so the container's are `begin_()` and `end_()`.
 - **`std::atomic<T>` is `std_atomic[T]`**, its members C++'s: `store`, `load`, `fetch_add` and the
