@@ -658,7 +658,8 @@ it: `url.good()` of a `std::ostringstream url` is `url.good()`.
 
 A pointer to a library class can address a sequence of objects. For `const Slice *keys`,
 `keys[i]` and `*(keys + i)` borrow the object at the same address. Port uses the size Clang
-gives `Slice` on that target, including padding. The owner of the array keeps its elements
+gives `Slice` on that target, including padding. Comparisons use the C++ addresses, and the
+difference between two pointers counts elements. The owner of the array keeps its elements
 alive and destroys them.
 
 A pointer to a pointer to a library object is what the library's interface writes for one, `ptr[ptr]`:
