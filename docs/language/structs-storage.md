@@ -69,7 +69,10 @@ P(x=3.0) P(x=1.0) P(x=7.0)
 `P | None` is an optional struct, held as an `any` holding a struct or
 `None`. `d.get(k)` of a dict of structs gives one. Test it with
 `is None` or `is not None`; to change the struct, copy it out to a variable
-of type `P`, change that, and assign it back.
+of type `P`, change that, and assign it back. A parameter of type `&P`
+can read that temporary copy during a call. The copy cannot back a
+borrow that survives the call (E1323). Passing the optional value to
+a parameter of type `&mut P` would change only the copy (E1504).
 
 ```jac
 struct P {
