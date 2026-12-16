@@ -396,11 +396,13 @@ function is:
   lambda among them, it is E2386. Where the start does not await, the import is synchronous: a
   JavaScript host starts the module at the statement, as a native program and a `cpython` space
   do.
-- **Concurrent imports in a JavaScript or CPython space** wait for the same startup
+- **Concurrent imports in native programs and JavaScript and CPython spaces** wait for the same startup
   attempt. If two tasks import a module that suspends before assigning a global, both
   read the assigned value. If startup raises, both imports receive the exception.
-  A later Jac import starts a fresh attempt. On CPython the import runs on the caller's
-  event loop and Python removes a failed module from `sys.modules`.
+  A later Jac import starts a fresh attempt. In native programs and CPython spaces,
+  cancelling the task that runs startup also allows a later import to retry. On CPython
+  the import runs on the caller's event loop and Python removes a failed module from
+  `sys.modules`.
 - **An import cycle** on the same call chain can see bindings already made, as in Python.
   If separate tasks starting different modules would wait for one another through their
   imports, the import that closes the cycle raises `RuntimeError`.
