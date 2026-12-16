@@ -308,7 +308,9 @@ compr_clause ::= "async"? "for" (":"? "shared")? atomic_chain "in" pipe ("if" wa
 ```
 
 A comprehension builds a collection from one or more `for` clauses, each with optional `if`
-filters.
+filters. A target with the same name as an outer variable leaves that variable unchanged,
+including after the last item of a generator expression. The filters and items can contain
+[`do` blocks](control-flow.md#do-blocks).
 
 | Form | Builds |
 |---|---|

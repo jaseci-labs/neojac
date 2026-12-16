@@ -551,9 +551,12 @@ including the final false test. A `continue` in the body goes through the counti
 before the next test. A jump in the test itself targets an enclosing statement, since the loop
 being tested has only its body in scope.
 
-A hosted space reports E5090 where it cannot schedule the statements of a block at their
-evaluation point. This includes a CPython comprehension item. On a JavaScript host a block
-in a comprehension item may run as a local function if it has no suspension or outward jump.
+In a comprehension, each filter runs before the item it guards. For example,
+`[do { log.append(x); 2 * x } for x in xs if x > 0]` logs only positive values.
+A dictionary comprehension evaluates the key before the value for each item. A block
+in an eager comprehension can return from the enclosing function. A generator expression
+runs its item and filters as it is consumed, in the generator's own scope. Both forms
+allow a block to suspend where `await` is permitted.
 
 ## What is rejected
 
