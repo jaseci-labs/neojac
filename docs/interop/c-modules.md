@@ -727,6 +727,14 @@ Nothing needs to be `extern "C"`.
 | A function template of a header library | `f_[A, B](args)`, the instance `f<A, B>`, made for the program ([below](#function-templates)) |
 | A class template of the module | `T[A, B]`, the class `T<A, B>` by its template form, made for the program ([below](#class-templates)); a Jac class may derive one made with itself (CRTP, below); the standard library's are `libcxx`'s |
 
+When a C++ overload returns a reference to a const number or character, port uses
+the address of that element in the original object. For example, `&text[i]` on a
+`const std::string&` calls the const subscript overload. Its address helper is
+`op_index__neojac_const_at`. The pointer type `ptr[i8]` does not encode the C++
+pointee's `const`. Read only through this pointer, and through `text.data()` when
+C++ returns `const char *` (including the C++14 overload). Both addresses are
+valid only while the string is alive and its storage remains valid.
+
 A wire may name an overload set by its C++ name, and binds each member: `tally.tally ++> main {
 twice }` binds `twice_i32` and `twice_f64`, which the Jac code calls.
 
