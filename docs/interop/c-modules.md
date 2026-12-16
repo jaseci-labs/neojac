@@ -2486,6 +2486,15 @@ with entry {
 MemoryError
 ```
 
+For an array constructed in existing storage with the standard placement operator,
+`new (at) int[n]()` evaluates `n` before `at` and calls
+`op_place_array_i32(count, destination, True)`. The C++ helper starts the lifetimes of
+the elements at that address. A `True` argument zeroes them. With a retained class,
+`::new (at) Box[n]` calls `Box.__neojac_place_new_array(count, destination)`. If a
+constructor throws, C++ destroys the completed elements in reverse order. The caller
+must provide enough aligned storage, end any live objects and release the storage
+through its original allocator.
+
 #### A `std` class over a module's class
 
 An instance of a `std` class template whose template arguments name, at any depth, a class of a
