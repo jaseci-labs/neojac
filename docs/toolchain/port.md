@@ -308,6 +308,10 @@ Cargo expands `members` and `default-members` again before reuse. A new matching
 directory or an edit to a member manifest invalidates the metadata and dependent
 plans. A function body edit can reuse both while rustc reads the new source.
 
+A `rustc-cfg` line reports how many build scripts in a Cargo plan shared one
+query for target settings. The compiler, target and flags must agree. Each
+script still receives its package's [features and profile](../interop/rust-modules.md).
+
 A `uses Rust:` line identifies an import graph for a crate. Reuse depends on the
 source files, Cargo configuration, environment and dependency inputs.
 

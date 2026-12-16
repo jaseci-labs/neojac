@@ -2356,6 +2356,11 @@ graph import {
   `[build] rustflags` for the target's crates (not procedural macros, which are built for the
   machine building), `RUSTFLAGS` in place of the configured flags, `CARGO_ENCODED_RUSTFLAGS` in
   place of both, and `$CARGO_HOME/config.toml`.
+- **Build scripts** receive the resolved flags in `CARGO_ENCODED_RUSTFLAGS`,
+  separated by ASCII unit separators. The script environment omits `RUSTFLAGS`.
+  Flags that enable a target feature affect `CARGO_CFG_TARGET_FEATURE`.
+  `CARGO_CFG_FEATURE` lists the package's enabled features, separated by commas.
+  `CARGO_CFG_DEBUG_ASSERTIONS` is present when the profile enables debug assertions.
 - **`NEOJAC_DEPENDENCY_DIGEST`** is in every crate's compile environment: a digest (a multiple of
   64 hex characters) of what the crates it depends on are, their artifacts and the native
   libraries they link, by content and never by path. A crate that reads it
