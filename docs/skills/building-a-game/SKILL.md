@@ -38,8 +38,9 @@ For a page of forms, lists and buttons use `pages-and-components` instead, and f
      `flow`, `match`, `case`, `switch`, `default`, `report`, `test`, `type`, `set`, `by`. Say
      `brink`, `tile`, `hero`, `start`, `gate`, `born`, `pause`, `kind`; and for two points
      `x1, y1, x2, y2`, since `bx, by` ends in one.
-  3. Tests go in `test/<module>.test.jac`; bodies go in the impl annex (`writing-jac`, step 2).
-     `neojac fmt --fix .` moves what is misplaced.
+  3. Tests go in a `test/` folder beside their module, `play/test/game.test.jac` for
+     `play/game.jac` (one at the project's top is `cannot read game.jac`); bodies go in the
+     impl annex (`writing-jac`, step 2). `neojac fmt --fix .` moves what is misplaced.
 
 ## Steps
 
@@ -187,8 +188,8 @@ neojac browse close
 ```
 
 - After an edit, `neojac dev` builds again, which takes some seconds, and prints `starting page
-  again` once the new page is served. The browser still shows the old one: `neojac browse reload`
-  after that line, then look.
+  again`, then `listening on` once the new page is served. The browser still shows the old one:
+  `neojac browse reload` after `listening on`, then look.
 - The browser session is your own: an agent `neojac code` started has one of its own, which
   these commands use and `close` ends, and it cannot reach another's. Stop the server you
   started by its own process id, not by a pattern that matches others.
