@@ -300,11 +300,15 @@ reader checks the inputs of every program in a batch before reusing it. A change
 to a declaration, an inherited configuration, the files matched by a glob or a
 previously missing module can make the reader run again for the batch.
 
-For Rust, a `cargo` line names the package, target, Cargo command and plan identifier.
-It ends in `planned` when Cargo had to resolve the plan and `found` on reuse. Editing
-a function body can reuse the plan while rustc reads the new source. A `uses Rust:` line
-identifies an import graph for a crate. Reuse depends on the source files, Cargo
-configuration, environment and dependency inputs.
+For Rust, each `cargo` line names a package, target, command and plan identifier.
+It ends in `planned` when Cargo resolved the build graph and `found` on reuse.
+A matching `cargo-metadata` line ends in `read` or `found`. Targets can share
+the same workspace metadata while each resolves its own dependencies and features.
+Editing a member manifest invalidates the metadata and dependent plans. Editing a
+function body can reuse both while rustc reads the new source.
+
+A `uses Rust:` line identifies an import graph for a crate. Reuse depends on the
+source files, Cargo configuration, environment and dependency inputs.
 
 A `metadata dep checked` or `metadata dep found` line reports Rust type
 information used to read a dependency. Build scripts, procedural macros and
