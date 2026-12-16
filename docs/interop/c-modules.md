@@ -359,6 +359,11 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   ([below](#a-std-class-over-a-modules-class)). libc++'s own headers
   are no module's but `libcxx`'s, so a translation unit that includes `<string>` binds
   `std::string` from `libcxx`, as a header library that includes it does.
+  The generated C++ calls for a translated source compile together under its ordered headers
+  and flags, so a header that defines a non-inline function supplies one definition to that
+  source. Separate sources retain separate translation units. For example, two sources that
+  include a header containing `static int next() { static int n = 0; return ++n; }` each start
+  at 1. With `inline int next()` and external linkage, both use the same counter.
   An installed header can also belong to the translation unit itself. When the unit lists
   headers in several include directories, Clang reads their declarations and the requested
   template instances together. A request for a specialization uses the declarations already
