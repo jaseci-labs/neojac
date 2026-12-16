@@ -54,7 +54,7 @@ Use `--strict` to refuse incomplete translations without writing drafts.
 | `pass`, or `...` as a class statement | An empty block is `{}` |
 | `raise E(...)`, `raise E`, `raise E(...) from c`, `raise` | `raise E(...);`, `raise E;`, `raise E(...) from c;`, `raise;`. In a cpython space Python instantiates a raised exception class after evaluating its explicit cause. |
 | `with a() as x, b():`, a tuple of targets after `as` | `with a() as x, b() { }`, each name bound by `as` declared before it |
-| `try:` with `except E as e:`, `except (A, B):`, `except:`, `else:` and `finally:` | `try { } except E as e { } except (A, B) { } except BaseException { } else { } finally { }`. When `e` also has another binding, the handler assigns the exception to that variable and clears it in a `finally` block on every exit. |
+| `try:` with `except E as e:`, `except (A, B):`, `except:`, `else:` and `finally:` | `try { } except E as e { } except (A, B) { } except BaseException { } else { } finally { }`. A CPython handler binds the exception directly to the local, global or captured variable and unbinds it on every exit. Other hosts use a clause-local name and a `finally` block to clear an existing binding. |
 | `try` with `except* E as group` | `try { } except* E as group { }` in a cpython space. Each handler receives its matching subgroup. CPython combines reraised and unhandled exceptions. |
 | `global x`, `nonlocal x` | `glob x;` selects a module variable at function entry. On CPython, `capture x;` retains the enclosing cell even if the function never reads or writes it. |
 | `lambda x, y=1: x + y` | `(lambda (x, y := 1) -> any { x + y }) as Callable` |

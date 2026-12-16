@@ -142,8 +142,14 @@ finally runs
 - **An `except` clause always names a class.** To catch every error, write `except Exception`.
   `except BaseException` also catches `SystemExit` and `KeyboardInterrupt`, which `Exception` does
   not.
-- **The `as` name belongs to its clause.** Two clauses may bind the same name to different classes.
-  A name the function already uses as a local is refused (E1453).
+- **Two clauses may bind the same fresh name to different classes.** Outside a cpython space,
+  reusing a local as the `as` name is an error (E1453).
+- **In a cpython space, a handler may rebind an existing variable.** The target can be a local
+  or parameter, a module variable selected with `glob e;`, or an enclosing variable selected
+  with `capture e;`. Its type must accept the exception. CPython clears the binding when the
+  handler exits, even on a return or a raise, before an enclosing `finally` runs. Reading a
+  cleared local raises `UnboundLocalError` until another assignment. A handler that never
+  runs leaves the binding alone.
 - **The class is checked**: one that is not an exception class is an error (E1206).
 - `try ... awaiting { ... }`, which the grammar takes, is refused today (E5090).
 
@@ -440,7 +446,7 @@ program with status `n` and prints nothing.
 | E1161 | `from` with something that is neither an exception nor `None` |
 | E0150 | `raise from e;` with nothing to raise |
 | E2125 | A bare `raise;` outside an `except` clause on a host other than cpython |
-| E1453 | `except ... as name` where `name` is already a local |
+| E1453 | `except ... as name` where `name` is already a local outside a cpython space |
 | E5090 | `try ... awaiting` |
 
 ```jac
@@ -473,7 +479,7 @@ with entry {
 
 - An `except` clause names a class; there is no bare `except:`.
 - `raise ValueError` without a call is refused; write `raise ValueError()`.
-- `except ... as e` cannot reuse the name of a local.
+- Outside a cpython space, `except ... as e` cannot reuse the name of a local.
 - An uncaught exception's traceback leaves out the runtime's own frames, and shows a source line
   only where the program can read its file from where it runs. An exception raised while another
   was being handled, with no `from`, is shown alone: Python would show the one being handled first

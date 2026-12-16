@@ -379,8 +379,9 @@ with entry {
   later assignments, and its own assignments are seen outside. See [Functions](functions.md).
 - **Parameters are locals.** Assigning one rebinds it inside the function only; changing the object
   it refers to (`xs.append(1)`) is seen by the caller.
-- **An `except ... as e` name belongs to its clause.** Two clauses may use the same name for two
-  classes, and a name the function already uses as a local is refused there (E1453).
+- **An `except ... as e` clause can reuse a local in a cpython space.** The handler clears
+  that binding on exit. Other spaces require a fresh name (E1453). Two separate clauses
+  may use the same fresh name. See [Exceptions](exceptions.md).
 
 ```jac
 glob calls = 0;
@@ -563,5 +564,5 @@ with entry {
 - **Unpacking needs parentheses**, on the target and on a tuple value: `(a, b) = (b, a);`.
 - **Module globals are declared** with `glob`. An assignment at a module's top level is not a
   statement the grammar has.
-- An `except ... as` name does not replace a local of the same name; it is refused.
+- Outside a cpython space an `except ... as` name must be fresh.
 - `int`, `str`, `list` and the other type words cannot be assigned (they are keywords).
