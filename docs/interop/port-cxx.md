@@ -627,6 +627,14 @@ function template of the program's own module keep the const as a library's do
 lvalue given where C++ deduces a forwarding reference as a reference is lent by its
 address, as to any `T &` parameter (`id(k)` of a `std::identity id` and an `int k` is
 `id.op_call_mv_T0[&mut i32](addressof(k))`).
+For a file-local class represented as a Jac object, a vector with the standard allocator
+uses a Jac list. In `std::vector<Item> defs(n++);` the count is evaluated once and each
+element is constructed separately. `defs.emplace_back();` appends a newly constructed
+element. Constructor defaults run for every element. A default that observes the source
+location of its caller is refused. The statement `run->defs = std::move(defs);` transfers
+the storage of the local vector with `run.defs.move_from(&mut defs);`. The destination
+keeps its identity and the source can be used again. A custom allocator keeps its C++
+storage and requires a native interface.
 A call such as `stack.emplace_back(items[i].n);` can forward a field of a current vector
 element to the next element's constructor. For the standard allocator, when Clang shows
 that each forwarded field is read as a scalar value, port evaluates each field address
