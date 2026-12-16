@@ -526,7 +526,11 @@ takes `k: &Key`. A local const reference bound
 to an lvalue borrows it. A field bound to a constructor's matching const reference keeps
 that borrow. For example, a translated struct's `const Table &ids;` becomes
 `has ids: &Table;`. A call such as `self.ids.find(key)` selects the const overload and
-returns its const iterator. When a call returns a const reference, port names the handle once
+returns its const iterator. A mutable reference to an imported C++ class such as
+`Source &open;` becomes `has open: &mut Source;`. A const virtual method can still call
+a native method such as `self.open.value()` to update that object. Another borrow of the
+same object cannot overlap that update. When a call returns a const reference, port names
+the handle once
 and borrows it, so a range over `bag.values()` selects the const overloads of `begin` and
 `end`. A reference parameter the function
 only uses is a borrow, lent for the call: `const C&` is `&C` and `C&` is `&mut C`
