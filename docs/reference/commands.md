@@ -435,7 +435,7 @@ Its guide: [toolchain/fmt](../toolchain/fmt.md) (`neojac docs toolchain/fmt`).
 Translate source in another language into Jac.
 
 ```sh
-neojac port [--strict] [--check [--json]] [-o <out>] [<option>...] <path>...
+neojac port [--strict] [--check [--json]] [-o <out>] [options] <path>...
 neojac port --mapping <language>
 ```
 
