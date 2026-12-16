@@ -384,6 +384,9 @@ each call goes through a shim it compiles.
   its arguments too. If the origins differ, the call raises `RustPanic`
   before Rust can change `slot`. This includes
   two independently created handles, even if both borrow the same owner.
+  When `Index::Output` carries the receiver's invariant lifetime, an
+  indexed read keeps that origin too. In a `Vec<Id<'a>>`, replacing
+  `v[i]` checks the new handle's origin before Rust writes the element.
   A parameter of type `Id<'static>` requires a known static origin.
   A shared lifetime on outer references alone, as in `&'x mut Id<'a>`
   and `&'x Id<'b>`, lets the handles have independent origins. If a
