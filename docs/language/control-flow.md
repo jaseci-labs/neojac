@@ -526,6 +526,10 @@ big (15) small (2)
 - **In native, Wasm, JavaScript and CPython spaces**, a parameter or field default can contain a `do`
   block. It runs once for each omitted argument or field. The block can declare local variables
   and exit by its own label. It cannot return, yield, await or jump outside the default.
+- **A lambda runs its body when called.** In
+  `lambda (n: int) -> int { 10 + do { if n > 2 { return n; } n + 1 } }`,
+  calling the lambda with 2 gives 13. Calling it with 4 gives 4 because `return` exits the lambda.
+  A block in a lambda parameter default runs only on calls that omit that argument.
 - **A skipped expression skips its block.** An `elif` condition runs only after all earlier
   branches fail. The message in `assert condition, do { ... }` runs only if the assertion fails.
 - **Ownership follows evaluation order.** In `f(do { x.n }, take(x))` the block reads `x`
