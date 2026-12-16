@@ -20,7 +20,7 @@ neojac projects source river/arena@3
 neojac projects source river/arena@3 jac.toml
 neojac clone river/arena@3 my-game
 cd my-game
-neojac lineage
+neojac projects lineage
 ```
 
 A reference is a listing ID or an exact `creator/name`. Add `@3` for version 3 or leave the

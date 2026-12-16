@@ -3,7 +3,7 @@ description: Every neojac command: what it does, its forms, its options and exam
 ---
 # Commands
 
-What `neojac help <command>` prints for each command, in the order `neojac help` lists them. This page is printed by `neojac help --markdown`, from the same table.
+What `neojac help <command>` prints for each command, in the order `neojac help --all` lists them. This page is printed by `neojac help --markdown`, from the same table.
 
 ## How a command line is read
 
@@ -19,7 +19,7 @@ Every command reads its arguments the same way, from the table this page is prin
 
 ### `neojac docs`
 
-Print the documentation: a page, or what defines a word.
+Browse or search the documentation.
 
 ```sh
 neojac docs [--json]
@@ -87,7 +87,7 @@ Its guide: [toolchain/docs](../toolchain/docs.md) (`neojac docs toolchain/docs`)
 
 ### `neojac create`
 
-Make a new project, a git repository with its first commit.
+Create a project and its Git repository.
 
 ```sh
 neojac create [<directory>]
@@ -108,7 +108,7 @@ Its guide: [toolchain/projects](../toolchain/projects.md) (`neojac docs toolchai
 
 ### `neojac build`
 
-Compile a program, or a project's apps.
+Build a program or the apps in a project.
 
 ```sh
 neojac build [<program>...] -o <out> [<option>...]
@@ -183,7 +183,7 @@ Its guide: [toolchain/build](../toolchain/build.md) (`neojac docs toolchain/buil
 
 ### `neojac run`
 
-Build a program, or one of a project's apps, and run it.
+Build and run a program or app.
 
 ```sh
 neojac run [<program>] [<option>...] [-- <argument>...]
@@ -226,7 +226,7 @@ Its guide: [apps/building](../apps/building.md) (`neojac docs apps/building`).
 
 ### `neojac dev`
 
-Work on an app: rebuild and restart it as you edit.
+Rebuild and restart an app as you edit.
 
 ```sh
 neojac dev <app> [<option>...] [-- <argument>...]
@@ -306,7 +306,7 @@ Its guide: [toolchain/code](../toolchain/code.md) (`neojac docs toolchain/code`)
 
 ### `neojac desktop`
 
-Run the app Neojac: the projects you have open, in a window of its own.
+Open Neojac Desktop.
 
 ```sh
 neojac desktop [<directory>...]
@@ -325,7 +325,7 @@ Its guide: [toolchain/code](../toolchain/code.md) (`neojac docs toolchain/code`)
 
 ### `neojac check`
 
-Check a program, or a project's apps, for errors without building.
+Check your code for errors.
 
 ```sh
 neojac check [<program>] [<option>...]
@@ -490,7 +490,7 @@ Its guide: [toolchain/lint](../toolchain/lint.md) (`neojac docs toolchain/lint`)
 
 ### `neojac login`
 
-Sign in by device code or read a password from standard input.
+Sign in to your developer account.
 
 ```sh
 neojac login [<address>] [<option>...]
@@ -505,15 +505,22 @@ neojac login [<address>] [<option>...]
 
 Its guide: [toolchain/publish](../toolchain/publish.md) (`neojac docs toolchain/publish`).
 
-### `neojac whoami`
+### `neojac account`
 
-Show the signed-in developer and storage usage.
+Show your developer account and sharing terms.
 
 ```sh
-neojac whoami [<option>...]
+neojac account [<option>...]
+neojac account <action> [<argument>...]
 ```
 
-| Option | What it does |
+Every action accepts `--json`.
+
+| Action | What it does |
+|---|---|
+| `neojac account usage` | Show storage usage and your listing counts |
+
+| Options for `neojac account` | What it does |
 |---|---|
 | `--json` | Print machine-readable JSON |
 
@@ -521,7 +528,7 @@ Its guide: [toolchain/publish](../toolchain/publish.md) (`neojac docs toolchain/
 
 ### `neojac logout`
 
-Remove the local developer session.
+Sign out on this device.
 
 ```sh
 neojac logout [<option>...]
@@ -557,7 +564,7 @@ Its guide: [toolchain/community](../toolchain/community.md) (`neojac docs toolch
 
 ### `neojac clone`
 
-Clone a shared project and preserve its attribution.
+Clone a shared project with attribution.
 
 ```sh
 neojac clone <ref> [<directory>] [<option>...]
@@ -567,7 +574,7 @@ neojac clone <ref> [<directory>] [<option>...]
 |---|---|
 | `--json` | Print machine-readable JSON |
 
-Use creator/name or the listing ID. Append @3 for version 3. Link-only listings require the ID.
+Use creator/name or a listing ID. Append @3 for version 3. Link-only listings require the ID.
 
 | Example | What it does |
 |---|---|
@@ -575,58 +582,49 @@ Use creator/name or the listing ID. Append @3 for version 3. Link-only listings 
 
 Its guide: [toolchain/community](../toolchain/community.md) (`neojac docs toolchain/community`).
 
-### `neojac lineage`
-
-Trace a project's family or the origin of this clone.
-
-```sh
-neojac lineage [<ref>] [<option>...]
-```
-
-| Option | What it does |
-|---|---|
-| `--json` | Print machine-readable JSON |
-
-Use creator/name or the listing ID. Append @3 for version 3. Link-only listings require the ID.
-
-Its guide: [toolchain/community](../toolchain/community.md) (`neojac docs toolchain/community`).
-
 ### `neojac projects`
 
-List your projects and incoming offers.
+Manage shared projects and incoming offers.
 
 ```sh
 neojac projects [<option>...]
-neojac projects info <ref> [<option>...]
-neojac projects source <ref> [<path>] [<option>...]
-neojac projects download <ref> [<option>...]
-neojac projects withdraw <ref> --yes [<option>...]
-neojac projects report <ref> <reason> [<option>...]
+neojac projects <action> [<argument>...]
 ```
 
-| Option | What it does |
+Every action accepts `--json`.
+
+| Action | What it does |
+|---|---|
+| `neojac projects lineage [<ref>]` | Trace a project's family or the origin of this clone |
+| `neojac projects info <ref>` | Read project history, family and versions |
+| `neojac projects source <ref> [<path>]` | List files or read one from a project version |
+| `neojac projects download <ref>` | Download your own Git bundle, including private projects |
+| `neojac projects withdraw <ref> --yes` | Withdraw your current listing |
+| `neojac projects report <ref> <reason>` | Report a listing to the operator |
+
+| Options for `neojac projects` | What it does |
 |---|---|
 | `--json` | Print machine-readable JSON |
+
+| Options for `neojac projects download` | What it does |
+|---|---|
 | `--output <path>` | New destination file |
+
+| Options for `neojac projects withdraw` | What it does |
+|---|---|
 | `--yes` | Confirm this change |
 
-projects info  Read project history, family and versions.
+Use creator/name or a listing ID. Append @3 for version 3. Link-only listings require the ID.
 
-projects source  List files or read one from a project version.
-
-projects download  Download your own Git bundle, including private projects.
-
-projects withdraw  Withdraw your current listing.
-
-projects report  Report a listing to the operator.
-
-Use creator/name or the listing ID. Append @3 for version 3. Link-only listings require the ID.
+| Example | What it does |
+|---|---|
+| `neojac projects lineage river/arena@3` | Trace the source of a project version |
 
 Its guide: [toolchain/community](../toolchain/community.md) (`neojac docs toolchain/community`).
 
 ### `neojac share`
 
-Share the committed branch with its entire Git history.
+Share your project and its Git history.
 
 ```sh
 neojac share --agree --license <license> [<option>...]
@@ -656,15 +654,21 @@ Its guide: [toolchain/community](../toolchain/community.md) (`neojac docs toolch
 
 ### `neojac publish`
 
-Publish a release or start the guided publisher without an app name.
+Publish an app or start the guided publisher.
 
 ```sh
 neojac publish
 neojac publish [<app>] --agree --access <access> [<option>...]
-neojac publish targets [<option>...]
+neojac publish <action> [<argument>...]
 ```
 
-| Option | What it does |
+Every action accepts `--json`.
+
+| Action | What it does |
+|---|---|
+| `neojac publish targets` | List release targets from this project's Archwire spaces |
+
+| Options for `neojac publish` | What it does |
 |---|---|
 | `--json` | Print machine-readable JSON |
 | `--as <name>` | Listing name in the catalog |
@@ -686,9 +690,7 @@ neojac publish targets [<option>...]
 | `--host` | Deploy a Linux server build to your free hosting spot |
 | `--url <address>` | Your externally hosted HTTPS app |
 
-publish targets  List release targets from this project's Archwire spaces.
-
-Use creator/name or the listing ID. Append @3 for version 3. Link-only listings require the ID.
+Use creator/name or a listing ID. Append @3 for version 3. Link-only listings require the ID.
 
 Builds locally. Use --host for a server, --url for an external site or --build cli:cli:linux-x86_64 for a binary. Sharing source is optional.
 
@@ -704,19 +706,25 @@ Browse published apps.
 
 ```sh
 neojac apps [<option>...]
-neojac apps search <query> [<option>...]
-neojac apps mine [<option>...]
-neojac apps info <ref> [<option>...]
-neojac apps download <ref> [<option>...]
-neojac apps open <ref> [<option>...]
-neojac apps save <ref> [<option>...]
-neojac apps saved [<option>...]
-neojac apps unsave <ref> [<option>...]
-neojac apps withdraw <ref> --yes [<option>...]
-neojac apps report <ref> <reason> [<option>...]
+neojac apps <action> [<argument>...]
 ```
 
-| Option | What it does |
+Every action accepts `--json`.
+
+| Action | What it does |
+|---|---|
+| `neojac apps search <query>` | Search published apps |
+| `neojac apps mine` | List your published apps |
+| `neojac apps info <ref>` | Inspect a release, its versions, API and downloads |
+| `neojac apps download <ref>` | Download and verify a release file |
+| `neojac apps open <ref>` | Open the app in your browser |
+| `neojac apps save <ref>` | Save an app in this local profile |
+| `neojac apps saved` | List saved apps in this local profile |
+| `neojac apps unsave <ref>` | Remove a saved app |
+| `neojac apps withdraw <ref> --yes` | Withdraw your current listing |
+| `neojac apps report <ref> <reason>` | Report a listing to the operator |
+
+| Options for `neojac apps` | What it does |
 |---|---|
 | `--json` | Print machine-readable JSON |
 | `--creator <name>` | Show one creator |
@@ -725,32 +733,28 @@ neojac apps report <ref> <reason> [<option>...]
 | `--order <order>` | new, opened or remixes |
 | `--format <type>` | Filter apps by format, such as game, web, api or cli |
 | `--access <access>` | free, instant, guest or account |
+
+| Options for `neojac apps search` | What it does |
+|---|---|
+| `--creator <name>` | Show one creator |
+| `--tag <tag>` | Filter by tag |
+| `--page <number>` | Page number starting at 1 |
+| `--order <order>` | new, opened or remixes |
+| `--format <type>` | Filter apps by format, such as game, web, api or cli |
+| `--access <access>` | free, instant, guest or account |
+
+| Options for `neojac apps download` | What it does |
+|---|---|
 | `--file <name>` | Exact filename from apps info |
+| `--format <type>` | Download format such as cli, desktop or mobile |
 | `--platform <name>` | Target such as linux-x86_64 or android |
 | `--output <path>` | New destination file |
+
+| Options for `neojac apps withdraw` | What it does |
+|---|---|
 | `--yes` | Confirm this change |
 
-apps search  Search published apps.
-
-apps mine  List your published apps.
-
-apps info  Inspect a release, its versions, API and downloads.
-
-apps download  Download and verify a release file.
-
-apps open  Open the app in your browser.
-
-apps save  Save an app in this local profile.
-
-apps saved  List saved apps in this local profile.
-
-apps unsave  Remove a saved app.
-
-apps withdraw  Withdraw your current listing.
-
-apps report  Report a listing to the operator.
-
-Use creator/name or the listing ID. Append @3 for version 3. Link-only listings require the ID.
+Use creator/name or a listing ID. Append @3 for version 3. Link-only listings require the ID.
 
 | Example | What it does |
 |---|---|
@@ -761,43 +765,42 @@ Its guide: [toolchain/community](../toolchain/community.md) (`neojac docs toolch
 
 ### `neojac hosting`
 
-Show hosting capacity, allocation or waitlist position.
+Manage hosting and check your waitlist position.
 
 ```sh
 neojac hosting [<option>...]
-neojac hosting claim [<option>...]
-neojac hosting release --yes [<option>...]
-neojac hosting logs [<option>...]
-neojac hosting env [<option>...]
-neojac hosting env set <key> [<option>...]
-neojac hosting env remove <key> --yes [<option>...]
-neojac hosting domains [<option>...]
-neojac hosting domains add <domain> [<option>...]
-neojac hosting domains remove <domain> --yes [<option>...]
+neojac hosting <action> [<argument>...]
 ```
 
-| Option | What it does |
+Every action accepts `--json`.
+
+| Action | What it does |
+|---|---|
+| `neojac hosting claim` | Claim a free spot or join the waitlist |
+| `neojac hosting release --yes` | Release your spot or leave the waitlist |
+| `neojac hosting logs` | Read the latest server logs |
+| `neojac hosting env` | List environment variable names |
+| `neojac hosting env set <key>` | Read a value from standard input and restart the server |
+| `neojac hosting env remove <key> --yes` | Remove a server environment variable |
+| `neojac hosting domains` | List domains for your server |
+| `neojac hosting domains add <domain>` | Connect a domain to your server |
+| `neojac hosting domains remove <domain> --yes` | Disconnect a domain |
+
+| Options for `neojac hosting` | What it does |
 |---|---|
 | `--json` | Print machine-readable JSON |
+
+| Options for `neojac hosting release` | What it does |
+|---|---|
 | `--yes` | Confirm this change |
 
-hosting claim  Claim a free spot or join the waitlist.
+| Options for `neojac hosting env remove` | What it does |
+|---|---|
+| `--yes` | Confirm this change |
 
-hosting release  Release your spot or leave the waitlist.
-
-hosting logs  Read the latest server logs.
-
-hosting env  List environment variable names.
-
-hosting env set  Read a value from standard input and restart the server.
-
-hosting env remove  Remove a server environment variable.
-
-hosting domains  List domains for your server.
-
-hosting domains add  Connect a domain to your server.
-
-hosting domains remove  Disconnect a domain.
+| Options for `neojac hosting domains remove` | What it does |
+|---|---|
+| `--yes` | Confirm this change |
 
 | Example | What it does |
 |---|---|
@@ -1356,18 +1359,24 @@ Its guide: [toolchain/inspect](../toolchain/inspect.md) (`neojac docs toolchain/
 
 ### `neojac help`
 
-List the commands, or say what one takes.
+Explore commands and their options.
 
 ```sh
-neojac help [<command>]
+neojac help [<command> [<action>...]]
+neojac help --all
 neojac help --markdown
 ```
 
 | Option | What it does |
 |---|---|
+| `--all` | List every command, including runtimes and advanced tools |
 | `--markdown` | Print every command's help as one Markdown page (docs/reference/commands.md) |
 
-`neojac <command> --help` says the same of a command as `neojac help <command>`.
+Run `neojac help` for common commands. Use `neojac help <command>` or `neojac <command> --help` for details.
+
+| Example | What it does |
+|---|---|
+| `neojac help apps download` | Show only the options for downloading a release |
 
 ### `neojac version`
 

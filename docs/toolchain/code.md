@@ -1019,8 +1019,10 @@ variable values in the terminal.
 
 Discover the available schemas with `tools/list`. For example, call `platform_explore` with
 `{"query":"game"}`, then `platform_clone` with `{"ref":"river/arena@3","directory":"my-game"}`.
-Pass `{"workspace":"my-game"}` to `platform_publish_targets` to inspect the clone. Platform
-tools return the same JSON as the [CLI](publish.md#automation) in their text content.
+Pass `{"workspace":"my-game"}` to `platform_projects_lineage` to trace the clone's origin or
+to `platform_publish_targets` to see what you can publish. Check the signed-in developer with
+`platform_account` and available storage with `platform_account_usage`. Platform tools return
+the same JSON as the [CLI](publish.md#automation) in their text content.
 A publish or share requires `agree: true`. Check with the developer before agreeing to terms.
 An operation marked with `--yes` in the CLI needs `yes: true`.
 

@@ -12,8 +12,9 @@ separately if you want people to remix it.
 ## Signing in
 
 Run `neojac login` and open the displayed link. Sign in or create an account, check the device
-code and approve the request. Use `neojac whoami` to check the platform, developer, storage usage
-and sharing terms. `neojac logout` removes the session from this profile.
+code and approve the request. Run `neojac account` to check the signed-in developer, platform
+and sharing terms. Run `neojac account usage` to see storage used, your limit and the number of
+active projects and apps. Use `neojac logout` to sign out on this device.
 
 The default platform is `https://launch.neojac.dev`. You can pass an origin to `neojac login`
 or set `NEOJAC_PLATFORM`. Use HTTPS outside loopback. Use a separate `NEOJAC_CONFIG_DIR` for
