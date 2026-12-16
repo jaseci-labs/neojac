@@ -2024,6 +2024,11 @@ module's function gives is the string another's takes.
   standard and compiles the corresponding shims with the same flags. The instances share one
   `libcxx` interface. For example, a C++17 module can use `std_shared_ptr[i32].unique` while
   a C++20 module uses `std_set[i32].contains`, even if both modules use `std_set[i32]`.
+  A module can import only the names Clang finds in its own standard. For example,
+  `std_popcount` needs C++20 even when another module already imports it. The standard also
+  determines the result of a member template. On a `std_vector[i32]`, the call
+  `v.emplace_back[i32](i32(5))` gives `None` in C++14. In C++17 it returns a reference to
+  the new element, which Jac reads as an `i32` when used as a value.
 - **A class whose destructor runs code is bound `own`** (below).
 - **A move assignment is `op_assign_move`**, beside the copy: `a = b` is `a.op_assign(b)`, or, where
   `operator=` has more overloads, the copy's name among them (`op_assign_std_string`), and
