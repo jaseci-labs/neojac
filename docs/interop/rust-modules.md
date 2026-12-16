@@ -2219,6 +2219,11 @@ graph import {
   the store are, and a module's crates link in the same order from every build.
 - **Variables.** A crate that reads a variable (`env!`, `option_env!`) compiles again when it
   changes, and a change to a variable cargo or rustc is configured by makes the build look again.
+  When `include!`, `include_str!` or `include_bytes!` reads a file under the build script's
+  remapped output directory, as in `include!(concat!(env!("OUT_DIR"), "/generated.rs"))`,
+  the file's relative path and contents identify the input. Moving that directory alone
+  allows reuse. A crate that also embeds the value of `OUT_DIR` in the program still
+  compiles again when the value changes.
 - **cargo's configuration** applies as it does to `cargo build`: `.cargo/config.toml`'s `[env]`
   (a plain value, `{ value = ..., force = true }` which wins over the environment, and
   `{ value = ..., relative = true }` made absolute from the file's directory), its
