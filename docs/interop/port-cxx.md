@@ -972,7 +972,11 @@ constructor, such as `tally::Counter kept;`, has no default value. Each `init` s
 
 A local of such a class made by a constructor, `TempConverter conv(this);`, is
 `conv: TempConverter = TempConverter(self);` where no class of it declares a destructor, so
-nothing runs where its scope ends, and `&conv` is `conv`. Every copy of such an object (a copy
+nothing runs where its scope ends, and `&conv` is `conv`. A class declared inside a function
+can also be made directly from its fields. For `struct Frame { int n; std::string tag; };`,
+`Frame f{42, {}};` is `f: own Frame = Frame(n=42, tag=std_string());`. The local owns the
+object when its fields need cleanup. It can move into a vector on its last use.
+Every copy of such an object (a copy
 or move constructor, a copy assignment, a parameter, a result or a field by value) is refused,
 so the local is the one object, and the Jac reference names it.
 
