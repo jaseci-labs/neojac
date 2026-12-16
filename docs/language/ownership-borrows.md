@@ -16,8 +16,9 @@ moves.
   borrows have ended, and is kept alive while a borrow of it lives. An
   `own` view (one that owns what ends by running code, below) uses what it
   borrows where its block ends.
-- **A borrow cannot outlive its owner** (E1304): the owner going out of
-  scope or being moved while a borrow of it is used later. A value that
+- **A borrow cannot outlive its owner** (E1304). A later use requires the
+  owner to remain in scope and any transfer of ownership to preserve the
+  borrowed object. A value that
   carries a borrow borrows as the borrow does: the result of a call that
   returns a borrow, a view (below), a container a borrow is put in, a
   closure that captures one, an iterator made from one. A tuple with a `&` among its items borrows
@@ -35,10 +36,19 @@ moves.
   held (by a local, a closure that captures it, a struct or a view made from
   it, a task it was lent to), `del p` is E1304, and reading `p` after it is
   E1301 until it is assigned again. Taking an owner with `take(w.p)` or
-  `take(x)` while it or its container is borrowed is E1304 too. A declared
+  `take(x)` while it or its container is borrowed is E1304 too, except for
+  the transfer into a fresh list described below. A declared
   field always exists. Clearing an optional owned field with `w.p = None`
   drops its old value at the assignment. A live shared borrow of the
   field prevents that write (E1303).
+- **A direct borrow can follow a managed object into a fresh local list.**
+  Given `item: own Job | None` and `view: &Job | None = &item` (or a
+  mutable borrow), the statement `jobs.append(take(item))` transfers
+  ownership to `jobs`. The list must come from a local list literal with
+  no earlier aliases or escapes. Until the last use of `view`, use the
+  object through that view and leave the list alone. If the append is
+  conditional, both `item` and `jobs` must remain valid after the branches
+  join. A transfer whose failure can resume inside the function is refused.
 - **A borrow counts from where it is made.** What a local holds at a use
   is what the bindings that reach that use lent: a local bound to one
   borrow before a loop and to another after it holds the first in the first
@@ -1554,7 +1564,9 @@ with entry {
 - **A field may own its value**: `has next: own Cell | None`. A value is
   moved out of an owned field only by `take(place)`, which gives the value
   and leaves `None` there (E1316 otherwise), and two places are exchanged by
-  `swap(&mut a, &mut b)`. The place `take` empties must be able to hold
+  `swap(&mut a, &mut b)`. The two places must agree in type and ownership.
+  Both operations evaluate each field receiver once, in source order.
+  The place `take` empties must be able to hold
   `None`: `take(c.v)` of an `int` field is E1319.
 - **A container may own its elements**: `list[own T]`, `dict[str, own T]`.
   Overwriting an entry drops the old value at once, `pop` moves one out,
