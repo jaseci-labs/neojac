@@ -715,6 +715,11 @@ each call goes through a shim it compiles.
   conformer's choice of `Output` gives the call its result type, including
   `None` for Rust's `()`. Other uses of `Self` outside the receiver and methods
   that are unstable or hidden from the trait's documentation are left out.
+  When a provided method of `Visit<'v>` takes a shared `&View<'v>`, Rust
+  can call a Jac object's override with the original view. The callback may
+  read that view during the call. Storing it in the receiver reports E1306
+  and lending it mutably reports E1331. Rust chooses the lifetime of that
+  argument, so Jac cannot call the default directly.
   A default with extra bounds such as `where Self::Item: PartialOrd` is available on
   a concrete Rust type when rustc proves those bounds. For example, importing
   `Iterator` for a cursor of unordered items still lets you call `next()`, but
