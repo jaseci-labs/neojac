@@ -1232,8 +1232,14 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   with `I: Iterator<Item = T>` and `T: Apply`, give the item type after the adapter.
   For instance, `head[Mapped[Vec[u32], u32, u32], u32](m)` takes a map over a vector.
   Rust checks the bounds on `u32` and selects its implementation of `Apply`. The
-  associated result can be a different scalar, such as `u64`. Both item and result
-  must be scalars in this two-parameter form.
+  associated result can be a different scalar, such as `u64`.
+  On a method, a blanket implementation can also link the item and result to the
+  receiver's lifetime. For example, suppose `impl<X, R> Apply<X, R> for X` sets
+  `type Output = R`. With the bound `T: Apply<Id<'a>, &'a Row>`, the item is the
+  invariant `Copy` handle `Id<'a>` and the result is a shared reference to a row.
+  Call `x.first[Mapped[Vec[u32], u32, Id], Id](m)` on an `Id<'a>` receiver. Its
+  owner stays borrowed through the last use of the result. A bound that requires
+  `Id<'static>` in place of `Id<'a>` does not give this proof.
   The final step is a map. Vector elements and intermediate mapped values are numbers
   or booleans passed by value. The final map and the call can return these too.
   An inherent method on a type with one invariant lifetime can also take or return
