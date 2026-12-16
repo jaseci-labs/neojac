@@ -1321,6 +1321,14 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   sees a change made to the list while it lives. `Slice[u8]` names `&[u8]` as a type
   argument; a parameter of type `&[u8]` takes a Jac `bytes`, and `bytes(s)` of a `Slice[u8]`
   copies its bytes out into a Jac `bytes`.
+
+  A local mutable range into a numeric vector such as `Vec[i32]` uses
+  `s = vec_range_mut(&mut v, a, b)` from `rust`. The helper checks the bounds when it
+  borrows the vector. Omit `b` for the rest of the vector. A write such as
+  `s.data[s.index(i)] += 1;` checks `i` within the range and updates the original element.
+  A closure can capture this view while the loan is live. For a shared read, use
+  `s.data.as_slice().sub(s.start, s.end)`. To keep an independent copy after changing
+  `v`, call `to_vec()` on the shared slice first.
 - **A slice's methods are a `Vec`'s**, as Rust reaches them through `Deref`: `v.sort()`,
   `v.contains(&x)`, `v.starts_with(b)`, `v.to_vec()` of a `Vec[u8]`.
 - **Every class has the methods Rust's lookup reaches through `Deref`**, those that take `self`
