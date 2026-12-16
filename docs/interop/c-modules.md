@@ -1539,11 +1539,18 @@ native signature. Jac functions still take scalar parameters by value.
   example, a method that calls a helper that waits on a `std::condition_variable` lets a Jac
   worker signal it. Clang also follows calls to destructors of automatic variables,
   members and bases. Destroying a `std::jthread`, a
-  `std::future` or a `std::shared_future` can wait for a worker too. A wait inside an
+  `std::future` or a `std::shared_future` can wait for a worker too. For a `std::unique_ptr`
+  with its default deleter, destruction, reset and assignment all follow the destructor
+  of the object being deleted. A wait inside an
   uncalled lambda or a discarded `if constexpr` branch does not count. When the wait
   is behind a function pointer or in a separately compiled
   definition the header does not expose, use [`wait flow`](../language/async.md#tasks-flow-and-wait)
   at the call from Jac.
+- **A task passed to LLVM's `ThreadPoolInterface::async` can enter Jac on a pool worker.**
+  The binding follows the inherited method on `StdThreadPool`, including the overload
+  that takes a task group before the task. A submission may return while the task still
+  runs. Keep the task's inputs alive through completion and call `pool.wait()` before
+  reading its results.
 - **A loop ported as a batch on LLVM's `StdThreadPool` borrows its callback until the pool
   joins.** In a C++ source compiled without exceptions, the loop must follow construction of
   the local pool, submit one task per item, and end at `pool.wait()` or the end of the block.
