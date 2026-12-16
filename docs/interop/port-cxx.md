@@ -658,6 +658,10 @@ called with its operands, and the wire names it by its operator's name (`op_sub`
 `c - 2` of `tally::operator-(const Counter &, int)` is `op_sub_Counter_i32(c, 2)`, and `"<" + s` of the
 standard library's `operator+(const char *, const std::string &)` is its instance,
 `op_add_ptr_T0_std_basic_string[i8, std_char_traits[i8], std_allocator[i8]](ptr[i8]("<"), s)`.
+A standard operator import such as `op_add` includes overloads from the namespaces of the
+standard types in use. For example, adding a duration to a time point selects
+`std::chrono::operator+`. The shim lets C++ deduce the operator's template arguments when
+Clang verifies that deduction selects the same declaration and specialization.
 Two operator templates whose parameters are written alike but for a class's template
 arguments, as the standard library's `operator<<` of a `basic_ostream<C, T>` and of a
 `basic_ostream<char, T>` with a C string are, are each named with the class's arguments: with
