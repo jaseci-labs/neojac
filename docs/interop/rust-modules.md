@@ -354,10 +354,24 @@ each call goes through a shim it compiles.
   numbers, characters, booleans or native `Copy` values with no lifetime
   arguments.
   Several invariant handles can be copied directly from fields of one
-  local native record, as in `Duo(a=parts.left, b=parts.right)`. Both
-  records must have one invariant lifetime shared by all their fields,
-  as declared in Rust. Fields reached through `Deref`, separate records
-  and fields with distinct lifetime parameters give no such guarantee.
+  local native record, as in `Duo(a=parts.left, b=parts.right)`. Each
+  field of the new record must carry the same invariant lifetime, as
+  declared in Rust. The source fields can also belong to one `Deref`
+  target, as with an `Arc` holding a range. Jac rejects unrelated
+  records, distinct lifetime parameters and mixtures of a record's
+  fields with fields of its `Deref` target.
+- **Calls can require two handles to share a lifetime.** For example,
+  `fn overwrite<'a>(slot: &mut Id<'a>, value: Id<'a>)` requires the
+  same origin for both handles when `Id` is invariant in its lifetime.
+  The import follows that origin through field reads, a wrapper such
+  as `Arc<Parts<'a>>` with a single lifetime and functions returning a
+  handle with the same lifetime. A tuple variant's constructor checks
+  its arguments too. If the origins differ, the call raises `RustPanic`
+  before Rust can change `slot`. This includes
+  two independently created handles, even if both borrow the same owner.
+  A parameter of type `Id<'static>` requires a known static origin.
+  A shared lifetime on outer references alone, as in `&'x mut Id<'a>`
+  and `&'x Id<'b>`, lets the handles have independent origins.
 - **A `&'static str` parameter or field takes a constant of the program**, a text literal or a
   `comptime` text, which the program holds for its whole run: Rust is given the constant's own
   bytes, with no copy made, and may keep them as long as it likes
