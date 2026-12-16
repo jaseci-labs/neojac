@@ -88,8 +88,11 @@ moves.
   checks a returned `c_str()` pointer into a stored object's string
   field separately. It checks the vector's uses across the module,
   including how objects are constructed, appended and looked up. A
-  constructor that publishes the object, a second mutable lookup or a
-  possible `clear()` or `reset()` prevents this proof (E1306).
+  fresh `std::make_unique` result may go straight into the vector or
+  pass through a local owner used only for that move. A constructor
+  that publishes the object, a pointer saved from the local, a second
+  mutable lookup or a possible `clear()` or `reset()` prevents this proof
+  (E1306).
 
   A final [owned LLVM thread pool](../interop/c-modules.md) can also take
   a worker that reads the view. The pool joins at scope exit before the
