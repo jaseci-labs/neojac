@@ -61,6 +61,11 @@ moves.
   otherwise using that local. This keeps another reference from clearing
   the field while the view is live. A bound method value cannot carry
   this requirement.
+
+  A final [owned LLVM thread pool](../interop/c-modules.md) can also take
+  a worker that reads the view. The pool joins at scope exit before the
+  list releases its items. Submitting the task ends the caller's access
+  to the receiver.
 - **A borrow counts from where it is made.** What a local holds at a use
   is what the bindings that reach that use lent: a local bound to one
   borrow before a loop and to another after it holds the first in the first

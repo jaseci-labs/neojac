@@ -646,6 +646,11 @@ and deleter owns the list and its items (`own list[own Job | None]`) when `Job` 
 Jac object. A view taken before `pending.push_back(std::move(item))` can still refer to
 the same job if the receiver and the list meet the
 [borrow transfer rules](../language/ownership-borrows.md).
+When Clang proves that `Job *view = item.get();` keeps the same pointer, a non-mutable
+lambda capturing `[view]` can use the borrow. A final task on an
+[owned LLVM pool](c-modules.md) can read a scalar from the job after its handoff.
+The pool must join before the list releases the job. Rebinding the pointer or letting
+another alias escape prevents this translation.
 A call such as `stack.emplace_back(items[i].n);` can forward a field of a current vector
 element to the next element's constructor. For the standard allocator, when Clang shows
 that each forwarded field is read as a scalar value, port evaluates each field address

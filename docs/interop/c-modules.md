@@ -1559,12 +1559,21 @@ native signature. Jac functions still take scalar parameters by value.
   The call consumes the right to use `work` (E1301). The caller still destroys it on
   exit, including an exceptional exit. Its last field is destroyed first, so the pool
   joins before the worker loses access to `n`.
-  This form requires a sole owner, a final pool field and a worker capturing only
-  `self` to copy scalar fields. The field may also own a standard `unique_ptr` with
+  This form requires a sole owner and a final pool field. The worker can capture
+  `self` alone to copy scalar fields. The field may also own a standard `unique_ptr` with
   its default deleter, filled by `std::make_unique`. Leaving the pool aliased, passing
   a bound method or letting `self` escape the task prevents this proof (E1306).
   To use the receiver again inside the method, call `wait()` on that pool immediately
   after submitting the task.
+
+  A worker can also capture just a view of a fresh job. Declare
+  `jobs: own list[own Job | None] = []` before the pool. In the method, construct
+  `item: own Job | None = Job();`, borrow `view: &Job | None = &item;` and move
+  the job into the list with `self.jobs.append(take(item));`. The final call can
+  then be `self.pool.async[Callable[[], None]](lambda { result = view.value; });`.
+  The handoff must be unconditional. The worker can copy a scalar field. The
+  method cannot share the job, view or list with anyone else. The caller gives
+  up access to the receiver until its pool has joined at scope exit.
 - **A loop ported as a batch on LLVM's `StdThreadPool` borrows its callback until the pool
   joins.** In a C++ source compiled without exceptions, the loop must follow construction of
   the local pool, submit one task per item, and end at `pool.wait()` or the end of the block.
