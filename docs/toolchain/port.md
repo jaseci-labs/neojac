@@ -264,6 +264,10 @@ a function body can reuse the plan while rustc reads the new source. A `uses Rus
 identifies an import graph for a crate. Reuse depends on the source files, Cargo
 configuration, environment and dependency inputs.
 
+A `rust-modules` line names a crate whose source directory port scanned for
+module files. Port shares that file list across source discovery and import
+checks for the rest of the run. It checks each output layout separately.
+
 A `rust-facts` line names the input, target and build mode. `decoded` means port
 read and validated the facts from rustc. `reused` means the same bytes had
 already been decoded for a module or target in this run. For example, a crate's
