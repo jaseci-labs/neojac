@@ -1027,6 +1027,13 @@ class being made) and an overloaded virtual function are refused. A class the fi
 defines with more than one base or more than one constructor a program runs, or that a
 class of the module's headers holds whole, stays C++'s, in the kept header (above).
 
+When a reference parameter borrows a temporary of a class translated with one owner,
+a `do` block holds that owner until the entire C++ expression finishes. In
+`ready ? inspect(Guard(1)) : inspect(Guard(2))` only the selected arm constructs a guard.
+The guards that were constructed are destroyed in reverse order. When a local reference
+extends the lifetime instead, `const Guard &g = Guard(k);` gives a local owner and
+`g: &Guard` borrows it until the enclosing scope ends.
+
 A parameter referring to a class port writes as an `obj` borrows that object when the
 function is called directly and keeps no reference to it. For example, `Job &job` becomes
 `job: &mut Job` and `const Job &job` becomes `job: &Job`. A function that keeps the object
