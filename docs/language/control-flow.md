@@ -544,6 +544,9 @@ big (15) small (2)
   `problem()` runs first. In `with first(), do { ... } { ... }`, the block runs after entering
   the first context. An early return from that block still closes the first context.
   In `del xs[0], xs[do { ... }]`, the block sees the list after the first deletion.
+  In `node_expr spawn do { ... }`, Jac evaluates `node_expr` first. If the block returns
+  from the enclosing function, the walk never starts. In `report do { ... }`, a `skip`
+  in the block leaves the ability without appending a report.
   A block in an assignment target follows [assignment order](variables.md).
 - **Ownership follows evaluation order.** In `f(do { x.n }, take(x))` the block reads `x`
   before the move. Reversing the arguments reads a moved value (E1301). The two arms
