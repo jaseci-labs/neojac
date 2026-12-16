@@ -45,7 +45,7 @@ script.
 
 <!-- example: not checked: a served app's module -->
 ```jac
-def:pub report(lines: list[str]) -> File {
+def:pub text_file(lines: list[str]) -> File {
     return File("\n".join(lines).encode("utf-8"), "text/plain");
 }
 
