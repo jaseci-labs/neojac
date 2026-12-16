@@ -1462,9 +1462,12 @@ so a call on the value, through a bound, by the interface's name and
 through a `dyn` runs them there as natively. A builtin type's conformance
 is built in a `cpython` space, where each call the compiler binds to it
 calls its function, and refused in a JavaScript space, where a builtin value
-is JavaScript's own (E5090). A sum is native code's on every host. A default there is compiled once for every conformer, so its call of
-a static function the interface requires, `Self.zero()`, is refused (E5090);
-`T.zero()` under a bound is compiled for each type, as natively.
+is JavaScript's own (E5090).
+
+A [sum](enums.md#sums-members-that-hold-fields) with an interface bound
+gets a concrete implementation for each type it takes. This lets a method
+call `T.zero()` under the bound. A default method calling a static function
+the interface requires as `Self.zero()` is refused (E5090).
 
 ## What is rejected
 
