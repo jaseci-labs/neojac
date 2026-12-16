@@ -1215,12 +1215,17 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   The type argument selects the adapter in Jac, including for an `impl Iterator` parameter.
   Rust runs `items.iter().filter(...).map(...)` for the call, preserving the iterator's
   size bounds and invoking Jac only as it requests items. Here `first` maps just the
-  first positive item. Each call starts again from the vector. An alias that tries to
-  change it during the call raises `RustPanic`. The borrow ends on return or on an error.
+  first positive item. Each call starts again from the vector. To give a callback
+  the index as well, import `Enumerated` from `rust` and wrap the source in
+  `Enumerated[Vec[u32]](items)`. The next callback takes a `tuple[usize, u32]`.
+  Enumerating a filtered sequence numbers the retained items consecutively from zero.
+  Filtering an enumerated sequence preserves the original indices.
+  An alias that tries to change the vector during the call raises `RustPanic`.
+  The borrow ends on return or on an error.
   The function must take only the iterator, with a single type parameter bounded by
   `Iterator` or `IntoIterator` and no further requirements such as `Send` or `'static`.
-  The final step is a map. Items, callback arguments and results, and the function's
-  result are numbers or booleans passed by value. Returning the iterator, including
+  The final step is a map. The vector elements, the callback results, and the
+  function's result are numbers or booleans passed by value. Returning the iterator, including
   through an opaque result, is refused.
 - **A method or a function that returns `impl Iterator<Item = T>` gives Rust's boxed
   `Box<dyn Iterator<Item = T>>`**, a class whose methods are `next()`, and `nth(n)` where the
