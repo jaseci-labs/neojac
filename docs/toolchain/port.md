@@ -346,15 +346,19 @@ document on standard output. Diagnostics go to standard error.
 To investigate one Rust configuration, run
 `neojac port --check --target linux-aarch64 --json my_crate`. Choose
 `linux-x86_64`, `linux-aarch64`, `macos-aarch64`, `macos-x86_64` or `windows-x86_64`.
-The preview checks the selected platform's normal and test builds. Its status, counts
-and plan cover **only that platform**. A skipped target might work or fail.
-Run again without `--target` to check the full translation before installing it.
+The preview checks the selected platform's normal and test configurations.
+It checks Rust interfaces and generated adapters using crate metadata. Build
+scripts and procedural macros still run on the host. The preview skips linking
+for the target, so it cannot verify that every native library or symbol will
+resolve. Its status, counts and plan cover **only that platform**. A skipped
+target might work or fail. Run again without `--target` to check the full
+translation before installing it.
 The option requires `--check` and Rust sources.
 
 | Field | Contents |
 |---|---|
 | `status`, `summary` | The [outcome](#read-the-result) and counts of `complete`, `partial` and `refused` sources and `source_gaps` (unresolved source sites). |
-| `configuration` | Only with `--target`. Names the selected `target`, the `skipped_targets` and any `skipped_sources` a crate directory contained outside its active modules. |
+| `configuration` | Only with `--target`. Names the selected `target`, `skipped_checks` (currently `target-link`), `skipped_targets` and any `skipped_sources` outside the active modules in a crate directory. |
 | `ports` | Completed `source` and `out` pairs. One source can supply a module and an annex. Several sources can share an annex. |
 | `partial` | One record per draft source, with `source`, `outputs`, `preserved`, `unparseable` and `sites`. |
 | `refused`, `declarations` | Source paths without a translation or draft, and TypeScript declarations kept in place, respectively. |
