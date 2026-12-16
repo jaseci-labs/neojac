@@ -93,10 +93,10 @@ moves.
   the string before the move. A private helper can do this too when it
   uses the object only to assign that field.
 
-  A later lookup may update a separate field such as `seen`. For
-  methods, the compiler follows the calls to check which fields they
-  touch. Publishing the object during construction, saving another
-  pointer to it before the move, clearing the vector or resetting a
+  A later lookup may update a separate field such as `seen`. The
+  compiler checks which fields a method or a helper taking a mutable
+  reference touches. Publishing the object during construction, saving
+  another pointer before the move, clearing the vector or resetting a
   stored pointer prevents the proof. So does a second lookup that
   could change the string (E1306).
 
