@@ -1575,6 +1575,16 @@ native signature. Jac functions still take scalar parameters by value.
   The handoff must be unconditional. The worker can copy a scalar field. The
   method cannot share the job, view or list with anyone else. The caller gives
   up access to the receiver until its pool has joined at scope exit.
+
+  A task can call a receiver method with the job view, as in
+  `lambda { self.count(view); }`. The method can add a job's integer
+  field to an atomic counter with `fetch_add`. For an ordinary integer
+  counter, it can hold a `std_lock_guard[std_mutex]` on a mutex the
+  receiver owns. Declare the guard at the beginning of the block and
+  update the counter in that block. A guard used to protect the list
+  append must leave scope before the task starts. A guard cannot
+  authorize clearing the list or sharing the job. The compiler still
+  checks that the pool joins before the receiver releases its fields.
 - **A loop ported as a batch on LLVM's `StdThreadPool` borrows its callback until the pool
   joins.** In a C++ source compiled without exceptions, the loop must follow construction of
   the local pool, submit one task per item, and end at `pool.wait()` or the end of the block.
