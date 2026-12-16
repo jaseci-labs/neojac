@@ -104,8 +104,13 @@ moves.
 
   A later lookup may update a separate field such as `seen`. The
   compiler checks which fields a method or a helper taking a mutable
-  reference touches. Publishing the object during construction, saving
-  another pointer before the move, clearing the vector or resetting a
+  reference touches. A module-private pointer initially set to null
+  can remember a lookup result when all its uses test for null or
+  operate only on those separate fields. Copying that pointer into
+  another global prevents the loan.
+
+  Publishing the object during construction, saving another pointer
+  before the move, clearing the vector or resetting a
   stored pointer prevents the proof. So does a second lookup that
   could change the string (E1306).
 
