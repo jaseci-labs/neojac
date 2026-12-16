@@ -1417,6 +1417,12 @@ have distinct template arguments.
 | `void(void *)` | `c_function[[ptr], None]` |
 | `void (*)(void *)` | `Callable[[ptr], None] \| None` |
 | `std::function<void(void *)>` | `Callable[[ptr], None]` |
+| `bool (*)(const int &, const int &)` | `Callable[[&i32, &i32], bool] \| None` |
+
+A template argument preserves each parameter's C++ reference type. In the comparator above
+`&i32` means `const int &`, and `&mut i32` would mean `int &`. These references describe the
+native signature. Jac functions still take scalar parameters by value.
+
 
 - **The parameter is the pointer's Jac form**, `Callable[[Counter, i32], i32]` for the member
   above, and the function given must have exactly that signature. A class the pointer takes,
