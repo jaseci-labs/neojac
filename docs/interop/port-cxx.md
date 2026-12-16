@@ -523,7 +523,10 @@ directly that only uses a pointer to a retained C++ object borrows that object f
 call. For example, `static void set(Key *k) { k->put(21); }` takes `k: &mut Key` and
 can update a member through `set(row.second)`. A function that only reads the object
 takes `k: &Key`. A local const reference bound
-to an lvalue borrows it. When a call returns that reference, port names the handle once
+to an lvalue borrows it. A field bound to a constructor's matching const reference keeps
+that borrow. For example, a translated struct's `const Table &ids;` becomes
+`has ids: &Table;`. A call such as `self.ids.find(key)` selects the const overload and
+returns its const iterator. When a call returns a const reference, port names the handle once
 and borrows it, so a range over `bag.values()` selects the const overloads of `begin` and
 `end`. A reference parameter the function
 only uses is a borrow, lent for the call: `const C&` is `&C` and `C&` is `&mut C`
