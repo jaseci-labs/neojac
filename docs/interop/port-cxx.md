@@ -324,6 +324,11 @@ holder's field names and one a local of the file names (`std::unique_ptr<Sess> s
 one class, made there. A class such a class holds the same way stays C++'s too. A file
 compiled as part of another keeps no header of its own, and port refuses such a class there,
 once, naming the field that holds it.
+A converting constructor can also require the original class. When a C++ function takes a
+`std::shared_ptr<Base>` and the file passes `std::make_shared<Made>(n)`, the constructor from
+`std::shared_ptr<Made>` needs the definition of `Made` and its inheritance from `Base`.
+The kept header supplies that definition. The constructor and method bodies of `Made`
+become Jac `impl`s and the native smart pointer keeps the object alive.
 Such a header and the file of its stem are one module, `duo.tag`, before the port and after:
 the Jac the file ports to is the module's own declarations beside the header's classes, its
 `impl`s of their members need no wire, and port writes none to the module itself.
