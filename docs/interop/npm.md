@@ -229,6 +229,11 @@ graph import {
   translated CommonJS, `exports` starts out referring to the same object as
   `module.exports`. Assigning one leaves the other alone. Assigning a property changes
   the object that binding holds at the time.
+- **A Node entry can stay in JavaScript or TypeScript.** When you migrate a dependency,
+  `neojac run` still runs the entry named in the space as Node's main module. A caller
+  that imports `./reader.mjs` keeps that path. The forwarder there takes JavaScript
+  arguments, including defaults and rest parameters. The compiler gives its internal
+  Jac implementation a separate filename.
 - **A module JavaScript runs through its forwarder is named by the forwarder**: its `js_meta()`
   `url`, `filename` and `dirname` are the forwarder's place (`lib/util.js`, not the emitted
   `lib/util.mjs`), as a CommonJS module's `__filename` is the file that runs, so a ported
