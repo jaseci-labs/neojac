@@ -912,12 +912,13 @@ nothing holds it. A pure virtual function is `abst`, and `Base::area()` called o
 `Shape::name()` called on `this` in a subclass is `super.name()`, the interface's own
 definition, and called on another object it is `Shape.name(s)` where no subclass gives its own
 `name`, and refused where one does. For a native base, `Base::read()` on the subclass's own
-receiver calls `super.read()` when Base is its immediate base. Where the call skips an
-override, names a pure virtual definition or uses a different receiver, the native interface
-binds the exact qualified call selected by Clang on demand.
-A function that hides a base's function of the same name
-that is not virtual is refused: C++ calls the base's through a pointer to the base, where a Jac
-method of that name overrides it.
+receiver calls `super.read()` when the immediate base is known. A nonvirtual call through a
+named ancestor, `d.Base::read()`, is `Base.read(d)`, even when a derived method hides it.
+The receiver selects the const or mutable overload. Where a virtual call skips an override,
+names a pure virtual definition or uses a different receiver, the native interface binds
+the exact qualified call selected by Clang on demand. For classes translated to Jac objects,
+port refuses a method that hides a nonvirtual base method. A C++ base pointer still calls
+the base method there, whereas Jac would dispatch to the override.
 
 An object made by `new` and given where C takes a `void *` (a callback's user data) is lent to
 C: `hold(Tally())`, a counted reference C holds. `static_cast<Tally *>(ctx)` of that address is
