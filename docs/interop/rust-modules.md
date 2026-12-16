@@ -793,6 +793,19 @@ each call goes through a shim it compiles.
   A mutable use through an alias during that loan raises `RustPanic`, as
   does re-entering the visitor while Rust mutably borrows the context.
   A bound of `Observe<'static>` cannot borrow this context.
+- **A visitor can lend a non-`Copy` owner.** A trait such as
+  `Visit<'a, 't: 'a>: Sized` can require a single getter
+  `fn owner(&self) -> &'a Tree<'t>`. The Jac object declares
+  `has current: &Tree;` and `def owner -> &Tree { return self.current; }`.
+  The field is fixed after construction. The getter must return it
+  directly, and the object can have no subclasses or custom initializer.
+  Use a named tree with its own native handle. For
+  `fn inspect<'a, 't: 'a, V: Visit<'a, 't>>(v: &mut V) -> u32`,
+  `inspect[Given](&mut g)` lends the original tree for the duration of
+  the call. The inner lifetime `'t` belongs to the data the tree holds.
+  Returning from the call ends the visitor loan, leaving the tree with
+  its original owner. A handle that is itself a borrowed projection
+  raises `RustPanic` at the crossing.
 - **An override can give the same visitor and argument back to Rust.**
   For example, an override of `fn visit(&mut self, path: &Path<'v>)`
   on that visitor can call `walk[Given](self, path);` for a function
