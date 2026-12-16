@@ -2012,7 +2012,10 @@ module's function gives is the string another's takes.
   end raises `IndexError`, and `v.at_at(i)[0] = x` and `v.op_index_at(i)[0] = x` store as
   `v.at(i) = x` and `v[i] = x` do, through the address `at_at` and `op_index_at` give.
 - **Each C++ module specifies its standard** with `-std=` in `cxxflags`. This applies to its
-  listed Jac files too. A Jac file outside a C++ module uses Clang's default. When modules use
+  listed Jac files too. A standalone Jac file uses Clang's default unless its import names a
+  standard. For example, `import from libcxx.cxx20 { std_set }` selects C++20 for that module.
+  The names are Clang's standard identifiers, such as `cxx17`, `cxx20` and `gnucxx20`.
+  A module can select one standard. For a listed Jac file, set it in the table. When modules use
   different standards, neojac asks Clang for each group of standard library instances in its own
   standard and compiles the corresponding shims with the same flags. The instances share one
   `libcxx` interface. For example, a C++17 module can use `std_shared_ptr[i32].unique` while

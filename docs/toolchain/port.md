@@ -539,6 +539,11 @@ those flags where it reads the source. For example, a string defined as `"{dir}"
 directory's name in the generated Jac. Inside a project the migrated Jac module can instead
 read its table at build time with `define()`.
 
+When a standalone C++ file uses the standard library in a different standard from Clang's
+default, its Jac import records the standard Clang selected. For example, both `-std=c++2a`
+and `-std=c++20` produce `import from libcxx.cxx20 { ... }`. The output keeps that choice
+when built separately. A file migrated into a C++ module keeps its standard in the table.
+
 | `-o` | Writes |
 |---|---|
 | A name ending in `.jac` | That file, for one source |
