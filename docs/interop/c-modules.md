@@ -2109,8 +2109,11 @@ with entry {
   `n = npos` C++'s.
 - **A class's static constant of a number is the class's static field**: `static constexpr double
   kNone = -1;` of `Wrap` is `Wrap.kNone`, a `float`, its value the one C++ computes, and so an
-  integer's and a `bool`'s (`Wrap.kSlots`, `Wrap.kLoud`). A static data member that is no such
-  constant is not bound.
+  integer's and a `bool`'s (`Wrap.kSlots`, `Wrap.kLoud`).
+- **A mutable static number or `bool` stays in C++ storage.** For `static int hits;` on
+  `Counter`, `Counter.__neojac_static_hits()` returns a `ptr[i32]` to the same location
+  C++ reads and writes. For a `thread_local` member the address belongs to the calling thread.
+  This binding excludes volatile members.
 - **A class's public number and `bool` fields are properties**, read and, unless `const`, written
   as Jac's: a `std_pair[i32, i32]`'s `p.first` and `p.second`. A bit-field is one too, of its
   type: `bool loud : 1;` is `o.loud`, a `bool`, and `unsigned level : 3;` is `o.level`, a `u32`,
