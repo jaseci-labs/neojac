@@ -247,6 +247,10 @@ each call goes through a shim it compiles.
   `get` of a `HashMap[u32, tuple[String, bool]]` holds) is read as a row of what it holds,
   `tuple[&String, bool]`: each Rust value lent, each number and `bool` copied, the row borrowing
   what it was read from.
+- **Default type arguments** come from Rust. For `enum Outcome<T = bool>`, the
+  annotation `Outcome` and the constructor `Outcome.Value(n)` select the same type as
+  `Outcome[bool]`. In a pattern like `case Outcome.Other(x):`, the subject still
+  determines the type argument, including when it differs from the default.
 - **A Rust array type argument** uses `array[T, N]`, with an integer literal for the length.
   For a function that takes this array by value, give it a Rust `Vec[T]` with exactly
   `N` elements. For example, `counted[array[Item, 2]](items)` calls Rust with
