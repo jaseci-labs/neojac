@@ -697,7 +697,14 @@ each call goes through a shim it compiles.
   defaults. A provided method may take a `&` or a `&mut` of a class the import gives, which it
   is given as that class, lent (mutably for `&mut`), as a function is: `std.io.Read`'s
   `read_to_string(buf: String)` fills the `String` it is given. One that names `Self` but as its receiver, or that is unstable or hidden from the
-  trait's documentation, is left out. A provided method the import cannot give a conforming Jac
+  trait's documentation, is left out.
+  A default with extra bounds such as `where Self::Item: PartialOrd` is available on
+  a concrete Rust type when rustc proves those bounds. For example, importing
+  `Iterator` for a cursor of unordered items still lets you call `next()`, but
+  `is_sorted()` requires ordered items. These conditional methods are available
+  on non-generic traits for bounds that resolve without lifetime assumptions.
+  They are omitted from the general Jac interface.
+  A provided method the import cannot give a conforming Jac
   class (one that returns a `&mut` of an enum, say) refuses the conformance whole, in the
   import's words (E5090), whatever other methods the class gives. A Jac conformer that gives no
   method of a default's name
