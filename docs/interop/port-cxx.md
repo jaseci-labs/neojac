@@ -418,6 +418,10 @@ local, `return Ticket.make_move(t);`, moved there, the locals ended after, in C+
 When Clang selects a copy constructor, `return first;` from a member that reads its
 `first` field becomes `return self.first.__copy__();`. The copy constructor writes
 directly into the caller's result storage, so there is one copy and no extra move.
+In C++17 and later a retained factory can initialize a new object directly:
+`new Ticket(factory.next())` uses the new object the C++ call creates, with no copy
+or move. The factory must return that class by value, take no arguments and have a
+receiver whose evaluation has no side effects. This uses ordinary allocation.
 A source-local function returning such a class by value, `static Ticket stamp(int n)`,
 is `@cxx_placed def stamp(n: i32) -> own Ticket`. A caller returning `stamp(n)` forwards
 its result storage to the function, so the call makes a single object there. A
