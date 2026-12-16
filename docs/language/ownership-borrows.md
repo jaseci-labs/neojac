@@ -88,9 +88,16 @@ moves.
   function returns a stored object's `label.c_str()`, the compiler
   checks every append and lookup in the module. A fresh
   `std::make_unique` result can go straight into the vector or move
-  there from a local owner. For an object with an implicit default
-  constructor, scalar fields and standard strings, the caller can set
-  the string before the move. A private helper can assign the string
+  there from a local owner. With an implicit default constructor the
+  caller can set the string before the move. The compiler checks the
+  defaults of the other fields too. Empty standard vectors and unique
+  pointers with their usual allocator or deleter, mutexes and standard
+  strings can sit beside the label. For nested objects, the compiler
+  checks each default initializer and follows direct constructor and
+  helper calls to make sure they do not publish a pointer to the object
+  or one of its fields.
+
+  A private helper can assign the string
   and return an owned result, such as an error message, to a local.
   The caller and helper may also initialize a separate field when the
   compiler can prove that access leaves the string alone.
