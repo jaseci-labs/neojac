@@ -474,8 +474,8 @@ def:pub page -> JsxPage {
         return <p>Signed in as {who}.</p>;
     }
     return <section>
-        <input onChange={lambda (e: any) { given["username"] = e.target.value; }} />
-        <input type="password" onChange={lambda (e: any) { given["password"] = e.target.value; }} />
+        <input onChange={lambda (e: any) { given = {**given, "username": e.target.value}; }} />
+        <input type="password" onChange={lambda (e: any) { given = {**given, "password": e.target.value}; }} />
         <button onClick={make_account}>Make an account</button>
         <p>{said}</p>
     </section>;
