@@ -1,11 +1,11 @@
 ---
-description: What neojac port makes of each JavaScript and TypeScript construct - the Jac it becomes, and what it refuses.
+description: What neojac port makes of each JavaScript and TypeScript construct - the Jac it becomes, and what remains to translate.
 keywords: port javascript, porting JavaScript and TypeScript, JavaScript and TypeScript to Jac
 ---
 # Porting JavaScript and TypeScript
 
 `neojac port` translates a JavaScript or TypeScript source file into a Jac module that behaves
-as the file does on a `node` space, or refuses it ([port](../toolchain/port.md)). This page is
+as the file does on a `node` space. This page is
 the mapping: each construct port translates and the Jac it becomes. It is printed from the table
 the translation itself reads (`neojac port --mapping javascript`).
 
@@ -86,6 +86,10 @@ iterator in order. A coroutine there
 is JavaScript's async function, `await x` JavaScript's `await`, and a generator JavaScript's own,
 `yield from` its `yield*`; a call of a function of the runtime gives a `*` of its arguments
 to its `*rest` as JavaScript's spread.
+
+For unsupported constructs, [port](../toolchain/port.md) keeps the source in place
+and writes a draft where it can. Each unresolved marker blocks compilation (E4057).
+Use `--strict` to refuse incomplete translations without writing drafts.
 
 | JavaScript and TypeScript | Jac |
 |---|---|
@@ -187,7 +191,7 @@ to its `*rest` as JavaScript's spread.
 
 ## What is refused
 
-Anything not in the table is refused with E4001, and nothing is written for the file. So is a
+E4001 marks constructs outside this mapping. Port also reports a
 construct in the table whose Jac would mean something else (E4005):
 
 - **Delegating or returning a value from an async generator outside a JavaScript space**

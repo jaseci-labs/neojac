@@ -1,11 +1,11 @@
 ---
-description: What neojac port makes of each Python construct - the Jac it becomes, and what it refuses.
+description: What neojac port makes of each Python construct - the Jac it becomes, and what remains to translate.
 keywords: port python, porting Python, Python to Jac
 ---
 # Porting Python
 
-`neojac port` translates a Python source file into a Jac module that behaves as the file does,
-or refuses it ([port](../toolchain/port.md)). This page is the mapping: each Python construct
+`neojac port` translates a Python source file into a Jac module that behaves as the file does.
+This page is the mapping: each Python construct
 port translates and the Jac it becomes. It is printed from the table the translation itself
 reads (`neojac port --mapping python`).
 
@@ -25,6 +25,10 @@ with `:=`. The enclosing scope supplies the values once when the function is cre
 A method can read earlier class members here. Generated imports such as
 `import builtins as _builtins;` use fresh names starting with `_` so a wildcard import
 does not expose them.
+
+For unsupported constructs, [port](../toolchain/port.md) keeps the source in place
+and writes a draft where it can. Each unresolved marker blocks compilation (E4057).
+Use `--strict` to refuse incomplete translations without writing drafts.
 
 | Python | Jac |
 |---|---|
@@ -73,7 +77,7 @@ does not expose them.
 
 ## What is refused
 
-Anything not in the table is refused with E4001, and nothing is written for the file. So is a
+E4001 marks constructs outside this mapping. Port also reports a
 construct in the table whose Jac would mean something else (E4005, or E4001 where marked):
 
 - **Competing declarations in a class body** (E4001). In a CPython class, the arms of

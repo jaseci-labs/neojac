@@ -1,13 +1,17 @@
 ---
-description: What neojac port makes of each C++ construct - the Jac it becomes, and what it refuses.
+description: What neojac port makes of each C++ construct - the Jac it becomes, and what remains to translate.
 keywords: port c++, porting C++, C++ to Jac
 ---
 # Porting C++
 
-`neojac port` translates a C++ source file into a Jac module that behaves as the file does, or
-refuses it ([port](../toolchain/port.md)). This page is what port translates of C++ beyond
+`neojac port` translates a C++ source file into a Jac module that behaves as the file does.
+This page is what port translates of C++ beyond
 [C](port-c.md), whose mapping a C++ file's functions, statements and expressions follow. It is
 printed from the table the translation itself reads (`neojac port --mapping c++`).
+
+For unsupported constructs, [port](../toolchain/port.md) keeps the source in place
+and writes a draft where it can. Each unresolved marker blocks compilation (E4057).
+Use `--strict` to refuse incomplete translations without writing drafts.
 
 | C++ | Jac |
 |---|---|
@@ -1061,7 +1065,7 @@ the call when the argument makes a new record.
 
 ## What is refused
 
-Anything not in the table or in C's is refused with E4001: inheritance from a class port does
+E4001 marks gaps in both mappings, including inheritance from a class port does
 not write as an `obj`, the file's own class templates, a function template with a type
 pack or a default when Clang supplied no concrete instance and it has no value parameters,
 a header library's function template whose instance the call names by what is no class or

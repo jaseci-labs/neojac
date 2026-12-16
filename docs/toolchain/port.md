@@ -1,18 +1,58 @@
 ---
-description: neojac port, which translates C, C++, Rust, Python, JavaScript and TypeScript source into Jac that behaves as the source does or refuses it - in a project, a file read as the project builds it and its module moved in one change with its wires and tables; outside one, the Jac written beside the source; the plan --check prints, what is refused and why, and how each language is read.
-keywords: port, porting, transpile, transpiler, translate source, neojac port, --mapping, port plan, replaced-by-neojac
+description: Translate C, C++, Rust, Python, JavaScript and TypeScript into Jac. Preview the plan, resolve draft markers and migrate checked modules with their project wiring.
+keywords: port, porting, transpile, transpiler, translate source, neojac port, --mapping, --strict, port plan, partial, draft, replaced-by-neojac
 ---
 # port
 
-`neojac port` translates source in another language into Jac. A port behaves as its source does,
-or it is refused: port never writes Jac that is only close.
+`neojac port` translates source files and directories into Jac. It checks complete
+translations before installing them. When only part of a source can be translated,
+port keeps the source in use and writes a separate **draft** with the missing work marked.
 
 ```sh
-neojac port tools/gcd.py            # writes tools/gcd.jac
-neojac port vendor/shelf            # every source under a directory
-neojac port --check src             # write nothing: what would port, what is refused, the plan
-neojac port src/half.c -o build/jac # outside a project: write under another directory
+neojac port --check src             # preview the plan and unresolved sites
+neojac port --check --json src      # get the report for a script or agent
+neojac port tools/gcd.py            # translate one file
+neojac port --strict vendor/shelf    # skip drafts and refuse incomplete sources
+neojac port src/half.c -o build/jac # choose an output directory outside a project
 ```
+
+## Read the result
+
+| Exit | JSON `status` | What happened |
+|---|---|---|
+| 0 | `complete` | All selected sources that need translation passed. |
+| 3 | `partial` | At least one source has a draft, or some sources completed while others were refused. |
+| 1 | `failed` | No source could complete or produce a draft, or a strict run had a refusal. |
+
+`--check` reports the same outcomes without installing translations or writing drafts.
+`--strict` disables draft generation. In either mode, independent completed steps
+can still succeed when another step fails. Check the report before retrying a batch.
+
+## Finish a draft
+
+For example, a `debugger;` statement in `tools/read.js` can leave the rest of a
+function translatable. Run `neojac port tools/read.js` and open
+`tools/.jac/port/read.js/read.jac`. Drafts live under
+`.jac/port/<source filename>/` in the directory of the intended Jac output.
+One source can produce several files, including target variants.
+
+1. Follow the reported draft lines to each `__port_unresolved__` call. Its arguments
+   record the source location and diagnostic code, the reason and the original lines.
+   A marker can cover an enclosing statement or declaration. Check the surrounding
+   logic and any markers in a separate `with entry` block.
+2. Implement the missing behavior in Jac. A draft parses but has not passed the checks
+   for a finished translation. Any remaining marker blocks checking and building with
+   [E4057](../reference/diagnostics/e40.md#e4057), even in unused code.
+3. Check the completed module in its intended space and compare it with the original.
+   Review imports, project wiring and build tables before replacing the source.
+   Alternatively, change the original to use supported constructs and run port again.
+
+A rerun translates the **original source**. It never promotes or overwrites an edited
+draft. Save your work elsewhere before moving a draft aside to generate a fresh one.
+A source its reader cannot parse, a missing prerequisite or a failed project check
+can leave no draft at all. Fix the reported problem before retrying.
+
+## Supported sources
 
 | Language | Files | Read by | Mapping |
 |---|---|---|---|
@@ -24,7 +64,7 @@ neojac port src/half.c -o build/jac # outside a project: write under another dir
 
 Each language is read by its own compiler, the one neojac ships, so port sees a source exactly as
 a build of it does: its types, what every name refers to, its macros expanded. A language's
-mapping page lists what it translates, and port refuses the rest.
+mapping page lists the constructs it translates and the limits of that translation.
 
 ## A port
 
@@ -75,7 +115,7 @@ with entry:__main__ {
   kept in the module's notes annex, `notes/<module>.md`, under the declarations they belong to
   ([The notes annex](lint.md#the-notes-annex)). A module of a `cpython` space keeps its
   docstrings, which are the `__doc__` Python reads.
-- **It is checked before it is written.** Port runs everything [`neojac check`](check.md) runs on
+- **A complete translation is checked before installation.** Port runs everything [`neojac check`](check.md) runs on
   what it made, and writes it only when that finds nothing: outside a project, a Python file's
   Jac as a module of a `cpython` space and a `.tsx` or `.jsx` file's as one of a browser space,
   other JavaScript's and TypeScript's as one of a node space, and C's, C++'s and Rust's natively,
@@ -87,7 +127,7 @@ with entry:__main__ {
 
 ## Same behavior
 
-A port prints what its source prints, exits as it exits and raises where it raises. Where Jac
+A complete translation prints what its source prints, exits as it exits and raises where it raises. Where Jac
 means something else than the source, port writes the Jac that keeps the source's meaning, even
 when no one would write it by hand. C's `/` rounds toward zero and Jac's `//` toward negative
 infinity, so `n / 2` of a signed `n` is written with a test of its sign:
@@ -127,7 +167,7 @@ with entry {
   `[lambda: x for x in range(3)]` returns three functions that all read the last value, 2.
   Port uses [`for:shared`](../language/functions.md) for this target. An ordinary Jac
   comprehension gives each iteration a separate variable.
-- **Port refuses a translation that would change the meaning.** A Python integer literal
+- **Port flags translations that would change the meaning.** A Python integer literal
   keeps its full precision in a CPython space. Port reports E4005 for a literal outside
   the signed 64-bit range when the target uses native Jac integers.
 
@@ -286,20 +326,38 @@ require distinct Jac output.
 A port that writes files also accepts `--explain`. With `--check --json`, the lines are
 in the `explain` array.
 
-A completed `port --check` report keeps its readings in the [store](store.md) even when
-it lists refusals and exits with status 1. The next completed check replaces that set.
-A check leaves the readings from the last successful port that wrote files in place.
+A completed `port --check` report keeps its readings in the [store](store.md) even for
+a partial or failed result. The next completed check replaces that set. A check leaves
+the readings from the last successful port that wrote files in place.
 
-**The plan.** `neojac port --check` prints what would port and what is refused, and in a project
-the plan: each module after the modules of the project it imports, so that each step leaves a
-project that builds, and modules that import each other as one group that ports together.
-`--json` writes one JSON document to standard output. It lists `ports`, `refused`,
-`declarations` and `plan`. Each entry in `ports` pairs a source with an output. When two
-Rust files supply tests to the same annex, each has an entry for that annex. A source
-can also have entries for both a module and its test annex. They port together (E4054).
-A TypeScript declaration file stays in `declarations`. When port has
-other notices, such as a header that must stay in place, they appear in `notices`. Diagnostics
-go to standard error. A check leaves the project as it found it. What it tries in
+### Preview the plan
+
+`neojac port --check` lists each module after the project modules it imports.
+Modules that import each other form a single step. Add `--json` for a single JSON
+document on standard output. Diagnostics go to standard error.
+
+| Field | Contents |
+|---|---|
+| `status`, `summary` | The [outcome](#read-the-result) and counts of `complete`, `partial` and `refused` sources and `source_gaps` (unresolved source sites). |
+| `ports` | Completed `source` and `out` pairs. One source can supply a module and an annex. Several sources can share an annex. |
+| `partial` | One record per draft source, with `source`, `outputs`, `preserved`, `unparseable` and `sites`. |
+| `refused`, `declarations` | Source paths without a translation or draft, and TypeScript declarations kept in place, respectively. |
+| `plan` | Each step's `modules`, `files`, dependencies (`after`), whether it `ports` and whether it can go `now`. |
+| `notices`, `explain` | Additional notices when present and reuse details when requested with `--explain`. |
+
+Each site records `code`, `reason`, `help`, `kind`, `original` and `source`, with
+`line`, `column`, `end_line`, `end_column` and `column_unit`. Use the reported units
+(`utf8-byte`, `utf16` or `unicode`) when mapping columns to source text. `facts` holds
+reader details by target or under `source`. Each entry in `locations` gives a draft
+`file` and `line`. A single source issue can appear in several outputs.
+
+`preserved` lists existing drafts that differ from the new translation. Marker lines
+reflect the files you have edited. A removed marker can leave `locations` empty.
+`unparseable` lists preserved drafts whose syntax prevents locating markers. The
+source issues still appear in the report. Agents can use the
+[`port_preview` tool](code.md#neojacs-tools-for-an-agent) to read the same report.
+
+A check leaves the project as it found it. What it tries in
 place (`jac.toml`, `archwire.jac`, and every manifest written from `jac.toml`: a crate's
 `Cargo.toml`, a C module's `cmodule.toml`, a tree's `package.json` or `pyproject.toml`) is put back with its text and its times of
 change, so a build or another check after it finds nothing changed, and a second check of a
@@ -314,6 +372,7 @@ the plan, each module after those it imports; a group ports together:
   4. shop.report, after shop.mathx
   5. shop.use, after shop.mathx
 port: 6 sources would port
+port: complete. 6 checked.
 ```
 
 **A run follows the plan.** Each step of it is one change, made in the plan's order: a module
@@ -383,6 +442,7 @@ E4012 too, naming that one: modules that import each other port together.
 $ neojac port shop/use.py
 shop/use.py -> shop/use.jac
 shop/use.py -> replaced-by-neojac/shop/use.py
+port: complete. 1 checked.
 ```
 
 - **The C that stays calls the Jac.** A C source of the module that is not ported, and called a
@@ -672,7 +732,7 @@ sys.platform.startswith("sunos"):`), has nothing to check its Jac against: it st
 that check's errors shown (E4018). In both, the importer imports it as Python does where its test
 picks it, and the rest of the run is written.
 
-**What port checks is checked for each target.** The Jac a run writes is checked first as the
+**Complete translations are checked across targets.** Port checks the Jac first as the
 host builds it, then for one target of each group whose readings of a source differ from the
 host's, under that target's operating system and architecture: the Windows branches are checked
 with Windows' system headers. So a C record a system header declares with other fields on
@@ -691,21 +751,19 @@ could link. A library whose archives are not there yet, or that has none, is no 
 
 ## What is refused
 
-A file ports whole or not at all. Port reports every construct it refuses, each at its place in
-the source with what to do instead, writes nothing for that file, and exits with status 1.
+Port reports each issue at its source location. For example, module code following
+Python's main guard can run in a different order in Jac. By default, port marks that
+gap in a draft. To require the entire source to translate, use `--strict`.
 
 ```text
-$ neojac port tail.py
+$ neojac port --strict tail.py
 tail.py:3:1: error[E4005]: port writes no Jac yet that keeps the meaning of module code after `if __name__ == "__main__":`: a Jac module's `with entry` code runs before its `with entry:__main__`
  3 | print("after")
    | ^
     = help: Move the code above the `if`.
-
-1 source refused, nothing written for it
-`neojac docs port` says what port translates and what it refuses.
 ```
 
-| Code | Refuses |
+| Code | Issue |
 |---|---|
 | E4001 | A construct outside the language's mapping |
 | E4002 | A native caller would lose its entry point outside a project or in the runtime |
@@ -737,6 +795,7 @@ tail.py:3:1: error[E4005]: port writes no Jac yet that keeps the meaning of modu
 | E4054 | A source that shares a module or annex with a refused source stays in place |
 | E4055 | A file that port needs to change is a symbolic link or lies under one |
 | E4056 | A Rust source stays in place because another file in its Cargo package could not port |
+| E4057 | A module being checked or built still contains an unresolved translation marker |
 
 - **C++ object lifetime and storage are separate.** For a class defined by a retained
   C++ header, port can translate standard placement `new` and explicit destruction.
@@ -747,14 +806,9 @@ tail.py:3:1: error[E4005]: port writes no Jac yet that keeps the meaning of modu
   See [Porting C++](../interop/port-cxx.md#what-is-refused) for the array cases.
 - **A source its own compiler rejects** is reported by that compiler, under its own code
   (`error[cpython SyntaxError]`, `error[tsc TS2322]`, Clang's and rustc's own messages).
-- **Jac that port wrote and neojac refuses is a defect of port's, not of the source.** Where the
-  Jac made of a source does not parse or does not check, port prints what neojac says of that Jac
-  and then `internal error: port wrote Jac for <source> that neojac refuses; this is a defect in
-  port, and nothing was written`. Nothing is written for that source, and the run goes on with
-  the others. A Python source whose Jac fails its check only because a module it imports cannot
-  be found is not that: it is refused, with E4016 for each such import.
-- **`neojac port --check`** reports the same and writes nothing: run on a codebase, it lists what
-  stands between it and a port, and in a project the plan.
+- If a purportedly complete translation fails to parse or check, port reports the error
+  and leaves that source in place. Report a translation defect with the original source
+  and diagnostic. For E4016, install or port the missing module first.
 
 ## Reading a mapping
 

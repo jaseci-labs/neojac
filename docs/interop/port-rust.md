@@ -1,11 +1,11 @@
 ---
-description: What neojac port makes of each Rust construct - the Jac it becomes, and what it refuses.
+description: What neojac port makes of each Rust construct - the Jac it becomes, and what remains to translate.
 keywords: port rust, porting Rust, Rust to Jac
 ---
 # Porting Rust
 
-`neojac port` translates a Rust crate into a Jac module that behaves as the crate does, or
-refuses it ([port](../toolchain/port.md)). This page is the mapping: each Rust construct port
+`neojac port` translates a Rust crate into a Jac module that behaves as the crate does.
+This page is the mapping: each Rust construct port
 translates and the Jac it becomes. It is printed from the table the translation itself reads
 (`neojac port --mapping rust`).
 
@@ -38,6 +38,10 @@ that library's test annex. Run them with `neojac test src/lib.jac`. In a package
 only binary targets, these tests join the first binary's annex. For example, if the
 binary's root is `commands/tool.rs`, run `neojac test commands/tool.jac`. Tests that
 need Cargo to launch a built executable through `CARGO_BIN_EXE_*` still require Cargo.
+
+For unsupported constructs, [port](../toolchain/port.md) keeps the source in place
+and writes a draft where it can. Each unresolved marker blocks compilation (E4057).
+Use `--strict` to refuse incomplete translations without writing drafts.
 
 | Rust | Jac |
 |---|---|
@@ -262,7 +266,7 @@ need Cargo to launch a built executable through `CARGO_BIN_EXE_*` still require 
 
 ## What is refused
 
-Anything not in the table is refused with E4001, and nothing is written for the file: among
+E4001 marks constructs outside this mapping, among
 them a field borrowing a value mutably, generics but the table's, a trait's
 method with type parameters, another crate's trait implemented (but a derived `Clone`), another crate's methods
 generic over a closure or a trait object but in the chains the table names (`filter`,

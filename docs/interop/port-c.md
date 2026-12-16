@@ -1,11 +1,11 @@
 ---
-description: What neojac port makes of each C construct - the Jac it becomes, and what it refuses.
+description: What neojac port makes of each C construct - the Jac it becomes, and what remains to translate.
 keywords: port c, porting C, C to Jac
 ---
 # Porting C
 
-`neojac port` translates a C source file into a Jac module that behaves as the file does, or
-refuses it ([port](../toolchain/port.md)). This page is the mapping: each C construct port
+`neojac port` translates a C source file into a Jac module that behaves as the file does.
+This page is the mapping: each C construct port
 translates and the Jac it becomes. It is printed from the table the translation itself reads
 (`neojac port --mapping c`).
 
@@ -17,6 +17,10 @@ declarations, each group of targets that agree in a branch of its own.
 
 A source file is ported with the header of its name, if it has one: `geom.c` and `geom.h` are
 the module `geom`.
+
+For unsupported constructs, [port](../toolchain/port.md) keeps the source in place
+and writes a draft where it can. Each unresolved marker blocks compilation (E4057).
+Use `--strict` to refuse incomplete translations without writing drafts.
 
 | C | Jac |
 |---|---|
@@ -136,7 +140,7 @@ the module `geom`.
 
 ## What is refused
 
-Anything not in the table is refused with E4001, and nothing is written for the file: a record
+E4001 marks constructs outside this mapping. Examples include a record
 with no name that no declaration names (one only a cast or `sizeof` spells), a copy of a union a system header
 declares, a `va_list` that is read from a record or a global or copied into what a pointer points at, a record
 or a field with an attribute other than packed or aligned, a thread-local array other files of
