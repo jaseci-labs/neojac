@@ -454,8 +454,15 @@ each call goes through a shim it compiles.
   the origins. A parameter of type `Twin<Id<'a>, Id<'a>>` requires both
   origins to agree. A tuple variant's constructor checks
   its arguments too. If the origins differ, the call raises `RustPanic`
-  before Rust can change `slot`. This includes
-  two independently created handles, even if both borrow the same owner.
+  before Rust can change `slot`.
+  Two shared borrows of the same handle can supply the same origin.
+  For example, `row.tag()` and `tag_of(row)` agree when their signatures
+  are `fn tag(&self) -> Id<'_>` and `fn tag_of(row: &Row) -> Id<'_>`.
+  Rust must tie the result's one invariant lifetime to that sole shared
+  input. The input must be a struct with no lifetime or type parameters,
+  and the function must impose no additional bounds. Results from
+  different owners or calls borrowing several inputs keep separate
+  origins unless Rust links them through an invariant input.
   When `Index::Output` carries the receiver's invariant lifetime, an
   indexed read keeps that origin too. In a `Vec<Id<'a>>`, replacing
   `v[i]` checks the new handle's origin before Rust writes the element.
