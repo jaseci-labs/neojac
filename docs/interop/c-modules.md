@@ -2000,13 +2000,12 @@ module's function gives is the string another's takes.
   `std::vector`'s default constructor is `make_()`, which `std_vector[i32]()` calls; `at` past the
   end raises `IndexError`, and `v.at_at(i)[0] = x` and `v.op_index_at(i)[0] = x` store as
   `v.at(i) = x` and `v[i] = x` do, through the address `at_at` and `op_index_at` give.
-- **Its members are those of the C++ standard of the module that asks**: libcxx is read in the
-  `-std=` of the C++ modules whose interfaces name its classes and of the module whose `jac` list
-  holds a Jac module that imports from it, and `neojac port` asks it in the ported file's module's
-  standard: `std::unordered_set<std::string>`'s `contains` and `std::ostringstream`'s
-  `str() const &` are bound where that module says `-std=c++20`. A Jac module in no C++ module
-  asks in Clang's own default. A program whose modules say two standards reads libcxx in the
-  last one its C++ modules give.
+- **Each C++ module specifies its standard** with `-std=` in `cxxflags`. This applies to its
+  listed Jac files too. A Jac file outside a C++ module uses Clang's default. When modules use
+  different standards, neojac asks Clang for each group of standard library instances in its own
+  standard and compiles the corresponding shims with the same flags. The instances share one
+  `libcxx` interface. For example, a C++17 module can use `std_shared_ptr[i32].unique` while
+  a C++20 module uses `std_set[i32].contains`, even if both modules use `std_set[i32]`.
 - **A class whose destructor runs code is bound `own`** (below).
 - **A move assignment is `op_assign_move`**, beside the copy: `a = b` is `a.op_assign(b)`, or, where
   `operator=` has more overloads, the copy's name among them (`op_assign_std_string`), and
