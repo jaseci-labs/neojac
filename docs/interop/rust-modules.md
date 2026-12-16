@@ -735,6 +735,10 @@ each call goes through a shim it compiles.
   Self::made(); m.absorb(Self::made()); m.tag() * 100 + self.tag() }` makes two conformers of
   the program through its `static def made -> Self`, and lets each go. A provided function that
   takes no `self` is left out.
+- **A trait's lifetime parameters stay in Rust.** An implementation of
+  `Count<'a, 'b>` in Jac names `Count` and supplies its methods. The generated Rust
+  implementation must hold for both lifetime parameters independently. Rust checks that
+  implementation and resolves native implementations' associated types and constants.
 - **A trait's associated type is the interface's type member**, bounded as the trait bounds
   it: `std.hash`'s `BuildHasher` has `comptime Hasher: Hasher;` and requires
   `def build_hasher -> Self.Hasher abst;`. A Jac conformer gives the member a type
