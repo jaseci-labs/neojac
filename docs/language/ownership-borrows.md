@@ -292,6 +292,13 @@ moves.
 - **A shared borrow is not lent on mutably** (E1331): with `b: &Buffer`,
   `bump(&mut b)` and `bump(b)` to `def bump(b: &mut Buffer)` would change
   what `b` was lent to read.
+- **A native reference member keeps its own loan.** Suppose a class declares
+  `has open: &mut Source;` where `Source` is a class imported from C++.
+  Through `self: &Inputs`, a direct call such as `self.open.next()` can
+  update that native object if the method returns a number, a Boolean or
+  no value. The field stays bound to the same object. Taking a new mutable
+  reference through the shared receiver is still E1331. A live reference
+  to the same native object conflicts with the update (E1302).
 - **A borrow read where its value is wanted is a copy**: a `&int`, a
   `&ptr[T]` or a `&` of a struct (`def n_of(s: &Slots) -> &int`) given to a
   parameter of that type taken by value (`plus_one(n_of(s))`), returned as
