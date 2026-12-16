@@ -373,9 +373,12 @@ each call goes through a shim it compiles.
 - **Calls can require two handles to share a lifetime.** For example,
   `fn overwrite<'a>(slot: &mut Id<'a>, value: Id<'a>)` requires the
   same origin for both handles when `Id` is invariant in its lifetime.
-  The import follows that origin through field reads, a wrapper such
-  as `Arc<Parts<'a>>` with a single lifetime and functions returning a
-  handle with the same lifetime. A tuple variant's constructor checks
+  The import follows that origin through field reads, wrappers such as
+  `Arc<Parts<'a>>` and functions returning a handle with the same lifetime.
+  It follows each type argument separately, including through nested
+  wrappers. For example, returning `Twin<B, A>` from `Twin<A, B>` swaps
+  the origins. A parameter of type `Twin<Id<'a>, Id<'a>>` requires both
+  origins to agree. A tuple variant's constructor checks
   its arguments too. If the origins differ, the call raises `RustPanic`
   before Rust can change `slot`. This includes
   two independently created handles, even if both borrow the same owner.
