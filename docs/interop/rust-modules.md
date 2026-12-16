@@ -844,6 +844,9 @@ each call goes through a shim it compiles.
   override borrows the original block during that callback. Even if
   `Block` has no lifetime parameters, Jac cannot call the inherited
   default with an arbitrary block borrowed just for the call.
+  A native default taking a non-borrowing `Copy` identifier by value
+  can be called from Jac. The caller can still use the identifier after
+  the default calls back into the visitor.
 - **An indexed visit can start in Jac.** Suppose `Given` implements
   `fn record(&mut self, sample: &'a Sample<'t>)` by calling
   `descend[Given](self, sample)` on a native function with the same visitor
