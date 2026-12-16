@@ -414,7 +414,10 @@ each call goes through a shim it compiles.
   non-generic module function can name required parameters. A shared
   struct method can name required parameters and direct fields of
   `self`. Call the function or method directly so Jac can check the
-  arguments. Taking it as a value gives E5090.
+  arguments. Taking it as a value gives E5090. A method that needs this
+  check is unavailable through `any`. This also holds for borrowed tuple
+  arguments and temporary worker slices. A dynamic lookup cannot prove
+  the arguments are safe to borrow.
 - **Calls can require two handles to share a lifetime.** For example,
   `fn overwrite<'a>(slot: &mut Id<'a>, value: Id<'a>)` requires the
   same origin for both handles when `Id` is invariant in its lifetime.
