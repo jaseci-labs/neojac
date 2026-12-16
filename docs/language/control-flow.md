@@ -516,8 +516,9 @@ big (15) small (2)
 - **In native, Wasm, JavaScript and CPython spaces**, a parameter or field default can contain a `do`
   block. It runs once for each omitted argument or field. The block can declare local variables
   and exit by its own label. It cannot return, yield, await or jump outside the default.
-- **Where ownership is tracked**, a `do` block that uses an `own` local which the rest of its
-  statement moves is refused (E5090): `f(take(x), do { x.n })`.
+- **Ownership follows evaluation order.** In `f(do { x.n }, take(x))` the block reads `x`
+  before the move. Reversing the arguments reads a moved value (E1301). The two arms
+  of a conditional expression may each move the same value because only one arm runs.
 
 ```jac
 def scaled(n: int) -> float {
