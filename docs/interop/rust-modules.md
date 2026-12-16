@@ -592,6 +592,13 @@ each call goes through a shim it compiles.
   or in a list) is refused when it is made, as Rust refuses a value borrowed mutably while it is
   borrowed; the import asks it of the object itself, whatever form the program gives it in, and
   a refused call holds nothing of what it was given.
+  Rust may mutate the object through its methods. If a generic function replaces the
+  entire `T` behind `&mut T`, or a provided method replaces its `&mut self`, the
+  original Jac binding still refers to the original object. The call raises `RustPanic`
+  on return. A panic inside the call is propagated unchanged. Rust holds its own reference
+  for the loan, so dropping the old value during replacement cannot release Jac's reference.
+  The import leaves out a function that could keep a reference to the temporary callback
+  beyond the call.
 - **A parameter written `impl Trait`** is a type parameter of a function or method.
   Jac names these after the explicit type parameters. For example, call
   `fn run_impl(p: impl Put)` as `run_impl[Given](g)`. Rust infers the type of
