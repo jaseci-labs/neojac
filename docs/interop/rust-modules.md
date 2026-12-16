@@ -991,6 +991,9 @@ b'ab<7>'
   `bool`, whose other inputs are numbers, `bool`s or shared references to
   vectors of those values, and whose signature allows a temporary borrow.
   Functions called through a waiting adapter use the ordinary value conversion.
+  For an immutable Rust binding such as `let item = &row[next()];`, `neojac port`
+  saves the vector and calls `next()` once at the binding. A later `let alias = item;`
+  refers to the same element. A call through either name lends that element to Rust.
 - **A range of a slice or a `str`** is a function of `rust`: `slice_bytes(b, start, end)` and
   `slice_bytes_from(b, start)` for `&b[start..end]` and `&b[start..]`, `slice_str` and
   `slice_str_from` for a `&str`, whose bounds are UTF-8 byte offsets. Each panics where Rust
