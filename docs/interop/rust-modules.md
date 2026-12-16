@@ -766,8 +766,10 @@ each call goes through a shim it compiles.
   the implementation of `fn read(&mut self) -> u32`. A function such as
   `fn reading<T: Counter>(t: &mut T) -> u32` can call it through
   `reading[Given](&mut g)`. The generated wrapper lends the object for the
-  call. Its methods take borrowed receivers and scalar arguments and return
-  scalars or unit. A call taking the visitor by value or requiring
+  call. Its methods take borrowed receivers and return scalars or unit.
+  A Jac implementation can receive scalars, shared handles such as
+  `&View<'v>` and non-borrowing `Copy` handles. A shared argument cannot
+  be mutated or kept after the callback. A call taking the visitor by value or requiring
   `T: 'static` is refused.
 - **A visitor can return its own borrowed context.** For a trait such as
   `Observe<'v>` with `fn context(&mut self) -> Self::Context`, the Jac object
@@ -779,8 +781,8 @@ each call goes through a shim it compiles.
   Replacing the field or taking it through an alias is E1319.
   A call like `observe[Given](&mut g)` requires a synchronous Rust function
   of the form `fn observe<'v, V: Observe<'v>>(v: &mut V) -> u32`. The
-  result can be a scalar or unit. Other visitor methods can take scalar
-  arguments and return a scalar or unit through a borrowed receiver.
+  result can be a scalar or unit. The other visitor methods can receive
+  the same arguments as a synchronous visitor above.
   Rust receives a copy under a shared loan of the context for the call.
   A mutable use through an alias during that loan raises `RustPanic`, as
   does re-entering the visitor while Rust mutably borrows the context.
