@@ -343,6 +343,8 @@ refused: below absolute zero
 - **`setter(v: T)`** names its parameter. Written without a signature
   (`setter { ... }`), the parameter is named `value`. `x.name = e` calls it,
   and `e` must be of the property's type (E1001).
+- A property can use the enclosing type's parameters. For example,
+  `has current: T` in `Crate[T]` reads and accepts an `int` on a `Crate[int]`.
 - **`deleter`** is in the grammar and not built yet (E5090).
 - A property with a getter and no setter is read-only: assigning it is
   E1005. One with a setter and no getter cannot be read (E1209).
