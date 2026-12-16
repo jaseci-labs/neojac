@@ -773,8 +773,10 @@ each call goes through a shim it compiles.
   `T: 'static` is refused.
 - **A visitor can return its own borrowed context.** For a trait such as
   `Observe<'v>` with `fn context(&mut self) -> Self::Context`, the Jac object
-  can give `comptime Context: type = Ctx;`, declare one required field
+  can give `comptime Context: type = Ctx;`, declare a required field
   `has ctx: Ctx;` and define `def context -> Ctx { return self.ctx; }`.
+  When several fields have this type, the accessor selects the one
+  passed to Rust. A conditional choice between fields gives E5190.
   Rust must confirm that `Ctx<'v>` is invariant in its only lifetime and
   implements `Copy` for every lifetime. The accessor must return the field
   directly. The object must have no subclasses or custom initializer.
