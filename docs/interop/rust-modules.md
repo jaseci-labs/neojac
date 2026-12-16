@@ -1540,6 +1540,15 @@ from a local error is rejected. The `RustError` implementation lends the result 
 `downcast(self: &RustError, key: str) -> &any` through the same shared receiver. A
 `DynError` the program made is given to Rust as an error whose `{}` and `{:?}` print the
 text returned by `str(e)` and `repr(e)` when it crosses into Rust.
+A native iterator can lend `&'a (dyn Error + 'static)` when rustc confirms the object bound
+in the selected `Iterator` implementation. The bound lets Rust check the concrete type in
+`downcast_ref`. The borrow still lasts only as long as its owner allows. For example,
+`steps = err.chain(); item = steps.next();` gives an option. When `item.is_some()`,
+`cause = item.unwrap(); got = cause.downcast_ref[Failure]();` lends a matching `Failure`
+or gives `None`. Jac rejects mutating `err` while the loan is live or returning that loan
+from a function where `err` is local. The option also supports `is_none()`.
+An iterator that declares its object bound as `'a` lacks this proof.
+
 `neojac port` writes a `Result<T, Box<dyn Error>>` as
 `Result[T, DynError]`, and `?` of an error moves it into the `DynError`, as Rust moves it into
 the box (`boxed: DynError = fault.into();`): another crate's error by the `Into` the import
