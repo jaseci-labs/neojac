@@ -1560,6 +1560,17 @@ This also works for an optional number or boolean. An exported C function
 cannot use this representation for its argument or result. The layout of
 `Place[T]` is independent of Rust's layout for `Option` (E4001).
 
+For a record such as `Point` that becomes a Jac struct, a mutable loan
+of `Option<Point>` uses `&mut OptionPlace[Point]`. Each present value has
+its own entry. `insert` replaces that entry. `get_or_insert` and
+`get_or_insert_with` keep it if present, and only the latter waits until
+the slot is empty to run its initializer. The result borrows the entry's
+`item` field, so changing the point through it updates the caller's
+optional value. Reading `slot.value` gives an ordinary `Point | None`.
+Port supports borrowing the entry of a local or a forwarded mutable
+reference. It reports E4001 for a record field held as a boxed optional
+value, which has no stable entry to lend.
+
 Rust's `RefCell<T>` of what `neojac port` writes as Jac's own is `rust`'s `RefCell[T]`.
 `borrow()` gives a `Ref[T]` and `borrow_mut()` a `RefMut[T]`: a guard, which an `own` local holds
 until its scope ends, as Rust's does, and what it lends is `guard.cell.value`. A `borrow_mut()`
