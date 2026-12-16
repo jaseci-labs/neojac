@@ -889,8 +889,15 @@ each call goes through a shim it compiles.
   gives it a literal (`comptime SCALE: i32 = 4;`), which its callback impl gives Rust, so Rust's
   provided method reads `Self::SCALE` as the conformer's; a Rust type conforms with the value
   rustc evaluates (`Rod.SCALE` is `-3`). A constant of another type leaves the trait out with
-  its reason (E5138); one the trait gives a value is left out of the interface, and Rust's
-  provided methods read the trait's value.
+  its reason (E5138).
+
+  A trait can also provide a default, as in `const SCALE: i32 = 3;`. Leave it to Rust
+  by omitting the member, or override it with a literal of the declared type inside
+  `impl Item(Scaled) { comptime SCALE: i32 = 4; }`. The override belongs to that
+  conformance. A same-named constant on the class itself or a different conformance
+  leaves the default intact. Jac requires explicit members of the same name on one
+  type to agree. When porting, conflicting definitions in the Rust source or a
+  constant override on a trait with explicit type arguments are reported as E4001.
 - **A Rust type conforms to each interface the import gives that rustc says it implements**,
   where the program asks for both, by Rust's own impl: `Vec[u8]` is a `Write`
   (`v.write_all(b"ab")`, `v.write_fmt(f"<{n}>")`), and a `[W: Write]` takes it.
