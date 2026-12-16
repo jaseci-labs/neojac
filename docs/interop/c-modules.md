@@ -1004,10 +1004,12 @@ type, or `None` for `void`: v8's `Maybe<void>` is `Maybe[None]`). It is the modu
 constructors, methods and operators bound as any class's are. The program's build makes each
 instance the program names, whether or not the module's C++ reaches it.
 
-A class in an anonymous namespace belongs to its translation unit. A template instantiated
-with that class belongs to the same unit. For example, if `Entry` is such a class, the C++
-code for `Wrap[Entry].make()` shares the unit that defines `Entry`'s virtual methods. Another
-source can use the same names for a different class and instance.
+A class in an anonymous namespace belongs to its translation unit. A class or function
+template instantiated with that class belongs to the same unit. For example, the C++ code
+for `Wrap[Entry].make()` and `std_make_unique_T1[Entry]()` shares the unit that defines
+`Entry`'s virtual methods. Two sources that include the same header declaring such a class
+each get their own `Entry` and instances, under their own C++ standard and preprocessor
+definitions.
 
 An instance has the members of the class body C++ picks for its arguments: the template's, or a
 specialization's the header writes, partial (`template <Weighed T, int N> class Buf<T, N>`) or
