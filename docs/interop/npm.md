@@ -234,6 +234,14 @@ graph import {
   that imports `./reader.mjs` keeps that path. The forwarder there takes JavaScript
   arguments, including defaults and rest parameters. The compiler gives its internal
   Jac implementation a separate filename.
+- **A TypeScript caller may import by source extension.** When you port
+  `counter.ts`, a retained entry can still say `import { bump } from "./counter.ts"`.
+  In an ordinary Node build, the compiler updates that import in the output copy to
+  `"./counter.js"`. The corresponding extensions for `.mts` and `.cts` are `.mjs`
+  and `.cjs`. Only literal specifiers that TypeScript resolves to the Jac module
+  change, including literal dynamic imports and CommonJS calls. Keep computed paths
+  valid for the emitted files or use a [laid tree](../toolchain/test.md#a-projects-own-suites)
+  to keep the source paths. The project files stay unchanged.
 - **A module JavaScript runs through its forwarder is named by the forwarder**: its `js_meta()`
   `url`, `filename` and `dirname` are the forwarder's place (`lib/util.js`, not the emitted
   `lib/util.mjs`), as a CommonJS module's `__filename` is the file that runs, so a ported
