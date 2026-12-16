@@ -174,6 +174,10 @@ is named so where its namespace or class declares the name more than once, wheth
 reading binds every one (`std_lock_guard[std_mutex].make_std_mutex(m)`, beside the constructor
 that takes an `adopt_lock_t`), and an operator that is no member always is (`op_sub_Counter_i32`).
 
+If two namespaces supply the same class template name, their overloads keep the namespace.
+For example, `read(left::Box<int>)` and `read(right::Box<int>)` become `read_left_Box_i32`
+and `read_right_Box_i32`.
+
 A function a header of the module declares and another source defines is named as the
 header's module names it, by the member Clang resolved: beside `int poke(int, int)`,
 `poke(5)` is `poke_i32(5)`, and port's wire names each member the file calls
