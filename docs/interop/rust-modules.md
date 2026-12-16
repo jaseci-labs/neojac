@@ -339,10 +339,14 @@ each call goes through a shim it compiles.
   `Pair(left=x.ty(), right=y.ty(), n=1)`. The pair keeps both owners alive.
   Neither owner may be changed while the pair is in use. The struct and
   each borrowed field must be `Copy` types with only lifetime parameters
-  and no extra bounds. rustc must establish covariance so each loan can
-  shorten to the lifetime of the pair. Other fields can be primitive
-  numbers, characters or booleans. A field that requires an exact lifetime
-  identity still needs a Rust constructor.
+  and no extra bounds. When several fields borrow, rustc must establish
+  covariance so each loan can shorten to the lifetime of the pair. A single
+  field can also pass one invariant lifetime through unchanged. For example,
+  `Tagged<'a>` can hold `id: Id<'a>` and `index: Option<Mark>` if `Id` is
+  invariant and `Mark` is a lifetime-free `Copy` type. Joining two invariant
+  fields still needs a Rust constructor that proves their lifetimes match.
+  The other fields can be numbers, characters, booleans or native `Copy`
+  values with no lifetime arguments.
 - **A `&'static str` parameter or field takes a constant of the program**, a text literal or a
   `comptime` text, which the program holds for its whole run: Rust is given the constant's own
   bytes, with no copy made, and may keep them as long as it likes
