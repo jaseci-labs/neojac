@@ -545,8 +545,12 @@ AB
 On a JS host and in a cpython space, a `do` block runs before its statement where it is the
 statement's first value: a statement of its own, the whole value of an assignment, a return, a
 global or a `break` (a `do` block's final expression among them), or a statement's condition,
-iterable or subject. On a JS host one elsewhere in an
-expression runs as a function called in place, and is refused (E5090) when its statements return,
+iterable or subject. In `while do { ... }` and `for ... while do { ... } with ...` the block
+runs on every test, including the final false test. A `continue` in the body goes through the
+counting loop’s step before the next test. A jump in the test itself targets an enclosing
+statement, since the loop being tested has only its body in scope.
+
+On a JS host a block elsewhere in an expression runs as a function called in place, and is refused (E5090) when its statements return,
 yield, await, or leave a statement around it; in a cpython space one elsewhere is refused (E5090).
 
 ## What is rejected
