@@ -1516,10 +1516,20 @@ native signature. Jac functions still take scalar parameters by value.
 - **A C++ wrapper that waits for another thread also gives up the Jac lock.** The interface
   follows direct calls through the definitions Clang can see, including recursive calls. For
   example, a method that calls a helper that waits on a `std::condition_variable` lets a Jac
-  worker signal it. A wait inside an uncalled lambda or a discarded `if constexpr` branch
-  does not count. When the wait is behind a function pointer or in a separately compiled
+  worker signal it. Clang also follows calls to destructors of automatic variables,
+  members and bases. Destroying a `std::jthread`, a
+  `std::future` or a `std::shared_future` can wait for a worker too. A wait inside an
+  uncalled lambda or a discarded `if constexpr` branch does not count. When the wait
+  is behind a function pointer or in a separately compiled
   definition the header does not expose, use [`wait flow`](../language/async.md#tasks-flow-and-wait)
   at the call from Jac.
+- **A loop ported as a batch on LLVM's `StdThreadPool` borrows its callback until the pool
+  joins.** In a C++ source compiled without exceptions, the loop must follow construction of
+  the local pool, submit one task per item, and end at `pool.wait()` or the end of the block.
+  Each task receives a copy of its plain `SmallVector` item at submission or works on its
+  own element of a vector of objects. The pool still schedules the tasks. The submitting
+  thread gives up the Jac lock until the workers finish. A callback that would keep a
+  borrow after the call is refused.
 - **Other C++ callbacks in a program run on the thread that called into C++.** A library
   that calls the function from a thread of its own ends the program there, printing the
   function and the rule the call breaks, for example `neojac: the Jac function bump_by was
