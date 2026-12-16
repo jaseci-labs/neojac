@@ -761,6 +761,22 @@ each call goes through a shim it compiles.
   `<T as Measure<'a>>::Amount`, a concrete result such as `u32` carries no loan of
   the callback. If the result still has a lifetime after rustc resolves the type, the
   import checks which inputs can supply that lifetime.
+- **A visitor can return its own borrowed context.** For a trait such as
+  `Observe<'v>` with `fn context(&mut self) -> Self::Context`, the Jac object
+  can give `comptime Context: type = Ctx;`, declare one required field
+  `has ctx: Ctx;` and define `def context -> Ctx { return self.ctx; }`.
+  Rust must confirm that `Ctx<'v>` is invariant in its only lifetime and
+  implements `Copy` for every lifetime. The accessor must return the field
+  directly. The object must have no subclasses or custom initializer.
+  Replacing the field or taking it through an alias is E1319.
+  A call like `observe[Given](&mut g)` requires a synchronous Rust function
+  of the form `fn observe<'v, V: Observe<'v>>(v: &mut V) -> u32`. The
+  result can be a scalar or unit. Other visitor methods can take scalar
+  arguments and return a scalar or unit through a borrowed receiver.
+  Rust receives a copy under a shared loan of the context for the call.
+  A mutable use through an alias during that loan raises `RustPanic`, as
+  does re-entering the visitor while Rust mutably borrows the context.
+  A bound of `Observe<'static>` cannot borrow this context.
 - **A trait's associated type is the interface's type member**, bounded as the trait bounds
   it: `std.hash`'s `BuildHasher` has `comptime Hasher: Hasher;` and requires
   `def build_hasher -> Self.Hasher abst;`. A Jac conformer gives the member a type
