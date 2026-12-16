@@ -101,6 +101,7 @@ method among them, but `packed`, which is of a [struct](structs.md),
 | `@link_section(name)` | Places a native global with a constant initializer in the named object-file section. See [Placing global data](#placing-global-data). |
 | `@visibility(mode)` | Sets a [C global](../interop/c-libraries.md) definition’s native symbol visibility to `"default"`, `"hidden"` or, on Linux, `"protected"`. |
 | `@weak` | A native definition of a [C global](../interop/c-libraries.md) that a strong definition can replace when the program links. |
+| `@interior` | Lets a method update a struct's private scalar through a shared borrow. See [Interior mutability](ownership-borrows.md#interior-mutability). |
 | `@thread_local` | Of a `glob` of C plain data with a constant value: each thread has its own, made from the value. See below. |
 | `@open_enum` | Of an enum whose value type is an integer type: it holds every value of that type, a value no member names among them. See [Open enums](enums.md#open-enums). |
 
