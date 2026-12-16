@@ -789,6 +789,15 @@ each call goes through a shim it compiles.
   A mutable use through an alias during that loan raises `RustPanic`, as
   does re-entering the visitor while Rust mutably borrows the context.
   A bound of `Observe<'static>` cannot borrow this context.
+- **A visitor can run on its own context.** For an inherent method
+  `fn drive<V: Observe<'v>>(self, v: &mut V) -> u32` on `Ctx<'v>`, pass
+  the same handle to the visitor's constructor and to the method.
+  For example, `current = s.ctx(); g = Given(ctx=current);` allows
+  `current.drive[Given](&mut g)`. The receiver must be a parameter or a
+  local with one stable binding. The visitor must be a local initialized
+  directly by its constructor. A different handle or a reassignment of
+  either binding gives E1053. Rust receives the same context copy that
+  the visitor returns under the shared loan.
 - **A trait's associated type is the interface's type member**, bounded as the trait bounds
   it: `std.hash`'s `BuildHasher` has `comptime Hasher: Hasher;` and requires
   `def build_hasher -> Self.Hasher abst;`. A Jac conformer gives the member a type
