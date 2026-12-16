@@ -1297,7 +1297,10 @@ b'\x03\x07\t' 17
   (E5138). Explicit generic method arguments retain each Rust reference.
   For an unsized `Chunk<T>`, `pick.through[&Chunk[u8]](value)` selects
   `&Chunk<u8>` and `pick.through[&(&Chunk[u8])](value)` selects `&&Chunk<u8>`.
-  In both calls `value` has Jac type `Chunk[u8]`.
+  In both calls `value` has Jac type `Chunk[u8]`. Match an enum variant that
+  stores `&Chunk<u8>` with `case Packet.Item(item):`. Passing `item` as
+  `&&Chunk<u8>` lends the address of the reference inside the enum. Mutating
+  the enum before the last use of `item` gives E1302, even through an alias.
 - **Trait implementations on shared references** belong to the same class.
   For an unsized `Chunk<T>`, Jac's `Chunk[u8]` holds Rust's `&Chunk<u8>`.
   A call to `Score[u32].score(value, k)` selects the implementation of
