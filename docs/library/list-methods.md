@@ -1,6 +1,6 @@
 ---
 description: The methods and operators of list, with their signatures and where they differ from Python's.
-keywords: list methods, list.append, list.extend, list.insert, list.pop, list.remove, list.clear, list.copy, list.count, list.index, list.reverse, list.sort, list.reserve
+keywords: list methods, list.append, list.extend, list.insert, list.pop, list.remove, list.clear, list.copy, list.count, list.index, list.reverse, list.sort, list.reserve, list.move_from
 ---
 # list methods
 
@@ -53,6 +53,18 @@ or taking its address.
 A negative capacity raises `ValueError`. A capacity too large to represent
 in the native allocator raises `OverflowError`. A list backed by Python
 storage raises `TypeError`. These errors leave the list unchanged.
+
+On the native host, `target.move_from(&mut source)` transfers the entire
+storage of `source` into `target` and returns `None`. It releases the old
+items in `target` and leaves `source` empty and ready for reuse. The items
+keep their order and addresses. Both lists keep their identities, so an
+alias of either list sees the change.
+
+Both lists must be mutable and have the same element type. End any borrows
+of either list before the call. Borrowing one variable twice in the same
+call is an error. If two variables refer to the same list, the transfer
+empties that list. Python-backed storage or incompatible element layouts
+raise `TypeError` before either list changes.
 
 ```jac
 with entry {
