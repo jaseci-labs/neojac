@@ -1003,8 +1003,11 @@ class being made) and an overloaded virtual function are refused. A class the fi
 defines with more than one base or more than one constructor a program runs, or that a
 class of the module's headers holds whole, stays C++'s, in the kept header (above).
 
-A reference to an object of a class port writes as an `obj` is the object, and one to an object
-of a class whose objects have one owner a borrow of it (above). A reference to
+A parameter referring to a class port writes as an `obj` borrows that object when the
+function is called directly and keeps no reference to it. For example, `Job &job` becomes
+`job: &mut Job` and `const Job &job` becomes `job: &Job`. A function that keeps the object
+takes it as a managed object. A reference to a class whose objects have one owner is a
+borrow (above). A reference to
 anything else, a number, a pointer, a record port writes as a struct or a C record, is its
 address, a `ptr[T]` that `addressof` makes, read and written through `[0]` as C's pointer is:
 a C++ reference is an alias nothing checks, as a pointer is. `void bump_by(int &n, const int &step)`
