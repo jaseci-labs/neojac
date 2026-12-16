@@ -535,6 +535,11 @@ big (15) small (2)
   A block in a lambda parameter default runs only on calls that omit that argument.
 - **A skipped expression skips its block.** An `elif` condition runs only after all earlier
   branches fail. The message in `assert condition, do { ... }` runs only if the assertion fails.
+- **A block runs when its operand is needed.** In `raise problem() from do { ... }`,
+  `problem()` runs first. In `with first(), do { ... } { ... }`, the block runs after entering
+  the first context. An early return from that block still closes the first context.
+  In `del xs[0], xs[do { ... }]`, the block sees the list after the first deletion.
+  A block in an assignment target follows [assignment order](variables.md).
 - **Ownership follows evaluation order.** In `f(do { x.n }, take(x))` the block reads `x`
   before the move. Reversing the arguments reads a moved value (E1301). The two arms
   of a conditional expression may each move the same value because only one arm runs.
