@@ -356,7 +356,11 @@ each call goes through a shim it compiles.
   Several invariant handles can be copied directly from fields of one
   local native record, as in `Duo(a=parts.left, b=parts.right)`. Each
   field of the new record must carry the same invariant lifetime, as
-  declared in Rust. The source fields can also belong to one `Deref`
+  declared in Rust. A native method can return a handle with the receiver's
+  invariant lifetime, and a native function can return one with an input's
+  lifetime. For example, `Duo(a=parts.left_id(), b=forward(parts.right))`
+  works when Rust declares both relationships. Returning an independent
+  lifetime loses this proof. The source fields can also belong to one `Deref`
   target, as with an `Arc` holding a range. Inside an unguarded case
   matching `r.right` against `Limit.Finite(v)`, the constructor can
   combine `r.left` with `v` when the variant copies that same lifetime.
