@@ -2060,6 +2060,12 @@ A mutating C++ method needs a mutable receiver. For example, while a pointer fro
 the call. Read accessors can share a receiver, so a range can use both `begin()` and
 `end()` on the same vector.
 
+A C++ function can tie a returned class pointer or reference to a parameter with
+`[[clang::lifetimebound]]`. For example, in
+`Entry *find(Table& t [[clang::lifetimebound]])`, the result borrows `t`. This also applies to
+parameters of static and instance methods. The returned handle cannot be passed to
+[`adopt`](pointers-and-native-memory.md#disown-and-adopt) to delete the entry.
+
 A pointer a C++ class's non-static member gives may point into the object it was called on. Where
 C++ declares that it does, the result is a shared loan of the object, as `&s` is
 ([Borrows](../language/ownership-borrows.md)): a member marked `[[clang::lifetimebound]]`, and the

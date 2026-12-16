@@ -624,15 +624,20 @@ end 2
   it is [E1334](../reference/diagnostics/e13-2.md#e1334). `disown` of a managed place, which is
   no owner, is E1637.
 - `adopt` requires a raw handle. Passing an owner, a loan or an address borrowed from an owner
-  is [E1334](../reference/diagnostics/e13-2.md#e1334). This includes passing it through a Jac
-  function or a C++ member implemented in Jac that may adopt its argument. To give up an owner,
+  is [E1334](../reference/diagnostics/e13-2.md#e1334). A handle to an embedded C++ object
+  borrows that object. A class pointer or reference returned under
+  [a C++ lifetime bound](c-modules.md#a-pointer-into-an-object) also carries a loan. Storing
+  either handle in a local leaves that loan in place. The same check applies when a Jac
+  function or a C++ member implemented in Jac may adopt its argument. To give up an owner,
   use `disown(x)` explicitly. If the callee only takes ownership on some paths, keep the handle
   and arrange for the object to be reclaimed on the others.
 - `neojac port` writes them where a C++ source makes an object it does not end or give to what
   takes it, and where it deletes an object through a pointer that does not own it: `delete p;`
   is the statement `adopt(p);`, and `delete this;` in a member is `adopt(self);`. The owner
   `adopt` gives is kept by nothing, so the object ends at the end of that statement, as C++'s
-  `delete` ends it ([Porting C++](port-cxx.md)). `del` takes a name, a field or an item, and
+  `delete` ends it ([Porting C++](port-cxx.md)). For a local pointer to `const`, reads use a
+  shared view of the current handle. A direct `delete` adopts the underlying handle after
+  checking its origin. `del` takes a name, a field or an item, and
   `del adopt(p);` is [E0083](../reference/diagnostics/e00-2.md#e0083).
 - Native only: on a host with no C++ library each is E5090.
 
