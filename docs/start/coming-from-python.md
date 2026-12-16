@@ -252,8 +252,9 @@ True False <class 'Point'>
 
 - **A default is evaluated at each call that leaves it out**, so a `[]` default is a new list each
   time; in Python it is made once and shared.
-- **Each pass of a `for` loop has its own variable**, so a closure made in the body keeps that
-  pass's value; Python's closures all see the last. A variable assigned in a `while` loop is one
+- **A closure made in a `for` body keeps that pass's value**; Python's closures all see the
+  last. The loop variable is still one local of the function, with one type: a second loop over
+  values of another type takes another name (E1452). A variable assigned in a `while` loop is one
   variable, as in Python.
 - **An `obj` compares by its fields**, like a dataclass, and has no hash unless it defines
   `__hash__` (E1180 as a dict key or set member). A `class`, Python's plain class, `node`, `edge`
