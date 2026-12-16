@@ -531,10 +531,13 @@ with entry {
   checks it, as nothing checks any `ptr`.
 - **Native and wasm.** On a JavaScript or CPython host, whose memory is not laid out as C's, it is
   E5090, as a union is.
-- **A local whose memory is no frame of C's** is refused (E5090): a local of a generator or of an
-  async function, whose frame lives apart from the stack, a local a closure captures, which a cell
-  of its own holds, and a variable of a small float type (`f16`, `bf16`, the 8- and 4-bit ones),
-  which Jac holds widened to a float.
+- **A captured array or struct** of C plain data with alignment at most eight bytes
+  has the same address in the function and its closures. A closure that outlives the
+  function keeps its captured value alive. A raw pointer alone never keeps it alive.
+  A closure that captures a borrow must still stay within the borrow's lifetime.
+- **E5090** applies to locals of generators and async functions, captured variables
+  without suitable C storage, and variables of small float types (`f16`, `bf16`,
+  the 8- and 4-bit ones), which Jac holds widened to a float.
 
 Of a variable or a field that holds an object of a C++ library's class it is that class's
 handle, the object a library's function gives for a `C *`: `addressof(m)` of `m: own Module` is a
