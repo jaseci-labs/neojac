@@ -1586,6 +1586,13 @@ native signature. Jac functions still take scalar parameters by value.
   authorize clearing the list or sharing the job. The compiler still
   checks that the pool joins before the receiver releases its fields.
 
+  The receiver's destructor runs before its fields are destroyed. It
+  can use a separate scalar field, such as an integer file descriptor
+  passed by value to a C cleanup function. The compiler checks that it
+  leaves the worker's fields, the pool and the list of jobs alone. A
+  receiver alias or a call that can expose those fields prevents this
+  proof (E1306).
+
   A branch can call that same verified method directly and return before
   submitting a task. When the pool is created on demand, the caller can
   check its owning pointer before waiting. For example,
