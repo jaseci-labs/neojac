@@ -1011,6 +1011,14 @@ b'ab<7>'
   For an immutable Rust binding such as `let item = &row[next()];`, `neojac port`
   saves the vector and calls `next()` once at the binding. A later `let alias = item;`
   refers to the same element. A call through either name lends that element to Rust.
+- **A Rust function or method that takes a shared reference to a tuple of
+  numbers or booleans can borrow a temporary for the call.** Pass a tuple
+  value, as in `rows.contains((1, 2))` for a `Vec[tuple[int, int]]`. Nested
+  tuples work too. Rust compares the elements on the vector's own slice,
+  so `NaN` compares unequal to itself. An explicit borrow such as
+  `&rows[0]` would require the address of the original tuple. Jac rejects
+  it where only a temporary is available. The import also rejects a
+  signature that could keep the temporary beyond the call.
 - **A range of a slice or a `str`** is a function of `rust`: `slice_bytes(b, start, end)` and
   `slice_bytes_from(b, start)` for `&b[start..end]` and `&b[start..]`, `slice_str` and
   `slice_str_from` for a `&str`, whose bounds are UTF-8 byte offsets. Each panics where Rust
