@@ -995,12 +995,15 @@ b'ab<7>'
   A program imports them only where it names them.
 - **Shared references to numbers normally cross by value.** For example,
   `Option<&u32>` becomes `Option[u32]`, just as Rust's `.copied()` copies the number.
-  When a free Rust function takes a shared reference to one number or `bool`,
-  `same(row, &row[i])` can lend the actual element of a native `Vec` to Rust.
-  A function using `std::ptr::eq` can tell this apart from `same(row, row[i])`,
-  which passes a copy. Jac evaluates the owner and index once and checks the
-  index before any later argument runs. Rust borrows the element at that
-  index for the call, checking it again if later arguments changed the vector.
+  A free Rust function can borrow one or more numbers or booleans from native
+  vectors. In `same(row, &row[i])`, Rust receives the actual element. A function
+  using `std::ptr::eq` can tell this apart from `same(row, row[i])`, which
+  passes a copy. In `pair(&row[i], &row[j])`, two equal elements have the
+  same address only when the indices are equal. Supply an indexed borrow for
+  each shared scalar parameter to use this form.
+  Jac evaluates each owner and index once in written order and checks the
+  index before any later argument runs. Rust borrows each element for
+  the call, checking its index again if later arguments changed the vector.
   This works for safe, non-generic free functions that return a number or
   `bool`, whose other inputs are numbers, `bool`s or shared references to
   vectors of those values, and whose signature allows a temporary borrow.
