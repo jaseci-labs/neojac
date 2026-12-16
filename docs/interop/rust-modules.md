@@ -259,6 +259,14 @@ each call goes through a shim it compiles.
   `get` of a `HashMap[u32, tuple[String, bool]]` holds) is read as a row of what it holds,
   `tuple[&String, bool]`: each Rust value lent, each number and `bool` copied, the row borrowing
   what it was read from.
+- **A Rust generic can borrow a Jac struct in place** when the struct has only numeric
+  fields supported by the Rust import. For `fn replace<T>(out: &mut T, value: T)`,
+  call `replace[Point](&mut p, next)`. The reference points to `p` itself. Changes
+  made before a panic remain visible. A shared `&Point` keeps the same address too.
+  The import checks that the function cannot retain the borrow. A mutable reference
+  requires an independent lifetime for that parameter. If two modules declare
+  structs with the same name, import them under separate aliases. Each type gets
+  its own generic instance.
 - **Default type arguments** come from Rust. For `enum Outcome<T = bool>`, the
   annotation `Outcome` and the constructor `Outcome.Value(n)` select the same type as
   `Outcome[bool]`. In a pattern like `case Outcome.Other(x):`, the subject still
