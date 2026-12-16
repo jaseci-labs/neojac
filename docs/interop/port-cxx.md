@@ -11,6 +11,9 @@ printed from the table the translation itself reads (`neojac port --mapping c++`
 
 | C++ | Jac |
 |---|---|
+| `template<class T> concept Small = sizeof(T) <= 4;`, `template<Small T> int f(T);` | Clang checks the constraint and selects the function for each call. The concept declaration needs no runtime binding. |
+| `Small<int>` or `Small<T>` in an instantiated function | The boolean Clang computed for the type on that target. |
+| `requires(T v) { v.size(); }` in an instantiated function | Clang's boolean result for those requirements. The expressions are never run. |
 | `sizeof...(args)` in a function template | The number of arguments in the pack for this specialization, as computed by Clang |
 | `struct Cursor { enum Direction { forward, reverse }; Direction dir; };` | `comptime Cursor_Direction_forward: u32 = 0;`, `comptime Cursor_Direction_reverse: u32 = 1;` with the underlying integer type Clang assigns. Each use names the same declaration, including when another class or a scoped enum reuses the name. |
 | `std::set<Peg *, ByRank> pegs;` and `std::vector<Peg *> loose;` of the file's own classes, `ByRank` a comparator class: `pegs.insert(p)`, `pegs.insert(pegs.end(), p)`, `pegs.erase(p)`, `pegs.find(p) != pegs.end()`, `pegs.count(p)`, `loose.push_back(p)`, `size()`, `empty()`, `clear()`, `new std::vector<Peg *>()` | A Jac list, `has pegs: list[Peg] = [];`; a set's list kept sorted by its comparator's function, its uses the module's own functions over it (`sorted_put(self.pegs, p, ByRank);`, `sorted_drop`, `sorted_has`), a vector's the list's own (`loose.append(p)`, `len(loose)`, `loose.clear()`); a pointer or a reference to one is the list. An iterator of a set used other than against `end()`, a copy, and every other member are refused |
