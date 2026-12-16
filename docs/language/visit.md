@@ -1,6 +1,6 @@
 ---
 description: The visit statement: the walker's queue, the order nodes are visited in, inserting at a position, `visit ... else`, `visit ... by` (a chooser picks the way), visiting edges, visiting a node twice, cycles, and what ends a walk.
-keywords#what-visit-does: visit
+keywords: visit
 keywords#the-order-of-a-walk: walker queue, traversal order, breadth-first, depth-first
 keywords#visit--by: visit by
 grammar: visit_stmt
