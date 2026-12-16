@@ -581,7 +581,10 @@ each call goes through a shim it compiles.
 - **A generic function whose type parameter is bounded by such a trait** is called at a class
   of the program that conforms to it: `checked[Given](&g, k)` gives Rust `checked::<Face>`, where
   `Face` is the import's face of `Given`, and lends `g` to Rust as the `&T` for the call. The
-  trait's methods with no receiver are the class's static methods.
+  trait's methods with no receiver are the class's static methods. When rustc selects the
+  instance, it uses the class's compile-time type members and literal constants. For
+  example, a generic call returning `V::Unit` returns `u32` for an implementation that
+  gives `comptime Unit: type = u32;`.
 - **A `Box<dyn Trait>` parameter** takes such an object too: `run_boxed(Given(..))`. The import
   gives Rust the object's face boxed, holding a reference to the object of its own, which the
   box's drop lets go, so the object lives as long as either side holds it.
