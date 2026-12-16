@@ -594,7 +594,8 @@ JavaScript's `null` itself.
 | `js_array_append(a, value)` | Defines a new own element at the end of the JavaScript array. An inherited setter for that index never runs. |
 | `js_array_extend(a, source)` | Reads the source iterator once in order and defines each value at the end of the array. Spreading a sparse array reads each missing slot as a value. |
 | `js_typeof(x)` | `typeof x` |
-| `js_item(o, k)`, `js_set_item(o, k, v)` | `o[k]`; `o[k] = v`, whose value is `v` |
+| `js_item(o, k)`, `js_set_item(o, k, v)` | Read `o[k]` or assign `o[k] = v` in strict code. A rejected write throws `TypeError`. |
+| `js_try_set_item(o, k, v)` | Assign `o[k] = v` in non-strict code. The result is `v` even for a read-only property or a proxy that returns false. A setter or proxy that throws still raises its exception. |
 | `js_delete(o, k)` | `delete o[k]` in strict code: `True`, a `TypeError` where the property cannot be removed |
 | `js_try_delete(o, k)` | `delete o[k]` in non-strict code. Returns `False` for a non-configurable property |
 | `js_key(k)` | Converts `k` to a JavaScript property key once. A symbol stays a symbol. |
