@@ -410,10 +410,19 @@ each call goes through a shim it compiles.
   another method with the same requirement. A separate local that held
   an earlier field value cannot establish this relationship.
 
+  The same declaration works on an `obj` without inheritance, interfaces,
+  type parameters or a custom initializer. The field named in the
+  requirement must be a required constructor argument holding the
+  native handle. Jac fixes the identity of that field at construction.
+  Assigning to it, taking it or swapping it gives E1319, including
+  through an alias. A dynamic setter raises `AttributeError`. Other
+  fields keep their usual behavior. Adding a subclass invalidates the
+  method declaration (E1492).
+
   Use two distinct handles, each carrying one invariant lifetime. A
   non-generic module function can name required parameters. A shared
-  struct method can name required parameters and direct fields of
-  `self`. Call the function or method directly so Jac can check the
+  method can name required parameters and direct fields of `self`.
+  Call the function or method directly so Jac can check the
   arguments. Taking it as a value gives E5090. A method that needs this
   check is unavailable through `any`. This also holds for borrowed tuple
   arguments and temporary worker slices. A dynamic lookup cannot prove
