@@ -806,6 +806,16 @@ each call goes through a shim it compiles.
   Returning from the call ends the visitor loan, leaving the tree with
   its original owner. A handle that is itself a borrowed projection
   raises `RustPanic` at the crossing.
+- **An indexed visit can start in Jac.** Suppose `Given` implements
+  `fn record(&mut self, sample: &'a Sample<'t>)` by calling
+  `descend[Given](self, sample)` on a native function with the same visitor
+  and input lifetimes. After `g = Given(current=t);`, call
+  `g.record(t[0]);` or `g.record(g.current[0]);`. Rust must provide a unique
+  `Index` implementation on `Tree<'t>` with output `Sample<'t>`. The key
+  must be `usize` or a non-borrowing `Copy` handle. The call evaluates the
+  key once. Rust indexes the original tree and lends its result to the
+  override. A recursive call under the same visitor uses that same loan.
+  An unrelated tree or an ambiguous constructor binding gives E1053.
 - **An override can give the same visitor and argument back to Rust.**
   For example, an override of `fn visit(&mut self, path: &Path<'v>)`
   on that visitor can call `walk[Given](self, path);` for a function
