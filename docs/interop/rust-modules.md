@@ -217,7 +217,10 @@ each call goes through a shim it compiles.
   file inside a crate names the crate's dependencies by their Rust paths
   (`import from adder { Bag }`), and a file outside it does not. A dependency has the name
   cargo gives it in the crate's Rust: its library's name, or the name the manifest renames it
-  to, whichever table of the manifest declares it. In a package with only binary targets,
+  to, whichever table of the manifest declares it. When Jac also finds a sibling module
+  with that name, the import succeeds if it resolves to the same `Cargo.toml` that Cargo
+  selected for the dependency. A different module with that name gives E2270.
+  In a package with only binary targets,
   Jac uses the dependencies Cargo resolves for the binaries. The binaries must agree on
   those bindings. Importing the package itself still requires a library target.
   A module's test annex
@@ -2207,7 +2210,7 @@ graph import {
 | E5139 | The crate's interface cannot be read |
 | E5141 | A wire into a crate other than names from a Jac module or a C module whole |
 | E5190 | Rust items the program imports natively cannot be read or built; the message says why |
-| E2270 | A Jac file of a crate imports from a dependency that a Jac or Python module is also named |
+| E2270 | A dependency and a different module have the same name in a Jac file of the crate |
 | E1637 | A value whose drop runs code is taken from a managed place into an `own` binding |
 | E1625 | An instance of a generic function or method that rustc cannot make for its type arguments, written at the call or taken from its arguments |
 | E1308 | A task of a Rust call is given a value another thread could change, or a Rust value no other thread may be given |
