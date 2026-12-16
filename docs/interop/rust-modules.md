@@ -411,8 +411,10 @@ each call goes through a shim it compiles.
   `pair(first, saved.right)` and `pair(saved, saved.right)` work when
   `first` and `saved` each have a single binding. Jac rejects
   `pair(first, other.right)` when it cannot prove that the origins agree
-  (E1053). Reassigning a parameter or a saved projection, including
-  inside a nested function, loses the proof.
+  (E1053). Reassigning a parameter, a local handle or a saved projection
+  loses the proof, including when a nested function performs the write
+  while the call evaluates its arguments. Two reads of a fresh binding
+  within one loop iteration still have the same origin.
 
   A non-generic struct method with an explicit shared receiver can also
   name a direct field of `self`.
@@ -434,8 +436,9 @@ each call goes through a shim it compiles.
 
   Jac accepts `r.pair(r.ctx.right)` for a local `r`. It checks the named
   field on that receiver, including when forwarding an argument from
-  another method with the same requirement. A separate local that held
-  an earlier field value cannot establish this relationship.
+  another method with the same requirement. Replacing the receiver or
+  its field loses the proof. A separate local that held an earlier
+  field value cannot establish this relationship.
 
   The same declaration works on an `obj` without inheritance, interfaces,
   type parameters or a custom initializer. The field named in the
