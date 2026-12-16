@@ -317,7 +317,7 @@ open_stmt ::= "in" expression block
 
 forever_stmt ::= "forever" (":" NAME)? block
 
-for_stmt ::= "comptime"? "async"? "flow"? "for" (":" NAME)? atomic_chain ("=" expression "while" expression "with" atomic_chain assignment? | "in" expression) block else_stmt?
+for_stmt ::= ("async"? "for" (":" NAME)? ("shared"? atomic_chain "in" expression | atomic_chain "=" expression "while" expression "with" atomic_chain assignment?) | ("comptime" | "flow") "for" (":" NAME)? atomic_chain "in" expression) block else_stmt?
 
 with_stmt ::= "async"? "with" with_item ("," with_item)* block
 

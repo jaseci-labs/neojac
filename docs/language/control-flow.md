@@ -80,7 +80,7 @@ with entry {
 ## `for`
 
 ```ebnf
-for_stmt ::= "comptime"? "async"? "flow"? "for" (":" NAME)? atomic_chain ("=" expression "while" expression "with" atomic_chain assignment? | "in" expression) block else_stmt?
+for_stmt ::= ("async"? "for" (":" NAME)? ("shared"? atomic_chain "in" expression | atomic_chain "=" expression "while" expression "with" atomic_chain assignment?) | ("comptime" | "flow") "for" (":" NAME)? atomic_chain "in" expression) block else_stmt?
 ```
 
 The rule has two loops: `for x in iterable` and the counting loop `for x = a while c with step`.
@@ -100,7 +100,15 @@ The body runs once for each item of the iterable, with the target bound to the i
   int, found str`).
 - A list that grows while it is iterated yields the new items too. A dict or a set that changes
   size while it is iterated raises `RuntimeError`.
-- A closure made in the body captures that pass's own variable; see [Functions](functions.md).
+- A closure made in the body normally captures that pass's own variable. Write
+  `for shared x in xs` to update a single binding across all iterations. For example,
+  closures returning `x` from `for shared x in range(3)` all return `2` after the loop.
+  If a previous loop bound `x`, the shared loop updates its last binding.
+  See [Functions](functions.md).
+- The modifier goes before the target, including a tuple such as `shared (i, item)`.
+  In `for shared in xs`, the target is a variable named `shared`. In
+  `for:shared x in xs`, `shared` is the loop's label for `break:shared` or
+  `continue:shared`. Both forms keep the usual per-iteration capture.
 
 ```jac
 with entry {
