@@ -789,6 +789,16 @@ each call goes through a shim it compiles.
   A mutable use through an alias during that loan raises `RustPanic`, as
   does re-entering the visitor while Rust mutably borrows the context.
   A bound of `Observe<'static>` cannot borrow this context.
+- **An override can give the same visitor and argument back to Rust.**
+  For example, an override of `fn visit(&mut self, path: &Path<'v>)`
+  on that visitor can call `walk[Given](self, path);` for a function
+  `fn walk<'v, V: Observe<'v>>(v: &mut V, path: &Path<'v>)`. The function
+  must return unit for this visitor. The input must identify one method
+  and parameter on the trait. Passing an alias, a reassigned parameter,
+  or arguments from outside that method gives E1053. Rust calls the
+  function with its original references. Each recursive visit has its own
+  pair, active only while Rust calls the override. Using another receiver
+  or argument, or calling outside that visit, raises `RustPanic`.
 - **A visitor can run on its own context.** For an inherent method
   `fn drive<V: Observe<'v>>(self, v: &mut V) -> u32` on `Ctx<'v>`, pass
   the same handle to the visitor's constructor and to the method.
