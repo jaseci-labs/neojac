@@ -746,6 +746,10 @@ each call goes through a shim it compiles.
   `Count<'a, 'b>` in Jac names `Count` and supplies its methods. The generated Rust
   implementation must hold for both lifetime parameters independently. Rust checks that
   implementation and resolves native implementations' associated types and constants.
+  When a generic function returns an associated type such as
+  `<T as Measure<'a>>::Amount`, a concrete result such as `u32` carries no loan of
+  the callback. If the result still has a lifetime after rustc resolves the type, the
+  import checks which inputs can supply that lifetime.
 - **A trait's associated type is the interface's type member**, bounded as the trait bounds
   it: `std.hash`'s `BuildHasher` has `comptime Hasher: Hasher;` and requires
   `def build_hasher -> Self.Hasher abst;`. A Jac conformer gives the member a type
