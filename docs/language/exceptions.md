@@ -37,6 +37,12 @@ conversion, even when the handler ignores the value. A preceding typed clause st
 Jac exception. If it misses, `except any` receives the original value. A bare `raise` inside
 that handler throws the same value again.
 
+A typed Jac handler receives a wrapper for a value thrown by JavaScript. The wrapper reads
+the value's `message` or converts it to text when you first ask for the exception's message or
+arguments. It keeps that result for later reads. This lets a context manager clean up and
+propagate the original value without invoking its message getter. Engines with `Error.isError`
+also classify a thrown proxy without asking it for its prototype.
+
 <!-- example: node -->
 
 ```jac
