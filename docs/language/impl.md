@@ -20,6 +20,8 @@ conformed_builtin ::=
     | "f32"
     | "u128"
     | "i128"
+    | "usize"
+    | "isize"
     | "u64"
     | "i64"
     | "u32"
@@ -35,7 +37,8 @@ conformed_builtin ::=
     | "float"
 
 impl_target_name ::=
-    NAME
+    PRIVATE_NAME
+    | NAME
     | "init"
     | "postinit"
     | "entry"

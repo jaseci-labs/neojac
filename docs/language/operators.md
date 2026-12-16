@@ -59,7 +59,9 @@ logical_and ::= logical_not ("and" logical_not)*
 
 logical_not ::= "not" logical_not | compare
 
-compare ::= cast (("==" | "!=" | "<" | ">" | "<=" | ">=" | "in" | "is" | "not in" | "is not") cast)*
+compare ::=
+    PRIVATE_NAME "in" cast
+    | cast (("==" | "!=" | "<" | ">" | "<=" | ">=" | "in" | "is" | "not in" | "is not") cast)*
 
 bitwise_or ::= bitwise_xor ("|" bitwise_xor)*
 
@@ -85,7 +87,7 @@ pipe_call ::= ("|>" | ":>") atomic_chain | atomic_chain
 
 atomic_chain ::= atom ("?" (("<." | "." | ".>")? attr_name | index_slice) | ("<." | "." | ".>") attr_name | "(" ("=" (kw_arg ("," kw_arg)* ","?)? | call_args) ")" | "[" filter_body | index_slice)*
 
-attr_name ::= KWESC_NAME | NAME | KEYWORD
+attr_name ::= PRIVATE_NAME | KWESC_NAME | NAME | KEYWORD
 
 atom ::=
     graph_expr

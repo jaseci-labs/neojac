@@ -304,7 +304,7 @@ with entry {
 ```ebnf
 compr_clauses ::= compr_clause+
 
-compr_clause ::= "async"? "for" atomic_chain "in" pipe ("if" walrus)*
+compr_clause ::= "async"? "for" (":" "shared")? atomic_chain "in" pipe ("if" walrus)*
 ```
 
 A comprehension builds a collection from one or more `for` clauses, each with optional `if`

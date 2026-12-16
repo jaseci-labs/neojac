@@ -1,6 +1,6 @@
 ---
 description: Decorators, compile-time calls that record facts on the declaration they precede; the facts jaclang.comptime provides (inline, noinline, cold, align, packed, fast_math, reads, thread_local, weak, visibility, open_enum), writing your own and noting what it marks (note, noted), and what replaces a run-time wrapper, @staticmethod and @property.
-keywords: decorator, decorators, @, inline, noinline, cold, align, packed, fast_math, fast-math, reads, only_reads, thread_local, weak, visibility, open_enum
+keywords: decorator, decorators, @, inline, noinline, cold, align, packed, fast_math, fast-math, reads, only_reads, thread_local, weak, @visibility, open_enum
 grammar: decorators, decorated
 ---
 # Decorators
@@ -48,7 +48,7 @@ decorators ::= ("@" atomic_chain)*
 
 decorated ::= global_vars | test_decl | ability | enum_decl | impl_def | archetype
 
-global_vars ::= decorators "glob" access_tag global_var ("," global_var)* ";"
+global_vars ::= decorators "glob" ("*" | access_tag global_var ("," global_var)*) ";"
 ```
 
 A decorator is `@` and a name, optionally called with arguments

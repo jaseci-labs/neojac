@@ -1,7 +1,7 @@
 ---
 description: What a Jac source file is made of: encoding, comments, names, reserved words and the backtick escape, literals, and how statements and blocks are delimited.
 keywords: comment, #, #*, name, identifier, keyword, reserved word, backtick, literal, None, True, False, ..., ellipsis, ;, block, statement
-grammar: block, block_rest, stmt, stmts, any_word, NAME, KEYWORD, ARCHWIRE_KEYWORD, OPERATOR
+grammar: block, block_rest, stmt, stmts, any_word, NAME, PRIVATE_NAME, KEYWORD, ARCHWIRE_KEYWORD, OPERATOR
 ---
 # Lexical structure
 
@@ -91,17 +91,17 @@ a global, a function, an archetype, a field, an enum member or an import's alias
 KEYWORD ::=
     "str" | "int" | "float" | "list" | "tuple" | "set" | "dict" | "bool" | "bytes"
     | "any" | "type" | "i8" | "u8" | "i16" | "u16" | "i32" | "u32" | "i64" | "u64"
-    | "i128" | "u128" | "f16" | "bf16" | "f8e4m3fn" | "f8e5m2" | "f4e2m1fn" | "f32"
-    | "f64" | "abst" | "obj" | "class" | "enum" | "node" | "edge" | "walker" | "has"
-    | "can" | "def" | "static" | "override" | "comptime" | "impl" | "getter" | "setter"
-    | "deleter" | "sem" | "test" | "glob" | "graph" | "import" | "include" | "from"
-    | "as" | "if" | "elif" | "else" | "for" | "by" | "while" | "forever" | "match"
-    | "switch" | "case" | "default" | "try" | "except" | "finally" | "awaiting" | "with"
-    | "return" | "yield" | "break" | "continue" | "raise" | "del" | "assert" | "skip"
-    | "report" | "visit" | "spawn" | "entry" | "exit" | "disengage" | "here" | "visitor"
-    | "root" | "async" | "await" | "flow" | "wait" | "and" | "or" | "not" | "in" | "is"
-    | "lambda" | "own" | "lin" | "mut" | "imm" | "pub" | "priv" | "prot" | "self"
-    | "init" | "super" | "postinit" | "True" | "False" | "None"
+    | "isize" | "usize" | "i128" | "u128" | "f16" | "bf16" | "f8e4m3fn" | "f8e5m2"
+    | "f4e2m1fn" | "f32" | "f64" | "abst" | "obj" | "class" | "enum" | "node" | "edge"
+    | "walker" | "has" | "can" | "def" | "static" | "override" | "comptime" | "impl"
+    | "getter" | "setter" | "deleter" | "sem" | "test" | "glob" | "graph" | "import"
+    | "include" | "from" | "as" | "if" | "elif" | "else" | "for" | "by" | "while"
+    | "forever" | "match" | "switch" | "case" | "default" | "try" | "except" | "finally"
+    | "awaiting" | "with" | "return" | "yield" | "break" | "continue" | "raise" | "del"
+    | "assert" | "skip" | "report" | "visit" | "spawn" | "entry" | "exit" | "disengage"
+    | "here" | "visitor" | "root" | "async" | "await" | "flow" | "wait" | "and" | "or"
+    | "not" | "in" | "is" | "lambda" | "own" | "lin" | "mut" | "imm" | "pub" | "priv"
+    | "prot" | "self" | "init" | "super" | "postinit" | "True" | "False" | "None"
 ```
 
 Five points a reader coming from Python or from the reference design will not expect:
@@ -388,6 +388,7 @@ stmt ::=
     | ctrl_stmt
     | raise_stmt
     | assert_stmt
+    | capture_stmt
     | delete_stmt
     | global_vars
     | visit_stmt

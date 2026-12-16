@@ -1,7 +1,7 @@
 ---
 description: Functions: def and its signature, parameters (defaults, *args, **kwargs, positional-only and keyword-only), return types and return, calls and how arguments bind, lambdas, closures, recursion and return tail, and function values.
 keywords: def, function, functions, return, parameter, parameters, argument, arguments, keyword argument, default argument, *args, **kwargs, positional-only, keyword-only, lambda, closure, nested function, recursion, return tail, tail call, call
-grammar: func_signature, func_params, param, call_args, call_arg, kw_arg, lambda_expr, return_stmt
+grammar: func_signature, func_params, param, call_args, call_arg, kw_arg, lambda_expr, capture_stmt, return_stmt
 ---
 # Functions
 
@@ -249,7 +249,9 @@ h [1, 2] [('x', '1'), ('y', '2')]
 ## Lambdas
 
 ```ebnf
-lambda_expr ::= "lambda" ("(" func_params ")")? ("->" expression)? ("{" expression "}" | block)
+lambda_expr ::= "lambda" ("(" func_params ")")? ("->" expression)? ("{" expression stmts? "}" | block)
+
+capture_stmt ::= "capture" NAME ("," NAME)* ";"
 ```
 
 `lambda` makes a function value in an expression. Its parameters are written as a `def`'s, in

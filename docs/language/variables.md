@@ -208,7 +208,7 @@ list, a tuple, an object or an item, and in what order the target is evaluated, 
 ## Globals: `glob`
 
 ```ebnf
-global_vars ::= decorators "glob" access_tag global_var ("," global_var)* ";"
+global_vars ::= decorators "glob" ("*" | access_tag global_var ("," global_var)*) ";"
 
 global_var ::= NAME (":" (ownership_prefix pipe | "own" | "lin"))? ("=" expression ("=" expression)*)?
 ```
