@@ -2356,6 +2356,10 @@ graph import {
   `[build] rustflags` for the target's crates (not procedural macros, which are built for the
   machine building), `RUSTFLAGS` in place of the configured flags, `CARGO_ENCODED_RUSTFLAGS` in
   place of both, and `$CARGO_HOME/config.toml`.
+  When a Jac file in a workspace member imports a dependency by its Cargo
+  name, the build reads configuration from that member's directory and its
+  ancestors. Multiple callers must resolve the same joint build. If they
+  disagree, [E5190](../reference/diagnostics/e51-2.md#e5190) names both directories.
 - **Build scripts** receive the resolved flags in `CARGO_ENCODED_RUSTFLAGS`,
   separated by ASCII unit separators. The script environment omits `RUSTFLAGS`.
   Flags that enable a target feature affect `CARGO_CFG_TARGET_FEATURE`.
