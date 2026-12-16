@@ -366,6 +366,8 @@ each call goes through a shim it compiles.
   `Arc` holding a range. Inside an unguarded case
   matching `r.right` against `Limit.Finite(v)`, the constructor can
   combine `r.left` with `v` when the variant copies that same lifetime.
+  The enum itself may be borrowed. Reading its field keeps the owner's
+  lifetime, and the payload must still implement `Copy` for every lifetime.
   Jac rejects unrelated records, distinct lifetime parameters, mixtures
   of a record's fields with fields of its `Deref` target and direct
   reassignments of the matched record or binding in the case. The
