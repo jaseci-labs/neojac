@@ -306,6 +306,11 @@ a function body can reuse the plan while rustc reads the new source. A `uses Rus
 identifies an import graph for a crate. Reuse depends on the source files, Cargo
 configuration, environment and dependency inputs.
 
+A `metadata dep checked` or `metadata dep found` line reports Rust type
+information used to read a dependency. Build scripts, procedural macros and
+the crates they execute still need compiled code. The same dependency can
+therefore appear under both `metadata` and `crate` in one run.
+
 A `rust-modules` line names a crate whose source directory port scanned for
 module files. Port shares that file list across source discovery and import
 checks for the rest of the run. It checks each output layout separately.
