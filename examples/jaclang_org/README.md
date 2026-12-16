@@ -212,6 +212,12 @@ has installed the project's packages. A space's npm packages are those of its tr
 `[spaces.<space>]` in `jac.toml`): `web` for the site and the demos, `mobile` for the phone app.
 `neojac install --npm <package> --tree eco/web` adds one.
 
+To preview JacYac in `neojac code`, run `neojac install`, then start `mobile` in the App
+card and select **Phone**. Expo renders the browser preview using `react-dom` and
+`react-native-web` from `eco/mobile`. The website has its own copies in `eco/web`.
+If **Phone** offers **Install and restart**, it can add missing preview packages to
+the mobile tree. To test on a device, use the QR code in **Output**.
+
 | App | What it is | Try it |
 |---|---|---|
 | `cli` | The command-line client: a native program, 3.6 MB | `dist/cli-linux-x86_64 docs status` |
