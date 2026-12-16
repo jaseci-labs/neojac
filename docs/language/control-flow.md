@@ -513,10 +513,9 @@ big (15) small (2)
   ordinary name.
 - **Some places hold no block.** A `do` block among a generator expression's items leaves none of
   the loops around the expression, whose items are made apart from them (E0058).
-- **In native, Wasm and JavaScript spaces**, a parameter or field default can contain a `do`
+- **In native, Wasm, JavaScript and CPython spaces**, a parameter or field default can contain a `do`
   block. It runs once for each omitted argument or field. The block can declare local variables
   and exit by its own label. It cannot return, yield, await or jump outside the default.
-  CPython spaces refuse `do` in defaults (E5090).
 - **Where ownership is tracked**, a `do` block that uses an `own` local which the rest of its
   statement moves is refused (E5090): `f(take(x), do { x.n })`.
 
@@ -542,16 +541,19 @@ with entry {
 AB
 ```
 
-On a JS host and in a cpython space, a `do` block runs before its statement where it is the
-statement's first value: a statement of its own, the whole value of an assignment, a return, a
-global or a `break` (a `do` block's final expression among them), or a statement's condition,
-iterable or subject. In `while do { ... }` and `for ... while do { ... } with ...` the block
-runs on every test, including the final false test. A `continue` in the body goes through the
-counting loop’s step before the next test. A jump in the test itself targets an enclosing
-statement, since the loop being tested has only its body in scope.
+In `pair(first(), do { log.append(2); 3 })`, Jac calls `first()` once before appending to
+`log`. If the block returns from the enclosing function, `pair` is never called. A block in a
+skipped operand of `and` or `or`, or in the unchosen branch of a conditional expression,
+does not run. A `defer` in the block runs when the block exits, including on an early return.
 
-On a JS host a block elsewhere in an expression runs as a function called in place, and is refused (E5090) when its statements return,
-yield, await, or leave a statement around it; in a cpython space one elsewhere is refused (E5090).
+In `while do { ... }` and `for ... while do { ... } with ...` the block runs on every test,
+including the final false test. A `continue` in the body goes through the counting loop’s step
+before the next test. A jump in the test itself targets an enclosing statement, since the loop
+being tested has only its body in scope.
+
+A hosted space reports E5090 where it cannot schedule the statements of a block at their
+evaluation point. This includes a CPython comprehension item. On a JavaScript host a block
+in a comprehension item may run as a local function if it has no suspension or outward jump.
 
 ## What is rejected
 
