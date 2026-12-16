@@ -49,7 +49,7 @@ Use `--strict` to refuse incomplete translations without writing drafts.
 | `x += v`, and the other augmented assignments | `x += v;` |
 | `a, b = v`, `(a, b)`, `return a, b`; `first, *rest = v`, `a, (b, c) = v`; `a = b = v` | `(a, b) = v as any;`, `(a, b)`, `return (a, b);`, `(first, *rest) = v as any;`, `(a, (b, c)) = v as any;`. CPython unpacks the iterable and assigns each target in order. A chained assignment evaluates the value once and stores it in each target from left to right. |
 | `if`/`elif`/`else`, `while`, a loop's `else` | The same, with braces |
-| `for x in xs:`, `for k, v in d.items():` | `for x in xs { }`, `for (k, v) in d.items() { }` |
+| `for x in xs:`, `for k, v in d.items():` | `for x in xs { }`, `for (k, v) in d.items() { }`. In a cpython space, a captured target uses `for shared x in xs` and each iteration writes directly to its target, including attributes, subscripts and starred targets. |
 | `return`, `break`, `continue`, `assert c`, `assert c, m` | The same, each with its `;`; `assert c, m` whose message is no str literal or f-string is `if not c { raise AssertionError(m); }`, as Jac's `assert` takes a str |
 | `pass`, or `...` as a class statement | An empty block is `{}` |
 | `raise E(...)`, `raise E`, `raise E(...) from c`, `raise` | `raise E(...);`, `raise E;`, `raise E(...) from c;`, `raise;`. In a cpython space Python instantiates a raised exception class after evaluating its explicit cause. |

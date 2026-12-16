@@ -93,7 +93,9 @@ The body runs once for each item of the iterable, with the target bound to the i
   in insertion order), `range(...)`, a generator, or an object with `__iter__`. Anything else is
   an error (E1021).
 - The target is a name, or a parenthesized tuple of targets that unpacks each item:
-  `for (k, v) in d.items()`. The parentheses are required.
+  `for (k, v) in d.items()`. The parentheses are required. A cpython space also accepts
+  attributes and subscripts, including in unpacking targets such as
+  `for (box[0], *rest) in rows`. The loop writes each item directly to its target.
 - The target is a local of the enclosing function. After the loop it holds the last item. It may
   be a local declared before the loop (`d: int = 0; for d in shape`); each item is then stored as
   that local's type, so the items of an `any` are checked as they arrive (`TypeError: expected
