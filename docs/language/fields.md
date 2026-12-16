@@ -257,6 +257,21 @@ with entry {
 7
 ```
 
+The same distinction applies to `postinit`. When porting Python, keep the
+original spelling in strings passed to `getattr`. The backtick belongs to
+Jac source and never becomes part of a method's name.
+
+| Original name | Jac call | Call on the base |
+|---|---|---|
+| `__init__` | `t.init(7)` | `super.init(7)` |
+| `init` | `` t.`init() `` | `` super.`init() `` |
+| `__post_init__` | `t.postinit()` | `super.postinit()` |
+| `postinit` | `` t.`postinit() `` | `` super.`postinit() `` |
+
+For the `Tank` above, `getattr(t, "init")()` resets the level.
+`getattr(t, "__init__")(7)` sets it to seven. A subclass can override
+the reset method with `` override def `init `` and inherit the constructor.
+
 ## `postinit`
 
 `def postinit`, declared without parameters, runs at the end of the
