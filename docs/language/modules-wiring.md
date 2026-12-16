@@ -46,10 +46,9 @@ A wire is `provider ++> consumer`, read "the provider feeds the consumer".
 - **Every name a module uses from another needs a wire**, also a type written only in an
   annotation (`xs: list[Spot]`), and an edge type written only in an edge operator
   (`a +>:Link:+> b`, `[a ->:Link:->]`).
-- **A name only the module's tests use is an `include` wire**, also when the test annex
-  (`main.test.jac`) reports it as not wired (E2346 for a type). The annex sees what is wired into
-  its module, but a build leaves the annex out, so a plain wire of a name only the tests spell is
-  E1146 when the program is built. `include store ++> main { reset }` gives
+- **A name only the module's tests use is an `include` wire.** The annex (`main.test.jac`) sees
+  what is wired into its module, but a build leaves the annex out, so a plain wire of a name only
+  the tests spell is E1146 when the program is built. `include store ++> main { reset }` gives
   `main` the name as its own, which it need not use (no E1146), and which modules that import
   `main` take from it, as [`include from`](modules.md#include-and-a-re-export) does.
 - The provider may be a `.py` file of a [cpython space](../apps/hosts.md): `helper ++> api { shout }`

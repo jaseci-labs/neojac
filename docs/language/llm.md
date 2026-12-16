@@ -76,6 +76,10 @@ or kind field, and `e.args` is the message alone. A streamed call raises it
 where its events are read. A call that raises adds nothing to its
 `conversation`.
 
+The table is what a failed call says, for a person reading the failure. A
+program catches `ByError` and does not branch on its text: the messages are
+not a stable interface.
+
 | `str(e)` | When |
 |---|---|
 | `ANTHROPIC_API_KEY isn't set` | The `anthropic` plugin has no key where the call runs. The program starts, and its first call raises. `openai` sends the request with no key, for a local server, so a missing key shows only as the API's refusal (below): to tell it from a wrong key, check `OPENAI_API_KEY` and `JAC_LLM_KEY` yourself |
@@ -253,8 +257,7 @@ nothing to the list.
 | `Part` | `kind: PartKind`, and by its kind: `text` for `TEXT`; `name`, `input` (the arguments, as the JSON text the model wrote) and `id` for `TOOL_CALL`; `id`, `text` (what the tool gave) and `failed` for `TOOL_RESULT`; `name` (its name in the arguments), `data` (the bytes) and `ctype` for `MEDIA` |
 | `PartKind` | `TEXT`, `TOOL_CALL`, `TOOL_RESULT`, `MEDIA` |
 
-`Message` is imported from `stdjac`. `Part` and `PartKind` are `llm.contract`'s,
-which stdjac does not export: `import from llm.contract { Part, PartKind }`.
+`Message` is imported from `stdjac`.
 
 A `Message` is an `obj` of sendable fields: a program may keep a
 conversation in a node's field, and send it across a crossing.
