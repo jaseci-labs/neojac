@@ -838,6 +838,12 @@ each call goes through a shim it compiles.
   its original owner. A guard with a shared `Deref` implementation
   valid for all its lifetimes can also lend the tree. Other borrowed
   projections raise `RustPanic` at the crossing.
+- **Rust chooses references tied to the visitor's lifetime.** For a provided
+  method such as `fn visit_block(&mut self, block: &'a Block)` on
+  `Visit<'a>`, Rust can call its own default or a Jac override. The
+  override borrows the original block during that callback. Even if
+  `Block` has no lifetime parameters, Jac cannot call the inherited
+  default with an arbitrary block borrowed just for the call.
 - **An indexed visit can start in Jac.** Suppose `Given` implements
   `fn record(&mut self, sample: &'a Sample<'t>)` by calling
   `descend[Given](self, sample)` on a native function with the same visitor
