@@ -1131,7 +1131,10 @@ a range `for` over an array whose variable is a reference to
 its item, a conversion to a virtual base, exceptions, placement `new[]` outside numbers and
 retained classes, a user-defined
 placement allocator, placement construction or explicit destruction of a class written
-as a Jac `obj`, an object at a namespace's scope, a `static` local or a static data member of a class of the program's whose destructor runs code, its own body or a base's or a member's (`static Guard g;` where `~Guard()` does anything: C++ runs it at the program's end, and Jac does not release those globals), an array of objects of a class port writes as an `obj` outside the owned field case above, or of a library's class C++ does not copy and end as plain bytes, or of pointers to them where they are no list (`Closer cs[2];`, `Peg *ps[2];`, `std::string names[2];`: a Jac array holds
+as a Jac `obj`, a static data member whose destructor runs code, or an object with
+exit destruction that has no unique owner in Jac, an array of objects of a class port
+writes as an `obj`
+outside the owned field case above, or of a library's class C++ does not copy and end as plain bytes, or of pointers to them where they are no list (`Closer cs[2];`, `Peg *ps[2];`, `std::string names[2];`: a Jac array holds
 numbers, pointers, structs of plain data and such plain objects in place), the address of an entire array of a library's plain class (`&ps`), a call taking such an array by reference that Clang cannot fold, unlike `std::size(ps)` or `arraysize(ps)`, an item of one left to a default constructor the interface does not bind, `new[]` and
 `delete[]` outside numbers, pointers and classes of retained C++ headers, an array initializer list on a `new[]`, a static data member another file defines with a new initializer, a member
 of a library class its interface does not bind (a member template's instance whose arguments
@@ -1148,7 +1151,9 @@ object, and every access reads that thread's object. An initializer with argumen
 zero-initialization before construction, or a qualified local is refused.
 
 Jac files listed by a C module start with the program. Namespace initializers run
-before a retained C++ `main`. For a native library object that Clang marks for exit
+before a retained C++ `main`. A translated class with a destructor uses an owning
+slot such as `glob:priv first: own Guard | None`. For that object or a native library
+object that Clang marks for exit
 destruction, the initializer registers cleanup with C's `atexit` after construction.
 The callback clears the object's slot, so destructors follow the reverse order of
 successful construction. A local static that is never reached registers nothing.
@@ -1169,9 +1174,9 @@ One of a class port writes as an `obj` is a place that holds
 declaration stands. One of a library's class whose objects have one owner (`static
 std::vector<std::string> names = named_from(k);`) is a place that holds `None` until then,
 and each use reads the place; a use that lends it, to a reference parameter or a local
-reference, is refused with E4048, as a Jac borrow never starts at a global. One of
-a class of the program whose objects have one owner is refused with E4048; so is one of
-another type that is no number, `bool`, enum or pointer (`static
+reference, is refused with E4048, as a Jac borrow never starts at a global.
+The same restriction applies to an owning static local of a translated class.
+E4048 also covers an initializer with no supported storage type (`static
 tally::Plain p = tally::Plain(k);`), whose global Jac makes with a value before the
 declaration is reached, and a `thread_local` one outside the case above. One a constant initializes
 is a global beside its function, as C's is, and so is one whose initializer calls nothing and
