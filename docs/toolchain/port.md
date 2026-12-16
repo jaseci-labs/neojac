@@ -190,9 +190,11 @@ JavaScript and TypeScript in the program of the nearest `tsconfig.json` or `jsco
 inherited `paths` and the packages of its space's npm tree, where a package it imports is found wherever
 the file stands (a relative import stays its own directory's); Rust with the features the project builds the crate
 with: those of the `[extensions]` row whose `cargo` is the crate, else its defaults (two rows
-naming it with different features refuse it). rustc reads a crate whole, so its files are one
-group of the plan: each is its own source, ported to its own module, read through the crate's
-root, and they port together or not at all. A crate that ports whole keeps, as its
+naming it with different features refuse it). In a project, port groups a Cargo package's
+library and binary crate roots, their modules and the active integration test targets.
+A refusal keeps the package together. [E4056](../reference/diagnostics/e40.md#e4056)
+names each affected file and its role in the package. Independent sources can still port.
+A crate that ports whole keeps, as its
 `[cargo."<directory>"]` table in `jac.toml`, only what its Jac still names: its `package`, the
 dependencies its Jac imports (`bstr`) and the dev-dependencies its test annex imports
 (`expect-test`), each as the crate's manifest gave it, with their pins in `jac.lock`, as the
@@ -679,6 +681,7 @@ tail.py:3:1: error[E4005]: port writes no Jac yet that keeps the meaning of modu
 | E4052 | A source whose stem, kept as written, would make its Jac an annex or a variant: it is renamed first |
 | E4054 | A source that shares a module or annex with a refused source stays in place |
 | E4055 | A file that port needs to change is a symbolic link or lies under one |
+| E4056 | A Rust source stays in place because another file in its Cargo package could not port |
 
 - **An object in memory nothing constructed is never ported** (E4001): a C++ placement `new` into
   storage the program gives, an explicit destructor call, and an object used in memory no
