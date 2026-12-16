@@ -413,8 +413,10 @@ each call goes through a shim it compiles.
   `pair(first, other.right)` when it cannot prove that the origins agree
   (E1053). Reassigning a parameter, a local handle or a saved projection
   loses the proof, including when a nested function performs the write
-  while the call evaluates its arguments. Two reads of a fresh binding
-  within one loop iteration still have the same origin.
+  while the call evaluates its arguments. An explicit mutable loan such
+  as `swap(&mut first, &mut other)` also allows replacement, so Jac cannot
+  rely on the old origin. Two reads of a fresh binding within one loop
+  iteration still have the same origin.
 
   A non-generic struct method with an explicit shared receiver can also
   name a direct field of `self`.
