@@ -90,8 +90,10 @@ moves.
   `std::make_unique` result can go straight into the vector or move
   there from a local owner. For an object with an implicit default
   constructor, scalar fields and standard strings, the caller can set
-  the string before the move. A private helper can do this too when it
-  uses the object only to assign that field.
+  the string before the move. A private helper can assign the string
+  and return an owned result, such as an error message, to a local.
+  The caller and helper may also initialize a separate field when the
+  compiler can prove that access leaves the string alone.
 
   A later lookup may update a separate field such as `seen`. The
   compiler checks which fields a method or a helper taking a mutable
