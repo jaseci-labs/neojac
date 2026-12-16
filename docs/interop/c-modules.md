@@ -1551,6 +1551,20 @@ native signature. Jac functions still take scalar parameters by value.
   that takes a task group before the task. A submission may return while the task still
   runs. Keep the task's inputs alive through completion and call `pool.wait()` before
   reading its results.
+- **An owned pool can join a worker that borrows its receiver.** For example, a Jac
+  object can declare `has n: i32 = 42, pool: own StdThreadPool = StdThreadPool();`
+  and end a parameterless method with
+  `self.pool.async[Callable[[], None]](lambda { result = self.n; });`. A caller can
+  construct a fresh owner with `work: own Work = Work();` and call the method directly.
+  The call consumes the right to use `work` (E1301). The caller still destroys it on
+  exit, including an exceptional exit. Its last field is destroyed first, so the pool
+  joins before the worker loses access to `n`.
+  This form requires a sole owner, a final pool field and a worker capturing only
+  `self` to copy scalar fields. The field may also own a standard `unique_ptr` with
+  its default deleter, filled by `std::make_unique`. Leaving the pool aliased, passing
+  a bound method or letting `self` escape the task prevents this proof (E1306).
+  To use the receiver again inside the method, call `wait()` on that pool immediately
+  after submitting the task.
 - **A loop ported as a batch on LLVM's `StdThreadPool` borrows its callback until the pool
   joins.** In a C++ source compiled without exceptions, the loop must follow construction of
   the local pool, submit one task per item, and end at `pool.wait()` or the end of the block.
