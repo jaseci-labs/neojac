@@ -389,10 +389,32 @@ each call goes through a shim it compiles.
   Jac accepts `pair(first, first.right)` and rejects `pair(first, other.right)`
   when it cannot prove that the origins agree (E1053). Reassigning either
   parameter, including inside a nested function, loses the proof in the
-  body. The decorator applies to a non-generic module function with two
-  distinct, required Rust handle parameters. Each must carry one invariant
-  lifetime. Use a direct call so Jac can check the arguments. Taking the
-  function as a value gives E5090.
+  body.
+
+  A non-generic struct method with an explicit shared receiver can also
+  name a direct field of `self`.
+
+  ```jac
+  struct Reader {
+      has ctx: Parts;
+
+      @same_rust_region("self.ctx", "id")
+      def pair(self: &Reader, id: Id) -> u32 {
+          return Duo(a=self.ctx.left, b=id).sum();
+      }
+  }
+  ```
+
+  Jac accepts `r.pair(r.ctx.right)` for a local `r`. It checks the named
+  field on that receiver, including when forwarding an argument from
+  another method with the same requirement. A separate local that held
+  an earlier field value cannot establish this relationship.
+
+  Use two distinct handles, each carrying one invariant lifetime. A
+  non-generic module function can name required parameters. A shared
+  struct method can name required parameters and direct fields of
+  `self`. Call the function or method directly so Jac can check the
+  arguments. Taking it as a value gives E5090.
 - **Calls can require two handles to share a lifetime.** For example,
   `fn overwrite<'a>(slot: &mut Id<'a>, value: Id<'a>)` requires the
   same origin for both handles when `Id` is invariant in its lifetime.
