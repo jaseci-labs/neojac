@@ -627,6 +627,13 @@ of it.
   copy and its destructor; and each class a bound member's signature names, by the same rule,
   so that what a call gives has its class. A Jac class deriving a C++ class has every virtual
   function a subclass may define.
+- **Dynamic access to a bound C++ static method** (including a constructor's factory)
+  uses the names looked up dynamically across the Jac program. For example, calling
+  `cls.make_i32(42)` through an `any` keeps that bound overload available without requiring
+  a definition for an unused default constructor. A computed attribute name can select any
+  public factory, so all bound factories must then be linkable. Shared libraries and programs
+  that expose Jac objects to Python also keep every bound factory. A name computed at runtime
+  cannot add declarations to the C++ module's interface.
 - **A C++ union with a constructor or other C++ members** uses the same native object
   interface as a C++ class. C++ constructs and copies it, and a function can take or return
   the union by value. Read only its active member. A union cannot serve as a base class.
