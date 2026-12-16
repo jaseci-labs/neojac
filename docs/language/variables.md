@@ -29,9 +29,15 @@ An assignment statement is an expression (the target) followed by `assignment`.
 | `(a, b) = e;` | Unpack: bind `a` and `b` to the two items of `e` |
 | `obj.field = e;` | Set a field |
 | `xs[i] = e;`, `d[k] = e;` | Set an item of a list or a dict |
-| `x += e;` | Augmented assignment: `x = x + e` |
+| `x += e;` | Read `x`, then evaluate `e` and update `x` |
 
 A target is a name, a field, an item, or a parenthesized tuple of targets. Anything else is E0142.
+
+Plain `=` evaluates the value once, then visits the targets from left to right. In
+`items()[key()] = value();`, the calls run in the order `value()`, `items()`, `key()`.
+This also holds when a setter handles the write. An augmented assignment such as
+`items()[key()] += value();` evaluates `items()` and `key()` once, reads the old item,
+then runs `value()` and writes the result to that same item.
 
 Assignment binds a name to a value; it never copies the value. After `ys = xs`, both names refer to
 the same list.
