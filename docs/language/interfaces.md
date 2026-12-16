@@ -1047,6 +1047,8 @@ from the class, as `S.Item` from a type parameter bounded by the interface,
 and as `Self.Item` in the interface's own signatures, which a conforming
 class's methods match with the member read as the class's type. In a
 conforming class's method body, `Self.Item` is the type the class gives.
+For a method that returns nothing, `comptime Item: type = None;` gives
+`Self.Item` the return type `None`.
 
 ```jac
 obj Source {
