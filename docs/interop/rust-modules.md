@@ -371,7 +371,10 @@ each call goes through a shim it compiles.
   two independently created handles, even if both borrow the same owner.
   A parameter of type `Id<'static>` requires a known static origin.
   A shared lifetime on outer references alone, as in `&'x mut Id<'a>`
-  and `&'x Id<'b>`, lets the handles have independent origins.
+  and `&'x Id<'b>`, lets the handles have independent origins. If a
+  function requires an exact match with one of the distinct lifetimes
+  in a record like `Split<'a, 'b>`, binding it gives E5138. You can
+  still pass the record to a function with independent lifetimes.
 - **A `&'static str` parameter or field takes a constant of the program**, a text literal or a
   `comptime` text, which the program holds for its whole run: Rust is given the constant's own
   bytes, with no copy made, and may keep them as long as it likes
