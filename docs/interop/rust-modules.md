@@ -1208,7 +1208,7 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   For an iterator of shared references, `cloned()` and `copied()` give a Rust iterator
   when the item implements the corresponding trait. Each call consumes the original
   iterator. Cloning or copying happens only when the new iterator is stepped.
-- **A Rust function can pull items from a vector through Jac callbacks.**
+- **A Rust function can pull items from a vector or a copied slice iterator through Jac callbacks.**
   Import `Mapped` and `Filtered` from `rust`. For a `Vec[u32]` named `items` and a Rust
   function `fn first(mut it: impl Iterator<Item = u32>) -> u32` that calls
   `it.next().unwrap()`, write
@@ -1229,6 +1229,18 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   Filtering an enumerated sequence preserves the original indices.
   An alias that tries to change the vector during the call raises `RustPanic`.
   The borrow ends on return or on an error.
+
+  A Rust method can also give you a `Copied[Iter[Id]]` over a borrowed slice.
+  Import `Copied` from `std.iter` and `Iter` from `std.slice`. Pass that iterator
+  to `Mapped` directly, or wrap it in `Enumerated` first. Each call takes a clone
+  of the cursor at its current position. If you already pulled one item with
+  `next()`, Rust sees only the remaining items, and the original cursor stays
+  at the same position. The slice stays borrowed throughout the call, including
+  while a callback runs. A map may take a scalar or a `Copy` handle whose invariant
+  lifetime is known from the cursor. For a handle, the callback receives the
+  element's lifetime origin even if the consuming method expects a different one.
+  The callback cannot keep a borrowed item after returning.
+
   You can also call an inherent method on a non-generic Rust type,
   such as `s.pick[Mapped[Vec[u32], u32, u32]](m)` for a map directly over the vector.
   The receiver can be `&self` or a `Copy` value. An alias cannot change a shared
