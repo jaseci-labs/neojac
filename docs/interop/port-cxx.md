@@ -307,6 +307,12 @@ is refused too, the class and the source named. Port then reads
 the file again
 with the kept text blanked, each line keeping its number, and the kept header included ahead
 of it, and ports it as a file whose header declares those classes.
+A definition that stays in C++ can call the file's own helper functions. Port keeps their
+definitions and forward declarations in the header, including the declarations a dependent
+template call finds before instantiation. A mutable file-local number such as
+`static int total = 1;` that a kept definition uses stays there too. The Jac code takes its
+address in the same translation unit, so the template and its callers share each update.
+Storage with a dynamic initializer, a volatile type or external linkage cannot move this way.
 A member template of a class of the module's headers that the file defines outside the class
 (`template <class Wrap> void Stream::Finish(Slot *s) { ... }`, which `stream.h` declares in
 `Stream`) stays C++'s the same way: its definition is kept whole in the kept header, with the

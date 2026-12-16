@@ -2800,6 +2800,11 @@ impl Stock.scaled(k: i32) -> i32 {
   namespace's scope in a header of the module (`const int kBase = 2;`) is a global of its value
   in the header's interface, as a C header's `static const` is, and the module binds it with
   the header's classes.
+  If a retained member template calls a file-local helper, port keeps the helper and the
+  file-local numeric storage it uses in this header. For example, a retained function that
+  increments `static int count;` and a Jac caller that reads the counter use one address
+  supplied by the source's shim. A second source that declares its own counter has separate
+  storage.
   A class the source declared in a namespace with no name stays in one there, and the module
   names it by the scope around it (`duo::Watch`), which is how C++ names it in the one unit that
   includes the kept header: an instance of a header's template over it
