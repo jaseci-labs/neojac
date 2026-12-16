@@ -627,6 +627,10 @@ of it.
   copy and its destructor; and each class a bound member's signature names, by the same rule,
   so that what a call gives has its class. A Jac class deriving a C++ class has every virtual
   function a subclass may define.
+- **A C++ union with a constructor or other C++ members** uses the same native object
+  interface as a C++ class. C++ constructs and copies it, and a function can take or return
+  the union by value. Read only its active member. A union cannot serve as a base class.
+  Unions that C could declare keep their ordinary Jac union layout.
 - **A class's name does not depend on what is named**: a class is named by its last part where
   no other class or record the library declares, a nested one counted, has it, and by its
   qualified name where one does. A record C could declare (a `struct` of plain fields, or one
