@@ -325,6 +325,11 @@ filters.
 - **A closure made for an item captures that item's own variables**, in a generator expression as
   in a list comprehension and a `for` loop's body: `[f() for f in list(lambda -> int { return k; }
   for k in range(3))]` is `[0, 1, 2]`, where Python's closures all see the last.
+- **Use `for shared k in range(3)`** in that expression to get `[2, 2, 2]`.
+  In `for shared (k, v) in pairs`, each name has its own [shared variable](functions.md#nested-functions-and-closures).
+  The clause `for shared in xs` simply names its target `shared`.
+  The formatter rewrites the older comprehension spelling `for:shared k` to `for shared k`
+  and keeps `for:shared` as a [loop label](control-flow.md) on statements.
 
 ```jac
 with entry {

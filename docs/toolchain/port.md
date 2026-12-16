@@ -165,7 +165,7 @@ with entry {
   Python object it names, which Jac reads as `any` ([Porting Python](../interop/port-python.md)).
 - **Closures keep the source language’s binding rules.** In Python,
   `[lambda: x for x in range(3)]` returns three functions that all read the last value, 2.
-  Port uses [`for:shared`](../language/functions.md) for this target. An ordinary Jac
+  Port uses [`for shared x in range(3)`](../language/functions.md#nested-functions-and-closures) for this target. An ordinary Jac
   comprehension gives each iteration a separate variable.
 - **Port flags translations that would change the meaning.** A Python integer literal
   keeps its full precision in a CPython space. Port reports E4005 for a literal outside

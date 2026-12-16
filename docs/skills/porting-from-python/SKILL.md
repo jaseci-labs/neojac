@@ -72,6 +72,11 @@ A program that imports no Python module has no CPython in it. Prefer native code
 
 Mechanically, top to bottom: braces and `;`, `class` to `class` with `has` fields (or `obj` for a dataclass), `def __init__` to fields with defaults or `def init`, no `self` parameter, `from m import a` to `import from m { a }`, `if __name__ == "__main__":` to `with entry:__main__ { }`, tuples and unpacking in parentheses, `lambda` to a typed, braced lambda, `pass` to `{}`, `@dataclass` and `field(default_factory=list)` to plain `has` fields (a default is made anew for each object). The full table is in `neojac docs start/coming-from-python`.
 
+Use `for shared x in xs` when a closure in a Python comprehension or generator
+expression captures `x`. For example, `[lambda: x for x in range(3)]` becomes
+`[lambda -> int { return x; } for shared x in range(3)]`. All three functions
+return 2. Ordinary Jac `for x in xs` gives each item a fresh variable.
+
 ### 3. Type what Python left untyped
 
 - Every parameter, field and return type gets a type. Read the callers to find it.

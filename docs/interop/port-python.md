@@ -73,7 +73,7 @@ Use `--strict` to refuse incomplete translations without writing drafts.
 | `a if c else b` | `(a as any) if c else (b as any)`. Evaluate only the selected expression and keep its Python type and value. An integer stays exact even if the other branch gives a float. |
 | `t"{x!r:>4}"` | With `import jaclang.templates as _templates;` in a cpython space, `_templates.Template(_templates.Interpolation(x, "x", "r", f">4"))`. Keep each value with its original Python expression, conversion and evaluated format specification. Python constructs the template without formatting its values. |
 | `f"{x!r:>4} and {y}"` | The same f-string |
-| `[e for x in xs if c]`, and the set, dict and generator forms | The same comprehension, with tuple targets in parentheses. A nested function or generator that captures a target shares its cell across iterations with `for:shared x in xs`. |
+| `[e for x in xs if c]`, and the set, dict and generator forms | The same comprehension, with tuple targets in parentheses. A nested function or generator that captures a target shares its cell across iterations with `for shared x in xs`. |
 
 ## What is refused
 
