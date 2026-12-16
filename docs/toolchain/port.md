@@ -304,8 +304,9 @@ For Rust, each `cargo` line names a package, target, command and plan identifier
 It ends in `planned` when Cargo resolved the build graph and `found` on reuse.
 A matching `cargo-metadata` line ends in `read` or `found`. Targets can share
 the same workspace metadata while each resolves its own dependencies and features.
-Editing a member manifest invalidates the metadata and dependent plans. Editing a
-function body can reuse both while rustc reads the new source.
+Cargo expands `members` and `default-members` again before reuse. A new matching
+directory or an edit to a member manifest invalidates the metadata and dependent
+plans. A function body edit can reuse both while rustc reads the new source.
 
 A `uses Rust:` line identifies an import graph for a crate. Reuse depends on the
 source files, Cargo configuration, environment and dependency inputs.
