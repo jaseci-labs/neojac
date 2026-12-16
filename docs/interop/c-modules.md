@@ -325,14 +325,15 @@ frameworks = ["CoreFoundation"]    # macOS frameworks its code calls
   lists its Jac here. They are the module's code as its C was, never a space's: a program, an
   extension module or a Node addon built from the module links them with the sources that stay,
   and no npm tree's space takes them, whatever the tree's `files` names. A program built from
-  the module itself (`neojac build <dir>`, `neojac run <dir>`), whose `main` is its C, starts
-  the Jac runtime in the program's constructors, before `main` runs, and has no `main` of Jac's:
-  the Jac modules' state is made as a Jac program's is, and C calls them as it calls any
-  function. Once its `main` is Jac (port writes C's `main` as a function its module's
-  `with entry` calls), the program is entered by the one module of `jac` that has an entry, as
-  a Jac program is by its main module, and `neojac run <dir>` runs it as it ran the C: the same
-  arguments, output and status. Two modules of `jac` with an entry, or none in a table with no
-  source left, is E5132. C modules are not built for wasm32 (E5090).
+  the module itself (`neojac build <dir>`, `neojac run <dir>`) starts the Jac runtime before
+  a native `main`. Bare `with entry` blocks in the listed Jac modules run at startup. Clang
+  identifies the definition of `main` for the selected target.
+  When port translates `main`, it writes a function and calls it from `with entry:__main__`.
+  This identifies the program's entry even when other modules have startup blocks.
+  A native `main` and a named Jac main together, or named main blocks in multiple modules,
+  produce E5132. If neither is present, one module with a bare entry can start the program.
+  Ambiguous bare entries and a table with neither sources nor an entry also produce E5132.
+  C modules are not built for wasm32 (E5090).
   Port preserves the language of the module’s public headers. If a source uses a different
   language, port writes `language = "c++"` or `language = "c"` under the translated file’s
   table. For example, `[files."embed.jac"]` can read `<memory>` as C++ while Jac callers keep
