@@ -1091,6 +1091,11 @@ through another parameter. Both `touch(s)` and `touch(std::move(s))` can
 change `s`. The chosen C++ overload sees the original storage, or a temporary kept for
 the call when the argument makes a new record.
 
+A temporary that binds to a C++ constructor's reference parameter lives until the full
+expression ends. In `read(Token(3))`, where `read` takes a `View` converted from
+`const Token&`, the token stays alive while `read` uses the view. Only the selected arm
+of a conditional creates its temporaries. They are destroyed in reverse construction order.
+
 ## What is refused
 
 E4001 marks gaps in both mappings, including inheritance from a class port does
