@@ -45,9 +45,27 @@ moves.
   Given `item: own Job | None` and `view: &Job | None = &item` (or a
   mutable borrow), the statement `jobs.append(take(item))` transfers
   ownership to `jobs`. The list must come from a local list literal with
-  no earlier aliases or escapes. Until the last use of `view`, use the
-  object through that view and leave the list alone. If the append is
-  conditional, both `item` and `jobs` must remain valid after the branches
+  no earlier aliases or escapes. Until the last use of `view`, access
+  the object through that view. Growing the list with `append` or
+  `reserve` preserves the separately allocated object. A borrow of a
+  list slot such as `&jobs[0]` still prevents growth. Removing or
+  replacing an item, clearing the list and passing it to another
+  consumer all require the view's last use to have passed.
+
+  A helper may perform the transfer. For example, this function takes
+  the owner and appends it to its caller's list.
+
+  ```jac
+  def enqueue(jobs: &mut list[own Job | None], item: own Job | None) {
+      jobs.append(take(item));
+  }
+  ```
+
+  The compiler follows the transfer through functions that directly
+  forward those arguments, including across modules. A helper that may
+  discard the owner, clear the destination or let the list escape has
+  no such guarantee. If the caller makes the append conditional, both
+  `item` and `jobs` must remain valid after the branches
   join. A transfer whose failure can resume inside the function is refused.
   Each assignment to the view must borrow directly from a local owner.
   A view that also borrows a managed temporary or an unowned local cannot
@@ -55,7 +73,9 @@ moves.
 
   A method can also use `self.jobs.append(take(item))` when the class
   declares `has jobs: own list[own Job | None] = [];` and this append
-  is the method's only use of `self`. The compiler checks the caller too.
+  is the method's only use of `self`. A call to another method that
+  appends the owner to that field may stand in for the append.
+  The compiler checks the caller too.
   Construct the receiver in an `own` local with the default constructor,
   give no arguments and call the method directly before sharing or
   otherwise using that local. This keeps another reference from clearing
