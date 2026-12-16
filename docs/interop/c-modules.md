@@ -857,11 +857,12 @@ as a call of a Jac generic method may ([Generics](../language/generics.md)): `o.
   owned, as any result by value is. The standard library's classes' member templates
   (`emplace`, `emplace_back`) are still made by the reading that declares the class: `libcxx`'s,
   or that of the library over whose classes the instance is.
-- **An instance no reading makes is said so with its reason.** [`neojac port`](port-cxx.md)
-  refuses the call (E4001) with why the instance was not made: an argument the unit cannot
-  spell, no member template of that name taking that many arguments, an instance that does not
-  compile, or a parameter of the instance the interface does not bind (`it takes a
-  duo::Stock * by reference, which Jac does not write through`).
+- **When no reading produces an instance**, [`neojac port`](port-cxx.md) reports E4001.
+  The [draft](../toolchain/port.md) marks the unresolved call and records the reason.
+  The unit may be unable to spell an argument, or no member template of that name may
+  take that many arguments. The instance itself may fail to compile or have a parameter
+  the interface does not bind (`it takes a duo::Stock * by reference, which Jac does not
+  write through`).
 - An instance the template does not take, or whose argument is no class or number type of C++, is
   E1620 where the program names another instance of the template that the build makes. Where it
   names none, the class has no member of that name, and the call is E1030 (`Counter has no field

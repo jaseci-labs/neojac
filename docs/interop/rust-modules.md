@@ -1864,7 +1864,8 @@ fresh storage. A local that never lends its storage stays `str | None`.
 
 This also works for an optional number or boolean. An exported C function
 cannot use this representation for its argument or result. The layout of
-`Place[T]` is independent of Rust's layout for `Option` (E4001).
+`Place[T]` is independent of Rust's layout for `Option`. Port reports E4001
+and marks the incompatible boundary in the [draft](../toolchain/port.md).
 
 For a record such as `Point` that becomes a Jac struct, a mutable loan
 of `Option<Point>` uses `&mut OptionPlace[Point]`. Each present value has
@@ -1874,8 +1875,8 @@ the slot is empty to run its initializer. The result borrows the entry's
 `item` field, so changing the point through it updates the caller's
 optional value. Reading `slot.value` gives an ordinary `Point | None`.
 Port supports borrowing the entry of a local or a forwarded mutable
-reference. It reports E4001 for a record field held as a boxed optional
-value, which has no stable entry to lend.
+reference. A record field held as a boxed optional value has no stable
+entry to lend. The draft marks that borrow as unresolved (E4001).
 
 Rust's `RefCell<T>` of what `neojac port` writes as Jac's own is `rust`'s `RefCell[T]`.
 `borrow()` gives a `Ref[T]` and `borrow_mut()` a `RefMut[T]`: a guard, which an `own` local holds

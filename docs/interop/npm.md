@@ -254,9 +254,9 @@ graph import {
   module's emission: `js_meta().env.MODE`, `js_meta().hot` and `js_item(js_meta().env,
   "VITE_API_URL")` are emitted as `import.meta.env.MODE`, `import.meta.hot` and a read of
   `import.meta.env`, which a bundler such as Vite rewrites in the module where it stands. Port
-  writes a source's `import.meta.env` so, and refuses `import.meta.glob(...)` (E4005): a bundler
-  expands its patterns from the module's own place, which in a port holds the Jac and not the
-  sources the patterns name.
+  translates `import.meta.env` this way. It marks `import.meta.glob(...)` as unresolved in a
+  [draft](../toolchain/port.md) (E4005). A bundler expands its patterns relative to the
+  module, and moving that module can change the files they match.
 - **A Jac module's `with entry` code runs once JavaScript first reaches the module**; the space's
   entry module's runs at the end of its loading.
 - A node space carries the file, and every file of the project it imports, beside its own modules,
