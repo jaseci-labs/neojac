@@ -245,12 +245,18 @@ passes the null pointer for it; a result is
 left as the pointer. What is no such call (a function passed as a value, a `bytes` given for
 the text) is left as it was, and the check refuses it.
 
-**Checking reuse.** Run `neojac port --check --explain src` to see what changed for C, C++
-and Rust. For example, `tree app/show.cpp:linux-x86_64 read` means Clang read that
+**Checking reuse.** Run `neojac port --check --explain src` to see what changed for C, C++,
+Rust, JavaScript and TypeScript. For example, `tree app/show.cpp:linux-x86_64 read` means Clang read that
 translation unit for that target. When the source, flags and headers match a stored reading,
 the line ends in `found`. A `uses merged C:` line identifies the combined import graph by
 digest. It can be reused in another checkout when the inputs and file ownership agree.
 The report includes any interfaces the check used.
+
+For JavaScript and TypeScript, `tree src/main.ts found` means the TypeScript program's
+stored readings were reused. A line ending in `read` means the reader ran again. The
+reader checks the inputs of every program in a batch before reusing it. A change
+to a declaration, an inherited configuration, the files matched by a glob or a
+previously missing module can make the reader run again for the batch.
 
 For Rust, a `cargo` line names the package, target, Cargo command and plan identifier.
 It ends in `planned` when Cargo had to resolve the plan and `found` on reuse. Editing
