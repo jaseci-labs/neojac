@@ -1525,7 +1525,10 @@ directly. The call `e.source()` returns the error's cause as a lent `DynError` o
 when the error has no cause. The default implementation returns `None`, and `e.downcast_ref[T]()` is
 `downcast_ref::<T>()`: a `&T` for a class of the import (every class the import gives lists
 `rust`'s `RustType`, whose static `rust_type()` names the Rust type it is), and, for a class
-the program made that conforms to `RustError` and is held, that object; `None` otherwise. A
+the program made that conforms to `RustError` and is held, that object. Other types give
+`None`. The shared borrow is tied to the `DynError`, so returning a reference obtained
+from a local error is rejected. The `RustError` implementation lends the result of
+`downcast(self: &RustError, key: str) -> &any` through the same shared receiver. A
 `DynError` the program made is given to Rust as an error whose `{}` and `{:?}` print the
 text returned by `str(e)` and `repr(e)` when it crosses into Rust.
 `neojac port` writes a `Result<T, Box<dyn Error>>` as
