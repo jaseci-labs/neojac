@@ -364,7 +364,9 @@ once, naming the field that holds it.
 A converting constructor can also require the original class. When a C++ function takes a
 `std::shared_ptr<Base>` and the file passes `std::make_shared<Made>(n)`, the constructor from
 `std::shared_ptr<Made>` needs the definition of `Made` and its inheritance from `Base`.
-The kept header supplies that definition. The constructor and method bodies of `Made`
+A converting assignment needs it too, even inside a deferred callback such as
+`std::call_once`. Port checks the specialization and the parameter types Clang selected
+before assembling the kept header. The constructor and method bodies of `Made`
 become Jac `impl`s and the native smart pointer keeps the object alive.
 Such a header and the file of its stem are one module, `duo.tag`, before the port and after:
 the Jac the file ports to is the module's own declarations beside the header's classes, its
