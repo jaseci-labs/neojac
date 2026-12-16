@@ -1810,7 +1810,16 @@ RefCell already mutably borrowed
   `lambda (p: &Def) -> Arg { ... }`, and a closure taking `&[Arg<'a>]` is
   `lambda (p: &Def, got: &Slice[Arg]) -> u32 { ... }`, the slice lent for the call alone. A
   closure that gives a value of a lifetime of the call's own, which no input carries, is not
-  offered. An argument is kept only in one whose type can hold it, a lifetime or a type
+  offered.
+- **A callback's invariant handles must come from the lifetime named by Rust.** For
+  `F: FnMut(Id<'a>) -> Id<'a>`, the import traces `'a` to the receiver or an argument
+  of the call. An `Id` passed to the callback carries that origin, including through
+  a shared reference. Before accepting the result, the import checks its origin.
+  Returning an `Id` taken from an unrelated owner raises `RustPanic`. Where the
+  signature gives no origin, including a fresh lifetime for each invocation in
+  `for<'a> FnMut(Id<'a>) -> Id<'a>`, the import declines the callback.
+  Rust cannot keep a callback that needs these handles past the call.
+- An argument is kept only in one whose type can hold it, a lifetime or a type
   parameter among what it names: `TraitRef::new_from_args(tcx, did, args)` keeps `args` in the
   handle `tcx` and nothing in `did`.
 - **A value lent by a `str` or `bytes` argument keeps it.** `from_utf8(b)` gives a
