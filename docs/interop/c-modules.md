@@ -2334,8 +2334,10 @@ is `std::pair<iterator, bool>`, is `s.insert_move(...)` in a program that never 
   `std_vector_iterator[i32]`. In an implementation of a C++ `const` method, `self` and the
   objects it contains by value select the `const` overload too. This applies through nested
   fields such as `self.values.items.begin()`. A `mutable` field keeps mutable access, and a
-  reference or pointer field follows the type it refers to. Twins that return references or
-  pointers (`front`, `back`, `at`, `data`) still use the earlier overload.
+  reference or pointer field follows the type it refers to. This selection also applies to
+  inherited methods and to methods returning references, pointers or scalars. In a chain such
+  as `args.values().begin()`, a result of type `const Values &` from `values()` selects the
+  `const` overload of `begin()` even when both overloads give the same Jac type.
 - **An overload set is named as any member's**: `std::unordered_map`'s `begin()` and `end()` have
   a bucket's overload beside them, so the container's are `begin_()` and `end_()`.
 - **`std::atomic<T>` is `std_atomic[T]`**, its members C++'s: `store`, `load`, `fetch_add` and the
