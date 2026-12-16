@@ -333,6 +333,10 @@ header's module makes from the kept definition; a static one's instance that the
 as a function (`apply(&s, Finish<Twice>)`) is named without a call (`apply(addressof(s),
 Stream.Finish[Twice])`) and given as that C++ function. One that names a function or a
 variable of the file port writes in Jac is refused, the member template and the name said.
+A reference or pointer to a scalar field needs the original storage. For example,
+`int& n = stack.back().n;` keeps the element class declaration in the header and accesses
+the field as `n: ptr[i32] = stack.back().n_at();`. The constructor and method bodies still
+become Jac `impl`s. Port names the class declarations it keeps and their source locations.
 A class the file defines that a class of the module's headers holds whole, by value or
 through a library's class that owns it, at any depth (`Sess`, of which `Server`'s
 `std::map<int, std::pair<std::string, std::unique_ptr<Sess>>> sessions_` holds objects), stays
