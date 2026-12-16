@@ -1294,7 +1294,10 @@ b'\x03\x07\t' 17
   `as_os_str()` in turn gives an `&OsStr`. Both borrow the original `PathBuf`, so
   changing it while either reference is still in use gives E1302. Jac cannot
   pass the unsized struct by value or bind a parameter of type `&mut Path`
-  (E5138).
+  (E5138). Explicit generic method arguments retain each Rust reference.
+  For an unsized `Chunk<T>`, `pick.through[&Chunk[u8]](value)` selects
+  `&Chunk<u8>` and `pick.through[&(&Chunk[u8])](value)` selects `&&Chunk<u8>`.
+  In both calls `value` has Jac type `Chunk[u8]`.
 - **Trait implementations on shared references** belong to the same class.
   For an unsized `Chunk<T>`, Jac's `Chunk[u8]` holds Rust's `&Chunk<u8>`.
   A call to `Score[u32].score(value, k)` selects the implementation of
