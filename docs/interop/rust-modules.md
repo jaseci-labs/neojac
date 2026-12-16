@@ -1292,6 +1292,9 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   against the receiver before giving it to Rust. A mismatch raises `RustPanic`.
   The returned handle keeps the receiver's owner borrowed until its last use.
   Returning the iterator, including through an opaque result, is refused.
+- **A concrete native iterator supports `skip(n)`.** The returned `Skip` takes
+  ownership of the cursor at its current position. Rust advances the cursor on demand.
+  The adapter and its clones keep the original owner's loans.
 - **A method or a function that returns `impl Iterator<Item = T>` gives Rust's boxed
   `Box<dyn Iterator<Item = T>>`**, a class whose methods are `next()`, and `nth(n)` where the
   program calls it: `steps = t.ids();` of `pub fn ids(&self) -> impl Iterator<Item = u32> + '_`,
