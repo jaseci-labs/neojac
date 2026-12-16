@@ -71,6 +71,13 @@ pointer to anything else is refused where it is indexed (E1152).
 A value of type `ptr[T]` fits where a bare `ptr` is wanted. A bare `ptr` has no item type, so it
 is not indexed or viewed (E1040, E1191, E1199): cast it first, `ptr[u8](p)`.
 
+A cast to `ptr[i8]`, `ptr[u8]` or `ptr` accepts a union of `str`, `bytes`, `bytearray` and
+byte pointers. For example, given `s: str | bytes | bytearray | ptr[i8] | None`, `ptr[i8](s)`
+points at the UTF-8 bytes of a string, the bytes of a buffer, or the address already held by a
+pointer. `None` gives a null pointer. The cast makes no copy. Keep the source alive while using
+the pointer and do not resize a bytearray while its address is in use. Treat strings and bytes
+as read-only. Pass the length separately for buffers that may lack a terminating NUL.
+
 Reading through a null, freed or out-of-range pointer is undefined, as in C. Nothing checks it.
 A pointer a C++ class's member gives into its object, where C++ declares it so (`s.c_str()`, a
 member marked `[[clang::lifetimebound]]`), is a loan of the object, which is kept while the
