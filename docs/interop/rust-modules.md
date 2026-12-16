@@ -374,6 +374,25 @@ each call goes through a shim it compiles.
   of a record's fields with fields of its `Deref` target and direct
   reassignments of the matched record or binding in the case. The
   constructor also checks the handles' origins before calling Rust.
+- **A Jac function can require a shared origin for two parameters.**
+  Import `same_rust_region` from `jaclang.comptime`. For the `Duo` and
+  `Parts` above, each call of the following function must give a `b`
+  from the same invariant lifetime as `a`.
+
+  ```jac
+  @same_rust_region("a", "b")
+  def pair(a: &Parts, b: Id) -> u32 {
+      return Duo(a=a.left, b=b).sum();
+  }
+  ```
+
+  Jac accepts `pair(first, first.right)` and rejects `pair(first, other.right)`
+  when it cannot prove that the origins agree (E1053). Reassigning either
+  parameter, including inside a nested function, loses the proof in the
+  body. The decorator applies to a non-generic module function with two
+  distinct, required Rust handle parameters. Each must carry one invariant
+  lifetime. Use a direct call so Jac can check the arguments. Taking the
+  function as a value gives E5090.
 - **Calls can require two handles to share a lifetime.** For example,
   `fn overwrite<'a>(slot: &mut Id<'a>, value: Id<'a>)` requires the
   same origin for both handles when `Id` is invariant in its lifetime.
