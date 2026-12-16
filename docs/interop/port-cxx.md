@@ -209,6 +209,10 @@ A class an instance of a class template declares (`Mutex::ScopedLock lock(mutex)
 named as its module's interface names it, by the instance and its own name:
 `lock: own duo_MutexBase_duo_PlainTraits__ScopedLock =
 duo_MutexBase_duo_PlainTraits__ScopedLock.make(mutex);`.
+For a nested class template, the interface identifies the class by both sets of arguments.
+For example, `Set<unsigned>::Cursor<false>` and `Set<long long>::Cursor<false>` have distinct
+iterator types and operators. This also applies when a public alias such as `iterator` names
+a private specialization.
 
 ## Static members
 
