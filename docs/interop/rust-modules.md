@@ -359,9 +359,11 @@ each call goes through a shim it compiles.
   declared in Rust. A native method can return a handle with the receiver's
   invariant lifetime, and a native function can return one with an input's
   lifetime. For example, `Duo(a=parts.left_id(), b=forward(parts.right))`
-  works when Rust declares both relationships. Returning an independent
-  lifetime loses this proof. The source fields can also belong to one `Deref`
-  target, as with an `Arc` holding a range. Inside an unguarded case
+  works when Rust declares both relationships. You can save each result
+  in a local if each local and its source have a single binding. Reassigning
+  either or returning an independent lifetime loses this proof.
+  The source fields can also belong to one `Deref` target, as with an
+  `Arc` holding a range. Inside an unguarded case
   matching `r.right` against `Limit.Finite(v)`, the constructor can
   combine `r.left` with `v` when the variant copies that same lifetime.
   Jac rejects unrelated records, distinct lifetime parameters, mixtures
