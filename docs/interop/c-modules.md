@@ -1587,6 +1587,14 @@ native signature. Jac functions still take scalar parameters by value.
   authorize clearing the list or sharing the job. The compiler still
   checks that the pool joins before the receiver releases its fields.
 
+  Within the guard a worker can also copy a string into a result slot,
+  as in C++ `object[job.index] = job.path;`. The receiver owns the
+  `std::vector<std::string>`, constructed with its count and the standard
+  allocator. The job owns the string and supplies the integer index.
+  The caller must keep the index in range, as for C++ `operator[]`.
+  A separate alias to the storage, a method call to compute the index,
+  or a write after the guard ends prevents this proof.
+
   The receiver's destructor runs before its fields are destroyed. It
   can use a separate scalar field, such as an integer file descriptor
   passed by value to a C cleanup function. The compiler checks that it
