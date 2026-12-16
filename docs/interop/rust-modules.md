@@ -58,10 +58,14 @@ declaration takes:
 |---|---|
 | `#[unsafe(no_mangle)] pub extern "C" fn` | A function. `i64` is `int`, `u64` is `u64`, `i32` is `i32`, `f64` is `float`, `*const c_char` is `str`, another `*mut T` is `ptr[T]` (which also takes `&mut x`, and `None`) and another `*const T` is `ptr[T] \| &T` (which takes `&x` as well), an `extern "C" fn` pointer a `Callable` |
 | `#[unsafe(no_mangle)] pub static` (or `static mut`) | A global, read in place |
-| `#[repr(C)] pub struct` | A record, constructed by keyword and passed by value |
+| A naturally aligned `#[repr(C)] pub struct` with named C fields | A record, constructed by keyword and passed by value. A fixed field such as `[f64; 2]` is an inline `array[float, 2]`. |
 | A `pub struct` that an `extern "C"` item names by pointer | An opaque record, held as `ptr[T]` |
 | `pub const` of an integer type | An `int` constant |
 | A `#[repr(i32)]` (or other integer) `enum`'s variants | `int` constants named as the variants |
+
+A field with no C representation, a zero-length array, custom packing or explicit alignment
+makes the record opaque. Jac can pass a pointer to such a record. Access its fields through
+functions provided by the crate.
 
 When [port](port-rust.md) translates a crate used from both C and Jac, C calls the translated
 function with raw pointers. Jac keeps its local name for the function, including any alias in
