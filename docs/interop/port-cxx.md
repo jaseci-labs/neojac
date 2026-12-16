@@ -640,6 +640,11 @@ location of its caller is refused. The statement `run->defs = std::move(defs);` 
 the storage of the local vector with `run.defs.move_from(&mut defs);`. The destination
 keeps its identity and the source can be used again. A custom allocator keeps its C++
 storage and requires a native interface.
+An object field of type `std::vector<std::unique_ptr<Job>>` with the standard allocator
+and deleter owns the list and its items (`own list[own Job | None]`) when `Job` is a
+Jac object. A view taken before `pending.push_back(std::move(item))` can still refer to
+the same job if the receiver and the list meet the
+[borrow transfer rules](../language/ownership-borrows.md).
 A call such as `stack.emplace_back(items[i].n);` can forward a field of a current vector
 element to the next element's constructor. For the standard allocator, when Clang shows
 that each forwarded field is read as a scalar value, port evaluates each field address
