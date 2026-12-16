@@ -663,6 +663,35 @@ True False undefined True
 -3 -6 True False
 ```
 
+## Block-scoped resources in a Node space
+
+Import `__js_using` from `js` to register a JavaScript resource in the current function
+block or `match` case. Use a statement of its own. A `switch` case can fall through,
+so put the registration inside a nested block there.
+
+```jac
+import from js { __js_using }
+
+async def copy(input: any, output: any) {
+    __js_using(input);
+    await __js_using(output);
+    output.write(input.read());
+}
+```
+
+The first statement captures `input[Symbol.dispose]`. The second captures
+`output[Symbol.asyncDispose]`, falling back to `output[Symbol.dispose]`. The `await`
+applies to cleanup when the block exits. It does not suspend the registration.
+On every exit, including a return or an exception, cleanup runs in reverse order.
+In this example the block waits for the output to finish before disposing of the
+input. If disposal fails while handling a previous failure, the new error and the
+previous one are available on `SuppressedError.error` and `SuppressedError.suppressed`.
+
+Closing a paused Jac coroutine starts any outstanding cleanup. `close()` returns
+without waiting for asynchronous disposers. If cleanup then fails, Node receives
+the final error on its callback queue after all disposers have run. Calling
+`close()` again does not restart cleanup.
+
 ## Constructing a JavaScript class
 
 In a Node or browser space, a `class` without a base is a JavaScript class. Its `init`
