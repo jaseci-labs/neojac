@@ -64,8 +64,13 @@ moves.
   The compiler follows the transfer through functions that directly
   forward those arguments, including across modules. Before or after
   that call, a helper may reserve a literal capacity on the destination
-  or append `None`. A helper that may discard the owner, clear the
-  destination or let the list escape has no such guarantee.
+  or append `None`. A helper can branch on a Boolean parameter if
+  every normal return transfers the same owner to the same list.
+  For example, it can raise an exception on failure and call `enqueue`
+  on success. A plain `return;` before the transfer breaks this
+  guarantee, even inside a `do` block computing the exception.
+  A helper that may discard the owner, clear the destination or let
+  the list escape has no such guarantee.
   If the caller makes the append conditional, both `item` and `jobs`
   must remain valid after the branches join. A transfer whose failure
   can resume inside the function is refused.
