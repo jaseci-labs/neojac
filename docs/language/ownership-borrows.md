@@ -80,9 +80,13 @@ moves.
 
   A method can also use `self.jobs.append(take(item))` when the class
   declares `has jobs: own list[own Job | None] = [];`. The method may
-  call another method that appends the owner to that field. Its only
-  other uses of `self` can be the same growth operations on the field,
-  such as `self.jobs.reserve(8);`. The compiler checks the caller too.
+  call another method that appends the owner to that field. It can also
+  grow the field with `self.jobs.reserve(8);` or acquire a separate
+  `own std_mutex` field with `std_lock_guard[std_mutex].make_std_mutex`.
+  A borrow of the job survives the end of that guard's scope because
+  the list keeps the job alive. The compiler checks each statement in
+  that scope. A helper that clears the list while holding the mutex
+  still invalidates the borrow. The compiler checks the caller too.
   Construct the receiver in an `own` local with the default constructor,
   give no arguments and call the method directly before sharing or
   otherwise using that local. This keeps another reference from clearing
