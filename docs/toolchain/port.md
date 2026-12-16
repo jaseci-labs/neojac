@@ -434,6 +434,19 @@ shop/use.py -> replaced-by-neojac/shop/use.py
   `view.js` and `view.d.ts` share a directory, a wire names `view` both before and after
   port. A standalone declaration file such as `env.d.ts` holds no code and stays in place.
   `--check` lists it in `declarations`.
+- **A ported module keeps its JavaScript format.** In `jac.toml`, port records each
+  Jac path relative to the project root and the source extension it replaced. For example,
+  after migrating `lib/counter.mts`, the manifest contains this entry.
+
+  ```toml
+  [port.javascript]
+  "lib/counter.jac" = ".mts"
+  ```
+
+  Node builds expose `lib/counter.mjs` and check its matching `lib/counter.d.mts`.
+  An unrelated `lib/counter.d.ts` stays in place. The mapping travels with the
+  project even if you leave `replaced-by-neojac/` behind. When you move a Jac file
+  within the project, update its path here too.
 - **A ported npm tree keeps its source paths.** For tools that read the declarations
   themselves, see [file-based code generators](../interop/npm.md#a-projects-own-javascript).
   The project's tests, scripts and build run
