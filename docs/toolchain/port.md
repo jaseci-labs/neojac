@@ -558,11 +558,12 @@ when built separately. A file migrated into a C++ module keeps its standard in t
   written over. Remove it to port again.
 - **The source is never changed**, and neither is a `cmodule.toml`, a `Cargo.toml`, an
   `archwire.jac` or a `jac.toml`.
-- **The files of a C module port together.** Nothing wires a Jac module into the C that stays,
-  so a file is refused while a source that calls it stays C (E4002). A function defined with
-  `...` is a Jac function of C's variadic arguments, by the C ABI
-  ([Functions of C's variadic arguments](../interop/c-libraries.md#functions-of-cs-variadic-arguments)),
-  which C calls as it called the C.
+- **Include the native callers of a C function.** Outside a project, port cannot add a
+  wire from the translated module to a remaining C caller. If you port `stock.c` and
+  `main.c` still calls its functions, E4002 names each call's target. Include `main.c`
+  in the same command or port the directory. Independent sources can stay in C.
+  Functions defined with `...` use the C ABI for
+  [variadic arguments](../interop/c-libraries.md#functions-of-cs-variadic-arguments).
 
 ## Platforms
 
@@ -576,8 +577,9 @@ a branch; a function in a branch has its `impl` in a branch of the annex. Pieces
 source's order, a branch standing where its first piece stood. Port writes a module's
 [target variant files](../language/modules.md) (`geom.windows.jac`) only where the source is
 itself a file for one platform, named so. Python's tests of `sys.platform` and `os.name` port to
-`comptime if` the same way; Python and JavaScript are read once, so nothing else of theirs
-differs by target.
+`comptime if` the same way. JavaScript and TypeScript host variants keep their host tags.
+For example, `_sys_platform.hermes.js` becomes `_sys_platform.hermes.jac` and is checked
+for Hermes, while `_sys_platform.js` supplies the base module.
 
 For named imports in C, C++ and Rust, port compares each imported name and its local
 alias across targets. If every target uses `item_take` but only Windows uses `item_worth`
@@ -669,6 +671,7 @@ tail.py:3:1: error[E4005]: port writes no Jac yet that keeps the meaning of modu
 | E4010 | A file a unity build compiles only inside a source not ported with it |
 | E4011 | In a project, a path into a C module its table says is another project's code (`vendored = true`) |
 | E4012 | A module that ports after one the run does not port (one it imports, or a host variant's base), held back with it |
+| E4013 | An interrupted project migration still needs recovery |
 | E4015 | A C file only another platform compiles, whose Jac fails that platform's check: it stays C |
 | E4016 | A Python source importing a module neojac cannot find, or a runtime file importing a package |
 | E4017 | A Python module only a system neojac builds for no target of loads: it stays Python |
@@ -682,16 +685,18 @@ tail.py:3:1: error[E4005]: port writes no Jac yet that keeps the meaning of modu
 | E4049 | A C file a header gives a name, where the header is no part of the file and no module (its path holds a dot but for its extension): it stays C |
 | E4051 | A source of the runtime this neojac carries, as its store wrote it out into the cache: port changes nothing the store wrote out |
 | E4052 | A source whose stem, kept as written, would make its Jac an annex or a variant: it is renamed first |
+| E4053 | A runtime script the current neojac process uses |
 | E4054 | A source that shares a module or annex with a refused source stays in place |
 | E4055 | A file that port needs to change is a symbolic link or lies under one |
 | E4056 | A Rust source stays in place because another file in its Cargo package could not port |
 
-- **An object in memory nothing constructed is never ported** (E4001): a C++ placement `new` into
-  storage the program gives, an explicit destructor call, and an object used in memory no
-  constructor made (a class's object in the zero-filled memory a C library hands back). No Jac
-  form keeps an object in raw memory; the source makes the object with `new` where it first needs
-  it and deletes it where it is done, and that ports
-  ([Porting C++](../interop/port-cxx.md#what-is-refused)).
+- **C++ object lifetime and storage are separate.** For a class defined by a retained
+  C++ header, port can translate standard placement `new` and explicit destruction.
+  For example, `new (at) Box(n)` constructs a `Box` at the supplied address and
+  `p->Box::~Box()` ends its lifetime. The caller still controls the storage.
+  Port refuses these operations on a class translated to a Jac `obj`, a user-defined
+  placement allocator and use of a class object whose lifetime never began.
+  See [Porting C++](../interop/port-cxx.md#what-is-refused) for the array cases.
 - **A source its own compiler rejects** is reported by that compiler, under its own code
   (`error[cpython SyntaxError]`, `error[tsc TS2322]`, Clang's and rustc's own messages).
 - **Jac that port wrote and neojac refuses is a defect of port's, not of the source.** Where the
