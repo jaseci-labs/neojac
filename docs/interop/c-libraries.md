@@ -559,10 +559,11 @@ with entry {
 False True 1
 ```
 
-An array of C records holds each record in place, laid out as C lays it out, its item's size and
-alignment the record's. An item is the record where it lies, as a nested record field is:
-`ps.items[2].weight = 4.0` writes the item in the outer record, and `held = ps.items[1]` holds
-that item, so writing `held.key` writes it there. A record declared opaque has no size, and an
+An array of C records stores each record with C's size and alignment.
+Reading an item into a local copies the record. Assigning a field such as
+`ps.items[2].weight` writes directly to the array. To keep a name for the same slot,
+borrow the item with `&` for reading or `&mut` for writing.
+A record declared opaque has no size, and an
 array of one is refused. When a Jac struct replaces an element type, the array keeps the
 same layout and the outer record keeps the same calling convention. For instance, C can
 still pass and return a record holding two elements that each contain a `double`.
@@ -583,14 +584,16 @@ import from c {
 with entry {
     ps = Pairs(count=i16(2), items=array[Pair, 3]());
     ps.items[2].weight = 4.0;
-    held = ps.items[1];
+    copy = ps.items[1];
+    copy.key = i32(2);
+    held: &mut Pair = &mut ps.items[1];
     held.key = i32(7);
-    print(ps.items[2].weight, ps.items[1].key, ps.items[0].key);
+    print(ps.items[2].weight, ps.items[1].key, ps.items[0].key, copy.key);
 }
 ```
 
 ```output
-4.0 7 0
+4.0 7 0 2
 ```
 
 A C `union` is a Jac `union` ([Structs](../language/structs.md#unions)), declared in an import
