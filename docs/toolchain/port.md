@@ -252,6 +252,13 @@ a function body can reuse the plan while rustc reads the new source. A `uses Rus
 identifies an import graph for a crate. Reuse depends on the source files, Cargo
 configuration, environment and dependency inputs.
 
+A `rust-facts` line names the input, target and build mode. `decoded` means port
+read and validated the facts from rustc. `reused` means the same bytes had
+already been decoded for a module or target in this run. For example, a crate's
+integration tests can reuse its ordinary library facts while reading their own
+test facts. Port drops decoded data once the next set of readings no longer
+needs it.
+
 Each `rust-lower` line names the source file and the target for its Jac output.
 `lowered` means port translated that file for the target. `absent` means the crate
 omits it on that target. A line ending in `shared linux.x86_64` means port used the
