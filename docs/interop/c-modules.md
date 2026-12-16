@@ -906,6 +906,10 @@ with entry {
 A header library's free function template is called by its instance, named by type arguments in
 brackets as a member template's is: `kept_[Counter](c)` calls `kept<Counter>`.
 
+- **Free templates in different namespaces keep separate names.** If both `gauge` and `other`
+  declare `template<class T> int get(T)`, Jac calls them as `gauge_get[i32](42)` and
+  `other_get[i32](42)`. The names depend on the module's declarations, so a caller using
+  just one of the two gets the same spelling.
 - **A name that has templates names all its members by their parameters**, as an overload set's
   are, a template by the types of the parameters that do not name the template's own: beside
   `template <class T> T kept(T v)`, `int kept(const char *why)` is `kept_ptr_i8`, and the template
