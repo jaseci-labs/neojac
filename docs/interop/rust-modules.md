@@ -772,6 +772,11 @@ each call goes through a shim it compiles.
   can take the containing trait's lifetime parameters in order. For example,
   `trait Visitor<'a> { type Filter: Tag<'a>; }` requires a `Filter` that implements
   `Tag` for the same lifetime. Rust checks that requirement on the generated implementation.
+  A bound declared by a Rust trait can also accept the unit type. For example,
+  `type Output: Complete` accepts `comptime Output: type = None;` when rustc
+  confirms `(): Complete` and `Complete` takes no type or lifetime arguments.
+  This evidence applies only to the Rust bound. It gives `None` no Jac methods
+  or conformances.
   A trait whose associated type is bound by a marker (`type Key: Copy`), by a trait with type arguments,
   with other lifetime arguments or without an interface, or by what another associated type is (`Iterator<Item = u32>`), is
   left out with its reason (E5138).
