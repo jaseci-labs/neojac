@@ -252,6 +252,14 @@ a function body can reuse the plan while rustc reads the new source. A `uses Rus
 identifies an import graph for a crate. Reuse depends on the source files, Cargo
 configuration, environment and dependency inputs.
 
+Each `rust-lower` line names the source file and the target for its Jac output.
+`lowered` means port translated that file for the target. `absent` means the crate
+omits it on that target. A line ending in `shared linux.x86_64` means port used the
+same result as Linux x86-64 in this run. It still asks rustc for every target.
+Sharing requires identical compiler output and dependency information for both
+the normal build and the test build. Even a difference confined to a test can
+require distinct Jac output.
+
 A port that writes files also accepts `--explain`. With `--check --json`, the lines are
 in the `explain` array.
 
