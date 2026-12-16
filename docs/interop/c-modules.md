@@ -1585,6 +1585,13 @@ native signature. Jac functions still take scalar parameters by value.
   append must leave scope before the task starts. A guard cannot
   authorize clearing the list or sharing the job. The compiler still
   checks that the pool joins before the receiver releases its fields.
+
+  A branch can call that same verified method directly and return before
+  submitting a task. When the pool is created on demand, the caller can
+  check its owning pointer before waiting. For example,
+  `if self.pool.op_to_bool() { self.pool.op_arrow().wait(); }` immediately
+  after `self.submit(take(item));` joins the pool on the path that needs it.
+  Checking a different pointer leaves the call unverified (E1306).
 - **A loop ported as a batch on LLVM's `StdThreadPool` borrows its callback until the pool
   joins.** In a C++ source compiled without exceptions, the loop must follow construction of
   the local pool, submit one task per item, and end at `pool.wait()` or the end of the block.
