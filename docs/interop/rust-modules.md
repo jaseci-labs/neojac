@@ -259,6 +259,13 @@ each call goes through a shim it compiles.
   `get` of a `HashMap[u32, tuple[String, bool]]` holds) is read as a row of what it holds,
   `tuple[&String, bool]`: each Rust value lent, each number and `bool` copied, the row borrowing
   what it was read from.
+- **A method's type arguments belong to its receiver.** For a Rust type `Meter<T>`
+  with `fn width<U>()`, the calls `Meter[i32].width[f32]()` and
+  `Meter[i64].width[float]()` request two instantiations. This matters when a
+  compile-time check in `width` requires `T` and `U` to have the same size.
+  The import follows aliases, typed parameters, single assignments and concrete
+  Rust call results. When it cannot identify a receiver during import, it keeps
+  all candidate methods available for type checking.
 - **A Rust generic can borrow a Jac struct in place** when the struct has only numeric
   fields supported by the Rust import. For `fn replace<T>(out: &mut T, value: T)`,
   call `replace[Point](&mut p, next)`. The reference points to `p` itself. Changes
