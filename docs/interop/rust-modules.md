@@ -357,9 +357,13 @@ each call goes through a shim it compiles.
   local native record, as in `Duo(a=parts.left, b=parts.right)`. Each
   field of the new record must carry the same invariant lifetime, as
   declared in Rust. The source fields can also belong to one `Deref`
-  target, as with an `Arc` holding a range. Jac rejects unrelated
-  records, distinct lifetime parameters and mixtures of a record's
-  fields with fields of its `Deref` target.
+  target, as with an `Arc` holding a range. Inside an unguarded case
+  matching `r.right` against `Limit.Finite(v)`, the constructor can
+  combine `r.left` with `v` when the variant copies that same lifetime.
+  Jac rejects unrelated records, distinct lifetime parameters, mixtures
+  of a record's fields with fields of its `Deref` target and direct
+  reassignments of the matched record or binding in the case. The
+  constructor also checks the handles' origins before calling Rust.
 - **Calls can require two handles to share a lifetime.** For example,
   `fn overwrite<'a>(slot: &mut Id<'a>, value: Id<'a>)` requires the
   same origin for both handles when `Id` is invariant in its lifetime.
