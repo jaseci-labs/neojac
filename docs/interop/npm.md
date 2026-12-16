@@ -147,7 +147,8 @@ graph import {
   reaches the project's own file. In a node space the forwarder starts the requested
   module and its dependencies. Loading a library module leaves unrelated modules alone.
   A JavaScript file can therefore sit between two Jac modules in a chain of imports.
-  Several callers share one initialization of each dependency. In a browser space
+  Several callers share one initialization of each dependency. An ES module waits for
+  asynchronous startup before exposing the values to its importers. In a browser space
   the bundler resolves the import to the forwarder ([Vite](../apps/ui-bindings.md#vite)),
   and the module starts as the bundle imports it.
 - **Check what each code generator reads.** A generator that scans source for
@@ -203,7 +204,9 @@ graph import {
 - **A CommonJS file** (`.cjs`, or a `.js` where Node reads the place as CommonJS) that `require`s
   a CommonJS forwarder gets the module's default when it has one, otherwise its named
   exports. Calling `require` on an ES module follows Node's ES module rules. Its
-  namespace has no extra `module.exports` property.
+  namespace has no extra `module.exports` property. A CommonJS forwarder cannot wait for
+  asynchronous startup ([E2392](../reference/diagnostics/e23.md#e2392)). To keep
+  `require` synchronous, put the awaited work in an exported async function.
 - **A TypeScript export assignment** gives a caller of `require` the value itself.
   For example, in a CommonJS module with `let x = 1; export = x; x = 2;`, the
   caller receives `2` because TypeScript emits the assignment after the module
