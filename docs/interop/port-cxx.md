@@ -361,7 +361,9 @@ the module declares (`int fived(int n)` of `stock.h`, in `five.cpp`) ports to th
 duo.stock { fived }`), and the wire to a source that stays C++ (`duo.stock --> duo.one { ...,
 fived, ... }`) stays the header's: the header's module's shim defines the function for C++ as
 the call of that `def`
-([C modules](c-modules.md#a-member-of-a-c-class-a-jac-module-defines)). A file that defines a
+([C modules](c-modules.md#a-member-of-a-c-class-a-jac-module-defines)). A free function
+with internal linkage becomes a `def:priv`, so a helper local to one source cannot supply
+an unrelated header declaration with the same name. A file that defines a
 function only a source staying C++ declares, for itself (`namespace duo { int sixfold(int n);
 }` in `one.cpp`, `int sixfold(int n)` in `six.cpp`), ports to the module's `def` of it, which
 port wires into that source's module (`duo.six --> duo.one { sixfold }`): the module's shim
