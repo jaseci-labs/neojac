@@ -526,6 +526,9 @@ big (15) small (2)
 - **In native, Wasm, JavaScript and CPython spaces**, a parameter or field default can contain a `do`
   block. It runs once for each omitted argument or field. The block can declare local variables
   and exit by its own label. It cannot return, yield, await or jump outside the default.
+- **Unpacking takes the items when it runs.** With `xs = [1, 2]`, evaluating
+  `[*xs, do { xs.append(4); 3 }]` gives `[1, 2, 3]` and leaves `xs` equal to `[1, 2, 4]`.
+  The same rule applies to `**` in dictionaries and to unpacked call arguments.
 - **A lambda runs its body when called.** In
   `lambda (n: int) -> int { 10 + do { if n > 2 { return n; } n + 1 } }`,
   calling the lambda with 2 gives 13. Calling it with 4 gives 4 because `return` exits the lambda.
