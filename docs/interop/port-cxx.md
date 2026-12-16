@@ -622,7 +622,14 @@ function template of the program's own module keep the const as a library's do
 (`cw<const int>()` is `cw[const[i32]]()` beside `cw<int>()`'s `cw[i32]()`). A number
 lvalue given where C++ deduces a forwarding reference as a reference is lent by its
 address, as to any `T &` parameter (`id(k)` of a `std::identity id` and an `int k` is
-`id.op_call_mv_T0[&mut i32](addressof(k))`). A value given
+`id.op_call_mv_T0[&mut i32](addressof(k))`).
+A call such as `stack.emplace_back(items[i].n);` can forward a field of a current vector
+element to the next element's constructor. For the standard allocator, when Clang shows
+that each forwarded field is read as a scalar value, port evaluates each field address
+once before the call. The original addresses reach C++ and the vector constructs the
+new element before releasing the old storage. An outstanding reference to an element
+cannot be used after a call that may reallocate the vector.
+A value given
 to a parameter of an integer type is the
 integer (`llvm::SmallVector<llvm::Value *, 8>` is `SmallVector[ptr[Value], 8]`), and one
 given to a `bool` is `True` or `False` (`tally::Flip<int, true>` is `Flip[i32, True]`). A
