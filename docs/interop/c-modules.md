@@ -1592,6 +1592,14 @@ native signature. Jac functions still take scalar parameters by value.
   `if self.pool.op_to_bool() { self.pool.op_arrow().wait(); }` immediately
   after `self.submit(take(item));` joins the pool on the path that needs it.
   Checking a different pointer leaves the call unverified (E1306).
+
+  A pool created with `std::make_unique` can receive a configuration
+  such as `llvm::hardware_concurrency(4)`. Clang checks which constructor
+  the forwarded arguments select. Each argument must match a parameter
+  of the same type by value. Arithmetic and enum values qualify, as do
+  trivially copyable aggregate records without bases that contain only
+  such values. A reference parameter or a pointer inside the configuration
+  prevents the compiler from proving that the pool is independent (E1306).
 - **A loop ported as a batch on LLVM's `StdThreadPool` borrows its callback until the pool
   joins.** In a C++ source compiled without exceptions, the loop must follow construction of
   the local pool, submit one task per item, and end at `pool.wait()` or the end of the block.
