@@ -97,8 +97,8 @@ moves.
   helper calls to make sure they do not publish a pointer to the object
   or one of its fields.
 
-  A private helper can assign the string
-  and return an owned result, such as an error message, to a local.
+  A private helper can assign the string and return an owned result,
+  such as an error message, to a local.
   The caller and helper may also initialize a separate field when the
   compiler can prove that access leaves the string alone.
 
@@ -109,9 +109,18 @@ moves.
   operate only on those separate fields. Copying that pointer into
   another global prevents the loan.
 
+  An internal C++ class can hold that reference in a private field.
+  For example, a factory can forward a packet to a viewer whose methods
+  update only its counter. Clang must establish that the factory hands
+  its argument straight to the constructor. The compiler checks that
+  the constructor uses it only for that field, then checks every use
+  of the field. A factory that also saves the argument elsewhere cannot
+  provide this guarantee. Dynamic attribute lookup hides private
+  and protected native fields and their generated accessors.
+
   Publishing the object during construction, saving another pointer
-  before the move, clearing the vector or resetting a
-  stored pointer prevents the proof. So does a second lookup that
+  before the move, clearing the vector or resetting a stored pointer
+  prevents the proof. So does a second lookup that
   could change the string (E1306).
 
   A final [owned LLVM thread pool](../interop/c-modules.md) can also take
