@@ -709,17 +709,20 @@ each call goes through a shim it compiles.
   own: `std.io.Write` requires `write` and `flush`, and has `write_all` and `write_fmt` as
   defaults. A provided method may take a `&` or a `&mut` of a class the import gives, which it
   is given as that class, lent (mutably for `&mut`), as a function is: `std.io.Read`'s
-  `read_to_string(buf: String)` fills the `String` it is given. One that names `Self` but as its receiver, or that is unstable or hidden from the
-  trait's documentation, is left out.
+  `read_to_string(buf: String)` fills the `String` it is given. A provided method
+  can return an associated type such as `Self::Output` on a trait with no type
+  parameters when the projection uses the trait's own lifetime arguments. The
+  conformer's choice of `Output` gives the call its result type, including
+  `None` for Rust's `()`. Other uses of `Self` outside the receiver and methods
+  that are unstable or hidden from the trait's documentation are left out.
   A default with extra bounds such as `where Self::Item: PartialOrd` is available on
   a concrete Rust type when rustc proves those bounds. For example, importing
   `Iterator` for a cursor of unordered items still lets you call `next()`, but
   `is_sorted()` requires ordered items. These conditional methods are available
   on non-generic traits for bounds that resolve without lifetime assumptions.
   They are omitted from the general Jac interface.
-  A provided method the import cannot give a conforming Jac
-  class (one that returns a `&mut` of an enum, say) refuses the conformance whole, in the
-  import's words (E5090), whatever other methods the class gives. A Jac conformer that gives no
+  If the import cannot forward a Jac override of a provided method to Rust,
+  generating the callback reports E5190. A Jac conformer that gives no
   method of a default's name
   takes the default, which calls Rust's provided method on it: Rust's type for the conformer
   is the conformer's value, a `struct` its `repr(C)` twin, lent by its address, and an `obj` a
