@@ -892,7 +892,11 @@ nothing holds it. A pure virtual function is `abst`, and `Base::area()` called o
 `Base.area(s)`, which does not dispatch. Through an interface every call dispatches, so its
 `Shape::name()` called on `this` in a subclass is `super.name()`, the interface's own
 definition, and called on another object it is `Shape.name(s)` where no subclass gives its own
-`name`, and refused where one does. A function that hides a base's function of the same name
+`name`, and refused where one does. For a native base, `Base::read()` on the subclass's own
+receiver calls `super.read()` when Base is its immediate base. Where the call skips an
+override, names a pure virtual definition or uses a different receiver, the native interface
+binds the exact qualified call selected by Clang on demand.
+A function that hides a base's function of the same name
 that is not virtual is refused: C++ calls the base's through a pointer to the base, where a Jac
 method of that name overrides it.
 
