@@ -142,9 +142,12 @@ with entry {
   the binary even when the same package has a library. Run its Jac entry point with
   `neojac run src/main.jac`. Port refuses a module shared by multiple targets because each
   target can give it a different meaning.
-  Cargo also selects the integration tests of a library, including tests with a declared path.
-  For `src/lib.rs` their `#[test]` functions join the `src/lib.test.jac` annex and call the
-  ported library. Run them with `neojac test src/lib.jac`.
+  Cargo also selects integration tests, including tests with a declared path. For a library
+  in `src/lib.rs`, their `#[test]` functions join `src/lib.test.jac` and call the ported library.
+  Run them with `neojac test src/lib.jac`. In a package with only binary targets, the tests
+  join the first binary's annex. Use `neojac test commands/tool.jac` for a binary declared
+  at `commands/tool.rs`. Tests that use `CARGO_BIN_EXE_*` to launch a compiled binary
+  still require Cargo.
 - **A `.rs` file outside a Cargo project** is a standalone program. Its entry point runs only
   when the Jac file is the main module.
 

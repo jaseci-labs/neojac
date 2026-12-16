@@ -34,7 +34,10 @@ else its defaults.
 When porting a crate directory, port also reads the integration test targets Cargo selects,
 including a test with an explicit path in the manifest. Each is compiled with its own
 dependencies. Calls to the crate under test go to the translated Jac library. Tests join
-that library's test annex. Run them with `neojac test src/lib.jac`.
+that library's test annex. Run them with `neojac test src/lib.jac`. In a package with
+only binary targets, these tests join the first binary's annex. For example, if the
+binary's root is `commands/tool.rs`, run `neojac test commands/tool.jac`. Tests that
+need Cargo to launch a built executable through `CARGO_BIN_EXE_*` still require Cargo.
 
 | Rust | Jac |
 |---|---|
