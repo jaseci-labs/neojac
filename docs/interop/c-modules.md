@@ -1923,7 +1923,9 @@ on it.
 - **`held[C](p)` is the object at an address**, the way back: where C++ casts a `void *` to a
   `C *` (`static_cast<Wrap *>(handle->data)`), `held[Wrap](p)` is the handle of the `Wrap`
   there, and `None` where `p` is null, a `Wrap | None`. It is unchecked, as the cast is: the
-  address is taken to hold a `Wrap`.
+  address is taken to hold a `Wrap`. For a typed data pointer such as `unsigned char *bytes`,
+  `port` translates `reinterpret_cast<Wrap *>(bytes)` to `held[Wrap](ptr(bytes))`. The cast
+  preserves the address and leaves ownership with the original owner.
 - **`disown(o)` gives an owner up and is its handle; `adopt(h)` makes an owner of a handle's
   object**, for an object whose end C++ decides (one that deletes itself, one a C++ function keeps
   and deletes later), and one the program is to end that C++ gave as a pointer
