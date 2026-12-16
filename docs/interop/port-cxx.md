@@ -993,6 +993,10 @@ declares that C could not declare.
 A file-local C++ class object at namespace scope declared `thread_local` stays in the
 source's `.kept.h` header. Each use in Jac reads it through a native accessor on the
 calling thread. C++ constructs the object for that thread and destroys it at thread exit.
+Inside a function, a default-initialized `thread_local` of a native C++ class has a
+separate accessor for each declaration. The first visit on each thread constructs the
+object, and every access reads that thread's object. An initializer with arguments,
+zero-initialization before construction, or a qualified local is refused.
 
 A `static` local whose initializer runs code is a guard and a place beside its function, as
 the table's row says: C++ makes it where its declaration is first reached, once, and
@@ -1005,7 +1009,7 @@ reference, is refused with E4048, as a Jac borrow never starts at a global. One 
 a class of the program whose objects have one owner is refused with E4048; so is one of
 another type that is no number, `bool`, enum or pointer (`static
 tally::Plain p = tally::Plain(k);`), whose global Jac makes with a value before the
-declaration is reached, and a `thread_local` one. One a constant initializes
+declaration is reached, and a `thread_local` one outside the case above. One a constant initializes
 is a global beside its function, as C's is, and so is one whose initializer calls nothing and
 reads only constant data: literals, arithmetic on them, enumerators and the elements and
 fields of `const` objects of the file whose own initializers are of that kind, made at
