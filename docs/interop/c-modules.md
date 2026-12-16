@@ -1255,6 +1255,10 @@ figure/4/9 4
   C++'s definition. Jac has no `protected`: a program may call such a method on an object of a
   class that derives the C++ class, and on an object no Jac class derives it raises
   `RuntimeError`.
+- **A subclass can call a protected nonvirtual method on its C++ base.** For a method
+  such as `int count(int n) const`, `self.count(n)` selects the overload through the native
+  subclass. Calling that method on a native object without a Jac subclass raises
+  `RuntimeError`. This covers instance methods without a `&` or `&&` qualifier.
 - **A class whose `private` virtual has a definition of its own cannot be derived**: that
   definition is one only the class itself calls, which no Jac override may take the place of. Nor
   can a class with no virtual method. An `obj` that names such a class as its base is E5133
