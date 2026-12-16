@@ -369,6 +369,62 @@ with entry {
 6 [10, 20, 30]
 ```
 
+### Interior mutability
+
+A shared borrow can call a method marked `@interior` to update the
+private number or Boolean stored in a struct. The struct holds that scalar
+inline. Two borrows see changes to the same location, while copying the
+struct gives the copy its own location.
+
+```jac
+import from jaclang.comptime { interior }
+
+struct Sample[T] {
+    has:priv last: T;
+
+    @interior
+    def replace(self: &Sample[T], value: T) -> T {
+        before = self.last;
+        self.last = value;
+        return before;
+    }
+
+    def read(self: &Sample[T]) -> T {
+        return self.last;
+    }
+}
+
+def update(a: &Sample[i32], b: &Sample[i32]) {
+    print(a.replace(i32(3)), b.read());
+}
+
+with entry {
+    sample = Sample[i32](i32(2));
+    copied = sample;
+    update(&sample, &sample);
+    print(copied.read());
+}
+```
+
+```output
+2 3
+2
+```
+
+The contract applies to a synchronous method with a shared receiver in
+native or wasm code. Its struct must have exactly one `has:priv` field
+of a numeric or Boolean type. The compiler checks each concrete type argument
+against this rule. Arguments and a return value, if present, have that same type
+(E1492). The method may use `self` only for direct reads and assignments
+of that field (E1655). Ordinary shared borrowers still cannot assign to
+the field.
+
+This operation provides no synchronization. A call can change shared
+storage, including when reached through another function. The same
+restrictions as for other shared writes apply to `@reads` and parallel
+work. An object containing such a cell cannot be frozen with `imm`
+(E1311).
+
 ### Pointers
 
 A pointer is not followed: a `ptr[T]` is an address, as C has it, and the rules
