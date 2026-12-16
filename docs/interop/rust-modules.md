@@ -1228,9 +1228,15 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   receiver during a callback.
   Apart from the receiver, the call takes only the iterator, with a single type parameter bounded by
   `Iterator` or `IntoIterator` and no further requirements such as `Send` or `'static`.
-  The final step is a map. The vector elements, the callback results, and the
-  function's result are numbers or booleans passed by value. Returning the iterator, including
-  through an opaque result, is refused.
+  The final step is a map. Vector elements and intermediate mapped values are numbers
+  or booleans passed by value. The final map and the call can return these too.
+  An inherent method on a type with one invariant lifetime can also take or return
+  a `Copy` handle tied to that lifetime. For example, in
+  `fn head<I: Iterator<Item = Id<'a>>>(self, it: I) -> Self` on `Id<'a>`,
+  the last map may return an `Id`. The bridge checks each item's lifetime origin
+  against the receiver before giving it to Rust. A mismatch raises `RustPanic`.
+  The returned handle keeps the receiver's owner borrowed until its last use.
+  Returning the iterator, including through an opaque result, is refused.
 - **A method or a function that returns `impl Iterator<Item = T>` gives Rust's boxed
   `Box<dyn Iterator<Item = T>>`**, a class whose methods are `next()`, and `nth(n)` where the
   program calls it: `steps = t.ids();` of `pub fn ids(&self) -> impl Iterator<Item = u32> + '_`,
