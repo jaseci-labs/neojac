@@ -1228,6 +1228,12 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   receiver during a callback.
   Apart from the receiver, the call takes only the iterator, with a single type parameter bounded by
   `Iterator` or `IntoIterator` and no further requirements such as `Send` or `'static`.
+  If the function declares the item separately, as in `fn head<I, T>(it: I) -> T::Output`
+  with `I: Iterator<Item = T>` and `T: Apply`, give the item type after the adapter.
+  For instance, `head[Mapped[Vec[u32], u32, u32], u32](m)` takes a map over a vector.
+  Rust checks the bounds on `u32` and selects its implementation of `Apply`. The
+  associated result can be a different scalar, such as `u64`. Both item and result
+  must be scalars in this two-parameter form.
   The final step is a map. Vector elements and intermediate mapped values are numbers
   or booleans passed by value. The final map and the call can return these too.
   An inherent method on a type with one invariant lifetime can also take or return
