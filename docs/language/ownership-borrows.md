@@ -62,25 +62,34 @@ moves.
   ```
 
   The compiler follows the transfer through functions that directly
-  forward those arguments, including across modules. A helper that may
-  discard the owner, clear the destination or let the list escape has
-  no such guarantee. If the caller makes the append conditional, both
-  `item` and `jobs` must remain valid after the branches
-  join. A transfer whose failure can resume inside the function is refused.
+  forward those arguments, including across modules. Before or after
+  that call, a helper may reserve a literal capacity on the destination
+  or append `None`. A helper that may discard the owner, clear the
+  destination or let the list escape has no such guarantee.
+  If the caller makes the append conditional, both `item` and `jobs`
+  must remain valid after the branches join. A transfer whose failure
+  can resume inside the function is refused.
   Each assignment to the view must borrow directly from a local owner.
   A view that also borrows a managed temporary or an unowned local cannot
   follow the move.
 
   A method can also use `self.jobs.append(take(item))` when the class
-  declares `has jobs: own list[own Job | None] = [];` and this append
-  is the method's only use of `self`. A call to another method that
-  appends the owner to that field may stand in for the append.
-  The compiler checks the caller too.
+  declares `has jobs: own list[own Job | None] = [];`. The method may
+  call another method that appends the owner to that field. Its only
+  other uses of `self` can be the same growth operations on the field,
+  such as `self.jobs.reserve(8);`. The compiler checks the caller too.
   Construct the receiver in an `own` local with the default constructor,
   give no arguments and call the method directly before sharing or
   otherwise using that local. This keeps another reference from clearing
   the field while the view is live. A bound method value cannot carry
   this requirement.
+
+  A private C++ vector of unique pointers can stay native. The compiler
+  checks a returned `c_str()` pointer into a stored object's string
+  field separately. It checks the vector's uses across the module,
+  including how objects are constructed, appended and looked up. A
+  constructor that publishes the object, a second mutable lookup or a
+  possible `clear()` or `reset()` prevents this proof (E1306).
 
   A final [owned LLVM thread pool](../interop/c-modules.md) can also take
   a worker that reads the view. The pool joins at scope exit before the
