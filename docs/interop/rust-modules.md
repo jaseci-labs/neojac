@@ -341,6 +341,11 @@ each call goes through a shim it compiles.
   `fn forward(value: Ty<'_>) -> Ty<'_>` copies a `Ty` at any lifetime, Jac lets
   you reuse `original`. The owner that `saved` borrows stays protected for as
   long as the result is used, including when the loan is exclusive.
+- **A nested field can require a static lifetime.** For example, a Rust
+  `struct Fixed { pub here: Ty<'static> }` cannot store a `Ty` borrowed
+  from a local variable. Jac rejects field construction when the record
+  has no lifetime to carry the loan. Use a Rust constructor that supplies
+  a value with the required lifetime.
 - **A borrowed `Copy` struct can combine native handles.** For example, a public
   `Pair<'a>` with fields `left: Ty<'a>`, `right: Ty<'a>` and `n: u32` is made as
   `Pair(left=x.ty(), right=y.ty(), n=1)`. The pair keeps both owners alive.
