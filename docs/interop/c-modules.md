@@ -935,6 +935,15 @@ brackets as a member template's is: `kept_[Counter](c)` calls `kept<Counter>`.
   the class is seen: with `class Data` in the module's header, `std::make_unique<Data>(k, 2)`
   is `std_make_unique_T1[Data, &mut i32, i32](addressof(k), 2)`, the template imported from
   `libcxx` as any of its templates is.
+- **A type pack can expand inside a parameter's type.** Given
+  `template<int n, class... T> int num(const Nest<T...>& x)` and a `Nest<int, int>` called
+  `x`, the call `num<2>(x)` becomes `num[2, i32, i32](x)`. Clang checks the complete
+  specialization, including the types it deduced from `x`.
+- **Template overloads keep their own results.** When overload names would collide, the
+  parameter's `const` qualifier and the positions and types of value parameters distinguish
+  them. For a `std::tuple<int, double>`, `std::get<0>` selects by index and
+  `std::get<int>` selects by type. When the selected function returns a mutable reference,
+  `port` uses its address for an assignment such as `std::get<0>(pair) += 1`.
 - **A pack of types that only constraints follow is the last parameter a program names**:
   libc++'s `template <class T, class... Args, enable_if_t<!is_array<T>::value, int> = 0>
   unique_ptr<T> make_unique(Args &&...args)` is called as a template whose pack is last, the
@@ -1049,8 +1058,9 @@ Its> class Cat2`) has no Jac declaration of its own: each instance is a class of
 by the template's name and all its arguments, one after another, the pack's where the pack
 stands. `tally::Cat2<int, long, short>` is `Cat2[i32, c_long, i16]` on Linux, made by its
 `make` members and called as any class is; `Cat2<int>`, whose pack is empty, is `Cat2[i32]`. The
-template's name alone names no class: a type or a call that names it with no arguments is E1622. A
-default written out in full names the same instance as the default left out: with `template
+template's name alone names no class. If the pack is the only parameter, `Nest<>` becomes
+`Nest[]` and the bare name `Nest` reports E1622.
+A default written out in full names the same instance as the default left out: with `template
 <typename U, typename M = Meta<U>, typename... Xs> class Pm`, `Pm[i32, Meta[i32]]` is `Pm[i32]`,
 the class `tally::Pm<int>` is.
 
