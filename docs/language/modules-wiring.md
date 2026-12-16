@@ -224,9 +224,9 @@ Rules inject nothing; they are checked against the wires.
 
 - **Which wires need a rule, and at which level**, is on the layers page
   ([Rules where an end is a layer](modules-layers.md#rules-where-an-end-is-a-layer)): a wire
-  between two modules placed by name needs none (a rule there is E2375); one into or out of a
-  layer needs one at each level it crosses (E2099). A rule's ends are layers and modules placed
-  by name (E2210). A rule may open with a docstring
+  between two modules side by side needs none (a rule there is E2375); one into or out of a
+  layer needs one at each level it crosses (E2099). A rule's ends are layers and individual
+  modules, also those a wildcard placed (E2210). A rule may open with a docstring
   ([What a box says it is for](modules-layers.md#what-a-box-says-it-is-for)).
 - **A rule with a payload admits only the names it lists** (E2091). Its payload lists names without
   aliases (E0096).
@@ -403,7 +403,7 @@ graph import core {
 | E1145 | The provider has no such name |
 | E2097 | A scope or a consumer that names no module |
 | E2099 | A wire into or out of a layer that no rule admits, at any level it crosses |
-| E2210 | A rule's end that is neither a layer nor a module placed by name |
+| E2210 | A rule's end that is neither a layer nor an individual module |
 | E2375 | A rule between modules alone |
 | E2373 | A rule's docstring whose summary is longer than 120 characters |
 | E2091 | A name crosses that the admitting rule's payload does not list |
