@@ -761,6 +761,14 @@ each call goes through a shim it compiles.
   `<T as Measure<'a>>::Amount`, a concrete result such as `u32` carries no loan of
   the callback. If the result still has a lifetime after rustc resolves the type, the
   import checks which inputs can supply that lifetime.
+- **A synchronous visitor can contain a borrowed Rust handle.** For a trait
+  such as `Counter`, a Jac object can store a borrowed handle and read it in
+  the implementation of `fn read(&mut self) -> u32`. A function such as
+  `fn reading<T: Counter>(t: &mut T) -> u32` can call it through
+  `reading[Given](&mut g)`. The generated wrapper lends the object for the
+  call. Its methods take borrowed receivers and scalar arguments and return
+  scalars or unit. A call taking the visitor by value or requiring
+  `T: 'static` is refused.
 - **A visitor can return its own borrowed context.** For a trait such as
   `Observe<'v>` with `fn context(&mut self) -> Self::Context`, the Jac object
   can give `comptime Context: type = Ctx;`, declare one required field
