@@ -746,9 +746,12 @@ each call goes through a shim it compiles.
   which is the type Rust's impl names for it, so under `[B: BuildHasher]`, `b.build_hasher()`
   is a `B.Hasher` with `Hasher`'s methods, Rust's provided `write_u32` among them; a Rust type
   conforms with the type rustc gives (`comptime Unit: type = u64;`). A bound the import gives
-  as an interface is read with the trait, whether or not the program imports it. A trait whose
-  associated type is bound by a marker (`type Key: Copy`), by a trait with type arguments or
-  the import does not give, or by what another associated type is (`Iterator<Item = u32>`), is
+  as an interface is read with the trait, whether or not the program imports it. A bound
+  can take the containing trait's lifetime parameters in order. For example,
+  `trait Visitor<'a> { type Filter: Tag<'a>; }` requires a `Filter` that implements
+  `Tag` for the same lifetime. Rust checks that requirement on the generated implementation.
+  A trait whose associated type is bound by a marker (`type Key: Copy`), by a trait with type arguments,
+  with other lifetime arguments or without an interface, or by what another associated type is (`Iterator<Item = u32>`), is
   left out with its reason (E5138).
 - **An associated constant a trait requires is the interface's compile-time value member**,
   of an integer type or `bool`: `trait Scaled { const SCALE: i32; }` gives
