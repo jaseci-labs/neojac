@@ -133,6 +133,12 @@ with entry {
 
 ## What a path names
 
+CPython reads each distinct Python source once for its syntax, scopes, constants, definitions
+and guarded imports. The store can reuse this reading for identical bytes in another directory
+with the same compiler and reader. Port resolves the imports from the current location. For
+larger sets of new sources, batches run in parallel as CPU and memory allow. Diagnostics
+follow the order of the sources.
+
 - **A file** is known by its extension, and one port does not translate is E4004.
 - **A directory** is every source under it that port translates.
 - **A C or C++ source is ported with the header of its name**: `geom.c` and `geom.h` are the
@@ -571,6 +577,10 @@ module it is in (the `cmodule.toml` above it). A standalone C or C++ port takes 
 those flags where it reads the source. For example, a string defined as `"{dir}"` keeps that
 directory's name in the generated Jac. Inside a project the migrated Jac module can instead
 read its table at build time with `define()`.
+
+When you port a Python package by itself, its initializer keeps the directory name in the
+module path. For example, `neojac port --check shop` checks `shop/__init__.py` as `shop` and
+`shop/prices.py` as `shop.prices`. The same names apply with a separate output directory.
 
 When a standalone C++ file uses the standard library in a different standard from Clang's
 default, its Jac import records the standard Clang selected. For example, both `-std=c++2a`
