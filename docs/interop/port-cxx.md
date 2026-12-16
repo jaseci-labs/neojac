@@ -135,11 +135,13 @@ to Jac and ends it after the call. The result is built in the caller's storage.
 
 When the variadic free function stays in C++, port uses Clang's promoted types at each call.
 For example, a call to `reply(sink, n, short(7), 2.5f)` becomes a call to
-`reply__va_i32_f64`. The interface generates a typed wrapper that passes an `int` and a
-`double` to the original C++ function. An empty tail uses `reply__va_none`. The bridge
-accepts promoted integers through `unsigned long long`, `double`, and pointers to
-`char` or `void` with or without `const`. It refuses other tails and attempts to take
-the address of the variadic function.
+`reply__va_here_i32_f64_end` in a migrated source unit. The interface passes an `int` and
+a `double` to the original C++ function. An empty tail uses `reply__va_here_none_end`.
+The wrapper compiles with the caller's headers and flags. The bridge accepts promoted
+integers through `unsigned long long`, `double`, and pointers to `char` or `void` with or
+without `const`. A pointer to a native class keeps the precise pointee type and qualifiers
+at the call. A source-local class needed there stays in the unit's kept header.
+Port refuses other tails and attempts to take the address of the variadic function.
 
 ## Overloads
 
