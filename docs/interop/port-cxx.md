@@ -1117,9 +1117,15 @@ separate accessor for each declaration. The first visit on each thread construct
 object, and every access reads that thread's object. An initializer with arguments,
 zero-initialization before construction, or a qualified local is refused.
 
-A `static` local whose initializer runs code is a guard and a place beside its function, as
-the table's row says: C++ makes it where its declaration is first reached, once, and
-`std_call_once` does that. A pointer to a class such as `static Item* item = find();`
+An unqualified, default-initialized `static` local of a native class with a zero-argument
+constructor, such as `static std::string out;`, also has an accessor per declaration.
+Its first successful construction gives all threads the same object. C++ owns its
+storage and destruction. A pointer returned by `out.c_str()` still depends on the
+string's contents and can be invalidated by a later change.
+
+Other `static` locals whose initializers run code use a guard and a place beside the
+function. `std_call_once` runs the initializer once, where the declaration is first
+reached. A pointer to a class such as `static Item* item = find();`
 starts as `None`. The initializer sets the pointer on the first successful call. No
 constructor or destructor runs for a pointee just to initialize the pointer.
 One of a class port writes as an `obj` is a place that holds
