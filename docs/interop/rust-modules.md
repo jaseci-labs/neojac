@@ -1222,7 +1222,11 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   Filtering an enumerated sequence preserves the original indices.
   An alias that tries to change the vector during the call raises `RustPanic`.
   The borrow ends on return or on an error.
-  The function must take only the iterator, with a single type parameter bounded by
+  You can also call an inherent method on a non-generic Rust type,
+  such as `s.pick[Mapped[Vec[u32], u32, u32]](m)` for a map directly over the vector.
+  The receiver can be `&self` or a `Copy` value. An alias cannot change a shared
+  receiver during a callback.
+  Apart from the receiver, the call takes only the iterator, with a single type parameter bounded by
   `Iterator` or `IntoIterator` and no further requirements such as `Send` or `'static`.
   The final step is a map. The vector elements, the callback results, and the
   function's result are numbers or booleans passed by value. Returning the iterator, including
