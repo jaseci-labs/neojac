@@ -1058,7 +1058,10 @@ zero-initialization before construction, or a qualified local is refused.
 
 A `static` local whose initializer runs code is a guard and a place beside its function, as
 the table's row says: C++ makes it where its declaration is first reached, once, and
-`std_call_once` does that. One of a class port writes as an `obj` is a place that holds
+`std_call_once` does that. A pointer to a class such as `static Item* item = find();`
+starts as `None`. The initializer sets the pointer on the first successful call. No
+constructor or destructor runs for a pointee just to initialize the pointer.
+One of a class port writes as an `obj` is a place that holds
 `None` until then, and a local of the declaration's name holds its object from where the
 declaration stands. One of a library's class whose objects have one owner (`static
 std::vector<std::string> names = named_from(k);`) is a place that holds `None` until then,
