@@ -1040,8 +1040,8 @@ server is given the command `neojac mcp`, started in the project (or with `--pro
 | `architecture` | The picture as `--json` prints it: the layers, or with `focus` a layer opened or a module with everything it takes and gives; with `view` `spaces`, the spaces and the apps |
 | `find` | Where a layer, a module or a wired name is: what it is, the module that provides it, its file |
 | `changes` | What has changed since a revision (`base`, or where the branch left the main branch): the modules and layers, and each file with its module and its lines |
-| `check` | What `neojac check` prints for the project, and the status it ended with |
 | `port_preview` | The [port](port.md) plan, unresolved sites and diagnostics for one or more project paths, without writing drafts or replacing the sources |
+| `check` | What `neojac check` prints for the project, and the status it ended with |
 | `symbols` | What a Jac file declares, with each name's line and column |
 | `docs` | A page of this documentation, what defines a word, or the list of pages |
 
