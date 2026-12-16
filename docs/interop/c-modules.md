@@ -723,7 +723,7 @@ Nothing needs to be `extern "C"`.
 | A pointer to a function of C++ types (`int (*f)(Counter &, int)`) | Its Jac form, `Callable[[Counter, i32], i32]`, given a def or a static method by its name, for a member's parameter or a free function's ([below](#a-jac-function-c-calls-back)); a pointer to a function of C types (`int (*f)(int)`) the same, `h.scaled(plus_one, i32(5))`, and one whose result is a pointer (Node-API's `napi_callback`, `napi_value (*)(napi_env, napi_callback_info)`) gives C the pointer the def returns, `Callable[[ptr[napi_env__], ptr[napi_callback_info__]], ptr[napi_value__]]` |
 | A reference to a function (`void (&work)(void *)`) | Give a named definition or static method. A reference always names a function, so `None` is rejected. |
 | A pointer to a member function of the class a Jac class derives (`int (T::*m)(int)`) | A method of the Jac class by its class, `Drop.plus_size` ([below](#a-jac-method-c-calls-through-a-pointer-to-a-member-function)) |
-| A `std::function<R(A...)>` parameter, by value, by `const &` or by `&&` (`void keep(std::function<int(Counter &, int)> &&f)`) | `Callable[[A, ...], R]`, `Callable[[Counter, i32], i32]`, which takes any Jac callable, a closure among them, kept by the library for as long as it keeps the `std::function` ([below](#a-callable-c-keeps-in-a-stdfunction)); `Callable[[A, ...], R] \| None = None` where C++ defaults it to `nullptr` or to an empty function. One that is a result or a class template's argument, or that is taken by a non-const reference, is not bound (E5133), and a field of one is not given (E1030); one that is a function or member template's argument is the instance at a callable's type ([below](#a-callable-c-keeps-in-a-stdfunction)) |
+| A `std::function<R(A...)>` parameter, by value, by `const &` or by `&&` (`void keep(std::function<int(Counter &, int)> &&f)`) | `Callable[[A, ...], R]`, `Callable[[Counter, i32], i32]`, which takes any Jac callable, a closure among them, kept by the library for as long as it keeps the `std::function` ([below](#a-callable-c-keeps-in-a-stdfunction)); `Callable[[A, ...], R] \| None = None` where C++ defaults it to `nullptr` or to an empty function. One that is a result or a class template's argument, or that is taken by a non-const reference, is not bound (E5133), and a field of this type is exposed as a method. One that is a function or member template's argument is the instance at a callable's type ([below](#a-callable-c-keeps-in-a-stdfunction)) |
 | `std::initializer_list<E>`, by value or `const &` | A Jac list, `list[E]`, its items made into `E`s one by one as braces make them: `total(std::initializer_list<int>)` is `total([i32(1), i32(2)])`, and one of the library's enum takes its open enum's values, `shades_weight([Shade.Light, Shade.Dark])`. Where `E`'s constructors, copy and move aside, are exactly one, public and no template, from one class or C record, the list holds those (`list[R]`); an `explicit` one raises `ValueError` when the call runs. Any other class's list holds its own objects, a standard container's constructor from a list among them: `std::vector<std::string> args = {"node"}` is `std_vector[std_string].make_list([std_string.make_ptr_i8(ptr[i8]("node"))])`. The overload is named `list` among its set's (`define_ptr_i8_list_ptr`). A `const std::vector<E> &` stays `&std_vector[E]` |
 | A pointer to a record no header gives the members of (`napi_value`) | C's opaque handle, as a C function's is ([above](#what-jac-binds-from-the-headers)): a member taking or giving one is bound |
 | `std::string`, `std::vector<int>`, `std::lock_guard<std::mutex>` | `std_string`, `std_vector[i32]`, `std_lock_guard[std_mutex]`: libc++'s classes, of the module `libcxx` ([below](#the-c-standard-librarys-classes)) |
@@ -1816,10 +1816,16 @@ though nothing in Jac names it, and ends when the last is destroyed, once.
 - A `std::function` the library gives back, names as a class template's argument
   (`std::vector<std::function<void()>>`), or takes by a non-const reference to fill, is not bound:
   a call of such a member is [E5133](../reference/diagnostics/e51.md#e5133), saying which.
-- A `std::function` a class holds in a field (`std::function<int(int)> on_step;`) is called where
-  it stands, by the field's name: `t.on_step(v)` is C++'s `t.on_step(v)`, a method of the class's
-  interface with the function's parameters and result. Its value is not read, tested or assigned:
-  the class has no field of that name.
+- A class that holds a `std::function<int(int)> on_step` exposes a method named `on_step`.
+  Calling `t.on_step(v)` invokes the target stored in the C++ object. In a ported method,
+  `if (on_step)` and `on_step == nullptr` test that same field without copying the target.
+  A local copy such as `auto saved = on_step;` keeps its own native target until the end of
+  its scope when the local is used only for direct calls. Clang checks every use, including
+  captures. Port refuses a copy whose lifetime or use it cannot preserve.
+- When C++ passes a `const std::function<int()>&` to a ported method, the implementation
+  borrows the original callable for that invocation. Calling it changes the original target
+  if the target is stateful. Assigning that parameter to a field of the same class and
+  specialization copies the target at the assignment. Assigning `nullptr` clears the field.
 
 <!-- example: not checked: needs the C++ header library whose Later keeps a std::function -->
 ```jac
