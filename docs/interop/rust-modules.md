@@ -63,6 +63,11 @@ declaration takes:
 | `pub const` of an integer type | An `int` constant |
 | A `#[repr(i32)]` (or other integer) `enum`'s variants | `int` constants named as the variants |
 
+When [port](port-rust.md) translates a crate used from both C and Jac, C calls the translated
+function with raw pointers. Jac keeps its local name for the function, including any alias in
+the wire. A typed binding converts text and opaque handles at the Jac call. A null text result
+becomes `None`. Rust's `*const i8` stays a byte pointer even on targets where `c_char` is signed.
+
 ```rust
 use std::ffi::CStr;
 use std::os::raw::c_char;
