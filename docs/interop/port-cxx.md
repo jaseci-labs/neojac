@@ -682,6 +682,13 @@ cpool_total }`).
 A call of an instance of a function template is named by its template arguments, as a member
 template's is, every template argument written, a deduced one too, and a pack's in order; the
 instance is the ported module's, made in its unit, which includes what the source includes.
+Free templates with the same name in distinct namespaces keep separate Jac names. With
+`gauge::get` and `other::get`, the call `gauge::get(42)` becomes `gauge_get[i32](42)`.
+A pack inside a parameter type expands in order. For `num(const Nest<T...>&)` with a
+leading integer template parameter, `num<2>(x)` on a `Nest<int, int>` becomes
+`num[2, i32, i32](x)`. An empty class pack such as `Nest<>` becomes `Nest[]`.
+An assignment through a free template's mutable reference result uses the address of the
+selected element, including `std::get<0>(pair) += 1`.
 An empty member template pack is written `[]`. For example, `Matches::count<>(7)` becomes
 `Matches.count[](7)`, distinct from an ordinary overload `Matches.count(7)`. A
 library's template is named as an overload set's member is, by the parameters it does not make,
