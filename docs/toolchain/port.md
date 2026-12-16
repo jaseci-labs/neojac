@@ -476,6 +476,11 @@ port: complete. 1 checked.
   of each target: of two parts of a source that define one function, each for the platforms
   that include it (CPython's `thread_pthread.h` and `thread_nt.h`), the C of a target calls the
   one its own build has.
+- **A C++ header can declare a function implemented in a different source file.** When the
+  function and its caller move to Jac, the header still connects the definition to any C++
+  callers. The implementation takes native types declared by that header from its C module.
+  For example, if `change.h` declares `count(const Range*, int)` and `bump.cpp` defines it,
+  the port of `bump.cpp` can use the native `Range` while `change.jac` calls `count`.
 - **Port keeps a header while another translation unit still needs it.** A header beside a
   source of its stem (`count.h` beside `count.c`) is, once the source is Jac, the Jac module's
   face to C, which the C that stays includes to call it. It moves to `replaced-by-neojac/`,

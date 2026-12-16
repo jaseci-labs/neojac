@@ -136,9 +136,11 @@ a b x y 0:p 1:q 10 7 4 1 1
 
 ### `for x = start while cond with step`
 
-The counting loop of C, written with words. `x = start` runs once; `cond` is evaluated before each
-pass, and the loop ends when it is false; `step`, an assignment such as `i += 2`, runs after each
-pass, including one that `continue` ends.
+The initializer `x = start` runs once. Jac tests `cond` before each pass and stops when it
+is false. The update can be an assignment such as `i += 2` or a call. It runs after the body
+finishes, including any cleanup on the way out, and before the next test. A `continue` runs
+the update after cleanup. A `break` skips it. A `do` block in the initializer runs once and
+one in the update runs each time the loop reaches that update.
 
 ```jac
 with entry {
@@ -535,6 +537,9 @@ big (15) small (2)
   A block in a lambda parameter default runs only on calls that omit that argument.
 - **A skipped expression skips its block.** An `elif` condition runs only after all earlier
   branches fail. The message in `assert condition, do { ... }` runs only if the assertion fails.
+  In `case x if do { ... }`, the block runs after the pattern matches and binds `x`.
+  A false guard tries the next case without evaluating the subject again. A `return`
+  in the guard leaves the enclosing function.
 - **A block runs when its operand is needed.** In `raise problem() from do { ... }`,
   `problem()` runs first. In `with first(), do { ... } { ... }`, the block runs after entering
   the first context. An early return from that block still closes the first context.
