@@ -160,6 +160,15 @@ without `const`. A pointer to a native class keeps the precise pointee type and 
 at the call. A source-local class needed there stays in the unit's kept header.
 Port refuses other tails and attempts to take the address of the variadic function.
 
+## References to updates
+
+A reference to the result of a built-in assignment, compound assignment or prefix step
+refers to the updated object. For `int &r = (items[next()] += value());`, the port
+evaluates `value()`, saves the address selected by `next()`, updates that slot and binds
+`r` to the saved address. A later write through `r` updates the same element. A comma
+expression sequences its left operand before selecting the right operand's address.
+A conditional reference forms only the selected branch's address.
+
 ## Overloads
 
 Jac has one function to a name, so port names each member of a C++ overload set, a class's
