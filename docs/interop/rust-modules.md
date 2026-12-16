@@ -1201,6 +1201,27 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   For an iterator of shared references, `cloned()` and `copied()` give a Rust iterator
   when the item implements the corresponding trait. Each call consumes the original
   iterator. Cloning or copying happens only when the new iterator is stepped.
+- **A Rust function can pull items from a vector through Jac callbacks.**
+  Import `Mapped` and `Filtered` from `rust`. For a `Vec[u32]` named `items` and a Rust
+  function `fn first(mut it: impl Iterator<Item = u32>) -> u32` that calls
+  `it.next().unwrap()`, write
+
+  ```jac
+  f = Filtered[Vec[u32], u32](items, lambda (n: u32) -> bool { return n > 0; });
+  m = Mapped[Filtered[Vec[u32], u32], u32, u32](f, lambda (n: u32) -> u32 { return n + 1; });
+  value = first[Mapped[Filtered[Vec[u32], u32], u32, u32]](m);
+  ```
+
+  The type argument selects the adapter in Jac, including for an `impl Iterator` parameter.
+  Rust runs `items.iter().filter(...).map(...)` for the call, preserving the iterator's
+  size bounds and invoking Jac only as it requests items. Here `first` maps just the
+  first positive item. Each call starts again from the vector. An alias that tries to
+  change it during the call raises `RustPanic`. The borrow ends on return or on an error.
+  The function must take only the iterator, with a single type parameter bounded by
+  `Iterator` or `IntoIterator` and no further requirements such as `Send` or `'static`.
+  The final step is a map. Items, callback arguments and results, and the function's
+  result are numbers or booleans passed by value. Returning the iterator, including
+  through an opaque result, is refused.
 - **A method or a function that returns `impl Iterator<Item = T>` gives Rust's boxed
   `Box<dyn Iterator<Item = T>>`**, a class whose methods are `next()`, and `nth(n)` where the
   program calls it: `steps = t.ids();` of `pub fn ids(&self) -> impl Iterator<Item = u32> + '_`,
@@ -1235,7 +1256,8 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   `decode_last_utf8[Slice[u8]](b)` calls `bstr`'s
   `decode_last_utf8::<&[u8]>`, and `size_of[u32]()` std's `size_of::<u32>`. A parameter Rust
   writes as `impl Trait` has no type argument in Jac, as it has none in Rust: its instance is
-  always the argument's type, and `loudly[str]("quiet")` is E1040, as a type argument given to any
+  the argument's type, except when the Jac call selects an iterator adapter as above.
+  Calling `loudly[str]("quiet")` is E1040, as a type argument given to any
   function that takes none is. A function with written type parameters and an `impl Trait` one
   takes its written ones alone: `mixed[u32, u32](..)` of
   `fn mixed<T: Copy + Into<u32>>(a: T, b: impl Into<u32>)` is E1164. A function's
