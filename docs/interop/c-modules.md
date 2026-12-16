@@ -1916,6 +1916,9 @@ on it.
   subclass the handle has the type of its nearest imported C++ base. Calls through that
   base still reach the Jac overrides. A managed place could end the object while the handle
   is used, so taking its handle gives E1333.
+- **`addressof(items[i])` gives a handle to an inline C++ object** when a fixed array stores
+  the class's objects in place. Replacing that item updates the value observed through the
+  handle. The handle borrows the array's storage and cannot escape it or take ownership.
 - **`ptr(o)` is the address of the C++ object**, an untyped `ptr`, where C++ gives a `T *` for
   a `void *` (a callback's user data, a tracing argument): `read_back(ptr(w))`. Of `None` it is
   the null pointer. Of an owner it is a loan of the object, kept while the pointer is used and
