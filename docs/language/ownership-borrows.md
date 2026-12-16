@@ -49,6 +49,18 @@ moves.
   object through that view and leave the list alone. If the append is
   conditional, both `item` and `jobs` must remain valid after the branches
   join. A transfer whose failure can resume inside the function is refused.
+  Each assignment to the view must borrow directly from a local owner.
+  A view that also borrows a managed temporary or an unowned local cannot
+  follow the move.
+
+  A method can also use `self.jobs.append(take(item))` when the class
+  declares `has jobs: own list[own Job | None] = [];` and this append
+  is the method's only use of `self`. The compiler checks the caller too.
+  Construct the receiver in an `own` local with the default constructor,
+  give no arguments and call the method directly before sharing or
+  otherwise using that local. This keeps another reference from clearing
+  the field while the view is live. A bound method value cannot carry
+  this requirement.
 - **A borrow counts from where it is made.** What a local holds at a use
   is what the bindings that reach that use lent: a local bound to one
   borrow before a loop and to another after it holds the first in the first
