@@ -222,6 +222,10 @@ moves.
   E1303; an owner given to an `own` parameter after a loan of it in the same
   call (`take(&a, a)`) is E1304. Loans of different fields
   (`f(&mut t.left, &t.right)`) do not conflict.
+  The borrow of an argument stays live while later arguments run.
+  For example, `read_after(&a, a.change())` is E1302 when `change` takes
+  a mutable receiver. In `read_after(n=a.change(), r=&a)` the change
+  finishes before the borrow begins. Keyword arguments run in source order.
 - **What is lent for a call is alive for the call.** Where what a call is
   lent, `f(&home.tag)`, `f(&xs[0])`, `f(&shown)` or a method's receiver, is
   read from a place the callee may assign another way (a field or an item of
@@ -299,6 +303,8 @@ moves.
   no value. The field stays bound to the same object. Taking a new mutable
   reference through the shared receiver is still E1331. A live reference
   to the same native object conflicts with the update (E1302).
+  A second managed handle to that object follows the same rule. Rebinding
+  the second handle to a fresh native object lets you use it independently.
 - **A borrow read where its value is wanted is a copy**: a `&int`, a
   `&ptr[T]` or a `&` of a struct (`def n_of(s: &Slots) -> &int`) given to a
   parameter of that type taken by value (`plus_one(n_of(s))`), returned as
