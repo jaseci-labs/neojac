@@ -58,7 +58,7 @@ can leave no draft at all. Fix the reported problem before retrying.
 |---|---|---|---|
 | C | `.c`, `.h` | Clang: in a project for every target its C module compiles it for, else for every target neojac builds C for | [Porting C](../interop/port-c.md) |
 | C++ | `.cc`, `.cpp`, `.cxx`, `.hpp` | Clang, the same way | [Porting C++](../interop/port-cxx.md) |
-| Rust | A standalone `.rs` program or a Cargo library or binary target | rustc, for every target neojac builds Rust for | [Porting Rust](../interop/port-rust.md) |
+| Rust | A standalone `.rs` program or a Cargo library or binary target | rustc, for [every Rust target by default](#preview-the-plan) | [Porting Rust](../interop/port-rust.md) |
 | Python | `.py` | CPython | [Porting Python](../interop/port-python.md) |
 | JavaScript, TypeScript | `.js`, `.mjs`, `.cjs`, `.ts`, `.mts`, `.cts`, `.jsx`, `.tsx` | TypeScript | [Porting JavaScript and TypeScript](../interop/port-javascript.md) |
 
@@ -343,9 +343,18 @@ the readings from the last successful port that wrote files in place.
 Modules that import each other form a single step. Add `--json` for a single JSON
 document on standard output. Diagnostics go to standard error.
 
+To investigate one Rust configuration, run
+`neojac port --check --target linux-aarch64 --json my_crate`. Choose
+`linux-x86_64`, `linux-aarch64`, `macos-aarch64`, `macos-x86_64` or `windows-x86_64`.
+The preview checks the selected platform's normal and test builds. Its status, counts
+and plan cover **only that platform**. A skipped target might work or fail.
+Run again without `--target` to check the full translation before installing it.
+The option requires `--check` and Rust sources.
+
 | Field | Contents |
 |---|---|
 | `status`, `summary` | The [outcome](#read-the-result) and counts of `complete`, `partial` and `refused` sources and `source_gaps` (unresolved source sites). |
+| `configuration` | Only with `--target`. Names the selected `target`, the `skipped_targets` and any `skipped_sources` a crate directory contained outside its active modules. |
 | `ports` | Completed `source` and `out` pairs. One source can supply a module and an annex. Several sources can share an annex. |
 | `partial` | One record per draft source, with `source`, `outputs`, `preserved`, `unparseable` and `sites`. |
 | `refused`, `declarations` | Source paths without a translation or draft, and TypeScript declarations kept in place, respectively. |

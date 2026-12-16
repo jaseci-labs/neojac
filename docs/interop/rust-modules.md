@@ -2332,7 +2332,11 @@ graph import {
   64 hex characters) of what the crates it depends on are, their artifacts and the native
   libraries they link, by content and never by path. A crate that reads it
   (`env!("NEOJAC_DEPENDENCY_DIGEST")`) can say exactly which build of its dependencies it was
-  linked with, the same from any rebuild of the same sources.
+  linked with. Keep the crate that supplies this value in Rust and
+  [port its callers](../toolchain/port.md) separately. A section initialized
+  from this value must reflect the dependencies of the actual build. A
+  translation that copied the bytes from a preview could use stale values
+  or identify metadata artifacts instead of the linked libraries.
 - **Builds at once.** Builds that compile Rust in one store run side by side: nothing a build
   script or rustc makes is made twice. Two builds that need the same crate at the same
   moment compile it once: one does, and the other does the rest of its work, waits for that
