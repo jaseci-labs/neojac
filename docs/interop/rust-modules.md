@@ -329,6 +329,13 @@ each call goes through a shim it compiles.
   is E5138, saying why: `Spot(x=u32(1), span=[u64(1), u64(2)], label="a")` of a `Spot` with a
   private field is `'Spot' of the Rust module 'ffi' cannot be bound: its field kept is not
   public, so that Rust makes it in its own crate alone`.
+- **A Rust handle owns or borrows its storage as Rust specifies.** Jac code
+  can use the public fields and methods of the Rust type. Constructing a
+  handle from a raw pointer, accessing its backing fields, calling its
+  destructor, or using the handle class as a Jac base gives E5138.
+  Dynamic access keeps that storage private too. Python-style `copy.copy`
+  and `copy.deepcopy` raise `TypeError` on the handle. To obtain a separate
+  Rust value, use the type's `clone()` method where the import provides one.
 - **A Rust function that copies a borrowed handle by value** passes its loans
   on to the result. For `saved = forward(original)`, where
   `fn forward(value: Ty<'_>) -> Ty<'_>` copies a `Ty` at any lifetime, Jac lets
