@@ -17,6 +17,8 @@ as [C's](port-c.md) is.
 
 In a `#![no_std]` crate the reader recognizes the same standard library items through
 `core` and `alloc`. A resolved library item has the same Jac spelling in either crate.
+The reader resolves symlinks in the sysroot and crate paths before identifying the
+standard library and the library an integration test calls.
 
 A Rust file outside a Cargo project is a program. Port calls its entry function from
 `with entry:__main__` so importing the translated module does not start the program.
