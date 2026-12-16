@@ -811,8 +811,9 @@ each call goes through a shim it compiles.
   `inspect[Given](&mut g)` lends the original tree for the duration of
   the call. The inner lifetime `'t` belongs to the data the tree holds.
   Returning from the call ends the visitor loan, leaving the tree with
-  its original owner. A handle that is itself a borrowed projection
-  raises `RustPanic` at the crossing.
+  its original owner. A guard with a shared `Deref` implementation
+  valid for all its lifetimes can also lend the tree. Other borrowed
+  projections raise `RustPanic` at the crossing.
 - **An indexed visit can start in Jac.** Suppose `Given` implements
   `fn record(&mut self, sample: &'a Sample<'t>)` by calling
   `descend[Given](self, sample)` on a native function with the same visitor
@@ -823,6 +824,11 @@ each call goes through a shim it compiles.
   key once. Rust indexes the original tree and lends its result to the
   override. A recursive call under the same visitor uses that same loan.
   An unrelated tree or an ambiguous constructor binding gives E1053.
+  For a named guard, use `g = Given(current=t.deref());` followed by
+  `g.record(t.deref()[0]);`. The two calls to `deref()` can return
+  different trees. The visitor keeps the first, and its argument comes
+  from indexing the second. Both calls must use the same guard binding.
+  The guard stays shared while the visitor borrows it.
 - **An override can give the same visitor and argument back to Rust.**
   For example, an override of `fn visit(&mut self, path: &Path<'v>)`
   on that visitor can call `walk[Given](self, path);` for a function
