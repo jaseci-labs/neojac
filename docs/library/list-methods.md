@@ -1,6 +1,6 @@
 ---
 description: The methods and operators of list, with their signatures and where they differ from Python's.
-keywords: list methods, list.append, list.extend, list.insert, list.pop, list.remove, list.clear, list.copy, list.count, list.index, list.reverse, list.sort
+keywords: list methods, list.append, list.extend, list.insert, list.pop, list.remove, list.clear, list.copy, list.count, list.index, list.reverse, list.sort, list.reserve
 ---
 # list methods
 
@@ -43,6 +43,16 @@ both natively and on a JavaScript host.
 | `xs.index(v, start=0, stop=len)` | The position of the first item equal to `v`; `ValueError` when there is none |
 | `xs.reverse()` | Reverses the list in place |
 | `xs.sort(key=None, reverse=False)` | Sorts the list in place. The sort is stable |
+
+On the native host, `xs.reserve(capacity: int)` makes room for at least
+`capacity` items and returns `None`. It preserves the length, items and their
+order. Requesting less space leaves the current storage in place. A larger
+request may move the storage, so reserve space before borrowing an item
+or taking its address.
+
+A negative capacity raises `ValueError`. A capacity too large to represent
+in the native allocator raises `OverflowError`. A list backed by Python
+storage raises `TypeError`. These errors leave the list unchanged.
 
 ```jac
 with entry {
