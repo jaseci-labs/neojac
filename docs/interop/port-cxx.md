@@ -916,8 +916,8 @@ as Jac makes the object, of its fields' values (`Counter() = default;` beside
 `Counter(const Counter &) = delete;` is an `obj Counter` with no `init`). Of two
 constructors a program runs (a `= default` one of no parameters is one), the second is
 refused.
-Its destructor is `def destroy`, ending
-with `super.destroy();` where a base declares one, and `delete s;` is `s.destroy();`: the
+Its destructor is `def destroy`, and `delete s;` is `s.destroy();`. A destructor with its
+own body uses `defer` for member and base cleanup, including on an early `return`. The
 destructors run where `delete` runs them, the subclass's first, and Jac frees the object when
 nothing holds it. A pure virtual function is `abst`, and `Base::area()` called on an object is
 `Base.area(s)`, which does not dispatch. Through an interface every call dispatches, so its
@@ -973,10 +973,9 @@ AttributeError where C++ would read through the null pointer.
 An object of such a class held by value where its destructor would run, copied, a pointer to
 one that may be null given to C as a `void *`, a call
 of a member function on `this` in its constructor or destructor (C++ dispatches there as the
-class being made), an overloaded virtual function and a `return` in its destructor are
-refused; a class the file defines with more than one base or more than one constructor a
-program runs, or that a class of the module's headers holds whole, stays C++'s, in the kept
-header (above).
+class being made) and an overloaded virtual function are refused. A class the file
+defines with more than one base or more than one constructor a program runs, or that a
+class of the module's headers holds whole, stays C++'s, in the kept header (above).
 
 A reference to an object of a class port writes as an `obj` is the object, and one to an object
 of a class whose objects have one owner a borrow of it (above). A reference to
