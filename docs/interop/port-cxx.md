@@ -738,6 +738,11 @@ a virtual base is refused. A member function of a virtual base is called on the 
 which the interface gives it as its class's own, and C++ finds the base where the object holds
 it: `url.good()` of a `std::ostringstream url` is `url.good()`.
 
+An integer cast to a library class pointer, such as `reinterpret_cast<State *>(1)`, gives
+a borrowed view of that address. Zero gives `None`. No constructor or destructor runs.
+Casting it back to an integer reads the native address, including for sentinel pointers
+that the C++ code compares without dereferencing.
+
 A pointer to a library class can address a sequence of objects. For `const Slice *keys`,
 `keys[i]` and `*(keys + i)` borrow the object at the same address. Port uses the size Clang
 gives `Slice` on that target, including padding. Comparisons use the C++ addresses, and the
