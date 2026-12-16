@@ -387,9 +387,10 @@ each call goes through a shim it compiles.
   The enum itself may be borrowed. Reading its field keeps the owner's
   lifetime, and the payload must still implement `Copy` for every lifetime.
   Jac rejects unrelated records, distinct lifetime parameters, mixtures
-  of a record's fields with fields of its `Deref` target and direct
-  reassignments of the matched record or binding in the case. The
-  constructor also checks the handles' origins before calling Rust.
+  of a record's fields with fields of its `Deref` target and reassignments
+  of the matched record or binding in the case, including through a
+  closure. These invalid joins give E5138. The constructor also checks
+  the handles' origins before calling Rust.
 - **A Jac function can require a shared origin for two parameters.**
   Import `same_rust_region` from `jaclang.comptime`. For a crate `regions` with the
   `Duo`, `Id` and `Parts` above, each call of the following function must give a `b`
@@ -406,10 +407,12 @@ each call goes through a shim it compiles.
   }
   ```
 
-  Jac accepts `pair(first, first.right)` and rejects `pair(first, other.right)`
-  when it cannot prove that the origins agree (E1053). Reassigning either
-  parameter, including inside a nested function, loses the proof in the
-  body.
+  Jac accepts `pair(first, first.right)`. After `saved = first`, both
+  `pair(first, saved.right)` and `pair(saved, saved.right)` work when
+  `first` and `saved` each have a single binding. Jac rejects
+  `pair(first, other.right)` when it cannot prove that the origins agree
+  (E1053). Reassigning a parameter or a saved projection, including
+  inside a nested function, loses the proof.
 
   A non-generic struct method with an explicit shared receiver can also
   name a direct field of `self`.
