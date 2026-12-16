@@ -80,7 +80,11 @@ return 2. Ordinary Jac `for x in xs` gives each item a fresh variable.
 ### 3. Type what Python left untyped
 
 - Every parameter, field and return type gets a type. Read the callers to find it.
-- Containers name their elements: `dict[str, Item]`, not `dict`.
+- Name the elements of a container, as in `dict[str, Item]`.
+- Use `xs + ys` for a fresh list that accepts either input type. Use `xs += ys`
+  for an in-place extension that aliases should observe. A typed list checks a
+  `list[any]` before extension. In a CPython space, a Python iterator may add
+  some items before it raises, and a custom `__iadd__` may replace the receiver.
 - `Optional[T]` is `T | None`; a variable that holds two kinds of value is declared with the union where it is first bound.
 - A value from a Python module is a `PyObject`; annotate the local where it should become a Jac value (`words: list[str] = shlex.split(...)`).
 - `any` exists, but every use of it gives up checking: prefer a union or an interface.
