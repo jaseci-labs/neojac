@@ -935,7 +935,8 @@ b'ab<7>'
   map's borrowed key are two of them. A type indexed by several keys is subscripted by each, the
   key's type choosing the impl, as Rust's does: `thir[e]` of an `ExprId` is `impl Index<ExprId>
   for Thir`'s `Expr`, and `thir[b]` of a `BlockId` the `Block` of `Index<BlockId>`. An item of
-  another crate's class is lent. A number is copied. Changing the collection through any
+  another crate's class is lent. A number or a fieldless enum represented by a Jac enum
+  is copied. Changing the collection through any
   alias while a borrowed item is still in use gives E1302. For a class with a Rust `Copy`
   value that holds no borrow, `v[i] = item` copies `item` into the indexed place through
   Rust's `IndexMut`. A native `Vec[T]` also accepts a `Copy` value of `T` that carries
