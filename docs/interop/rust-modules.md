@@ -815,6 +815,13 @@ each call goes through a shim it compiles.
   error can be a scalar or another local record. Both records must be
   values that carry no loans and require no destruction. A Jac
   conformance cannot satisfy a native Rust function's `TryFrom` bound.
+- **An inherent method can share a name with an imported trait method.**
+  For a record with both an inherent `clone` and an implementation of
+  `Clone`, `port` keeps the trait method in a separate `impl Key(Clone)`.
+  A call to the inherent method stays `key.clone()`. Rust's
+  `Clone::clone(&key)` becomes `Clone.clone(key)`, and derived clones
+  of records containing a `Key` also use the trait. A collision that
+  needs a qualified static method or associated item is refused.
 - **Growing a vector preserves the record's clone behavior.** For a
   `Vec` stored as a Jac list of local `Copy` records, `port` lowers
   `rows.resize(n, value)` to `rust.resize`. The length and fill expressions
