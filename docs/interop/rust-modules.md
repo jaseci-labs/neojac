@@ -2017,6 +2017,12 @@ Rust's unit as a type argument of a Rust type is `None`: `Result<(), Error>` is 
 ([Porting Rust](port-rust.md)), with a `Display` impl as `__str__` and a derived `Debug` as
 `__repr__`.
 
+When a Jac result holds a payload with an observable destructor, `neojac port` uses
+`rust.OwnedResult[T, E]`. The result owns the active payload. For example, an `Ok` arm can
+hold an inline struct while the `Err` arm owns a file. Extracting the struct gives a copy.
+Extracting the file transfers responsibility for closing it to the new owner. Port
+refuses a match guard that would take the payload before the match chooses an arm.
+
 ```jac
 import from rust { Result, RustPanic }
 

@@ -423,6 +423,12 @@ An `own T` field follows the same rule, even inside nested generic holders. When
 returns a number read from such a holder, its scoped field drops before the caller uses the
 number. Moving the holder transfers that responsibility to its new owner.
 
+If `T` is an inline struct, an `own T` parameter, local, field or result holds a copy of the
+value. Passing a struct to that parameter leaves the original available. The same generic
+declaration can take ownership of a reference when `T` is a class. In a declaration that
+names the struct directly, write its name alone. For example, use `point: Point` for a
+struct named `Point`. Writing `point: own Point` gives E1507.
+
 An owner typed as a base class keeps the same scope guarantee. For example, if a factory
 returns `own Reader` and the actual reader owns a file, the file stays open through the
 owner's last statement in the block, even if `Reader` declares no fields or destructor.
