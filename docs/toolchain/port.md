@@ -568,13 +568,27 @@ port: complete. 1 checked.
   An unrelated `lib/counter.d.ts` stays in place. The mapping travels with the
   project even if you leave `replaced-by-neojac/` behind. When you move a Jac file
   within the project, update its path here too.
+
+  For a Node `.js` file, port asks Node to classify the source without running
+  it. When the package has no explicit `type` or there is no `package.json`,
+  this preserves the difference between a CommonJS value returned by
+  `require("./lib/store.js")` and the namespace of an ES module.
+
+  ```toml
+  [port.javascript]
+  "lib/store.jac" = { extension = ".js", format = "commonjs" }
+  "lib/view.jac" = { extension = ".js", format = "module" }
+  ```
+
+  An explicit `"type": "commonjs"` or `"type": "module"` in the governing
+  `package.json` takes precedence when you build.
 - **Node scripts keep their interpreter.** If a source begins with a hashbang
   such as `#!/usr/bin/env node`, port saves that line and the file's execute bits
   alongside its extension. A script executable by everyone has this mapping.
 
   ```toml
   [port.javascript]
-  "bin/tool.jac" = { extension = ".js", hashbang = "#!/usr/bin/env node", execute = 73 }
+  "bin/tool.jac" = { extension = ".js", format = "commonjs", hashbang = "#!/usr/bin/env node", execute = 73 }
   ```
 
   `emit-js` writes the hashbang at the start of `bin/tool.js` and on POSIX restores
