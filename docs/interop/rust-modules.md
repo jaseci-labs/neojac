@@ -763,9 +763,11 @@ each call goes through a shim it compiles.
   method declared by the local record. The array expressions run in
   order before the call. The method can stop early, skip items or
   transform them. The input can also be a vector represented by a Jac
-  list or an iterable forwarded from another function. A borrowed item
-  or competing methods of the same name need a distinct representation.
-  Keep those implementations in Rust.
+  list or an iterable forwarded from another function. A record can
+  implement `Extend` for several distinct scalar types and tuples of
+  scalars. The iterator item type selects the implementation, as in
+  `Extend[i32].extend(ledger, values)`. Keep borrowed items, overloaded
+  `from_iter` methods and other ambiguous calls in Rust.
 - **A local iterator can inherit `fold` from the Jac `rust` module.**
   Use `NullableIterator[T]` when `next()` returns `T | None`, or
   `OptionIterator[T]` when it returns `rust.Option[T]`. Both advance the
