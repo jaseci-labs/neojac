@@ -2545,6 +2545,10 @@ is `std::pair<iterator, bool>`, is `s.insert_move(...)` in a program that never 
   inherited methods and to methods returning references, pointers or scalars. In a chain such
   as `args.values().begin()`, a result of type `const Values &` from `values()` selects the
   `const` overload of `begin()` even when both overloads give the same Jac type.
+  When port translates both definitions, it gives each body a separate `impl` target.
+  For example, a class declaring `read(int)` followed by `read(int) const` can have
+  `impl Table.read` and `impl Table.__neojac_twin_read`. Callers still write `table.read(i)`
+  and the receiver selects the overload.
 - **An overload set is named as any member's**: `std::unordered_map`'s `begin()` and `end()` have
   a bucket's overload beside them, so the container's are `begin_()` and `end_()`.
 - **`std::atomic<T>` is `std_atomic[T]`**, its members C++'s: `store`, `load`, `fetch_add` and the
