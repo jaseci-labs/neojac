@@ -698,6 +698,15 @@ each call goes through a shim it compiles.
   `fn apply<F: FnMut(u32) -> u32, T: Copy>(x: T, f: F)` as `apply[u32](n, f)`.
   The generated Rust call uses `apply::<_, u32>` so Rust infers `F` in its
   declared position.
+- **Rust can retain a native comparator and call it on another thread.**
+  Use `NativeOrder.Ascending` or `NativeOrder.Descending` from `rust` for a
+  comparator that takes two shared references to the same concrete type,
+  returns `Ordering` and requires `Send` or `Sync`. For example,
+  `builder.sort_by_file_name(NativeOrder.Ascending)` passes a Rust
+  function that calls `Ord::cmp`. It holds no Jac state. Port accepts
+  `|a, b| a.cmp(b)` and its reverse when rustc identifies the same
+  `Ord` implementation. A capture, an extra effect, a different reference
+  depth or an unrelated method named `cmp` prevents this translation.
 - **A closure can modify a native value that Rust lends exclusively.** For
   example, `Vec<String>::dedup_by` calls a lambda with two `&mut String`
   parameters. Rust passes the next element first and the last retained one
