@@ -1878,6 +1878,23 @@ b'\x03\x07\t' 17
 
 `m.clear()` before the last `print` would be E1302: `key` borrows `m`.
 
+### Borrowing a reference binding
+
+For a sized Rust handle `Token`, passing `&&Token` lends the address of the
+reference itself. Import `Box` from `std.boxed` and make one
+`slot = Box[&Token].new(token)` per binding. Pass `slot` to every call
+that borrows that binding. Two such boxes have different addresses even
+when they refer to the same token. If Rust saves a borrow in another handle,
+changing the token before the last use of that handle gives E1302.
+
+For `&mut &mut Token`, use `Box[&mut Token].new(token)`. Both loans must
+be scoped to the call. A native function can replace the reference in
+this box and a later call on the same box sees that replacement.
+`neojac port` creates a box when a call needs the address of an immutable
+reference binding or when a mutable reference parameter is used exclusively
+by such scoped calls. It refuses to substitute a temporary box for an
+unproven binding.
+
 ### Types that are not `Sized`, and enums with unstable variants
 
 - **A shared reference to an unsized struct** keeps the original address and any
