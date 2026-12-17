@@ -631,6 +631,16 @@ end 2
   function or a C++ member implemented in Jac may adopt its argument. To give up an owner,
   use `disown(x)` explicitly. If the callee only takes ownership on some paths, keep the handle
   and arrange for the object to be reclaimed on the others.
+- The checker follows a handle through a Jac helper that returns it or writes it into a
+  pointer slot. This includes helpers translated from C++. A pointer to a C++ static or
+  thread-local object still names that object after a round trip through `void *`.
+  C++ controls its lifetime, so adopting it reports E1334.
+- A write through a reference to the pointer changes which object the handle names.
+  For example, given `Job *p` and `Job *&out = p`, assigning `out = new Job()` lets
+  `delete p` adopt the new allocation. If the assignment runs only on some paths, the
+  old handle must also be safe to adopt. Two parameters can name the same pointer slot.
+  When a helper writes through one and reads through the other, the check includes
+  the written value unless the caller supplies provably separate slots.
 - `neojac port` writes them where a C++ source makes an object it does not end or give to what
   takes it, and where it deletes an object through a pointer that does not own it: `delete p;`
   is the statement `adopt(p);`, and `delete this;` in a member is `adopt(self);`. The owner
