@@ -990,6 +990,12 @@ each call goes through a shim it compiles.
   Rust's `a == ip`. `==` is Rust's `PartialEq<Self>` alone, as above: of two values of
   different classes (`a == ip`) it is E1110. A reference argument other than `&str`
   is not conformed to yet.
+- **Call a Rust comparison predicate directly** when the two operands have
+  different Rust types. With `import from std.cmp.PartialOrd { le }`,
+  `le[Level, Filter](level, filter)` calls `<Level as PartialOrd<Filter>>::le`.
+  Rust checks that exact implementation, including the order of the operands.
+  Import `lt`, `le`, `gt` or `ge` from `std.cmp.PartialOrd` and `eq` or `ne` from
+  `std.cmp.PartialEq`. Both type arguments must be concrete and free of lifetimes.
 - **A builtin conforms to an interface the import gives by Rust's own impl**: `bytes` (Rust's
   `&[u8]`), `str` (`&str`), `int` (`i64`), `float` (`f64`), `bool` and the sized numbers, to each
   interface with no type parameter that rustc says its Rust type implements, where an annex
