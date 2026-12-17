@@ -371,11 +371,11 @@ moves.
 - **A borrow of a struct is its place**: a local declared `&mut P` and a
   function declared `-> &mut P` reach the struct they lend, and change it,
   rather than a copy ([Places](structs.md#places)).
-  A closure that names a struct the function borrows (a struct's `self`, a
-  `&` or `&mut` parameter), a lambda or a nested `def`, has that struct, not
-  a copy: it carries the borrow, so what it writes, and what the function
-  writes, is the struct the caller lent. It may be called and lent on (given
-  to a `&Callable` parameter), and held in a local; it may not be returned,
+  A lambda or nested `def` can carry a borrow of a struct or fixed array
+  through `self`, a borrowed parameter or a borrowed local. It sees the
+  original storage. Writes through a mutable borrow change that storage.
+  You can call the closure, keep it in a local or lend it to a `&Callable`
+  parameter. The closure may never be returned,
   stored in a field, a global or a container, or given to a parameter that
   takes a `Callable` by value, which could keep it (E1306), and neither may
   a closure that holds it. A closure made inside a closure is judged as the
@@ -851,6 +851,12 @@ with entry {
 2 2
 22
 ```
+
+A closure that captures a borrowed local holds that binding until its
+last use. For example, after `at: &Meter = &first` and
+`read = lambda -> int { return at.n; };`, you can bind `at` to `&second`
+after the last call to `read()`. Rebinding earlier conflicts with the
+closure's loan (E1303 for a shared loan, E1302 for a mutable one).
 
 The closure lives no longer than the borrow: returning it, storing it in a
 field, a global or a container, giving it to a parameter that takes a

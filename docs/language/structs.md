@@ -257,8 +257,10 @@ list's element.
   instead. It may lend a struct local, in a function or in module code:
   after `r: &mut P = &mut a`, `r.x -= 3.0` changes `a`, judged as a borrow
   of an `own` value is ([Borrows](ownership-borrows.md#borrows)). A local
-  with no borrow annotation is a copy, as any assignment of a struct is. A closure or a generator cannot keep such a local
-  (E5090).
+  with no borrow annotation holds a copy. A closure can use a borrowed
+  local while the borrow is live. Wait until the closure's last use before
+  binding the local to another place
+  ([Closures over a borrowed struct](ownership-borrows.md#closures-over-a-borrowed-struct)).
 - **A function declared `-> &mut P` or `-> &P` gives the place**, not a
   copy: `def lend_at -> &mut P { return &mut self.at; }`. Its call is a
   place, so `b.lend_at().scale(10.0)` changes `b.at`; assigned to a local
