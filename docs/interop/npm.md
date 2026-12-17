@@ -456,6 +456,15 @@ object after the positional arguments, which the function takes by its own patte
 argument does: a function as its face, a list as a new array, a dict as an object, and of a
 coroutine a promise of that.
 
+**Async calls on a JavaScript host** start immediately when JavaScript calls a Jac async
+function or a ported callback. The call returns a native promise. Code before the first
+`await` runs during the call. A result or exception delivered before that wait settles
+the promise without an extra scheduling step.
+
+An `async def` method of a JavaScript `class` follows that same rule even when Jac calls
+it. A direct Jac call of an `obj` method or a standalone `async def` produces a coroutine
+that starts when driven. Use `await` to get the result in either case.
+
 **An async generator crosses as JavaScript's own**: where a Jac async generator reaches
 JavaScript (an argument, a result), JavaScript's `for await` drives it, its `next(v)`, `return(v)`
 and `throw(e)` answer as an async generator's do (`{ value, done }`, a call made before the last
