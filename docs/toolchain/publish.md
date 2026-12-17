@@ -66,9 +66,13 @@ the client builds at that server. To connect to your own backend, pass its origi
 
 Pipe a value into `neojac hosting env set NAME`. The server starts a new revision. Listing
 environment settings shows names only. Remove a setting with `neojac hosting env remove NAME --yes`.
-Local hosting supports aliases such as `neojac hosting domains add studio.localhost` and
-`neojac hosting domains remove studio.localhost --yes`. Public custom domains require support
-from the hosting provider.
+Connect a domain with `neojac hosting domains add app.example.com`. The first request
+gives you two CNAME records. One points visitors to your app. The other proves you control
+the name and allows certificate renewal. Add both records at your DNS provider, then repeat
+the command when DNS has updated. Leave both records in place while you use the domain.
+Remove it with `neojac hosting domains remove app.example.com --yes`.
+
+On a local cluster, use a name like `studio.localhost`. Local aliases work without DNS setup.
 
 Withdraw a running app with `neojac apps withdraw me/studio --yes`. Check `neojac hosting`
 afterwards. Use `neojac hosting release --yes` to relinquish an unused spot or leave the queue.
