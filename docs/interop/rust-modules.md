@@ -1587,6 +1587,13 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   value is a `Char` containing one Unicode scalar in `text`. The generic formatter can
   then print `'λ'` for a character and `"λ"` for a string, even though both have length one.
   Use `std.primitive.char` for a type argument to a native Rust import.
+- **A trait function without a receiver** names its implementor first. For example,
+  `import from "cargo:bstr.ByteVec" { unescape_bytes }` makes
+  `unescape_bytes[Vec[u8], &str](text)` call the implementation for `Vec<u8>`.
+  The text is lent for the duration of the call. Rust can take a shared `&str` or
+  `&[u8]` this way when the generic parameter occurs only as one whole argument,
+  its bounds need only sizing or `AsRef<str>` or `AsRef<[u8]>`, and the result
+  carries no borrow. A temporary cannot meet a `'static` bound.
 - **`rust.char_is_whitespace(c)`** is Rust's `char::is_whitespace`: whether `c` has Unicode's
   White_Space property, as Rust's table gives it. Python's `isspace` also counts U+001C to U+001F,
   which are not White_Space: `char_is_whitespace("\x1c")` is `False` where `"\x1c".isspace()` is
