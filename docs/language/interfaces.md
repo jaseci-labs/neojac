@@ -480,6 +480,11 @@ with entry {
   conform, so `Duo(a=1, b=2)` has no `show` (E1030) and is no value of a bound
   `T: Shown` (E1283). A type that has a bounded conformance is copied for every
   argument it is given.
+- **An interface bound can use the type's own parameters.** In
+  `impl Crate[T: FirstItem[T]](FirstItem[T])`, the compiler checks the
+  implementation with `first()` returning `T`. For `Crate[Count]` to
+  conform, `Count` must provide `FirstItem[Count]`. A `first()` returning
+  `int` through `FirstItem[int]` cannot satisfy that bound.
 - **The impl restates every parameter, in order, by its own name**, and with
   nothing but a bound: `impl Duo[U: Shown](Shown)` is W3010. A list that bounds
   none (`impl Pair[T](Shown)`) says what `impl Pair(Shown)` says, W3057, and

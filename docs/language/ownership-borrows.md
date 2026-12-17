@@ -389,7 +389,10 @@ moves.
   T)` reaches it: a class's object, or the struct a variable holds. A borrowed
   parameter of a type that is no type parameter and no reference, `n: &int`,
   is E1159; lending `&mut` of a scalar to a `&mut T` is E1330 at the call,
-  as it is anywhere.
+  as it is anywhere. When a generic class is copied for a scalar type,
+  a method that would return `&mut T` cannot be called or taken as a
+  value on that copy (E1330). Other methods remain available. On a copy
+  for a struct, the same method can still lend its field for mutation.
 
 ```jac
 obj Player {

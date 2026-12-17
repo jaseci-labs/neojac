@@ -1356,6 +1356,14 @@ b'ab<7>'
 - **A map is indexed by the same form**: `ranks[b"ab"]` is Rust's `ranks[&b"ab"[..]]`, through
   `Index<&Q>`, and panics where the key is missing, as Rust's does. A map keyed by a number is
   indexed by the number: `decoder[u32(1)]` is Rust's `decoder[&1]`, the item lent by the map.
+- **A translated record can implement `Index` for scalar reads.** For
+  example, `impl<K: PartialEq, V> Index<&K> for Entry<K, V>` becomes a
+  conformance to `rust.Index[&K, V]` with `__getitem__` as its method.
+  The bound on `K` checks `PartialEq[K]`. For a scalar key and scalar
+  output, `entry[&key]` reads `entry[key]` and evaluates the key once.
+  Keep the implementation in Rust if it observes the key's address,
+  reads or forwards its caller location, or needs a second indexing
+  implementation. Keep uses that borrow the indexed scalar in Rust.
 - **A subscript is the `Index` conformance the import gives for each key**: every `impl Index<K>
   for T` whose key its type fixes is a conformance of `T`'s class to `rust`'s `Index[K, V]`,
   `V` its `Output`, and each `impl IndexMut<K>` to `IndexMut[K, V]`; a position (`usize`) and a
