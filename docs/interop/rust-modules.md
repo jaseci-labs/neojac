@@ -758,6 +758,14 @@ each call goes through a shim it compiles.
   its Jac cursor. When port translates Rust's consuming `Iterator::fold`,
   it binds the cursor for the duration of the call and preserves any
   explicit Rust override.
+- **A cloned array zip advances independently.** When a function takes
+  `Iterator<Item = (A, B)> + Clone + ExactSizeIterator` for two concrete
+  scalar types, `port` can pass a zip that consumes two fixed arrays by
+  value. It captures each array once and uses `rust.IndexedCursor[tuple[A, B]]`
+  to read the pairs on demand. Both bounds of `size_hint()` equal the
+  number of remaining pairs, limited by the shorter array. Calling
+  `clone()` copies the current position and shares the saved arrays.
+  Reading the clone leaves the original position unchanged.
 - **The default `ExactSizeIterator.len()` checks both bounds.** Import
   `ExactSizeIterator` from `std.iter`. A Jac conformer can define
   `def size_hint -> tuple[usize, usize | None]`. The inherited `len()`
