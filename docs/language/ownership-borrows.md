@@ -230,6 +230,13 @@ moves.
   For example, `read_after(&a, a.change())` is E1302 when `change` takes
   a mutable receiver. In `read_after(n=a.change(), r=&a)` the change
   finishes before the borrow begins. Keyword arguments run in source order.
+  A borrow returned by a call on the way to a method's receiver is
+  already live when its arguments run. If `p.inner_mut()` lends
+  `&mut p.inner`, then `p.inner_mut().set_value(p.inner.n)` conflicts
+  with that loan. Reading a disjoint field like `p.other.n` is allowed
+  when the method lends only `inner`. A direct call on an owned field
+  can read it to compute the argument (`p.inner.set_value(p.inner.n + 1)`).
+  The argument cannot replace that field or move its owner.
 - **What is lent for a call is alive for the call.** Where what a call is
   lent, `f(&home.tag)`, `f(&xs[0])`, `f(&shown)` or a method's receiver, is
   read from a place the callee may assign another way (a field or an item of
