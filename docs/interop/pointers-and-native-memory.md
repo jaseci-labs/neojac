@@ -79,9 +79,9 @@ the pointer and do not resize a bytearray while its address is in use. Treat str
 as read-only. Pass the length separately for buffers that may lack a terminating NUL.
 
 Reading through a null, freed or out-of-range pointer is undefined, as in C. Nothing checks it.
-A pointer a C++ class's member gives into its object, where C++ declares it so (`s.c_str()`, a
-member marked `[[clang::lifetimebound]]`), is a loan of the object, which is kept while the
-pointer, a copy of it or a pointer computed from it is used
+A pointer into a C++ receiver borrows it when Clang tracks the accessor, the method declares
+`[[clang::lifetimebound]]`, or neojac infers the bound from a visible class pointer return.
+The loan keeps the receiver alive while the pointer, a copy or a computed address is in use
 ([A pointer into an object](c-modules.md#a-pointer-into-an-object)).
 
 ### Records in place

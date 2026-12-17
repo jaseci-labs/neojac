@@ -2066,12 +2066,21 @@ A C++ function can tie a returned class pointer or reference to a parameter with
 parameters of static and instance methods. The returned handle cannot be passed to
 [`adopt`](pointers-and-native-memory.md#disown-and-adopt) to delete the entry.
 
-A pointer a C++ class's non-static member gives may point into the object it was called on. Where
-C++ declares that it does, the result is a shared loan of the object, as `&s` is
-([Borrows](../language/ownership-borrows.md)): a member marked `[[clang::lifetimebound]]`, and the
-accessors of `std`'s strings and containers that Clang's own lifetime analysis follows (`c_str`,
-`data`, `begin`, `operator[]`, `front` and the rest). That holds for a `ptr[T]` result, a
-reference result and a pointer to a class alike. A reference to a number, a pointer, an enum or a
+A non-static C++ method can return a pointer or reference into its receiver. The result
+[borrows](../language/ownership-borrows.md) the receiver when the method declares
+`[[clang::lifetimebound]]`. The same rule applies to standard string and container accessors
+that Clang tracks, including `c_str`, `data`, `begin`, `operator[]` and `front`.
+
+For class pointers and references, neojac also checks method definitions visible in a
+project source or header. A return path through the receiver, an embedded field or a
+tracked accessor on that field makes the result a loan. For example, if `rows` is a
+`std::vector<Entry>` field, the result of `Entry &first() { return rows[0]; }` borrows
+the receiver. This holds through local reference aliases and when just one branch returns
+the field. A declaration that port keeps in C++ retains the inferred lifetime bound when
+the method body moves to Jac. Declare the bound explicitly when the implementation is
+elsewhere or the relationship passes through code the compiler cannot follow.
+
+A reference to a number, a pointer, an enum or a
 C record is read where the member returns (`int &operator[](size_t)` gives the `int`), so the
 result is a copy, which lends nothing, a `const` reference's as any other's: `std::vector<T *>`'s
 `op_index(0)` is the pointer the vector holds, kept or given by value as any pointer is, and
@@ -2106,12 +2115,10 @@ An `own` owner given away while such a pointer is used is E1304, as with any bor
 use is `'l' is destroyed while still borrowed`. A public field of class type read through such a
 loan carries it on, since the field is a place inside the object: with
 `e = v.op_index(u64(0))` of a `std_vector[std_pair[std_string, i32]]` and `f = e.first`, giving
-`v` away (`give(v)`, to a parameter `own`) before `f`'s last use is E1304 too. A member C++
-declares no such thing of gives its pointer under C++'s own contract, with no loan: a managed
-local's object goes at its last use, an `own` one's where its scope ends, and the pointer then
-dangles; keep the object in a local read after the pointer, or in an `own` local, as long as it
-is used. What a loan does not cover is C++'s own contract too, as it is in C++, and nothing checks
-it:
+`v` away (`give(v)`, to a parameter `own`) before `f`'s last use is E1304 too. When the compiler has no declared or
+inferred bound, the caller must keep the receiver alive. A managed local can release its object
+at the last use. An `own` local keeps its object until its scope ends. Even a checked loan has
+limits at the native boundary.
 
 - **a member that changes the object** (`s.append_ptr_i8(...)`, a vector's `push_back` past its
   capacity) called while the pointer is used may leave it dangling;
