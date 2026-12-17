@@ -815,6 +815,12 @@ each call goes through a shim it compiles.
   error can be a scalar or another local record. Both records must be
   values that carry no loans and require no destruction. A Jac
   conformance cannot satisfy a native Rust function's `TryFrom` bound.
+- **An inherent method can require more than its record.** For example,
+  `struct Ring<T> { item: T }` can have a method defined in
+  `impl<T: Score> Ring<T>`. When the implementation adds direct trait
+  bounds on its parameters, port can write a generic function with
+  those bounds. You can still construct `Ring[i32]` and read its item
+  even if `i32` does not implement `Score`.
 - **An inherent method can share a name with an imported trait method.**
   For a record with both an inherent `clone` and an implementation of
   `Clone`, `port` keeps the trait method in a separate `impl Key(Clone)`.
