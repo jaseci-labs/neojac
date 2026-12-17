@@ -419,6 +419,10 @@ concrete type's cleanup rules. For example, passing a temporary `Tag` to a funct
 `own T` runs `Tag.__del__` on exit if the function still owns it. Deleting the owner explicitly
 runs that cleanup at the deletion.
 
+An `own T` field follows the same rule, even inside nested generic holders. When a function
+returns a number read from such a holder, its scoped field drops before the caller uses the
+number. Moving the holder transfers that responsibility to its new owner.
+
 A local and a field are each one of two places:
 
 - **A local declared `own`** (`seen: own HashSet[u32] = ...`) is the value's one owner, which
