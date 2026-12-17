@@ -576,19 +576,26 @@ port: complete. 1 checked.
 
   ```toml
   [port.javascript]
-  "lib/store.jac" = { extension = ".js", format = "commonjs" }
+  "lib/store.jac" = { extension = ".js", format = "commonjs", exports = ["get"] }
   "lib/view.jac" = { extension = ".js", format = "module" }
   ```
 
   An explicit `"type": "commonjs"` or `"type": "module"` in the governing
   `package.json` takes precedence when you build.
+- **ES imports of CommonJS keep Node's static names.** For a CommonJS `.js` or
+  `.cjs` file, `exports` lists the names Node detects in the source. For example,
+  `exports.get = get` allows `import { get } from "./lib/store.js"`. A key added
+  dynamically may be present on the default export alone. `reexports` records
+  module specifiers such as `"./store.js"` in `module.exports = require("./store.js")`.
+  If you change the public API in Jac, update those lists to match what you
+  want ES importers to see.
 - **Node scripts keep their interpreter.** If a source begins with a hashbang
   such as `#!/usr/bin/env node`, port saves that line and the file's execute bits
   alongside its extension. A script executable by everyone has this mapping.
 
   ```toml
   [port.javascript]
-  "bin/tool.jac" = { extension = ".js", format = "commonjs", hashbang = "#!/usr/bin/env node", execute = 73 }
+  "bin/tool.jac" = { extension = ".js", format = "commonjs", exports = [], hashbang = "#!/usr/bin/env node", execute = 73 }
   ```
 
   `emit-js` writes the hashbang at the start of `bin/tool.js` and on POSIX restores

@@ -84,7 +84,7 @@ with entry {
   It is settled as the program starts, before its entry code runs.
 - Each name is the module's export of that name. A CommonJS module's `module.exports` is its
   `default`: `import from "lodash" { default as _ }` is the form to write, and `_.chunk` its
-  function. Its properties are not named exports, as in Node's ES modules, so
+  function. Node does not infer a named export for every property. In this case
   `import from "lodash" { chunk }` raises `ImportError: cannot import name 'chunk' from 'lodash'`
   as the program starts. Checking catches that only where the package has declarations
   (`@types/lodash` makes it E1145); without them the import passes `neojac check`.
@@ -207,6 +207,12 @@ graph import {
   namespace has no extra `module.exports` property. A CommonJS forwarder cannot wait for
   asynchronous startup ([E2392](../reference/diagnostics/e23.md#e2392)). To keep
   `require` synchronous, put the awaited work in an exported async function.
+- **An ES import of CommonJS** gets the same object as `require` through both
+  `default` and `"module.exports"`. Node also detects named exports from the
+  source before loading it. Port uses Node's CommonJS lexer to preserve these
+  names and reexports without evaluating the module. A named import takes its
+  value when the module loads. A later reassignment of that property is visible
+  through the object.
 - **A TypeScript export assignment** gives a caller of `require` the value itself.
   For example, in a CommonJS module with `let x = 1; export = x; x = 2;`, the
   caller receives `2` because TypeScript emits the assignment after the module
