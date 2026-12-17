@@ -611,8 +611,53 @@ the type given derives from it (E1053 otherwise), and by an interface, the sum
 is checked where it is declared against its bounds and copied for each type it
 is given, which must conform (E1283).
 
+### Shared borrows in members
+
+A member can borrow a record through a field such as `item: &T`. Copying
+the sum keeps that reference. The record must live until the last use of
+every copy that borrows it.
+
+```jac
+struct Gauge {
+    has n: int;
+}
+
+enum Selection[T] {
+    Found(item: &T),
+    Missing,
+}
+
+def select_gauge(g: &Gauge) -> Selection[Gauge] {
+    return Selection.Found(&g);
+}
+
+with entry {
+    gauge = Gauge(42);
+    selected = select_gauge(&gauge);
+    other = selected;
+    match other {
+        case Selection.Found():
+            print(other.item.n);
+        case _:
+            print("missing");
+    }
+    gauge.n += 1;
+    print(gauge.n);
+}
+```
+
+```output
+42
+43
+```
+
+Moving the increment before the match would change the gauge while
+`other` still borrows it (E1303). Assigning through `other.item.n` would
+write through a shared borrow (E1320). Returning a selection that borrows
+a local gauge would let its reference escape (E1306).
+
 E5090 rules out a compile-time value parameter on a sum, a `Callable` or
-borrowed field of a member, and a sum in a [kernel](../accel/kernels.md).
+`&mut` field of a member, and a sum in a [kernel](../accel/kernels.md).
 
 ## What is rejected
 
