@@ -314,6 +314,10 @@ each call goes through a shim it compiles.
   is an `Option[u32]`; `char.is_alphanumeric(c)` answers as Rust does, which is not always as
   Python's `isalnum` does). A text of another length raises `ValueError`. A method that changes
   its `char` in place (`make_ascii_uppercase`) is not given: a text is not changed.
+  Use the imported type as a generic argument, too. With
+  `import from std.primitive { char as Letter }`, `Vec[Letter].new()` makes a Rust
+  `Vec<char>`. Calling `letters.push("λ")` adds a character and `letters.push("ab")`
+  raises `ValueError`. Reading a Rust `char` field or constant gives a one-character text.
 - **Rust's `str` requires an alias** such as `import from std.primitive { str as rust_str }`.
   Call methods on the alias with the text as the first argument. For example,
   `rust_str.len("é")` counts two UTF-8 bytes and Jac's `len("é")` counts one character.
