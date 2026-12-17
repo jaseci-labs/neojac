@@ -246,6 +246,13 @@ each call goes through a shim it compiles.
   impl that conforms to an interface the import gives (a trait, on a class or a builtin) names
   its parameters as the interface does, Rust's names too: `d.put(len="ab", id=u32(3))` of
   `fn put(&self, len: &str, id: u32)`. `Index` and `IndexMut` name theirs `index` and `value`.
+- **Rust's CPU feature detectors** take a string literal between brackets. On x86 or
+  x86-64, use `import from std.arch { is_x86_feature_detected }` and call
+  `is_x86_feature_detected["avx2"]()`. On AArch64, import `is_aarch64_feature_detected`
+  and call `is_aarch64_feature_detected["neon"]()`. The selected target's Rust macro
+  defines the valid names. It can return true for a feature enabled at compile time
+  or check the processor at runtime. An unknown name gives
+  [E1625](../reference/diagnostics/e16.md#e1625).
 - **A generic is instantiated by its arguments**: `Vec[u32].new()`, `Stack[u32]`,
   `Option[Ordering].Some(o)`. An argument is a Rust type, a number type, a tuple of numbers and
   `bool`s (`Vec[tuple[u64, u32]]`, `HashMap[u32, tuple[bool, u32]]`, which crosses as a Jac
