@@ -423,6 +423,10 @@ An `own T` field follows the same rule, even inside nested generic holders. When
 returns a number read from such a holder, its scoped field drops before the caller uses the
 number. Moving the holder transfers that responsibility to its new owner.
 
+An owner typed as a base class keeps the same scope guarantee. For example, if a factory
+returns `own Reader` and the actual reader owns a file, the file stays open through the
+owner's last statement in the block, even if `Reader` declares no fields or destructor.
+
 A local and a field are each one of two places:
 
 - **A local declared `own`** (`seen: own HashSet[u32] = ...`) is the value's one owner, which

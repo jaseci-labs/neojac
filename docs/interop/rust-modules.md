@@ -810,6 +810,11 @@ each call goes through a shim it compiles.
   A consuming Rust loop takes ownership of the saved iterator. Its source
   drops when the loop exits, even on `break` or `return`. An unused iterator
   drops at the end of its scope without requesting an item.
+  A private Rust helper whose whole body is `Box::new(source)` can pass the
+  saved iterator through as an owned type parameter in Jac. The input and
+  result must agree on the item type and lifetime. The call transfers the
+  current position, including the ability to resume after `None` when the
+  source supports it.
 - **A local iterator can inherit `fold` from the Jac `rust` module.**
   Use `NullableIterator[T]` when `next()` returns `T | None`, or
   `OptionIterator[T]` when it returns `rust.Option[T]`. Both advance the
