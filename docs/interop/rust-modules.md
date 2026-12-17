@@ -1,6 +1,6 @@
 ---
 description: Rust crates as modules of a Jac program - what a crate's interface gives Jac, Rust's own API used natively (std's types, a crate's items, generics, enums, traits a Jac struct conforms to, closures, panics, drops), calling back into Jac and C, how crates are compiled, kept in the store and linked into the one binary, and what goes wrong.
-keywords: Rust module, crate, Cargo.toml, extern "C", no_mangle, repr(C), native Rust import, std.collections, RustPanic, slice_bytes, slice_str, Slice, Rust slice, Rust iterator, rust.Result, Rust trait, Rust enum, Rust closure, Sized, PathBuf, io::ErrorKind, .cargo/config.toml, CARGO_INCREMENTAL, RUSTFLAGS, CARGO_ENCODED_RUSTFLAGS
+keywords: Rust module, crate, Cargo.toml, cargo_env, option_env!, extern "C", no_mangle, repr(C), native Rust import, std.collections, RustPanic, slice_bytes, slice_str, Slice, Rust slice, Rust iterator, rust.Result, Rust trait, Rust enum, Rust closure, Sized, PathBuf, io::ErrorKind, .cargo/config.toml, CARGO_INCREMENTAL, RUSTFLAGS, CARGO_ENCODED_RUSTFLAGS
 ---
 # Rust modules
 
@@ -2381,6 +2381,17 @@ graph import {
   the file's relative path and contents identify the input. Moving that directory alone
   allows reuse. A crate that also embeds the value of `OUT_DIR` in the program still
   compiles again when the value changes.
+- **A migrated module can still read Cargo inputs.** Inside a package with a single
+  build target, use `import from rust { cargo_env }` and pass a literal key such as
+  `cargo_env("CARGO_PKG_VERSION")`. The result is a `str | None` determined at build
+  time. Cargo supplies package metadata, configured variables and the build script's
+  `rustc-env` directives for the selected target. A script can omit a key, in which
+  case the result is `None` if the key is also absent from the environment. An input
+  supplied only by the calling process gives [E5190](../reference/diagnostics/e51-2.md#e5190).
+  For a direct `option_env!` with a supported literal key, `neojac port` keeps the
+  Cargo manifest and writes the key into Jac. A change to the supplied value takes
+  effect on the next build. Keep `env!`, nested macro reads and toolchain paths such
+  as `OUT_DIR` in Rust.
 - **cargo's configuration** applies as it does to `cargo build`: `.cargo/config.toml`'s `[env]`
   (a plain value, `{ value = ..., force = true }` which wins over the environment, and
   `{ value = ..., relative = true }` made absolute from the file's directory), its
