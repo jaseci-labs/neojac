@@ -840,9 +840,19 @@ writes a wire for every import between the project's files, as each language's o
 them ([Declared wires](../language/modules-wiring.md#declared-wires---)), which is what
 `neojac fmt --fix archwire.jac` does.
 
-A level holds 10 boxes at most, so a repository of more than 10 modules reports E2380 until its
-layers are drawn: `absorb` prints it among what still stands (below), and the layers that group
-the modules are yours to write ([Layers](../language/modules-layers.md)).
+After `absorb`, review the [layers](../language/modules-layers.md) and run
+`neojac arch` to check the result. Two diagnostics can appear together.
+
+- **E2380** means a level holds more than 10 boxes. Group related modules
+  into layers and add a rule at each level a wire crosses. A wildcard such
+  as `pkg.*` still places one box per module.
+- **E2204** identifies a dependency cycle. Grouping modules can resolve a cycle
+  between layers, but a cycle between individual modules requires a change to
+  the dependencies. For example, a Python function that imports `pkg.b` and a
+  reverse import under `if TYPE_CHECKING:` both count in the Python source
+  graph. Both imports may work at runtime. Move a shared type into a third
+  module if both modules need it. Run `neojac fmt --fix archwire.jac` to
+  refresh the wires after changing the imports.
 
 It declares a space for each npm tree that is a program's
 ([A space of a tree](../apps/archwire.md#a-space-of-a-tree)), named for its package, in the
