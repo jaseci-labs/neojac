@@ -641,6 +641,11 @@ end 2
   old handle must also be safe to adopt. Two parameters can name the same pointer slot.
   When a helper writes through one and reads through the other, the check includes
   the written value unless the caller supplies provably separate slots.
+- A function can put a local object's address in the caller's pointer slot while that
+  object is alive. For example, in a C++ function taking `Parser *&held`, assigning
+  `held = &parser` lets the caller's callbacks find the local parser. Clear or replace
+  the pointer before `parser` goes out of scope on every path. Leaving its address in
+  the slot reports [E1306](../reference/diagnostics/e13-1.md#e1306).
 - `neojac port` writes them where a C++ source makes an object it does not end or give to what
   takes it, and where it deletes an object through a pointer that does not own it: `delete p;`
   is the statement `adopt(p);`, and `delete this;` in a member is `adopt(self);`. The owner
