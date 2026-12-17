@@ -2544,6 +2544,29 @@ The four naps take the time of one. `gate.pass` returns once another thread has 
   call returns raises `RustPanic` (`a value is used that Rust moved, or that a call that waits
   has to itself`).
 
+### Porting a Rust worker
+
+For a direct closure in `std::thread::spawn(move || work())`, `neojac port`
+uses `JoinHandle[T].start` from `rust`. It starts a Jac thread on a host that
+supports threads. Rust checks `Send` and `'static` at the original call.
+The worker takes a snapshot of each scalar and can take a whole native
+value that carries no loan. A `ThreadInput[T]` transfers a value with an
+ordered destructor exactly once. The worker drops its remaining inputs
+before `join()` returns, including when it panics.
+
+The handle reports completion through `is_finished()`. Dropping the handle
+lets the worker continue independently. Calling `join()` waits and returns
+a `rust.Result[T, PanicPayload]`. The success value can be unit, a scalar
+or a native value without loans or an ordered destructor. A panic gives
+the same opaque payload as `catch_unwind`. Debug prints `Any { .. }`.
+Jac exceptions do not run Rust's process-wide panic hook.
+
+The sender and receiver of `std::sync::mpsc::channel` still use Rust's
+channel. A blocking receive uses `wait flow` so the other thread can run.
+A loop over `rx.iter()` receives until disconnection. A loop that consumes
+`rx` owns its iterator and releases it on exit. A saved borrowed iterator
+that could block the worker is refused.
+
 ## Calling Jac and C from Rust
 
 A crate calls C modules and Jac functions by name, declared in an `unsafe extern "C"` block, and
