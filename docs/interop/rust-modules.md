@@ -1487,6 +1487,14 @@ b'ab<7>'
   Keep the implementation in Rust if it observes the key's address,
   reads or forwards its caller location, or needs a second indexing
   implementation. Keep uses that borrow the indexed scalar in Rust.
+- **A local key can select a record in a vector or slice.** For
+  `impl<T> Index<Key> for Vec<T>` or `[T]`, port can translate a method
+  returning `&self[key.offset()]`. The corresponding `IndexMut<Key>` method
+  can use a different offset. The translation evaluates the key and the
+  selected offset once, then checks the `usize` index. In `items[key()] = value()`,
+  `value()` runs first. This applies to direct reads and writes of plain
+  records in a Jac list or list view. Keep a borrowed result, a method that
+  computes its offset from `self`, or one that uses its caller's location in Rust.
 - **A subscript is the `Index` conformance the import gives for each key**: every `impl Index<K>
   for T` whose key its type fixes is a conformance of `T`'s class to `rust`'s `Index[K, V]`,
   `V` its `Output`, and each `impl IndexMut<K>` to `IndexMut[K, V]`; a position (`usize`) and a
@@ -1617,6 +1625,15 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   sees a change made to the list while it lives. `Slice[u8]` names `&[u8]` as a type
   argument; a parameter of type `&[u8]` takes a Jac `bytes`, and `bytes(s)` of a `Slice[u8]`
   copies its bytes out into a Jac `bytes`.
+
+  For a record whose fields let it cross into Rust, a program can hold both
+  a Jac list and a native vector of that record. Use `ListSlice[T]` from `rust`
+  for the list. For example, `view = ListSlice[Point].of(points)` and
+  `view.sub_from(usize(1))[usize(0)] = p` update `points[1]` in place.
+  `ListSlice` has the same list operations and bounds checks as `Slice[str]`.
+  For a native `Vec[Point]`, `v.as_slice()` returns a `Slice[Point]` that keeps
+  the vector borrowed. The two types have separate storage and cannot be
+  passed in place of each other.
 
   A local mutable range into a numeric vector such as `Vec[i32]` uses
   `s = vec_range_mut(&mut v, a, b)` from `rust`. The helper checks the bounds when it
