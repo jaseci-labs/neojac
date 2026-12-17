@@ -551,6 +551,13 @@ big (15) small (2)
 - **Ownership follows evaluation order.** In `f(do { x.n }, take(x))` the block reads `x`
   before the move. Reversing the arguments reads a moved value (E1301). The two arms
   of a conditional expression may each move the same value because only one arm runs.
+- **A borrow can leave a block only if its owner lives long enough.** In
+  `held: &mut Buffer = do { &mut outer };`, the mutable borrow of `outer` lasts
+  through the last use of `held`. Reading `outer` before then gives E1302. The same
+  rule applies when a labelled `break` supplies the borrow, even through a local
+  alias. A value owned inside the block cannot be borrowed outside it. If the
+  block returns an independent value, a temporary borrow used to compute it can
+  end inside the block.
 
 ```jac
 def scaled(n: int) -> float {
