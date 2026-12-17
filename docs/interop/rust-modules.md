@@ -265,7 +265,10 @@ each call goes through a shim it compiles.
   compile-time check in `width` requires `T` and `U` to have the same size.
   The import follows aliases, typed parameters, single assignments and concrete
   Rust call results. When it cannot identify a receiver during import, it keeps
-  all candidate methods available for type checking.
+  all candidate methods available for type checking. Jac then requests the
+  implementation for the receiver and type arguments the checker selected.
+  Dynamic calls keep the candidates matching the method name. Editing a call
+  updates the required implementations even when the Rust crate stays the same.
 - **A Rust generic can borrow a Jac struct in place** when the struct has only numeric
   fields supported by the Rust import. For `fn replace<T>(out: &mut T, value: T)`,
   call `replace[Point](&mut p, next)`. The reference points to `p` itself. Changes
