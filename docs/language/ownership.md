@@ -354,6 +354,49 @@ with entry {
 8080
 ```
 
+### Consuming an owner after taking its value
+
+A native object's static method can use `finish_without_drop` when the
+method itself has completed the work of the object's `__del__`. The call
+consumes its argument. Only that object's hook is skipped. Managed fields
+are still released, and closing a region cannot call the skipped hook later.
+An exit before the call still runs normal cleanup.
+
+```jac
+import from jaclang.ownership { finish_without_drop }
+
+obj Pending {
+    has n: int;
+
+    def __del__ {
+        print("cancelled", self.n);
+    }
+
+    static def accept(item: own Pending) -> int {
+        n = item.n;
+        finish_without_drop(item);
+        return n;
+    }
+}
+
+with entry {
+    item: own Pending = Pending(42);
+    print(Pending.accept(item));
+}
+```
+
+```output
+42
+```
+
+The method takes an explicit `own` parameter of its exact class. The class
+defines its own hook and has no subclasses, concrete base, custom construction
+hooks, or owned, borrowed or interior fields. Use a direct constructor or
+a factory that directly returns one. You can bind its result to an `own`
+local and read a value field first. Passing an alias, lending the owner
+first, or forwarding it through another parameter fails the exclusivity
+check (E1319). The method cannot be used as a function value.
+
 ### Values whose drop runs code: dropped where their scope ends
 
 A class is **scoped** when dropping one does something a program can see: a Jac class with a
