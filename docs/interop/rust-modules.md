@@ -807,6 +807,14 @@ each call goes through a shim it compiles.
   loan a fresh key. It locks the registry only while looking up or updating
   a loan, then releases that lock before running the callback or waiting for
   Rust. A second entry into the same exclusive loan is refused.
+- **A local conversion can return a checked error.** The Jac interface
+  `rust.TryFrom[T]` requires a compile-time type `Error` and a static method
+  `try_from(value: T) -> Result[Self, Self.Error]`. When translating
+  `Index::try_from(n)` or `n.try_into()`, `port` selects the local record's
+  implementation for the integer type of `n`. It evaluates `n` once. The
+  error can be a scalar or another local record. Both records must be
+  values that carry no loans and require no destruction. A Jac
+  conformance cannot satisfy a native Rust function's `TryFrom` bound.
 - **A local collection can choose how to accept items.** The Jac `rust`
   module provides `Extend[T]` with `extend(iter: Iterable[T])` and
   `FromIterator[T]` with the static method
