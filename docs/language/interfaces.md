@@ -1116,6 +1116,15 @@ with entry {
 [1, 2, 3] ['p', 'q']
 ```
 
+A conditional implementation can also name the item type of its input.
+For example, in `impl Wrapper[S: Source](Source)`, the declaration
+`comptime Item: type = S.Item;` forwards the input's item type. A bound
+can also appear in an implementation such as
+`impl Wrapper[S: Source](Projected[tuple[int, S.Item]])`. Each concrete
+wrapper gets the methods of that implementation only when its input
+satisfies the bound. The method signatures and the interface's defaults
+use the same concrete item type.
+
 A class that leaves the member out is E1281, one that gives it what is no type
 E1053, and a method whose signature differs once the member is the class's
 type E1282. Where a declaration is checked, each type parameter's member is a

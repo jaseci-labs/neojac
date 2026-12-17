@@ -906,6 +906,15 @@ each call goes through a shim it compiles.
   `size_hint()` through `IteratorSizeHint` with the same type constraints.
   It returns a lower bound of type `usize` and an optional upper bound on
   the number of remaining items. An upper bound of `None` means unknown.
+- **A local adapter can forward another iterator's items.** For an
+  implementation with `I: Iterator + ExactSizeIterator`, port uses
+  `I: IteratorStep & ExactSizeIterator` from `rust` and `std.iter`.
+  `IteratorStep.next_option(it)` advances the input once and returns
+  `rust.Option[I.Item]`, even when the input uses `None` for exhaustion in
+  its own `next()`. A numbered item can have type `tuple[usize, I.Item]`.
+  The input needs a local step with a single associated item type.
+  A native input without this contract or a different interface giving
+  the input another `Item` can prevent this translation.
 - **A cloned array zip advances independently.** When a function takes
   `Iterator<Item = (A, B)> + Clone + ExactSizeIterator` for two concrete
   scalar types, `port` can pass a zip that consumes two fixed arrays by
