@@ -1097,13 +1097,18 @@ each call goes through a shim it compiles.
   `file!()`. Both numbers start at one. These arguments work on safe, non-generic
   free functions with a direct call. A function that itself forwards its caller
   must stay in Rust.
-- **A Rust function taking only `fmt::Arguments`** can receive a format string and typed
-  inputs. For a non-generic free function, `report["error {0} at {1}", &Error, i32](err, n)`
+- **A Rust free function taking `fmt::Arguments`** can receive a format string and typed
+  inputs. For example, `report["error {0} at {1}", &Error, i32](err, n)`
   lets Rust build the arguments at the call. The function may skip formatting or repeat it.
   `report["fixed"]()` passes a literal that `as_str()` can read. Use numbered positions,
   double literal braces, and supply values in the order of the types. Rust checks the
   `Display` or `Debug` requirement for each position. A count such as `{0:1$}` requires
   a `usize` in position 1. E1625 reports an unsupported format or missing instance.
+  A local value can supply its text with a callback. For example,
+  `report["{0:?}", Callable[[bool], str]](render)` calls `render(True)` for
+  each use of the position and `render(False)` for a `{0}` position. Rust
+  borrows the callback for the call. The callback takes no formatting
+  options, so alternate format, width and precision require native inputs.
 - **An ordinary `str` argument** passes already formatted text when Rust declares
   a `fmt::Arguments` parameter with its own lifetime confined to that call.
   For example, `w.write_fmt(f"a {x} b")` formats `x` before the first write.
