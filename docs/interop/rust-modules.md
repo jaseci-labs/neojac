@@ -748,6 +748,16 @@ each call goes through a shim it compiles.
   loan a fresh key. It locks the registry only while looking up or updating
   a loan, then releases that lock before running the callback or waiting for
   Rust. A second entry into the same exclusive loan is refused.
+- **A local iterator can inherit `fold` from the Jac `rust` module.**
+  Use `NullableIterator[T]` when `next()` returns `T | None`, or
+  `OptionIterator[T]` when it returns `rust.Option[T]`. Both advance the
+  cursor from its current position. A call such as
+  `items.fold[int](0, add)` passes the running total and each item to
+  `add` in turn. The first absent item ends the fold. An empty iterator
+  returns the initial value without calling `add`. The caller retains
+  its Jac cursor. When port translates Rust's consuming `Iterator::fold`,
+  it binds the cursor for the duration of the call and preserves any
+  explicit Rust override.
 - **The default `ExactSizeIterator.len()` checks both bounds.** Import
   `ExactSizeIterator` from `std.iter`. A Jac conformer can define
   `def size_hint -> tuple[usize, usize | None]`. The inherited `len()`
