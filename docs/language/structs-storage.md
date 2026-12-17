@@ -286,6 +286,13 @@ A generic class given a struct holds it in place (`Cell[P]`), and a generic
 struct (`struct Duo[T]`) is an instance for each type. See
 [Generic classes](generics-classes.md).
 
+On native and WebAssembly targets, a struct can use its type parameter as
+the element type of a fixed array. For example, a field declared as
+`has items: array[T, 2];` in `struct Pair[T]` holds two elements in place.
+Each instance checks the array's element type and uses its size and alignment.
+`Pair[i64]` can store those two integers. `Pair[str]` is rejected with E1420
+because a string holds a reference. A copy of the struct copies both elements.
+
 ```jac
 struct P {
     has x: float = 0.0;
