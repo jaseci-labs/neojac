@@ -346,9 +346,11 @@ require distinct Jac output.
 A port that writes files also accepts `--explain`. With `--check --json`, the lines are
 in the `explain` array.
 
-A completed `port --check` report keeps its readings in the [store](store.md) even for
-a partial or failed result. The next completed check replaces that set. A check leaves
-the readings from the last successful port that wrote files in place.
+The [store](store.md) keeps the readings used by the latest completed `port` report
+and the latest completed `port --check` report separately. This includes partial results
+and refusals, so retrying after collection can reuse unchanged sources. An edit causes
+the reader to check the new input. Neither a preview nor a refusal displaces the
+readings from the last successful translation.
 
 ### Preview the plan
 
