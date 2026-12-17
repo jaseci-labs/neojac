@@ -2077,8 +2077,16 @@ tracked accessor on that field makes the result a loan. For example, if `rows` i
 `std::vector<Entry>` field, the result of `Entry &first() { return rows[0]; }` borrows
 the receiver. This holds through local reference aliases and when just one branch returns
 the field. A declaration that port keeps in C++ retains the inferred lifetime bound when
-the method body moves to Jac. Declare the bound explicitly when the implementation is
-elsewhere or the relationship passes through code the compiler cannot follow.
+the method body moves to Jac.
+
+For a local pointer, the compiler checks the assignments that can reach the returned
+value. If a branch sets `p = &member` and another sets `p = new Entry()`, `return p`
+can still lend the receiver. Passing that result to `unique_ptr::reset` is refused.
+An unconditional assignment of a fresh allocation before the return ends the earlier
+loan. A write through an escaped pointer slot can change the result again, so the
+compiler treats that result as a possible loan. Declare the bound explicitly when
+the implementation is elsewhere or the relationship passes through code the compiler
+cannot follow.
 
 A reference to a number, a pointer, an enum or a
 C record is read where the member returns (`int &operator[](size_t)` gives the `int`), so the
