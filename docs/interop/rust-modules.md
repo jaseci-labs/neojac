@@ -1027,6 +1027,13 @@ each call goes through a shim it compiles.
   using the pointer, and respect Rust's rules for reading or writing it. A raw pointer does
   not keep its owner alive. The import refuses a pointer result when it would pass a receiver
   by value or make a temporary copy of borrowed data, including a scalar, text or bytes.
+- **A direct call to a dependency’s `#[track_caller]` function** can retain its
+  Rust source location. For example, port writes `home["src/lib.rs", "8", "5"]()`
+  to preserve the file, line and display column that Rust reports, including
+  the call site of a macro. The file is relative to the source root used by
+  `file!()`. Both numbers start at one. These arguments work on safe, non-generic
+  free functions with a direct call. A function that itself forwards its caller
+  must stay in Rust.
 - **A Rust function taking only `fmt::Arguments`** can receive a format string and typed
   inputs. For a non-generic free function, `report["error {0} at {1}", &Error, i32](err, n)`
   lets Rust build the arguments at the call. The function may skip formatting or repeat it.
