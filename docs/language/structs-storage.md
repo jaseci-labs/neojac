@@ -411,8 +411,8 @@ These are refused with E5090:
   a type argument, and a `&mut` field of a struct type
   ([Borrows](ownership-borrows.md#a-struct-that-holds-a-borrow));
 - an iterator of structs where its items would be read as words, natively
-  and on wasm32: an `any` converted to an `Iterator[P]`, an `Iterable[P]`,
-  `iter()` of a set or a dict's view of structs, and an async generator of
+  and on wasm32, including an `any` converted to an `Iterator[P]`,
+  `iter()` of an `Iterable[P]` parameter, a set or a dict's view, and an async generator of
   structs ([Generators](generators.md#iterators-of-structs));
 - a struct as the type of a shared generic method that subclasses override,
   which is called through its class.
