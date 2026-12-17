@@ -358,19 +358,23 @@ each call goes through a shim it compiles.
   it derefs to from the value: `adt.deref().adt_def` reads the field of the `AdtExpr` a
   `Box<AdtExpr>` holds, and `size(thir.deref())` gives a function that takes the `&Thir` what
   Rust's own coercion gives it.
-- **A struct's public fields** are read-only attributes of their names (`at.x`, `at.label`), and
-  a tuple struct's are read by position with a literal index, as a tuple's (`pinned[0]`; an index
-  past its fields is E1174, one not known at compile time E0033), each through a shim. A field
-  of a number, a `bool`, a `&str`, an array of numbers (an `array[u64, 2]`) or a `Copy` type is
-  given, a copy at each read; a field of another type the import gives a class of is a borrow of
-  it, `&Vec[u32]`, which Rust lends from the struct for as long as the struct lives, as a
-  method's `&` result is. A field of a type the import gives no class of, which a read would
-  move, and a private field are not given. A class whose Rust type `Deref`s to a struct has that
-  struct's public fields too, read through `Deref` as Rust reads them (`r.start` of an
-  `Rc<Range<u32>>`), where the class has no field of the name itself. A field that is a shared
-  reference to a type the import gives a class of (`sess: &'a Session`) is that reference, a
-  `&Session`, which lives as long as what the struct borrows. A field is not written:
-  `pinned[0] = v` is E1191.
+- **A struct's public fields** are attributes of their names (`at.x`, `at.label`). A tuple
+  struct's fields are read by position with a literal index, as a tuple's (`pinned[0]`).
+  An index past its fields is E1174 and one unknown at compile time is E0033.
+  Reading a number, a `bool`, a `&str`, an array of numbers (an `array[u64, 2]`) or a
+  `Copy` value copies it through a shim. Reading another type the import gives a class of
+  borrows it, as in `&Vec[u32]`, with the same lifetime as a method's `&` result.
+  The import omits private fields and fields whose read would move a value of a type
+  the import gives no class of. A field holding a shared reference such as
+  `sess: &'a Session` gives a `&Session` that lives as long as what the struct borrows.
+  A class whose Rust type implements `Deref` to a struct also gives read access to that
+  struct's public fields where the class has no field of the same name.
+- **Assigning a named numeric or boolean field** updates the Rust struct in place.
+  For example, `r.start = usize(4);` updates a `Range[usize]`. The setter requires
+  exclusive access to the receiver, just like a method taking `&mut self`. A shared
+  borrow prevents the write until its last use. Fields reached through `Deref`
+  (such as `r.start` on an `Rc<Range<u32>>`) remain read-only. Tuple fields also
+  remain read-only, so `pinned[0] = v` is E1191.
 - **A struct every field of which is public, and that is not `#[non_exhaustive]`, is made by
   calling its class with its fields**, by name, or a tuple struct's by position, as a crate
   outside it writes a literal of it: `Placed(at=Pins(u16(5), i64(6)), weight=u32(30),
