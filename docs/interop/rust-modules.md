@@ -730,6 +730,24 @@ each call goes through a shim it compiles.
   imported class with the required traits. A parameter of type
   `&[&(dyn Trait + Sync)]` can borrow a list of such handles. Passing one of them
   mutably as well raises `RustPanic` before Rust receives the references.
+- **A Rust method can ask Jac for a visitor per worker.** For a consuming
+  method with a single factory parameter, Rust can choose a fresh lifetime
+  for each call to the method. For example, a factory with the bound
+  `F: FnMut() -> Box<dyn FnMut(u32) -> State + Send + 's>` is a Jac
+  `Callable[[], Callable[[u32], State]]`. The receiver, input and output
+  must be independent of borrowed data and safe to send. The result can be
+  a number, boolean or fieldless enum. The reader checks these bounds
+  before erasing lifetimes. A factory returning a visitor required to live
+  for `'static` does not meet this contract.
+
+  The consuming method runs in a scoped Rust thread. The Jac caller
+  handles creation, invocation and release requests synchronously. The
+  native workers send owned values and visitor keys. They never receive
+  a Jac closure address. Each visitor has its own captured state, which
+  is released before Rust finishes dropping that visitor. An exception
+  that unwinds through the call keeps its Jac identity. Keep a callback
+  that observes the native worker's thread identity, or that waits on
+  another callback in the same scope, in Rust.
 - **A worker can call a checked Jac implementation during the call.** For a
   shared `&(dyn Trait + Sync)` or a slice of these references, the import keeps
   each Jac receiver alive until Rust returns. Rust borrows an adapter for that
