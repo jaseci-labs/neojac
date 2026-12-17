@@ -1890,10 +1890,20 @@ changing the token before the last use of that handle gives E1302.
 For `&mut &mut Token`, use `Box[&mut Token].new(token)`. Both loans must
 be scoped to the call. A native function can replace the reference in
 this box and a later call on the same box sees that replacement.
+
 `neojac port` creates a box when a call needs the address of an immutable
-reference binding or when a mutable reference parameter is used exclusively
-by such scoped calls. It refuses to substitute a temporary box for an
-unproven binding.
+reference binding or when a mutable reference binding is used only in
+scoped calls and shared reads. A shared read borrows the current referent.
+Moving the mutable reference into a second local requires a separate proof
+and is refused.
+
+A private generic helper can take both `&mut Out` and `&mut &mut Out` when
+all calls are known. The second specialization borrows the caller's box.
+If the helper borrows its own parameter again, it uses a separate
+`Box[&mut (&mut Out)]`. Mutating the first box while that borrow is live
+gives E1302. A native trait method such as `write_fmt` uses the exact
+receiver type Rust selected. An implementation restricted to `'static`
+cannot take this loan.
 
 ### Types that are not `Sized`, and enums with unstable variants
 
