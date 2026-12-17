@@ -815,6 +815,12 @@ each call goes through a shim it compiles.
   result must agree on the item type and lifetime. The call transfers the
   current position, including the ability to resume after `None` when the
   source supports it.
+  A helper that can return either the saved iterator or a vector’s
+  consuming iterator uses `own rust.Cursor[T]`. Both `rust.Stepper[S, T]`
+  and `rust.IndexedCursor[T]` implement this interface. A Rust vector
+  keeps its native iterator. For a vector represented as a Jac list,
+  `rust.IndexedCursor[T].of(items)` retains the list and its current index.
+  Choosing the replacement releases the old source when its scope ends.
 - **A local iterator can inherit `fold` from the Jac `rust` module.**
   Use `NullableIterator[T]` when `next()` returns `T | None`, or
   `OptionIterator[T]` when it returns `rust.Option[T]`. Both advance the
