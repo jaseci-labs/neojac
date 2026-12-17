@@ -568,6 +568,18 @@ port: complete. 1 checked.
   An unrelated `lib/counter.d.ts` stays in place. The mapping travels with the
   project even if you leave `replaced-by-neojac/` behind. When you move a Jac file
   within the project, update its path here too.
+- **Node scripts keep their interpreter.** If a source begins with a hashbang
+  such as `#!/usr/bin/env node`, port saves that line and the file's execute bits
+  alongside its extension. A script executable by everyone has this mapping.
+
+  ```toml
+  [port.javascript]
+  "bin/tool.jac" = { extension = ".js", hashbang = "#!/usr/bin/env node", execute = 73 }
+  ```
+
+  `emit-js` writes the hashbang at the start of `bin/tool.js` and on POSIX restores
+  the requested execute bits. The value `73` is octal `0111`. Use `0` to keep the
+  interpreter line without making the file executable.
 - **A ported npm tree keeps its source paths.** For tools that read the declarations
   themselves, see [file-based code generators](../interop/npm.md#a-projects-own-javascript).
   The project's tests, scripts and build run
