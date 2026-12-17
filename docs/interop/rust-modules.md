@@ -815,6 +815,13 @@ each call goes through a shim it compiles.
   error can be a scalar or another local record. Both records must be
   values that carry no loans and require no destruction. A Jac
   conformance cannot satisfy a native Rust function's `TryFrom` bound.
+- **Growing a vector preserves the record's clone behavior.** For a
+  `Vec` stored as a Jac list of local `Copy` records, `port` lowers
+  `rows.resize(n, value)` to `rust.resize`. The length and fill expressions
+  run once in order, even when the list is already long enough.
+  Growth reserves capacity, calls the record's `Clone` method for each
+  new slot except the last, and puts the supplied value in the last
+  slot. A shorter length keeps the existing prefix.
 - **A local collection can choose how to accept items.** The Jac `rust`
   module provides `Extend[T]` with `extend(iter: Iterable[T])` and
   `FromIterator[T]` with the static method
