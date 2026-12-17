@@ -2088,6 +2088,13 @@ compiler treats that result as a possible loan. Declare the bound explicitly whe
 the implementation is elsewhere or the relationship passes through code the compiler
 cannot follow.
 
+If a visible function returns the address of a static or thread-local object, that
+object keeps its own lifetime. For example, a method that returns `&stable` for a
+function-local `static Entry stable;` leaves its receiver free for other uses. The
+result can be read, but port rejects handing it to `unique_ptr::reset` or deleting it
+through a local pointer. This restriction also follows a call to a visible helper
+that returns the static object's address.
+
 A reference to a number, a pointer, an enum or a
 C record is read where the member returns (`int &operator[](size_t)` gives the `int`), so the
 result is a copy, which lends nothing, a `const` reference's as any other's: `std::vector<T *>`'s
