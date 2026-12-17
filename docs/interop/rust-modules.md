@@ -754,6 +754,18 @@ each call goes through a shim it compiles.
   loan a fresh key. It locks the registry only while looking up or updating
   a loan, then releases that lock before running the callback or waiting for
   Rust. A second entry into the same exclusive loan is refused.
+- **A local collection can choose how to accept items.** The Jac `rust`
+  module provides `Extend[T]` with `extend(iter: Iterable[T])` and
+  `FromIterator[T]` with the static method
+  `from_iter(iter: Iterable[T]) -> Self`. When translating a Rust call
+  such as `ledger.extend([a, b])` or
+  `let ledger: Ledger = [a, b].into_iter().collect();`, `port` runs the
+  method declared by the local record. The array expressions run in
+  order before the call. The method can stop early, skip items or
+  transform them. The input can also be a vector represented by a Jac
+  list or an iterable forwarded from another function. A borrowed item
+  or competing methods of the same name need a distinct representation.
+  Keep those implementations in Rust.
 - **A local iterator can inherit `fold` from the Jac `rust` module.**
   Use `NullableIterator[T]` when `next()` returns `T | None`, or
   `OptionIterator[T]` when it returns `rust.Option[T]`. Both advance the
