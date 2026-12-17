@@ -1710,8 +1710,11 @@ with entry {
   and an `own` binding does not take it back out of one, nor out of a call
   that may give one's value (E1637). `o.f = None`
   ends the field's value at once ([Ownership](ownership.md#values-whose-drop-runs-code-dropped-where-their-scope-ends)).
-- A [packed list](packed-lists.md) of structs or narrow numbers owns its
-  elements by holding them, so `list[own P]` is E1521.
+- A [packed list](packed-lists.md) of structs or narrow numbers stores each
+  element inline. If `P` names a struct, write `list[P]`. Writing `list[own P]`
+  gives E1521. A generic `list[own T]` can take either kind of list. For
+  example, `items.pop()` moves out an owned class instance when `T` is a
+  class and returns the stored value when `T` is a struct.
 
 ```jac
 obj Cell {
