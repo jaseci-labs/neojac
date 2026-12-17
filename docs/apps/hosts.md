@@ -382,6 +382,13 @@ graph spaces {
 }
 ```
 
+`jac.toml` names the page's UI plugin, whose `mount` the page uses (without it, `mount` is E1145):
+
+```toml
+[spaces.front.ui]
+plugin = "dom"
+```
+
 `front.jac`:
 
 <!-- example: not checked: a module of a browser space, in an app that serves a wasm space -->

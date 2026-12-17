@@ -212,7 +212,7 @@ The following steps cover a shared raylib desktop and browser game.
      `x1, y1, x2, y2`, since `bx, by` ends in one.
   3. Tests go in a `test/` folder beside their module, `play/test/game.test.jac` for
      `play/game.jac` (one at the project's top is `cannot read game.jac`); bodies go in the
-     impl annex (`writing-jac`, step 2). `neojac fmt --fix .` moves what is misplaced.
+     impl annex (`writing-jac`, step 2). `neojac fmt --fix .` moves what is misplaced, once: after it, change bodies in the annex (`writing-jac`, step 3).
 
 ## Steps
 
