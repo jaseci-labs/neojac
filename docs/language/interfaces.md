@@ -1176,6 +1176,13 @@ with entry {
 first 3.0 m 3.0 m
 ```
 
+A generic class can use its type parameter as a type member. For example,
+in `struct Single[T: Shown](Graph)`, declaring `comptime Node: type = T;`
+makes `first` return `T`. The checker requires the declaration to establish
+every bound on `Graph.Node`. A separate `impl Single[T: Shown](Graph)` can
+supply that bound when the class itself accepts any `T`. Then only instances
+whose `T` implements `Shown` implement `Graph`.
+
 A parameter may borrow a type parameter's value, `def lent[J: Joinable](a: &J)`,
 or a type member, `def weight(n: &Self.Node) -> int abst;`, by one rule: where
 the type is a class, the parameter borrows the object, and where it is a
