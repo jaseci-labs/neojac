@@ -557,10 +557,14 @@ impl find_root(user: str) {
     _user_roots[user] = r;
 }
 
-impl enter_caller(user: str, call: int) {
+impl refresh_graph {
     if _store is not None {
         in_turn(take_in);
     }
+}
+
+impl enter_caller(user: str, call: int) {
+    refresh_graph();
     if user == "" {
         rt_caller_enter(root.shared, True, "", call);
     } else {

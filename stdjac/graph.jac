@@ -174,6 +174,7 @@ def:pub stream_resumed(f: Flight) -> StoreConflict | None;
 def resume(f: Flight, lost: list[StoreConflict]);
 def:pub stream_kept(f: Flight);
 def:pub stream_failed(f: Flight);
+def:pub refresh_graph;
 def:pub commit;
 def commit_now(lost: list[StoreConflict]);
 def:pub sweep -> int;
