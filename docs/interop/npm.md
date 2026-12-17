@@ -798,16 +798,6 @@ are JavaScript's, so `instanceof`, a stack trace and the base's own methods see 
   function JavaScript called with `new`, and `None` where it was called without `new` or by Jac.
 - A raised instance is the JavaScript exception, caught by its class as any Jac exception is.
 
-In a JavaScript space, a Jac exception keeps its identity through a handler.
-To classify a host exception without triggering a thrown proxy's traps, the runtime
-uses `Error.isError` or Node's `util.types.isNativeError` through
-`process.getBuiltinModule`. It maps a local JavaScript `TypeError` to Jac's
-`TypeError` and a `RangeError` to `ValueError` (a call stack overflow to
-`RecursionError`). On hosts with neither check, including older browsers and
-Hermes versions without `Error.isError`, a typed Jac handler sees a
-`RuntimeError` for all foreign thrown values. Use `js_error(e)` to retrieve the
-original value or `except any` to catch it directly.
-
 <!-- example: not checked: runs in a node space -->
 ```jac
 import from js { js_new_target }
@@ -895,6 +885,29 @@ with entry {
 ```
 
 ## Exceptions
+
+### Exceptions in a JavaScript space
+
+A Jac exception keeps its identity through a JavaScript handler. To classify
+a host exception, the runtime checks the native error brand with
+`Error.isError` or Node’s `util.types.isNativeError`. A branded error whose
+direct prototype is the local `TypeError.prototype` becomes a Jac
+`TypeError`. The corresponding `RangeError` becomes a `ValueError`. Node also
+recognizes subclasses by following the prototype chain until it reaches a
+proxy. Hosts without Node’s `util.types.isProxy` stop at the direct prototype
+to avoid running user code.
+
+Other foreign values become `RuntimeError`. That includes all foreign values
+on hosts without either brand check, such as older browsers and Hermes
+versions without `Error.isError`. Use `js_error(e)` to retrieve the original
+value or `except any` to catch it directly.
+
+An engine that reports stack exhaustion as a `RangeError` exposes the same
+error type that user code can throw. Both follow the rules above regardless
+of their message. An explicitly raised Jac `RecursionError` remains a
+`RecursionError`.
+
+### Exceptions crossing the native bridge
 
 When JavaScript throws into native Jac, a JavaScript `TypeError` becomes a Jac `TypeError`,
 a `RangeError` becomes a `ValueError`, and any other value becomes a `RuntimeError`.

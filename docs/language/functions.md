@@ -394,9 +394,10 @@ True False False False True True
 
 ## Recursion and `return tail`
 
-A function may call itself, directly or through others. Each call takes stack space; a recursion
-too deep for the stack raises `RecursionError: maximum recursion depth exceeded`. The limit is the
-thread's stack, not a count of calls: there is no recursion limit to set.
+A function may call itself, directly or through others. Each call takes stack space.
+In native code, exhausting the thread’s stack raises
+`RecursionError: maximum recursion depth exceeded`. There is no call count to set.
+JavaScript spaces follow the [host error rules](../interop/npm.md#exceptions-in-a-javascript-space).
 
 `return tail f(args);` returns the result of a call that reuses the current call's frame, so a
 recursion written with it runs in constant stack space at any depth. What follows `tail` must be a
