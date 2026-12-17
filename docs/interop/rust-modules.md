@@ -1836,6 +1836,12 @@ b'\x03\x07\t' 17
   stores `&Chunk<u8>` with `case Packet.Item(item):`. Passing `item` as
   `&&Chunk<u8>` lends the address of the reference inside the enum. Mutating
   the enum before the last use of `item` gives E1302, even through an alias.
+- **Unsized trait arguments** name the target itself. For example,
+  `P: AsRef[Path]` requires Rust's `AsRef<Path>`. A call to `p.as_ref()`
+  returns a shared reference to that path. Two bindings made by separate
+  calls have different addresses when passed as `&&Path`, even if both
+  point to the same path. Returning a shared path field copies the
+  reference and preserves the borrow of its owner.
 - **Trait implementations on shared references** belong to the same class.
   For an unsized `Chunk<T>`, Jac's `Chunk[u8]` holds Rust's `&Chunk<u8>`.
   A call to `Score[u32].score(value, k)` selects the implementation of
