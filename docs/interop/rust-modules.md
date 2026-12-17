@@ -336,8 +336,10 @@ each call goes through a shim it compiles.
   [C calling convention](c-libraries.md) passes a value through a pointer to a copy and
   returns the result in a vector register. The Jac signature still uses the integer type.
 - **What crosses**: numbers and `bool` as they are; a `char` as a `str` of one code point (a
-  surrogate given where Rust takes one is a panic, `RustPanic`), `Option<char>` as `str | None`;
-  tuples of numbers and booleans can nest in arguments and results. For example,
+  surrogate given where Rust takes one is a panic, `RustPanic`). A function returning
+  `Option<char>` or `Option<&char>` gives a Rust option, with the character copied in the
+  borrowed case. Call `.is_none()` to test for absence or `.unwrap()` to read the character.
+  Tuples of numbers and booleans can nest in arguments and results. For example,
   `Vec[tuple[usize, tuple[bool, i32]]]` takes and returns each element with its
   original grouping. The interface passes scalar fields in order and reconstructs
   the tuple on the receiving side. A tuple result may hold chars and `Option`s of numbers and chars (`(Option<char>, usize)` is
