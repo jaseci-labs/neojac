@@ -557,6 +557,30 @@ with entry {
 <class 'int'> bbb
 ```
 
+### Module annotations
+
+In a cpython space a typed module declaration such as `glob count: int;` puts
+`count` in the module's `__annotations__`. It leaves the name unbound until the
+module assigns a value. A declaration with `any` leaves the annotation out.
+
+When execution determines whether the module annotates a variable, select it with
+`glob` in the module's entry code. CPython records the annotation only if that
+statement runs. The declared storage type still governs assignments.
+
+<!-- example: not checked: runs in a cpython space -->
+```jac
+import sys;
+
+glob encoding: any;
+
+with entry {
+    glob encoding;
+    if sys.stdout is not None {
+        encoding: str = sys.stdout.encoding;
+    }
+}
+```
+
 ### A default made once
 
 A default written with `=` reads its value each time a call leaves the parameter out.
