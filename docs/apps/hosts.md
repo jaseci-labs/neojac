@@ -382,7 +382,7 @@ graph spaces {
 }
 ```
 
-`jac.toml` names the page's UI plugin, whose `mount` the page uses (without it, `mount` is E1145):
+`jac.toml` names the page's UI plugin, whose `mount` the page uses (without it, `mount` is E1145; check the page with `neojac check --space front`, as `neojac check front.jac` does not read it):
 
 ```toml
 [spaces.front.ui]
