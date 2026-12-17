@@ -2084,6 +2084,18 @@ the receiver. This holds through local reference aliases and when just one branc
 the field. A declaration that port keeps in C++ retains the inferred lifetime bound when
 the method body moves to Jac.
 
+When a C++ header declares a method implemented in Jac, callers also track the loans
+in its Jac body. Suppose `Window.data` returns `self.values.data()`, a pointer into
+the window's storage. While that pointer is in use, `w.count()` can increment a
+separate `hits` field if the checker can prove the call leaves `values` alone.
+Changing the implementation to lend storage or to stop lending it updates callers
+even when the header stays the same. An explicit lifetime bound still applies.
+
+For a native `std::deque` of plain records, `front_at()` and `back_at()` return
+pointers to elements. Inserting at either end keeps those records at the same
+addresses, even when a helper performs the insertion. An iterator from `begin()`
+expires on insertion. Clearing the deque invalidates both pointers and iterators.
+
 A visible helper can forward a loan through a class pointer or reference argument.
 For example, `return identity(&member);` borrows the receiver if `identity` returns
 its argument. When a helper always returns its second argument, the first argument
