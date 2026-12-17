@@ -617,7 +617,16 @@ A store through the reference a library's member or function gives (`v[i] = x`,
 beside it, the member's or the function's name and `_at`: `v.op_index_at(i)[0] = x`,
 `v.at_at(i)[0] += x`, `m.op_index_at(k)[0] += 1`, `slot_at(i)[0] = x`, and the address of
 what it gives (`&v[i]`) is that address, `v.op_index_at(i)`; a read stays the call
-that gives the value. A construction by a constructor template a call deduces a parameter of,
+that gives the value.
+When a method declared in a C++ header returns a pointer into its receiver, its
+Jac implementation can establish the [borrow](c-modules.md#a-pointer-into-an-object).
+For example, if `values.data()` lends the storage of `values`, the pointer returned by
+`Item *Window::data() { return values.data(); }` borrows the window. A helper can
+still increment a separate counter when the checker can prove it leaves that storage
+alone. For a native `std::deque` of plain records, inserting at either end preserves
+the address of an existing record obtained with `&d.front()` or `&d.back()`. An
+iterator expires on insertion, and `clear()` invalidates both pointers and iterators.
+A construction by a constructor template a call deduces a parameter of,
 of a class of a library's own, is that member template's instance, `make`, every template
 argument written: `v8::Global<v8::Object> g(isolate, o)` is
 `Global[Object].make[Object](isolate, o)`, and in a constructor's opening statement C++ makes
