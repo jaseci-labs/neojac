@@ -820,6 +820,10 @@ each call goes through a shim it compiles.
   and `rust.IndexedCursor[T]` implement this interface. A Rust vector
   keeps its native iterator. For a vector represented as a Jac list,
   `rust.IndexedCursor[T].of(items)` retains the list and its current index.
+  For `Box::new(items.into_iter().map(|(row, _)| row))`, the stepper
+  stores the cursor and calls the closure only when the caller requests
+  a row. A `filter_map` step skips absent results on that same request.
+  Stopping the loop early leaves the remaining rows unprocessed.
   Choosing the replacement releases the old source when its scope ends.
   If the helper consumes the old source with `collect()`, it drops the
   source before the next statement runs.
