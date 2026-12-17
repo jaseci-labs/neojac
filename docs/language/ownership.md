@@ -279,6 +279,18 @@ value cannot carry it (E5090), and a parameter with a default cannot
 require it. If the compiler cannot establish a unique origin, for example
 through a custom initializer or an opaque factory, it reports E1311.
 
+A function that returns `imm Buffer` must give back a frozen value or one
+it can freeze at the return. The caller can read the result and pass it
+to another immutable parameter. Writing through the result or an alias
+of it is E1309. A callback keeps this guarantee in its type, as in
+`Callable[[], imm Buffer]`. A callback returning a mutable `Buffer`
+cannot fill that slot, and the reverse is also an error.
+
+A field declared `has value: imm Buffer;` follows the same rule. A writable
+holder can replace the field with a fresh or already frozen buffer. Reading
+the field keeps the buffer frozen, including after narrowing an optional
+field to its present value.
+
 A reference to a field or item of a frozen object stays read-only. Saving
 that reference in a local, taking it through a loop or passing it along
 does not grant permission to write. Pass it to a shared reader with an
