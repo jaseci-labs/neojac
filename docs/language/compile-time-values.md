@@ -113,7 +113,7 @@ limited to what the compiler evaluates:
 | `in` and `not in` on a list, tuple, set or dict, and of a str in a str | A chained comparison (`a < b < c`) |
 | `len`, `min`, `max`, `abs`, `round`, `int`, `float` | `str()`, `sum()`, `sorted()`, `divmod()` |
 | `list(...)`, `tuple(...)`, `range(...)` | Methods of strs and lists (`.upper()`, `.append()`) |
-| `d.keys()`, `d.values()` | `d.items()`, `d.get()` |
+| `d.keys()`, `d.values()`, `bytes.decode()` for UTF-8 | `d.items()`, `d.get()` |
 | Calls of `comptime def` functions | Calls of ordinary functions |
 
 A `comptime def`'s body runs assignments (tuple targets and augmented ones
@@ -408,6 +408,10 @@ and a bit-field, which starts at no byte, is E0108.
 compile-time `bytes`. The path is a compile-time `str`, read from the directory of the source
 file that names it. The file is an input of the build, as a source file is: a build after it
 changed is a new build.
+
+To read UTF-8 text, use `comptime TEXT = embed("message.txt").decode();`. The optional
+encoding argument accepts `"utf-8"`, `"utf8"` or `"utf_8"` in any case. Invalid UTF-8 and
+other encodings produce E0108. Decoding preserves line endings.
 
 What a program does with the bytes is what it does with any compile-time bytes. Most often they
 are a global array's value, which puts them in the program's image with no code run to make
