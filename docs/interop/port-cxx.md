@@ -1041,7 +1041,10 @@ A local of such a class made by a constructor, `TempConverter conv(this);`, is
 `conv: TempConverter = TempConverter(self);` and `&conv` is `conv`. If a class used through
 pointers also has an automatic instance, its local declaration registers
 `defer { conv.destroy(); }` when the destructor or a member needs cleanup. The last object
-constructed is the first destroyed, including on early return. A class declared inside a function
+constructed is the first destroyed, including on early return. An automatic instance of a
+Jac subclass of a native C++ base owns the native part. For example, `Held item(k);` becomes
+`item: own Held = Held(k);`. The native base destructor runs when the block ends, even if a
+call through the base recovered the object with `held[Held]`. A class declared inside a function
 can also be made directly from its fields. For `struct Frame { int n; std::string tag; };`,
 `Frame f{42, {}};` is `f: own Frame = Frame(n=42, tag=std_string());`. The local owns the
 object when its fields need cleanup. It can move into a vector on its last use.
