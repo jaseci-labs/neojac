@@ -1153,6 +1153,11 @@ each call goes through a shim it compiles.
   returned from the lambda, it is E1306. One whose parameter is a reference to a number or a
   `bool` (`Vec<u32>`'s `retain`, whose closure takes a `&u32`) takes the number, as a
   function's `&u32` parameter is: `own.retain(lambda (i: u32) -> bool { return i != skip; })`.
+- **Immutable byte slices and text passed to a callback** arrive as Jac `bytes` and
+  `str`. The callback gets a copy of each input before Rust can reuse its buffer.
+  The copy preserves embedded zeros, non-UTF-8 bytes in a byte slice and empty
+  inputs. A mutable slice would need to update the same storage, so this
+  conversion does not apply to `&mut [u8]`.
 - **A closure's result fixes the type parameter it is.** Where a method or a function is generic
   over what a closure it takes gives (`Option::map<U, F: FnOnce(T) -> U>`,
   `catch_with_exit_code<T: Termination>(f: impl FnOnce() -> T)`), its instance is the one the
