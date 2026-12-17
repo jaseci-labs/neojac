@@ -2522,6 +2522,13 @@ is `std::pair<iterator, bool>`, is `s.insert_move(...)` in a program that never 
   call that can change the iterator, or another live copy of the erased position can
   prevent that proof. Vector erasure can also invalidate later positions and keeps its
   exclusive borrow requirement. As in C++, check for the end before advancing or erasing.
+- **A raw cursor into a C++ array borrows the array’s owner.** For example, a table can
+  store its cells in a `std::unique_ptr<Cell[]>` and return a `Cell*` from `begin()`. In
+  ported code, both `++it` and `it++` keep the borrow. The latter gives the old position
+  while `it` advances. A call that can replace the array conflicts with a later use of
+  either position (E1302). A loop can append cells within capacity when the checker can
+  verify that the call preserves the allocation and that the owner and cursor stay local
+  and unaliased. As in C++, the caller must stay within bounds.
 - **A method and its `const` twin share a name** (`begin()` and `begin() const`). Through a
   shared borrow (`v: &std_vector[i32]`) or a `const[T]`, `v.begin()` returns a
   `std_vector_const_iterator[i32]`. Through an owner or a `&mut` it returns a
