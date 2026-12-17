@@ -1635,6 +1635,16 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   the vector borrowed. The two types have separate storage and cannot be
   passed in place of each other.
 
+  To store an iterator over a range of plain records in a Jac list, use
+  `ListIter[Point].of(&points, start, end)` from `rust`. The bounds are
+  `usize` values. Omit `end` to use the rest of the list, or both bounds
+  for the whole list. The constructor checks the range immediately.
+  `next()` returns a `Shared[Point]` holding a reference to the next element,
+  or `None` at the end. The list stays borrowed through the last use of
+  the iterator or an element it returned. For example, `it.next().copied()`
+  in Rust translates to `shared_value(it.next())` for a `Copy` record.
+  Debug output shows the remaining items without advancing the iterator.
+
   A local mutable range into a numeric vector such as `Vec[i32]` uses
   `s = vec_range_mut(&mut v, a, b)` from `rust`. The helper checks the bounds when it
   borrows the vector. Omit `b` for the rest of the vector. A write such as
