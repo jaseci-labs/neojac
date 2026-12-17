@@ -757,7 +757,10 @@ each call goes through a shim it compiles.
   returns the initial value without calling `add`. The caller retains
   its Jac cursor. When port translates Rust's consuming `Iterator::fold`,
   it binds the cursor for the duration of the call and preserves any
-  explicit Rust override.
+  explicit Rust override. A conditional implementation can also provide
+  `size_hint()` through `IteratorSizeHint` with the same type constraints.
+  It returns a lower bound of type `usize` and an optional upper bound on
+  the number of remaining items. An upper bound of `None` means unknown.
 - **A cloned array zip advances independently.** When a function takes
   `Iterator<Item = (A, B)> + Clone + ExactSizeIterator` for two concrete
   scalar types, `port` can pass a zip that consumes two fixed arrays by
