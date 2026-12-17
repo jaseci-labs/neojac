@@ -53,7 +53,7 @@ Use `--strict` to refuse incomplete translations without writing drafts.
 | `tally::Peg *first = ps;`, `tally::Peg *item = &ps[1];` when the array holds the objects in place | `first: Peg = addressof(ps[0]);`, `item: Peg = addressof(ps[1]);`. Each handle refers to the array slot, so a later `ps[1] = Peg.make(5);` is visible through `item`. The array must outlive the handle. |
 | `std::size(ps)`, `tally::count_of(ps)` of a library's `template <class T, unsigned long N> constexpr unsigned long count_of(const T (&)[N])`, node's `arraysize(argv)`: a call Clang folds to an integer, given an array | `u64(3)`: the number at the call's type, as a folded `sizeof` is, and nothing of the call asked of the library's interface; a call Clang folds that is given no array, `f(2)`, stays the call |
 | `x << n`, `x <<= n` with a signed left operand | `wrapping_shl(x, n)` shifts at the width of the promoted operand. In C++20, shifting into or past the sign bit wraps. A compound assignment converts the result back to the destination type. |
-| `namespace geo { int sides(); }`, a namespace with no name, `using namespace geo;` | `def sides -> i32`: a namespace's declarations are the module's own names, as Clang resolved each use. `using` writes nothing. Classes that share a name use qualified names with `_` between the parts and a number if that name is taken. Other unresolved name conflicts across namespaces are refused. An externally linked namespace variable keeps Clang's target symbol with `@link_name` on its `glob` in `import from c`. A mutable inline number or pointer with ordinary static storage stays in its header. The C++ interface takes its address so Jac and C++ share the same definition. A constant read by value (`static const Kind first = put;`) keeps its header's name. For an enum the interface gives the underlying number and the read is `Kind(first)`. A static data member of a retained class with a new initializer outside its class (`int Poly::made = 0;`) is refused |
+| `namespace geo { int sides(); }`, a namespace with no name, `using namespace geo;` | `def sides -> i32`: a namespace's declarations are the module's own names, as Clang resolved each use. `using` writes nothing. Classes that share a name use qualified names with `_` between the parts and a number if that name is taken. Other unresolved name conflicts across namespaces are refused. An externally linked namespace variable keeps Clang's target symbol with `@link_name` on its `glob` in `import from c`. A mutable inline number or pointer with ordinary static storage stays in its header. The C++ interface takes its address so Jac and C++ share the same definition. For a mutable inline record, Jac uses its qualified C++ address or class reference. Each use of a `thread_local` record selects the calling thread's instance. Static and thread-local objects remain owned by C++. A constant read by value (`static const Kind first = put;`) keeps its header's name. For an enum the interface gives the underlying number and the read is `Kind(first)`. A static data member of a retained class with a new initializer outside its class (`int Poly::made = 0;`) is refused |
 | `using Count = long;`, `typedef Tally Held;` at file scope, in a class or in a function | The type it names, as a typedef's: `Held t = {i};` is `t: Tally = Tally(count=i);`, and `Count total = 0;` is `total` of `long`'s type; the alias itself writes nothing |
 | `struct Totals { struct Line { int count; }; };`, a nested class | `struct Line { ... }` before `struct Totals { ... }`: a record of the module by its own name |
 | `struct Strip { int lo; int hi; };` declared in a function | `struct Strip { ... }` of the module, by its own name, before the function: C++ lets it name nothing of the function but types, statics and enumerators, so it captures nothing; one whose name the module already declares, another function's class among them, is refused, and so is its use of a `static` local or an enumerator of its function |
@@ -876,7 +876,10 @@ function takes has one native slot. For `WritableFile *file; open(&file);`, the 
 the call stored there. A native reference to the pointer itself also uses that slot.
 Given `Spot *p`, both `Spot *&` and `Spot *const&` take `addressof(p)`. A write through
 the first is visible through the second during the call, including a change to or from
-null. The second cannot write the pointer. The pointer read or set through its own
+null. The second cannot write the pointer. A local reference can choose a slot, as in
+`const Spot *&kept = use_first() ? first : other;`. The condition runs once when
+the reference binds. A write through `kept` changes the selected pointer.
+The pointer read or set through its own
 address, `*&s`, as a macro given `&s` for its out-parameter writes it (Node's
 `ASSIGN_OR_RETURN_UNWRAP(&ctx, ...)`), is the pointer itself: `*&s = Slot::FromHandle(h);` is
 `s = Slot.FromHandle(h);`, and `*&s == nullptr` is `s is None`.
@@ -1035,8 +1038,10 @@ Port generates `destroy` even if only the members need it. A library member with
 constructor, such as `tally::Counter kept;`, has no default value. Each `init` sets it.
 
 A local of such a class made by a constructor, `TempConverter conv(this);`, is
-`conv: TempConverter = TempConverter(self);` where no class of it declares a destructor, so
-nothing runs where its scope ends, and `&conv` is `conv`. A class declared inside a function
+`conv: TempConverter = TempConverter(self);` and `&conv` is `conv`. If a class used through
+pointers also has an automatic instance, its local declaration registers
+`defer { conv.destroy(); }` when the destructor or a member needs cleanup. The last object
+constructed is the first destroyed, including on early return. A class declared inside a function
 can also be made directly from its fields. For `struct Frame { int n; std::string tag; };`,
 `Frame f{42, {}};` is `f: own Frame = Frame(n=42, tag=std_string());`. The local owns the
 object when its fields need cleanup. It can move into a vector on its last use.
@@ -1050,8 +1055,7 @@ one its value goes to, so no `T | None` reaches a place typed `T`. `NULL` is `No
 is `p is None`, `if (p)` is `if p is not None`, and a member of one that holds None raises
 AttributeError where C++ would read through the null pointer.
 
-An object of such a class held by value where its destructor would run, copied, a pointer to
-one that may be null given to C as a `void *`, a call
+A pointer to such an object that may be null given to C as a `void *`, a call
 of a member function on `this` in its constructor or destructor (C++ dispatches there as the
 class being made) and an overloaded virtual function are refused. A class the file
 defines with more than one base or more than one constructor a program runs, or that a
