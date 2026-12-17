@@ -1011,10 +1011,16 @@ each call goes through a shim it compiles.
   using the pointer, and respect Rust's rules for reading or writing it. A raw pointer does
   not keep its owner alive. The import refuses a pointer result when it would pass a receiver
   by value or make a temporary copy of borrowed data, including a scalar, text or bytes.
-- **`fmt::Arguments` crosses as a `str`**, the text it formats, for every parameter of that
-  type: `write!(w, "a {} b", x)` is `w.write_fmt(f"a {x} b")`. Rust formats the arguments
-  between writes; Jac's are formatted before the first, which differs only where formatting
-  one has an effect the writes see.
+- **A Rust function taking only `fmt::Arguments`** can receive a format string and typed
+  inputs. For a non-generic free function, `report["error {0} at {1}", &Error, i32](err, n)`
+  lets Rust build the arguments at the call. The function may skip formatting or repeat it.
+  `report["fixed"]()` passes a literal that `as_str()` can read. Use numbered positions,
+  double literal braces, and supply values in the order of the types. Rust checks the
+  `Display` or `Debug` requirement for each position. A count such as `{0:1$}` requires
+  a `usize` in position 1. E1625 reports an unsupported format or missing instance.
+- **An ordinary `str` argument** passes already formatted text to a `fmt::Arguments`
+  parameter. For example, `w.write_fmt(f"a {x} b")` formats `x` before the first write.
+  In Rust, `write!(w, "a {} b", x)` can format `x` between writes.
 - **An import that comes to declarations alone needs no Rust on the target.** The module the
   import makes needs Rust's code where it holds a function, a class or a method of Rust's, each
   a shim compiled into the program, or a Jac conformer's callback impl; where it holds none, it
