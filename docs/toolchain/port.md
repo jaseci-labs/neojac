@@ -190,7 +190,11 @@ follow the order of the sources.
   target can give it a different meaning.
   Cargo also selects integration tests, including tests with a declared path. For a library
   in `src/lib.rs`, their `#[test]` functions join `src/lib.test.jac` and call the ported library.
-  Run them with `neojac test src/lib.jac`. In a package with only binary targets, the tests
+  Run them with `neojac test src/lib.jac`. When you select a test by its path, include the
+  source it joins in the same command, for example
+  `neojac port --check checks/contract.rs src/lib.rs`. The order of the paths does not
+  matter. If you omit the parent, [E4056](../reference/diagnostics/e40.md#e4056) names it.
+  In a package with only binary targets, the tests
   join the first binary's annex. Use `neojac test commands/tool.jac` for a binary declared
   at `commands/tool.rs`. Tests that use `CARGO_BIN_EXE_*` to launch a compiled binary
   still require Cargo.

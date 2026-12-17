@@ -1533,6 +1533,11 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   there is nothing to bind until one is named, in that module or in one that takes the name
   from it. A Rust function is named only through an import of it: a module's dotted path
   (`std.cmp.max`) is not a form for a Rust module (W1100).
+- **`rust.Char` preserves character formatting in ported generic code.** Port writes
+  `Wrapper<char>` as `Wrapper[Char]` when the crate defines `Wrapper`. Its character
+  value is a `Char` containing one Unicode scalar in `text`. The generic formatter can
+  then print `'λ'` for a character and `"λ"` for a string, even though both have length one.
+  Use `std.primitive.char` for a type argument to a native Rust import.
 - **`rust.char_is_whitespace(c)`** is Rust's `char::is_whitespace`: whether `c` has Unicode's
   White_Space property, as Rust's table gives it. Python's `isspace` also counts U+001C to U+001F,
   which are not White_Space: `char_is_whitespace("\x1c")` is `False` where `"\x1c".isspace()` is
