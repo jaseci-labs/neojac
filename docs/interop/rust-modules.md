@@ -748,6 +748,13 @@ each call goes through a shim it compiles.
   loan a fresh key. It locks the registry only while looking up or updating
   a loan, then releases that lock before running the callback or waiting for
   Rust. A second entry into the same exclusive loan is refused.
+- **The default `ExactSizeIterator.len()` checks both bounds.** Import
+  `ExactSizeIterator` from `std.iter`. A Jac conformer can define
+  `def size_hint -> tuple[usize, usize | None]`. The inherited `len()`
+  calls that method once, raises `RustPanic` if the upper bound is absent
+  or differs from the lower bound, and returns the lower bound otherwise.
+  The default hint is `(usize(0), None)`. A conformer can override `len`
+  directly. This default works on local and generic Jac types.
 - **Formatting supertraits use the Jac implementation.** If a trait requires
   Rust's `Debug`, define `__repr__` on the Jac class. For `Display`, define
   `__str__`. A worker that formats a borrowed implementation calls these
