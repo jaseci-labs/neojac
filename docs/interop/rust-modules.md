@@ -760,14 +760,24 @@ each call goes through a shim it compiles.
   `from_iter(iter: Iterable[T]) -> Self`. When translating a Rust call
   such as `ledger.extend([a, b])` or
   `let ledger: Ledger = [a, b].into_iter().collect();`, `port` runs the
-  method declared by the local record. The array expressions run in
-  order before the call. The method can stop early, skip items or
-  transform them. The input can also be a vector represented by a Jac
-  list or an iterable forwarded from another function. A record can
-  implement `Extend` for several distinct scalar types and tuples of
-  scalars. The iterator item type selects the implementation, as in
-  `Extend[i32].extend(ledger, values)`. Keep borrowed items, overloaded
-  `from_iter` methods and other ambiguous calls in Rust.
+  method declared by the local record. Array expressions run in order
+  before the call. The method can stop early, skip items or transform
+  them. A local collection can take an array or vector of scalars or
+  scalar tuples, a vector represented by a Jac list, a half-open integer
+  range or an iterable forwarded from another function. A consumed
+  native vector yields one item at a time. A closure mapping a range to
+  pairs runs only as far as the collection asks. For scalar items and
+  scalar tuples, an array read with `iter().copied()` or
+  `iter().cloned()` stays available after the call.
+
+  A record can implement `Extend` for several distinct scalar types and
+  tuples of scalars. For example, `Bag<T>` might implement both
+  `Extend<T>` and `Extend<(i32, T)>`. The receiver's type arguments and
+  the iterator item type select the implementation. On `Bag<char>` the
+  two interfaces are `Extend[Char]` and `Extend[tuple[i32, Char]]`.
+  Generic character items and tuple slots use `rust.Char` to keep them
+  distinct from strings. Keep borrowed items, overloaded `from_iter`
+  methods and other ambiguous calls in Rust.
 - **A local iterator can inherit `fold` from the Jac `rust` module.**
   Use `NullableIterator[T]` when `next()` returns `T | None`, or
   `OptionIterator[T]` when it returns `rust.Option[T]`. Both advance the
