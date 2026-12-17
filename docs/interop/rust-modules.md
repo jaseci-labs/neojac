@@ -1082,9 +1082,15 @@ each call goes through a shim it compiles.
   and `as_os_str()` it has.
 - **A function Rust marks `unsafe` that takes a raw pointer** (`CStr::from_ptr`) is given, a
   `*const T` or `*mut T` of a number a `ptr[T]`: what it requires of the pointer is what the
-  program's own `ptr[T]` already answers for. Any other `unsafe` function is left out with its
-  reason. A result whose lifetime is the function's own and that no input can supply
-  (`from_ptr`'s `&'a CStr`) carries nothing a caller lends.
+  program's own `ptr[T]` already answers for. A result whose lifetime is the function's own
+  and that no input can supply (`from_ptr`'s `&'a CStr`) carries nothing a caller lends.
+- **An imported unsafe free function or inherent method without a raw pointer**
+  takes an explicit final argument. With `import from rust { Unsafe }`,
+  `Choice.auto(Unsafe.AssumeValid)` acknowledges that the caller has met the
+  safety requirements of Rust's `Choice::auto()`. The argument performs no
+  runtime check. Review the original contract at each call, including any
+  obligations that continue after the function returns. Omitting the argument
+  gives E1050. Unsafe trait methods are still unavailable.
 - **A raw pointer result** to a number crosses as `ptr[T]`. For example,
   `CStr.from_ptr(p).as_ptr()` returns the address `p`. Keep the original storage alive while
   using the pointer, and respect Rust's rules for reading or writing it. A raw pointer does
