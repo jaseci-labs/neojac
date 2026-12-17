@@ -293,6 +293,37 @@ base that takes or gives `T` (`override def get -> int` in a subclass of
 `Pair[int]`): this is not built yet (E5090), since the base holds `T`'s
 values as `any`s, which a call through it passes.
 
+## Classes bounded by a callback signature
+
+A type parameter can specify the signature of a stored function. The signature
+can refer to another parameter of the same class.
+
+```jac
+obj MappedBy[T, F: Callable[[T], T]] {
+    has x: T, op: F;
+
+    def apply -> T {
+        return self.op(self.x);
+    }
+}
+
+with entry {
+    delta = 3;
+    value = MappedBy(39, lambda (x: int) -> int { return x + delta; });
+    print(value.apply());  # 42
+}
+```
+
+Here `F` must be exactly `Callable[[int], int]` once `T` is `int`. The
+parameter types, borrow modes and result must agree (E1053). The body is
+checked against the declared signature (E1284). A conditional
+[conformance](interfaces.md) can put this bound on its `impl` alone. Then
+only instances matching the signature get those methods.
+
+An `obj` can keep a closure with captured values. A
+[struct](structs.md) field of a callable type still holds a C function
+pointer and requires a C-compatible signature (E1152).
+
 ## Classes bounded by interfaces
 
 A generic class whose type parameter is bounded by an interface, or by
