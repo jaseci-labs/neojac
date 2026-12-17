@@ -801,12 +801,15 @@ each call goes through a shim it compiles.
   before the first absent result. Each call resumes the existing iterator
   and leaves it available to its caller.
 - **A Rust iterator may resume after returning no item.** For values that
-  cannot themselves be `None`, `rust.Stepper[T](advance)` keeps its state
-  outside the loop. It holds the function `advance`, which returns `T | None`.
-  Each call to `next()` asks that function for another item. A `for` loop
+  cannot themselves be `None`, `rust.Stepper[S, T](state, advance)` owns the iterator
+  state of type `S`. Each call to `next()` lends that state to `advance` as
+  `&mut S` and returns `T | None`. A `for` loop
   stops on the first `None`, and a subsequent call can still return a value.
   Port uses this for saved native `map` and `filter_map` chains when rustc
   confirms that calling the underlying iterator's `next()` preserves dispatch.
+  A consuming Rust loop takes ownership of the saved iterator. Its source
+  drops when the loop exits, even on `break` or `return`. An unused iterator
+  drops at the end of its scope without requesting an item.
 - **A local iterator can inherit `fold` from the Jac `rust` module.**
   Use `NullableIterator[T]` when `next()` returns `T | None`, or
   `OptionIterator[T]` when it returns `rust.Option[T]`. Both advance the
