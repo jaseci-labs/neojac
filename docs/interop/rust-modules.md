@@ -1025,8 +1025,14 @@ each call goes through a shim it compiles.
   which is the type Rust's impl names for it, so under `[B: BuildHasher]`, `b.build_hasher()`
   is a `B.Hasher` with `Hasher`'s methods, Rust's provided `write_u32` among them; a Rust type
   conforms with the type rustc gives (`comptime Unit: type = u64;`). A bound the import gives
-  as an interface is read with the trait, whether or not the program imports it. A bound
-  can take the containing trait's lifetime parameters in order. For example,
+  as an interface is read with the trait, whether or not the program imports it.
+  For a local generic call with `BuildHasherDefault<H>`, where `H` is a local inline
+  record without loans or drop, the port can use `BuildHasherDefault` from
+  `rust.hash`. It requires rustc to confirm that the builder is zero-sized and
+  needs neither a loan nor a destructor. When `H` implements both `Hasher` and
+  `Default`, each call to `build_hasher()` returns a fresh `H.default()`.
+  A native Rust container still needs a native hasher.
+  A bound can take the containing trait's lifetime parameters in order. For example,
   `trait Visitor<'a> { type Filter: Tag<'a>; }` requires a `Filter` that implements
   `Tag` for the same lifetime. Rust checks that requirement on the generated implementation.
   A bound declared by a Rust trait can also accept the unit type. For example,
