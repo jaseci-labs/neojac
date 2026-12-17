@@ -216,6 +216,15 @@ moves.
   not a second loan of its owner, and does not conflict with the borrow's
   own: a range `for` over a C++ container whose `begin()` lends begins its
   two iterators through its `&mut` range, and both live.
+- A method may update its receiver and return an exclusive view of a field.
+  The returned loan starts after the update. Packing the view in an enum and
+  extracting it in a pattern continues the same loan. While the extracted view
+  is in use, the original owner and intermediate views are still off limits.
+- Evaluation order matters at the last use. Suppose `view.item` exclusively
+  borrows `data`. If the last use of `view` is in the left operand of
+  `view.item.n == 0 and data.n == 0`, the right operand can read `data`.
+  Reversing the operands is E1302 because the view can still be used after
+  the read. The two arms of a conditional expression are mutually exclusive.
 - **The loans one call's arguments make are held together for the call**,
   and conflict as any two loans do: `both(&a, &mut a)`, two `&mut a`, or a
   closure that captures `a` beside `&mut a` (or one that writes `a` beside

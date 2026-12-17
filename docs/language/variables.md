@@ -73,7 +73,10 @@ assignment, a branch, a loop's target, an unpacking, `:=`, `with ... as`, or aft
 
 - A local that holds either of two types is declared as their union: `v: int | str = 1`.
 - One that holds an `int` and a `float` is declared `x: float`.
-- `x = None` alone gives `x` no type (W1051). Declare it: `x: Point | None = None`.
+- `x = None` alone gives `x` no type (W1051). Use `x: Point | None = None`
+  if `x` can later hold a point. Use `x: None = None` if the only permitted
+  value is `None`. The same restriction applies to parameters, fields and
+  generic arguments declared as `None`.
 - An empty `{}` gives no element types (W1051). Declare them: `d: dict[str, int] = {}`.
 - A second annotation of a different type is E1196.
 
