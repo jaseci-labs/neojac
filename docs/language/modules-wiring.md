@@ -360,11 +360,12 @@ of the name is no word, quote the path, with `/` between its parts:
 ```jac
 graph import {
     lib.tools --> "lib/paint-brush" { default, brush }
-    "lib/paint-brush" --> "routes/_layout" | main;
+    "lib/paint-brush" --> "routes/+layout";
 }
 ```
 
-`lib/paint-brush.ts` holds `import pick, { brush } from "./tools"`. A payload of a `-->` wire may
+`lib/paint-brush.ts` holds `import pick, { brush } from "./tools"`, and `routes/+layout.ts` holds
+`import "../lib/paint-brush"`. A payload of a `-->` wire may
 name any word the other language exports, a keyword of Jac's such as `default` among them.
 
 A stem that holds a dot is quoted too, as is every file under a directory whose name is no word:
