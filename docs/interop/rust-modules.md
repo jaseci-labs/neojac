@@ -821,6 +821,14 @@ each call goes through a shim it compiles.
   keeps its native iterator. For a vector represented as a Jac list,
   `rust.IndexedCursor[T].of(items)` retains the list and its current index.
   Choosing the replacement releases the old source when its scope ends.
+  If the helper consumes the old source with `collect()`, it drops the
+  source before the next statement runs.
+- **Sorting by a comparator keeps ties in input order.** For a vector held
+  as a Jac list, `rust.sort_by(items, compare, Ordering.Less)` sorts the
+  list in place. The callback receives two items and returns a Rust
+  `Ordering`. A result of `Ordering.Equal` keeps their relative order.
+  Port uses this form for a closure over values it can safely retain.
+  A vector that stays in Rust uses its own `sort_by` method.
 - **A local iterator can inherit `fold` from the Jac `rust` module.**
   Use `NullableIterator[T]` when `next()` returns `T | None`, or
   `OptionIterator[T]` when it returns `rust.Option[T]`. Both advance the
@@ -841,7 +849,9 @@ each call goes through a shim it compiles.
   to read the pairs on demand. Both bounds of `size_hint()` equal the
   number of remaining pairs, limited by the shorter array. Calling
   `clone()` copies the current position and shares the saved arrays.
-  Reading the clone leaves the original position unchanged.
+  Reading the clone leaves the original position unchanged. A private
+  function can receive zips of different array lengths. Each cursor
+  carries its own limit, so the array lengths need no Jac type parameters.
 - **The default `ExactSizeIterator.len()` checks both bounds.** Import
   `ExactSizeIterator` from `std.iter`. A Jac conformer can define
   `def size_hint -> tuple[usize, usize | None]`. The inherited `len()`
