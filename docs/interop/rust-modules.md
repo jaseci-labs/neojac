@@ -1521,6 +1521,20 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   Name the function's own type arguments after `Self`. This form requires
   concrete types without lifetimes and excludes const, closure and
   `impl Trait` parameters.
+- **A trait method taking `self` can take a borrowed receiver.** If
+  `peer` implements `Make` for `&mut Counter` and declares
+  `fn using<D>(self, delta: D) -> Growing<D, Self>`, import
+  `import from "cargo:peer.Make" { using as make }`. A call to
+  `make[&mut Counter, &Counter](&mut counter, &delta)` lends both
+  arguments to the result. While the result is in use, only it can
+  access `counter`. Other readers may use `delta`, but a write to it
+  conflicts with the loan, even through an alias. The same rules apply
+  when an ordinary Rust function returns a handle borrowing its arguments.
+
+  Each borrowed type argument must name a reference to a concrete Rust
+  record or enum without lifetime parameters. It must appear once as a
+  whole input and once as a direct type argument of the result. Rust
+  checks the method with a separate lifetime for each input.
 - **A function of another crate generic over its input is called both ways too**:
   `loudly("quiet")` gives a `pub fn loudly(s: impl AsRef<str>)` its `&str`, and
   `decode_last_utf8[Slice[u8]](b)` calls `bstr`'s
