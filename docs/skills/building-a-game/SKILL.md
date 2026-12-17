@@ -151,8 +151,9 @@ with entry:__main__ {
   page".
 - What the program writes in the page (a save, a best score) is in the page's memory, and gone
   when the page loads again: the "Files" row under "A program in a page" in `neojac docs hosts`.
-  To keep it, a page of your own keeps it (in `localStorage`, say) and gives it back in
-  `run_program`'s `files`.
+  To keep it, a page of your own puts it in `run_program`'s `files` and copies it back to
+  `localStorage` when the page goes: the `front.jac` under "A program in a page" in
+  `neojac docs hosts` does both, with no timer.
 - Read the keys in `main` into a small record of the game's own (`Pad`), so that `play` never
   imports raylib and a test can press keys by making one.
 - Step the rules by time (`dt`), in fixed small steps if they are physics, so the game plays

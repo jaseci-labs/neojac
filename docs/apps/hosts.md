@@ -386,18 +386,31 @@ graph spaces {
 
 <!-- example: not checked: a module of a browser space, in an app that serves a wasm space -->
 ```jac
-"""The game's page: the canvas the program runs on, and what it says when the program ends."""
+"""The game's page: the canvas the program runs on, its best score kept in the browser, and what it says when it ends."""
 
 import from "@jac/runtime" { mount }
 import from "@jac/wasm_host" { canvas_host, program_files, run_program }
 
+def keep(host: any) {
+    saved: any = host.files.get("best.txt");
+    if saved {
+        localStorage.setItem("best.txt", new(TextDecoder).decode(saved));
+    }
+}
+
 async def start {
     files = await program_files("web");
-    files["saves/last.txt"] = b"level 3";
+    kept: any = localStorage.getItem("best.txt");
+    if kept {
+        text: str = kept;
+        files["best.txt"] = text.encode();
+    }
     host = canvas_host(
         document.getElementById("game"), {"files": files, "env": {"PLAYER": "pip"}}
     );
+    window.addEventListener("pagehide", lambda (e: any) { keep(host); });
     await run_program("web", host);
+    keep(host);
     document.getElementById("said").textContent = "Thanks for playing.";
 }
 
@@ -417,6 +430,11 @@ with entry {
 - **`program_files(space)` fetches the files `jac.toml` lists for the space**, each path with
   its bytes, as the page neojac makes does. The page adds what the project does not hold: a
   file its user chose, or one a native space of the app serves.
+- **What the program writes is kept by the page, not by neojac.** `best.txt` is the file the game
+  reads and writes at its top directory. The page puts what `localStorage` kept into `files`
+  before `run_program`, and copies it back from `host.files` when the program ends and when the
+  page goes (`pagehide`, which a reload also fires). No timer is needed: `host.files` holds what
+  the program last wrote.
 - **The same `main` is the desktop program.** A module of its own that holds the loop for the
   page is not needed, and a function of a library space that loops still works as any function
   does.
