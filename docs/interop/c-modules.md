@@ -2079,6 +2079,12 @@ the receiver. This holds through local reference aliases and when just one branc
 the field. A declaration that port keeps in C++ retains the inferred lifetime bound when
 the method body moves to Jac.
 
+A visible helper can forward a loan through a class pointer or reference argument.
+For example, `return identity(&member);` borrows the receiver if `identity` returns
+its argument. When a helper always returns its second argument, the first argument
+can be used again independently. A method implemented outside the class keeps the
+same parameter dependencies when port separates its definition from the declaration.
+
 For a local pointer, the compiler checks the assignments that can reach the returned
 value. If a branch sets `p = &member` and another sets `p = new Entry()`, `return p`
 can still lend the receiver. Passing that result to `unique_ptr::reset` is refused.
