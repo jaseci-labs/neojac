@@ -189,7 +189,9 @@ that takes an `adopt_lock_t`), and an operator that is no member always is (`op_
 
 If two namespaces supply the same class template name, their overloads keep the namespace.
 For example, `read(left::Box<int>)` and `read(right::Box<int>)` become `read_left_Box_i32`
-and `read_right_Box_i32`.
+and `read_right_Box_i32`. If a project header specializes an installed template and both
+headers supply `View` to the same file, port gives one import an alias. Each use keeps the
+header that supplies its specialization.
 
 A function a header of the module declares and another source defines is named as the
 header's module names it, by the member Clang resolved: beside `int poke(int, int)`,
