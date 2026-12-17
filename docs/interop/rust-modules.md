@@ -628,7 +628,7 @@ each call goes through a shim it compiles.
   that type), and each method it requires takes `self` by value or by reference, or takes
   no `self` (a static function the interface requires), has no
   type parameters of its own and names only `Self`, `&Self`, that parameter or a reference to it, its own associated types, `()`,
-  numbers, `bool`, `&str` (a `str`), `&[u8]` (`bytes`), `fmt::Arguments` (a `str`, below) and
+  numbers, `bool`, `&str` (a `str`), `&[u8]` (`bytes`), `fmt::Arguments` (below) and
   other types the import gives, which a parameter may also take by reference (`&Def`, `&mut
   Vec<u8>`): such an argument is given as that class, lent for the call, shared or mutably, to a
   Jac conformer's method as to a Rust type's: one fact, which rustc's reading of the program
@@ -1104,9 +1104,15 @@ each call goes through a shim it compiles.
   double literal braces, and supply values in the order of the types. Rust checks the
   `Display` or `Debug` requirement for each position. A count such as `{0:1$}` requires
   a `usize` in position 1. E1625 reports an unsupported format or missing instance.
-- **An ordinary `str` argument** passes already formatted text to a `fmt::Arguments`
-  parameter. For example, `w.write_fmt(f"a {x} b")` formats `x` before the first write.
+- **An ordinary `str` argument** passes already formatted text when Rust declares
+  a `fmt::Arguments` parameter with its own lifetime confined to that call.
+  For example, `w.write_fmt(f"a {x} b")` formats `x` before the first write.
   In Rust, `write!(w, "a {} b", x)` can format `x` between writes.
+- **A generic input instantiated as `Arguments`** takes the Rust handle itself.
+  So does `fn reuse<'a>(a: Arguments<'a>) -> Arguments<'a>`, whose result can
+  retain the input. With `import from std.fmt { Arguments }` and
+  `import from std.convert { From }`, `Arguments.from(reuse(value))` preserves
+  the loans of the original Rust value. Passing a string to `reuse` is E1053.
 - **An import that comes to declarations alone needs no Rust on the target.** The module the
   import makes needs Rust's code where it holds a function, a class or a method of Rust's, each
   a shim compiled into the program, or a Jac conformer's callback impl; where it holds none, it
