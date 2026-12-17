@@ -828,6 +828,12 @@ program makes: `std::filesystem::path` declares a template constructor taking `c
 Source&` (`make[std_string, None](q, ...)` where a program writes `std::filesystem::path
 r(q)`), and `std::filesystem::path p(std::string("a/bc"))` calls
 `make_std_string_format_move` with the temporary in every program.
+
+A class argument passed as `T&&`, or by value when the class only moves, needs an exclusive
+borrow (`&mut T`). The native call can change the source, which stays alive in its moved-from
+state. A `const T&&` parameter takes a shared borrow (`&T`). The call still selects the const
+rvalue overload, even when the class also declares one taking `T&&`.
+
 An argument a call of a library's
 member or constructor leaves to its parameter's default is left out, as the interface gives
 the default: `std::ostringstream url(std::move(s))`, whose mode is `std::ios_base::out` by
