@@ -727,7 +727,7 @@ memory from C's allocator. See [pointers and native memory](pointers-and-native-
 
 ## Callbacks
 
-A `Callable[[P, ...], R]` parameter or record field is a C function pointer. A named Jac
+A `Callable[[P, ...], R]` parameter, C global or record field is a C function pointer. A named Jac
 function of that signature is passed as it is, and C calls it:
 
 ```jac
@@ -974,6 +974,11 @@ function-pointer field is: a read gives the function C holds there, or `None` wh
 address. The item's type must admit `None`, since C memory may hold `NULL`, and its signature must
 be one C has: `ptr[Callable[[i32], i32]]` or `ptr[Callable[[list[int]], int] | None]` indexed is
 E1152.
+
+A global declared in an `import from c` block holds the same pointer as its C counterpart.
+For `glob:priv hook: Callable[[i32], i32] | None = None;`, assigning `hook = tripled;`
+writes the C address of the named function. A read of `addressof(hook)[0]` then gives the
+function. Writing `None` through that pointer makes `hook is None` true.
 
 ```jac
 import from c {
