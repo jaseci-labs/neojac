@@ -532,10 +532,22 @@ each call goes through a shim it compiles.
   bytes, with no copy made, and may keep them as long as it likes
   (`keep_label("kept")` of a `fn keep_label(s: &'static str)`, `Tagged(tag=TAGGED, n=u32(2))` of
   a struct whose `tag` is one). The parameter is a `comptime` one, so a text made as the program
-  runs is E0033 there (`'kept' must be known at compile time`). A `&'static [u8]`, which Jac has
-  no constant of, and a `&'static` reference to anything else leave the function, or the
-  struct's call, out, saying so (E5138). A `&'static str` a function returns is a `str`, as any
-  `&str` it returns is.
+  runs is E0033 there (`'kept' must be known at compile time`). A returned `&'static str`
+  becomes a Jac `str`.
+- **A Rust function can keep a stateless implementation of a trait.** For
+  example, `fn install(handler: &'static dyn Handler)` can register a Jac
+  struct that implements `Handler`. The import must find one such stateless
+  struct. It can have no fields or fields of type `None` only, with no custom
+  initialization or destruction. Rust holds a permanent value of the
+  implementation. A later callback constructs the same unit value in Jac.
+  No address into the registering call is retained. The callback must use
+  a shared receiver and pass the worker checks below. A later Rust function
+  can start a worker and wait for it to call that implementation. To let
+  the worker enter Jac, the generated binding releases the program lock
+  around eligible Rust calls with scalar or text arguments. The call runs
+  on the calling thread. A shared receiver must be `Sync`. An implementation
+  that needs instance data cannot be retained this way. Other unsupported
+  static parameters, including `&'static [u8]`, report E5138.
 - **Another crate's constants** (`ExitCode::SUCCESS`, an associated constant of a type's own
   impl, and `std::time::UNIX_EPOCH`, a free one, imported by its path) and a `static` that is not
   `mut`, of a number, a `bool`, a `&str`, a `Copy` type or a tuple of numbers
@@ -556,7 +568,10 @@ each call goes through a shim it compiles.
   `ExitCode.SUCCESS = c` is E1191.
 - **A fieldless `Copy` enum** has a Jac value for each variant if the enum has no generic
   parameters, every variant is public and stable, and every discriminant fits a signed 64-bit
-  integer. For example, `Ordering.Less` prints as `Ordering.Less`. A program can use
+  integer. When the type implements `Display`, `str` uses that implementation.
+  Otherwise it prints the qualified variant, such as `Ordering.Less`. Rust
+  debug formatting uses the enum's own `Debug` implementation, including
+  alternate formatting when requested. A program can use
   `o.reverse()`, `o == Ordering.Less` and `case Ordering.Less:`. Rust keeps other fieldless
   enums as Rust values. Call their public, stable variants as constructors, such as
   `ErrorKind.NotFound()` below.
