@@ -698,6 +698,13 @@ each call goes through a shim it compiles.
   `fn apply<F: FnMut(u32) -> u32, T: Copy>(x: T, f: F)` as `apply[u32](n, f)`.
   The generated Rust call uses `apply::<_, u32>` so Rust infers `F` in its
   declared position.
+- **A closure can modify a native value that Rust lends exclusively.** For
+  example, `Vec<String>::dedup_by` calls a lambda with two `&mut String`
+  parameters. Rust passes the next element first and the last retained one
+  second. Changes to either element take effect immediately, even if the
+  lambda raises. The compiler rejects a conflicting capture or a loan
+  stored in a field. This applies to scoped native handles, excluding
+  mutable slices and values that borrow other data.
 - **Ported traits keep their auto trait requirements.** For example,
   `trait Flag: Send + Sync` gives an interface with bases `Send` and `Sync`
   imported from `rust`. The same checks apply to associated types and to
