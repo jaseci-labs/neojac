@@ -692,12 +692,37 @@ revert that stopped part way is said there, with **Go on** and **Abort**.
 | Tab | Shows, and does |
 |---|---|
 | **Overview** | Of the host: the pull requests that wait for your review, your own, the issues assigned to you, and the runs on this branch. A repository with no remote is [published](#publishing-a-repository) from here |
-| **Changes** | The files staged, changed, not tracked and in conflict, each with the lines it adds and takes away, and the change of the one chosen. A file or all of them are staged and unstaged, a change is discarded, the changes are stashed. **Commit** makes a commit of what is staged with what you wrote (Ctrl or Cmd with Enter does too), and **Amend** changes the last one |
+| **Changes** | The files staged, changed, not tracked and in conflict, each with the lines it adds and takes away, and the change of the one chosen. A file, a module, a layer or all listed files can be staged and unstaged, a change is discarded, the changes are stashed. **Commit** makes a commit of what is staged with what you wrote (Ctrl or Cmd with Enter does too), and **Amend** changes the last one |
 | **History** | The commits of every branch, or of this one, newest first, each with the branches and tags at it, narrowed by text in their messages. A commit chosen shows its message and what it changed, file by file |
 | **Branches** | The branches, each with what it follows and how far apart they are: one is switched to, made (**New**), merged into this one, and deleted, one whose commits are nowhere else only by **Delete unmerged**. Below them the stashes (**Apply**, **Drop**), the work trees, the remote branches and the tags |
-| **Pull requests** | The host's pull requests, filtered as the host filters them (`is:open author:@me`). One opened shows its conversation, its review threads, its checks and its files as patches. It is commented on, reviewed (a click on a line of a patch writes a comment there; **Approve**, **Request changes** or **Send as comments** sends them as one review), its threads answered and resolved, its branch updated, and it is made a draft or ready, merged, closed and opened again. **Check out** fetches its branch and goes to it. **Show on the architecture** fetches its head and draws [the picture](#the-picture-and-the-code) with what it changes marked on it. **New** opens one for this branch |
+| **Pull requests** | The host's pull requests, filtered as the host filters them (`is:open author:@me`). One opened shows its conversation, its review threads, its checks and its files as patches. It is commented on, reviewed (a click on a line of a patch writes a comment there; **Approve**, **Request changes** or **Send as comments** sends them as one review), its threads answered and resolved, its branch updated, and it is made a draft or ready, merged, closed and opened again. **Check out** fetches its branch and goes to it. **Architecture** shows the changes since the common ancestor. If the revisions are missing locally, **Fetch for review** gets them without switching branches. **New** opens one for this branch |
 | **Issues** | The host's issues, filtered the same way: one is read, commented on, closed and opened again, and a new one written |
 | **Actions** | The workflow runs, of one workflow or of all, of this branch or of every one, and by status, followed as they go. A run shows its jobs and their steps, and a job its log, opened at what failed. A run is run again, whole or its failed jobs, or cancelled; a run of a contributor's branch that waits is approved, and a deployment that waits for review is approved or rejected. **Run workflow** starts one that can be started by hand, with its inputs, and a workflow is turned off and on |
+
+### Review changes on the architecture
+
+**Overview** shows the working tree on [the project diagram](#the-picture-and-the-code).
+Choose a file to open its change. In **Changes**, choose a layer or module to narrow the
+file list. The project name above the diagram restores the whole list. **Stage shown** and
+**Unstage shown** affect only the files listed in that group. **Commit** includes everything
+staged, including files outside the current selection.
+
+Select a connection to inspect it. Expand the changed wires to see which names were added
+or removed. **Actual size** switches between a scrollable diagram and a view that fits the
+pane. **Open in Code** takes the selected revision and focus to the source view.
+
+- In **History**, select a commit or use the slider to move through the listed commits.
+  The diagram compares a commit with its first parent.
+- In **Branches**, **Compare** shows both branches since their common ancestor and lists
+  the modules changed on both sides.
+- In a pull request, the same selection filters **Files** and review threads in
+  **Conversation**. In an issue, expand **Link architecture** to insert a layer, module or
+  wire into the comment draft. You can edit the comment before sending it.
+- In **Actions**, the diagram uses the workflow file at the run's revision when available
+  locally. Arrows show declared job dependencies. A job opens its log when its displayed
+  name matches exactly one declaration and one run job. Matrix names can differ.
+
+### Working with the repository
 
 - **Work is handed to a session from where it is found.** **Hand to a session** on a pull
   request, **Address in a session** on a review thread, **Hand the failures to a session** on
@@ -772,11 +797,11 @@ so a page can be read beside what an agent says.
 - **The map marks the page you are reading.** It sits to the left of the article and moves
   above it when the reading pane is narrow. The code view and the docs use the same Jac lexer.
 - **A link to another page moves the reader there**, to the heading it names. The page read and
-  its heading are in the address (`#docs=language%2Fwalkers&sect=spawning`), beside what else it
+  its heading are in the address (`#docs=language%2Fwalkers&sect=spawn`), beside what else it
   holds, so an address opens the docs where they were, and the browser's Back goes back.
 - **One box searches and looks up.** Typing shows the pages that mention the text, as
   [`docs search`](docs.md#search) finds them, each at the heading it matched. When the text is a
-  word `neojac docs <word>` answers with a page (a diagnostic's code, a keyword, a command, a rule
+  word `neojac docs <word>` answers with a page or section (a diagnostic's code, a keyword, a command, a rule
   of the grammar), what defines it is the first result. Enter goes to the first result, and Escape
   clears the box.
 - **A diagnostic's code opens its entry.** Resting on a diagnostic in the code shows it with its
@@ -1031,11 +1056,26 @@ An operation marked with `--yes` in the CLI needs `yes: true`.
 | `architecture` | The picture as `--json` prints it: the layers, or with `focus` a layer opened or a module with everything it takes and gives; with `view` `spaces`, the spaces and the apps |
 | `find` | Where a layer, a module or a wired name is: what it is, the module that provides it, its file |
 | `changes` | What has changed since a revision (`base`, or where the branch left the main branch): the modules and layers, and each file with its module and its lines |
+| `port_preview` | The [port](port.md) plan, unresolved sites and diagnostics for one or more project paths, without writing drafts or replacing the sources |
 | `check` | What `neojac check` prints for the project, and the status it ended with |
-| `symbols` | What a Jac file declares, with each name's line and column |
-| `docs` | A page of this documentation, what defines a word, or the list of pages |
+| `symbols` | Declarations in a Jac file, with locations, access modifiers, decorators, field types and signatures |
+| `docs` | A page or section (`apps/server#who-is-calling`), what defines a word, or the list of pages |
 
-Each call reads the project as it stands, so an answer is never of a file as it was.
+Each call reads the project as it stands.
+
+To preview a translation, call `port_preview` with arguments such as
+`{"paths":["shop/mathx.py","web/total.ts"]}`. Each path is a file or directory relative
+to the project root. Give at least one path. The tool runs `neojac port --check --json`
+and accepts no command-line options.
+
+Read the report in `structuredContent` or as JSON in the text result. Check `status`
+first. A `complete` report lists the translations. For a `partial` report, look in
+`partial` for each source and its `sites`. Each site records the original code,
+why it needs a translation and where it would appear in the draft. Check `refused`
+for sources that could not be translated at all. A `failed` report includes the
+command's diagnostics in `stderr`. The report also includes `exitCode`. A partial or
+failed report is a successful preview. An invalid request or a command that produced
+no usable report sets `isError`.
 
 In `neojac code`, the agent also has the following tools for the current session.
 
