@@ -359,6 +359,11 @@ code its drop runs:
 - not at all once it is moved: `b = a`, an `own` parameter and a Rust parameter taken by value
   empty it, as Rust's drop flags do.
 
+A generic function that takes an `own T` argument or declares an `own T` local uses the
+concrete type's cleanup rules. For example, passing a temporary `Tag` to a function that takes
+`own T` runs `Tag.__del__` on exit if the function still owns it. Deleting the owner explicitly
+runs that cleanup at the deletion.
+
 A local and a field are each one of two places:
 
 - **A local declared `own`** (`seen: own HashSet[u32] = ...`) is the value's one owner, which
