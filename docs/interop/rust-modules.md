@@ -778,6 +778,13 @@ each call goes through a shim it compiles.
   Generic character items and tuple slots use `rust.Char` to keep them
   distinct from strings. Keep borrowed items, overloaded `from_iter`
   methods and other ambiguous calls in Rust.
+- **An iterator can yield `None` as an item.** For a Jac
+  `Iterator[T]`, `rust.next_item[T](items)` returns `Option[T].Some(item)`
+  when the iterator yields and `Option[T].None()` when it stops. This
+  keeps a Rust unit value `()` distinct from exhaustion. For example,
+  a mapped range yielding three units gives three `Some(None)` results
+  before the first absent result. Each call resumes the existing iterator
+  and leaves it available to its caller.
 - **A local iterator can inherit `fold` from the Jac `rust` module.**
   Use `NullableIterator[T]` when `next()` returns `T | None`, or
   `OptionIterator[T]` when it returns `rust.Option[T]`. Both advance the
