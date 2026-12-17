@@ -233,6 +233,11 @@ For example, `Set<unsigned>::Cursor<false>` and `Set<long long>::Cursor<false>` 
 iterator types and operators. This also applies when a public alias such as `iterator` names
 a private specialization.
 
+A handle such as `Local<Value>` can use a forward declaration of `Value` when its
+specialization needs no layout for that type. Jac names the handle `Local[Value]` and
+keeps `Value` opaque. If the template stores a `Value` by value, C++ requires the full
+definition before the handle can be created.
+
 ## Static members
 
 A static member function is a `static def` of its struct (`static def boxes(n: i32) -> i32`), or
