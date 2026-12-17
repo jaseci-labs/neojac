@@ -1887,6 +1887,12 @@ that borrows that binding. Two such boxes have different addresses even
 when they refer to the same token. If Rust saves a borrow in another handle,
 changing the token before the last use of that handle gives E1302.
 
+For `&&str`, use `slot = Box[&str].new(text)`. The box holds the reference
+to the UTF-8 bytes and their length. Two reads of the same binding use the
+same box. The Rust function must accept both loans for the duration of
+the call. An implementation limited to static text cannot accept this
+scoped binding.
+
 For `&mut &mut Token`, use `Box[&mut Token].new(token)`. Both loans must
 be scoped to the call. A native function can replace the reference in
 this box and a later call on the same box sees that replacement.
