@@ -184,6 +184,12 @@ ownership annotation holds one as a managed place, from which no `own` binding t
 `flow nap(ms)`, so that the program's other threads run meanwhile: called with no `flow`, foreign
 code keeps the program's lock. `neojac docs Rust module` has what crosses.
 
+For an imported trait's static method, put the trait bound on the type parameter.
+With `import from std.default { Default }`, write
+`def made[T: Default] -> T { return T.default(); }`. Calling `made[u32]()` returns
+zero. Use a conditional implementation such as `impl Meter[T: Default](Default)`
+when a generic type needs the same bound on its field.
+
 4. **Call Jac from C.** A wire gives a C module a Jac function by name
    (`jhelp --> shapes.shapes { jhelp_scale }` for the project's own C file), and the C includes
    `jac/jhelp.h`, which neojac writes. Such a function takes and gives integers, floats,

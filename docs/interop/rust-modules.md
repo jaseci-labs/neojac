@@ -601,6 +601,11 @@ each call goes through a shim it compiles.
   cannot: `std.io.Read` must be given `read`, which takes a `&mut [u8]`, so a Jac type that lists
   it is E5090, naming the method. The type is then one that does not conform to it, and the check
   goes on: a use of it as a `Read` is the error that says so (E1283), reported with the rest.
+- **A static trait method** can be called through a type parameter. For example,
+  `import from std.default { Default }` lets you write
+  `def made[T: Default] -> T { return T.default(); }`. Jac integers and floating-point
+  types supply zero and `bool` supplies `False`. A conditional conformance such as
+  `impl Meter[T: Default](Default)` can use `T.default()` to initialize its field.
 - **Rust keeps responsibility for unsafe trait implementations.** You can call a safe
   method on a Rust implementation even when the trait is `unsafe` or other methods are
   `unsafe`. The interface leaves out unsafe methods, including those with a default body.
