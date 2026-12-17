@@ -915,6 +915,14 @@ each call goes through a shim it compiles.
   The input needs a local step with a single associated item type.
   A native input without this contract or a different interface giving
   the input another `Item` can prevent this translation.
+- **A private iterator extension can construct an adapter.** For a
+  crate-private trait extending `Iterator` with one empty blanket
+  implementation, port can turn each default method into a generic
+  function. The method takes only `self` by value, requires
+  `Self: Sized + ExactSizeIterator`, and returns a local adapter over
+  `Self`. A call needs a concrete local iterator and rustc's selection
+  of that default. Keep public extension traits, overrides and uses of
+  the extension as a bound or trait object in Rust.
 - **A cloned array zip advances independently.** When a function takes
   `Iterator<Item = (A, B)> + Clone + ExactSizeIterator` for two concrete
   scalar types, `port` can pass a zip that consumes two fixed arrays by
