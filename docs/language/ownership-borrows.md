@@ -1690,6 +1690,9 @@ with entry {
   and leaves `None` there (E1316 otherwise), and two places are exchanged by
   `swap(&mut a, &mut b)`. The two places must agree in type and ownership.
   Both operations evaluate each field receiver once, in source order.
+  If your module defines its own `swap`, use
+  `import from jaclang.ownership { swap as exchange }` and call
+  `exchange(&mut a, &mut b)` with the same type and ownership checks.
   The place `take` empties must be able to hold
   `None`: `take(c.v)` of an `int` field is E1319.
 - **A container may own its elements**: `list[own T]`, `dict[str, own T]`.
