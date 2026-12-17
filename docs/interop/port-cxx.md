@@ -872,6 +872,20 @@ a local handle to the member. For example, `const Key& k = rows[i]->key;` still 
 the original key after an update. A class pointer stored in a C-layout header record
 keeps its native address in the record, including the null address.
 
+A local C++ array can hold borrowed object pointers. For example,
+`rows[i] = job.view(); read(rows.data(), n);` keeps the loan of `job` through the
+call to `read`. Clang checks the accessor body to establish that the slot belongs
+to the array. A direct index into a fixed member array and an index into an
+owned `std::unique_ptr<T[]>` member both qualify. Copying or moving the array
+carries the loans in its slots. Returning a pointer to a local object, or
+storing that loan in a caller's array or in shared static storage, fails
+with `E1306`.
+
+A slot can hold a pointer from `new` or a borrowed pointer. Reading through
+`rows.data()` keeps that distinction. A `delete` that could destroy a borrowed
+object fails with `E1334`. The check considers all slots of the same array
+together, so a possible loan in another element can also prevent adoption.
+
 A pointer to a pointer to a library object is what the library's interface writes for one, `ptr[ptr]`:
 a place that holds the object's address. `Spot **p = new Spot *(&t);` is `p: ptr[ptr]` made by
 C++'s own `operator new` and given `addressof(t).__neojac_part()`; `*p` is the handle it holds,
