@@ -224,6 +224,11 @@ each call goes through a shim it compiles.
   to, whichever table of the manifest declares it. When Jac also finds a sibling module
   with that name, the import succeeds if it resolves to the same `Cargo.toml` that Cargo
   selected for the dependency. A different module with that name gives E2270.
+  To select the dependency explicitly, use `import from "cargo:adder" { Bag }` or, for an item
+  inside it, `import from "cargo:adder.tools" { size as bag_size }`. The name after `cargo:`
+  must be a dependency of the enclosing package, using its name in that package. An unknown
+  dependency gives E5190. `neojac port` uses this spelling for Cargo dependencies so that a
+  module with the same name can coexist with them.
   In a package with only binary targets,
   Jac uses the dependencies Cargo resolves for the binaries. The binaries must agree on
   those bindings. Importing the package itself still requires a library target.
