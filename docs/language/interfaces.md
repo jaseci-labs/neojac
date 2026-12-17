@@ -63,6 +63,11 @@ interface stands for the conforming class itself, so `-> Self` is satisfied
 by `-> Self` or by the class's own name. A method a base class gives counts,
 and is checked the same way.
 
+In a static requirement, `Self` can also appear inside a parameter or
+return type. If `Shape` implements `Factory[int]`, a requirement returning
+`tuple[Self, T]` promises `tuple[Shape, int]`. Naming the interface explicitly
+as `tuple[Factory[T], T]` keeps the first item an interface type.
+
 A method left out is E1281, and one given with other parameters or another
 return type is E1282, both reported at the class. A class may conform to
 several interfaces, and an interface may extend others: a class conforming to
