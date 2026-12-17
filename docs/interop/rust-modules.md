@@ -318,6 +318,10 @@ each call goes through a shim it compiles.
   `import from std.primitive { char as Letter }`, `Vec[Letter].new()` makes a Rust
   `Vec<char>`. Calling `letters.push("λ")` adds a character and `letters.push("ab")`
   raises `ValueError`. Reading a Rust `char` field or constant gives a one-character text.
+  A function or method accepting `&char` takes the same one-character text
+  when Rust's signature permits a call-scoped borrow. Rust borrows a temporary
+  character created from the text. If the call could keep that reference or
+  return it inside another value, the import reports E5138.
 - **Rust's `str` requires an alias** such as `import from std.primitive { str as rust_str }`.
   Call methods on the alias with the text as the first argument. For example,
   `rust_str.len("é")` counts two UTF-8 bytes and Jac's `len("é")` counts one character.
