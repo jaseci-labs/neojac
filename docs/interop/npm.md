@@ -458,12 +458,13 @@ coroutine a promise of that.
 
 **Async calls on a JavaScript host** start immediately when JavaScript calls a Jac async
 function or a ported callback. The call returns a native promise. Code before the first
-`await` runs during the call. A result or exception delivered before that wait settles
-the promise without an extra scheduling step.
+`await` runs during the call. A plain value or exception delivered before that wait
+settles the promise without an extra scheduling step.
 
-An `async def` method of a JavaScript `class` follows that same rule even when Jac calls
-it. A direct Jac call of an `obj` method or a standalone `async def` produces a coroutine
-that starts when driven. Use `await` to get the result in either case.
+A JavaScript caller sees an `async def` method of a JavaScript `class` as a native async
+method. A typed Jac call of that same method works like a call of an `obj` method or
+a standalone `async def`. It returns a [coroutine](../language/async.md) that starts
+when driven. Ported JavaScript uses `js_promise` to start such a call immediately.
 
 **An async generator crosses as JavaScript's own**: where a Jac async generator reaches
 JavaScript (an argument, a result), JavaScript's `for await` drives it, its `next(v)`, `return(v)`
