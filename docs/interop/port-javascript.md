@@ -37,9 +37,9 @@ of the file's own is `__js_new(X, a)`. JavaScript's forms are intrinsics too: `n
 `x instanceof C` is `__js_instanceof(x, C)`, a call of a
 function value `f(a, ...xs)` is `__js_call(f, a, *xs)`, and `for (const k in o)` and
 `for (const x of xs)` are `for k in __js_for_in(o)` and `for x in __js_iter(xs)`, written as those
-loops. Nothing of `js` is named there: what it gives that is a function of its own
-(`js_promise`, `js_with_length`, ...) is the runtime's module `lib/js`'s, imported from
-it as any runtime module imports another. A function there is JavaScript's own: a parameter
+loops. `__js_with_length(f, n)` sets the function's JavaScript `length` without importing
+the library that depends on the runtime. Helpers such as `js_promise` come from the
+runtime's `lib/js` module. A function there is JavaScript's own: a parameter
 whose default is None is the bare parameter, any other default is JavaScript's and applies as
 JavaScript applies it, where the argument is undefined, which is None; `*rest` is `...rest`; the
 arguments are not counted or bound by name, so a parameter that is an object pattern is one
