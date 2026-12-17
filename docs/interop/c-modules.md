@@ -796,6 +796,10 @@ as a call of a Jac generic method may ([Generics](../language/generics.md)): `o.
   and a call with none the plain member. With `void reset()` beside `template <class S> void
   reset(const Box<S> &)`, as v8's `PersistentBase<T>` has `Reset()` beside `Reset<S>(...)`,
   `g.reset()` is the plain one and `g.reset[i32](b)` the template's instance.
+  If two templates still have the same name after including their parameter types,
+  a different template argument count distinguishes the later one. For example,
+  `make_T0_args_1_to_4` takes one required template argument and up to three more
+  with defaults. A trailing template parameter pack adds `_pack` to this suffix.
 - **An operator template and a conversion template are member templates too.** An operator
   template is named `op_`, the operator's word and its parameters' types as the template writes
   them: `template <class U> Box &operator=(const U &)` is `b.op_assign_T0[float](3.5)`. A
