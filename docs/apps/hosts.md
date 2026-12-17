@@ -602,7 +602,10 @@ and jobs. A call it makes of another space blocks until the reply, and a stream 
 with `for`, as in a native one ([Crossings](crossings.md)).
 
 `neojac emit-py <space> -o <dir>` writes a cpython space's code objects and, in `<dir>/py/`, each
-module as Python source.
+Jac module as Python source. Python files kept in the project travel with the space at their
+import paths under `<dir>/`, with their source encoding and line endings intact. The compiler
+follows the project's import wires through these files and includes package initializers. A
+function-local import still runs only when Python reaches it.
 
 An app that runs a cpython space alone is `dist/<app>/`: the launcher `dist/<app>/<app>`, and
 beside it `dist/<app>/@app/`, which holds the code (`@app/py/`, `@app/__main__.py`), CPython
