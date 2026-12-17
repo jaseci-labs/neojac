@@ -2508,6 +2508,11 @@ is `std::pair<iterator, bool>`, is `s.insert_move(...)` in a program that never 
   local's or a parameter's. A header's field, parameter or free function whose type is a
   container's iterator, where nothing the program calls gives that iterator, is refused when the
   program compiles (E5133), and the reason says the type to write.
+- **A nested iterator type belongs to its container specialization.** For example, when
+  `Cell` is a project class and `Entries` names `std::map<std::string, Cell*>`, the result
+  of `entries.find(key)` has the same type as a local declared with `Entries::iterator`.
+  In Jac both use `std_map_iterator[std_string, ptr[Cell]]`. A conversion from that
+  iterator to `Entries::const_iterator` uses the constructor provided by the same map.
 - **An iterator is walked with its own members**, as C++ finds them: `pos != stop` and
   `pos == stop` compare two as C++ does, `op_deref()` reads the item and `op_deref_at()[0] = x`
   stores through it, `op_inc()` steps. A comparison's function is no name a program calls
