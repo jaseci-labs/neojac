@@ -2063,14 +2063,12 @@ loan carries it on, since the field is a place inside the object: with
 declares no such thing of gives its pointer under C++'s own contract, with no loan: a managed
 local's object goes at its last use, an `own` one's where its scope ends, and the pointer then
 dangles; keep the object in a local read after the pointer, or in an `own` local, as long as it
-is used. What a loan does not cover is C++'s own contract too, as it is in C++, and nothing checks
-it:
+is used.
 
-- **a member that changes the object** (`s.append_ptr_i8(...)`, a vector's `push_back` past its
-  capacity) called while the pointer is used may leave it dangling;
-- **a pointer stored in a field or a global, returned, or given to C to keep** outlives the
-  function's loan: the object goes when its owner's scope ends, or with its last reference, and
-  the pointer then dangles.
+A pointer given by value to a function lends the object for that call alone. Jac does not follow
+what the function does with the pointer: a callee that keeps it for later use can leave a
+dangling pointer once the owner ends. That remains the callee's C++ contract
+([Pointers](../language/ownership-borrows.md#pointers)).
 
 Keep the object where the pointer goes (a field beside it), or copy what it points to
 (`str(p)`), as C++ asks.
