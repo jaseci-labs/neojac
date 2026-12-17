@@ -648,8 +648,12 @@ with entry {
 ```
 
 - **A type conforms to a generic interface at several arguments, an impl for
-  each** (`impl Span(Plus[Span])` beside `impl Span(Plus[float])`). A call
-  takes the conformance its arguments decide: the one whose parameters they
+  each** (`impl Span(Plus[Span])` beside `impl Span(Plus[float])`). An explicit
+  call such as `Plus[u8].plus(s, 2)` selects the implementation for `u8`
+  before checking the literal `2`. The same rule applies to `s.plus(2)` when
+  the declared type of `s` is `T` with a bound `T: Plus[u8]`. The receiver
+  must implement that instance. In a call without a specified instance,
+  the arguments select the conformance whose parameters they
   match exactly, else the one they fit. Where they do not decide (the
   interface's parameter stands in the result alone, `def toward -> T`), the
   type the result is given to decides: an annotated binding, a `return` of a
