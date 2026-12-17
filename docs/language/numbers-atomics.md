@@ -216,7 +216,8 @@ calls them by name, with no import.
 | `__atomic_cas_<t>(addr, expected, new, success)` | Uses the derived failure order. Stores `new` on a match. | the observed value |
 | `__atomic_cas_<t>(addr, expected, new, success, failure)` | Uses the given pair. Stores `new` on a match. | the observed value |
 | `__atomic_xchg_i64(addr, v)` | `__atomic_swap_i64` with order 5. | what it held before |
-| `__atomic_fence(order)` | Orders the thread's memory operations before it against those after it. | nothing |
+| `__atomic_fence(order)` | Orders memory operations for synchronization between threads. | nothing |
+| `__atomic_signal_fence(order)` | Orders memory operations between a thread and a signal handler running on that thread. | nothing |
 
 - **`<t>` is the cell's type**: `i8`, `i16`, `i32`, `i64`, `u8`, `u16`,
   `u32` or `u64`. The value is of that type (an `int` for `i64`), a load
