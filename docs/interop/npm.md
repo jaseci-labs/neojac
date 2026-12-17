@@ -251,18 +251,20 @@ graph import {
   change, including literal dynamic imports and CommonJS calls. Keep computed paths
   valid for the emitted files or use a [laid tree](../toolchain/test.md#a-projects-own-suites)
   to keep the source paths. The project files stay unchanged.
-- **A module JavaScript runs through its forwarder is named by the forwarder**: its `js_meta()`
-  `url`, `filename` and `dirname` are the forwarder's place (`lib/util.js`, not the emitted
-  `lib/util.mjs`), as a CommonJS module's `__filename` is the file that runs, so a ported
-  module's `__filename` and a worker started on it (`new Worker(js_meta().filename)`) find it.
-  Its `js_meta().main` is true where Node ran the forwarder as its entry (`node lib/twice.js`),
-  as `require.main === module` and `import.meta.main` are of the file Node runs; a module
-  started on demand by another's import is not main. A worker that loads the forwarder starts
-  the program in its own thread.
-- **Any other member of `js_meta()` is the module's own `import.meta`**, in the text of the
-  module's emission: `js_meta().env.MODE`, `js_meta().hot` and `js_item(js_meta().env,
-  "VITE_API_URL")` are emitted as `import.meta.env.MODE`, `import.meta.hot` and a read of
-  `import.meta.env`, which a bundler such as Vite rewrites in the module where it stands. Port
+- **`js_meta()` returns the module’s own `import.meta` object.** Aliases see the
+  same object and changes to its properties. With a forwarder, `url`, `filename`
+  and `dirname` give the forwarder’s location. This lets a worker start the same
+  module in its own thread with `new Worker(js_meta().filename)`. In Node,
+  `js_meta().main` is true when Node starts that forwarder as its entry.
+  Port uses these properties for CommonJS `__filename`, `__dirname` and
+  `require.main === module`.
+- **Node resolves imports from the forwarder’s directory.** In a laid tree,
+  `import()` and `import.meta.resolve()` still find a sibling by relative path.
+  Node looks for packages in the same order as in the original tree. Both operations
+  use Node’s import conditions, even if a package gives `require` another entry.
+- **Bundlers can still rewrite module metadata.** The compiler emits
+  `js_meta().env.MODE` and `js_meta().hot` as `import.meta.env.MODE` and
+  `import.meta.hot` in the module where the bundler reads them. Port
   translates `import.meta.env` this way. It marks `import.meta.glob(...)` as unresolved in a
   [draft](../toolchain/port.md) (E4005). A bundler expands its patterns relative to the
   module, and moving that module can change the files they match.
