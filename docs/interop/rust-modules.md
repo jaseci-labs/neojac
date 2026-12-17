@@ -1510,6 +1510,17 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   names Rust's `str` (`Matches[str]`). Each instance a program names is made for it, as a C++
   member template's is. Called with no type named, such a method is E5138, which says that the
   call names it.
+- **A trait function without a receiver can be imported directly.** For a
+  Cargo dependency `peer`, `import from "cargo:peer.Build" { build as make }`
+  and `import from "cargo:peer" { Token }` let you call `make[Token](40)`.
+  This calls `<Token as peer::Build>::build(40)`, even when `Token` has an
+  inherent `build` too. Rust checks that `Token` implements `Build` and selects
+  its implementation or the trait's default. A missing implementation is
+  E1625. This also works when the trait has associated type bounds that
+  Jac cannot express. The trait must have no parameters besides `Self`.
+  Name the function's own type arguments after `Self`. This form requires
+  concrete types without lifetimes and excludes const, closure and
+  `impl Trait` parameters.
 - **A function of another crate generic over its input is called both ways too**:
   `loudly("quiet")` gives a `pub fn loudly(s: impl AsRef<str>)` its `&str`, and
   `decode_last_utf8[Slice[u8]](b)` calls `bstr`'s
