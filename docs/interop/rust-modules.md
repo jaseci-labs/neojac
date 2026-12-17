@@ -677,6 +677,17 @@ each call goes through a shim it compiles.
   `fn apply<F: FnMut(u32) -> u32, T: Copy>(x: T, f: F)` as `apply[u32](n, f)`.
   The generated Rust call uses `apply::<_, u32>` so Rust infers `F` in its
   declared position.
+- **Ported traits keep their auto trait requirements.** For example,
+  `trait Flag: Send + Sync` gives an interface with bases `Send` and `Sync`
+  imported from `rust`. The same checks apply to associated types and to
+  implementations added in another module. Jac checks scalars, immutable
+  text and bytes, plain enums, tuples, fixed arrays and plain value structs
+  recursively, including private fields. A field with interior mutation
+  can satisfy `Send` and `UnwindSafe` but prevents `Sync` and `RefUnwindSafe`.
+  Unproven types, including unconstrained generic fields, borrowed fields,
+  payload enums and native handles, fail with
+  [E1543](../reference/diagnostics/e15-2.md#e1543). Rust worker callbacks
+  also require a separate check of what their methods do.
 - **A trait object's auto traits are part of its type.** A shared reference
   such as `&(dyn Trait + Sync)` can borrow a native value when rustc identifies an
   imported class with the required traits. A parameter of type
