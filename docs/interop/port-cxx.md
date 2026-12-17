@@ -1002,6 +1002,10 @@ as Jac makes the object, of its fields' values (`Counter() = default;` beside
 `Counter(const Counter &) = delete;` is an `obj Counter` with no `init`). Of two
 constructors a program runs (a `= default` one of no parameters is one), the second is
 refused.
+For a library class, `using Base::Base` exposes the non-template constructors Clang
+selects for the derived class. They keep the base parameter types and defaults. A derived
+declaration hides an inherited constructor with the same signature. Deleted, inaccessible
+and ambiguous inherited constructors provide no factory.
 Its destructor is `def destroy`, and `delete s;` is `s.destroy();`. A destructor with its
 own body uses `defer` for member and base cleanup, including on an early `return`. The
 destructors run where `delete` runs them, the subclass's first, and Jac frees the object when
