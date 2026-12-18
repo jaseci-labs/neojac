@@ -20,3 +20,11 @@ impl ByUsage.add(more: ByUsage) {
         self.model = more.model;
     }
 }
+
+impl Model.does_tasks -> bool {
+    return False;
+}
+
+impl Model.work(task: Task) -> Iterator[ByEvent] {
+    raise ByError(task.name + ": this model is asked in rounds, and does no whole task");
+}
