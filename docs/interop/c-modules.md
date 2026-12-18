@@ -2069,6 +2069,12 @@ counted, and destroys it when its last reference goes, or where a `T | None` fie
 one only from where it is made, not from a managed place (E1637). A Jac class deriving such a
 class is one too.
 
+A function returning a managed value such as `-> std_string` can return a fresh
+constructor result directly or through a managed local. The caller can use it
+after the function returns. A branch that takes an owned field from a borrowed
+object is rejected, even when the other branch creates a fresh value. A function
+returning a borrow cannot return a temporary.
+
 If a class restricts dynamic allocation, an automatic object can still live in the calling
 function’s stack frame. For a local such as `Scope guard(k);`, port uses the size and alignment
 Clang gives the declaration on each target. The generated Jac passes that storage to
