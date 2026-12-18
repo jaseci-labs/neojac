@@ -657,6 +657,44 @@ with entry {
 ['b!', 'c'] ['#7', 'x'] [150.0, 2.5]
 ```
 
+A concrete type can implement a static interface for a family of inputs.
+In `impl Mark[T: Ordered](BuiltFrom[T])`, the argument to `make` determines
+`T`. The result always has type `Mark`. A bound such as `BuiltFrom[int]`
+selects this implementation because `int` satisfies `Ordered`.
+
+```jac
+obj BuiltFrom[A] {
+    static def make(data: A) -> Self abst;
+}
+
+obj Mark {
+    has text: str;
+}
+
+impl Mark[T: Ordered](BuiltFrom[T]) {
+    static def make(data: T) -> Mark {
+        return Mark(str(data));
+    }
+}
+
+def number[C: BuiltFrom[int]] -> C {
+    return C.make(42);
+}
+
+with entry {
+    print(Mark.make("ready").text, number[Mark]().text);
+}
+```
+
+```output
+ready 42
+```
+
+Each input parameter must occur in an interface argument. The implementation
+must provide its static methods directly. It cannot also define associated
+members, inherit a default method or coexist with another implementation of
+the same interface on that type.
+
 - **A type conforms to a generic interface at several arguments, an impl for
   each** (`impl Span(Plus[Span])` beside `impl Span(Plus[float])`). An explicit
   call such as `Plus[u8].plus(s, 2)` selects the implementation for `u8`
