@@ -213,7 +213,22 @@ The compiler treats the block as a side effect that may read or change memory.
 An empty `asm {}` is a compiler memory barrier. It emits no processor fence.
 Use [atomic operations](numbers-atomics.md) for synchronization between threads.
 
-Only instructions without explicit operands are supported. The author must
+A block may use one explicit memory operand. Put a pointer expression in
+brackets. Jac evaluates it once before the block and passes the pointer in a
+register. For example, on x86-64 this reads the x87 control word.
+
+```jac
+def control_word -> u16 {
+    cw: u16 = 0;
+    asm {
+        fnstcw [addressof(cw)];
+    }
+    return cw;
+}
+```
+
+Choose an instruction whose access fits the pointed-to storage. Width qualifiers,
+address updates and explicit register operands belong in asm bodies. You must
 preserve the surrounding code's registers and stack and allow control to fall
 through. The block declares a memory clobber and the target's implicit condition
 clobbers. Use a target guard for instructions specific to one processor.
