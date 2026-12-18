@@ -1904,8 +1904,11 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   `ListSlice` has the same list operations and bounds checks as `Slice[str]`.
   To borrow an item through a shared view, use `view.item_ref(usize(0))`.
   The index is relative to the start of the view. The result is a shared
-  `&T`. If a second handle shortens the list past the view's end,
-  `view.len()`, `view.is_empty()` and `view.item_ref(i)` raise `RustPanic`.
+  `&T`. To check for absence, use `get_ref(i)`, `first_ref()` or `last_ref()`.
+  Each returns a `Shared[T]` with the borrowed item in its `value` field,
+  or `None` for an index outside the view or an empty view. If a second
+  handle shortens the list past the view's end, all four borrow operations,
+  `len()` and `is_empty()` raise `RustPanic`.
   For a native `Vec[Point]`, `v.as_slice()` returns a `Slice[Point]` that keeps
   the vector borrowed. The two types have separate storage and cannot be
   passed in place of each other.
