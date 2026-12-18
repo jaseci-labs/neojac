@@ -36,6 +36,13 @@ function translatable. Run `neojac port tools/read.js` and open
 `.jac/port/<source filename>/` in the directory of the intended Jac output.
 One source can produce several files, including target variants.
 
+For a draft meant for a non-native host, port records the host alongside the Jac
+file, for example in `read.jac.host`. Keep both files in the draft directory while
+you edit. The editor and `neojac check tools/.jac/port/read.js/read.jac` use that
+host even after the last marker is gone. The draft directory does not contain
+the project's wiring or dependencies. To run the completed module, place it in
+its intended space and check the project first.
+
 1. Follow the reported draft lines to each `__port_unresolved__` call. Its arguments
    record the source location and diagnostic code, the reason and the original lines.
    A marker can cover an enclosing statement or declaration. Check the surrounding
