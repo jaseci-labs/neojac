@@ -1902,6 +1902,10 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   for the list. For example, `view = ListSlice[Point].of(points)` and
   `view.sub_from(usize(1))[usize(0)] = p` update `points[1]` in place.
   `ListSlice` has the same list operations and bounds checks as `Slice[str]`.
+  To borrow an item through a shared view, use `view.item_ref(usize(0))`.
+  The index is relative to the start of the view. The result is a shared
+  `&T`. If a second handle shortens the list past the view's end,
+  `view.len()`, `view.is_empty()` and `view.item_ref(i)` raise `RustPanic`.
   For a native `Vec[Point]`, `v.as_slice()` returns a `Slice[Point]` that keeps
   the vector borrowed. The two types have separate storage and cannot be
   passed in place of each other.
