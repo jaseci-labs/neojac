@@ -16,6 +16,8 @@ the Python object the source names. For example, `skip: _builtins.int = 0` names
 integer class. A module variable keeps its name and a quoted annotation stays a string.
 When a class or type parameter would impose a Jac type, the port uses `PythonAnnotation[T]`
 from `jaclang.comptime`. Jac checks the value as `any` and Python sees `T` in the signature.
+This applies to local Python classes and to classes resolved through project imports,
+including aliases and re-exports. An imported Jac `obj` keeps its normal type checks.
 A qualified name can refer to a module bound by a guarded import. An annotation such
 as `PythonAnnotation[make_type()]` defers the call until Python reads the annotations.
 In a module that postpones its annotations
