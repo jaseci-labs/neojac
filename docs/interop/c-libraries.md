@@ -487,12 +487,12 @@ j a c -1
 
 A width after a field's type makes it a **bit-field**, as C's `unsigned ready : 1;`. Its type is
 an integer type, or `bool`, at least that wide (E2263), and its width an integer literal (E0181).
-A run of bit-fields packs into units of their type, and one that would cross its unit's end starts
-the next, as the Itanium and AAPCS layouts place it. Reading one gives its bits as its type,
-sign-extended for a signed type; writing one writes its bits and keeps the rest of its unit,
-truncating the value as C does. A bit-field named `_` only pads, as C's unnamed one does:
-`_: u32: 3` is `unsigned : 3;` and `_: u32: 0` is `unsigned : 0;`, which closes its unit. Any
-number of them stand in one record, and none is a field a program reads or makes the record with.
+The target's C layout determines how fields share a storage unit. Windows reserves
+whole units and starts a new one when the storage size changes. On Linux AArch64,
+unnamed bit-fields contribute to the record's alignment. Reads sign-extend signed
+fields. Writes truncate the value to the field width and preserve neighboring bits.
+An unnamed field only pads. For example, `_: u32: 3` corresponds to `unsigned : 3;`,
+and `_: u32: 0` to `unsigned : 0;`. A record can have several unnamed fields.
 A struct and a union have bit-fields too, laid out the same way
 ([Structs](../language/structs.md#bit-fields)); any other archetype has none (E2262).
 

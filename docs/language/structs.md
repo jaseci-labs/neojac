@@ -108,19 +108,26 @@ size.
 
 ### Bit-fields
 
-A width after an integer field's type makes it a **bit-field**, as C's `unsigned ready : 1;`:
-`has ready: u32: 1`. Its type is an integer type, or `bool`, at least that wide (E2263), and its
-width an integer literal (E0181). A run of bit-fields packs into units of their type, and one that
-would cross its unit's end starts the next, as the Itanium and AAPCS layouts place it. Reading one
-gives its bits as its type, sign-extended for a signed type; writing one writes its bits and keeps
-the rest of its unit, truncating the value as C does. A struct, a union and a C record have
-bit-fields (E2262 on any other archetype).
+A width after a field's type makes it a **bit-field**. For example, `has ready: u32: 1`
+corresponds to C's `unsigned ready : 1;`. The field needs an integer type or `bool` wide
+enough for its bits (E2263) and an integer literal for its width (E0181). Reads extend
+the sign of signed fields. Writes truncate to the field width and preserve neighboring
+bits. Structs, unions and C records can have bit-fields (E2262).
 
-A bit-field named `_` only pads, as C's unnamed one does: `has _: u32: 4;` takes four bits, and
-`has _: u32: 0;` closes the unit it is in, so that what follows starts at the next boundary of its
-type. It has no name: any number of them stand in one struct, it takes no value where the struct
-is made (E2265), and `s._` is no field (E1030). Its type does not raise the struct's alignment.
-Only `_` is 0 bits wide (E2264); a field named `_` with no width is an ordinary field.
+A bit-field named `_` reserves space. For example, `has _: u32: 4;` takes four bits.
+A struct may contain several such fields. They take no constructor arguments (E2265)
+and cannot be read as `s._` (E1030). Only an unnamed field can have width zero (E2264).
+Without a width, `_` is an ordinary field.
+
+Jac uses the target's C layout. A bit-field that would cross the end of its storage
+unit starts in the next one. For example, the byte following `has ready: u32: 1`
+at the start of a struct has offset 1 on Linux and macOS, and offset 4 on Windows.
+
+- Windows and UEFI reserve a whole storage unit per run of bit-fields of the same
+  storage size. Changing size or adding an ordinary field ends the run. A zero-width
+  field aligns the next field to its declared type only when it ends an active run.
+- On the other targets, `has _: u32: 0;` moves the next field to a four-byte
+  boundary. On Linux AArch64, unnamed fields also contribute to struct alignment.
 
 ```jac
 import from jaclang.comptime { sizeof }
