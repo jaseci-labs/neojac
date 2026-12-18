@@ -470,6 +470,38 @@ accepts `self` as a separate keyword. In a class method like
 The caller still supplies `cls`. Both names remain visible on the underlying
 function when inspected with `inspect.signature`.
 
+### Private Python names
+
+Python binds a method declared as `__read` in class `Secret` under the name
+`_Secret__read`. The function itself keeps `__read` as its `__name__`.
+To represent both names in a CPython space, import `python_private` from
+`jaclang.comptime` and put the original spelling on the declaration.
+
+```jac
+import builtins;
+import from jaclang.comptime { python_private }
+
+class Secret(builtins.object) {
+    @python_private("__read")
+    def _Secret__read -> any {
+        return 42;
+    }
+}
+```
+
+The same marker works on a function nested in a method. CPython sees the
+original name when it creates the function, before any Python decorators
+run. Without the marker, Jac uses the name as written. For example,
+`def _Secret__read` keeps that full name, and `def __read` binds `__read`.
+
+For a property declared as `has _Secret__count`, put
+`@python_private("__count")` on the class. It applies to all declared
+accessors. If only the getter was spelled `__count` and the setter was
+spelled `_Secret__count`, use `@python_private("__count", "getter")`.
+Use `"setter"` for the reverse case. A mismatched binding, a missing
+accessor or an overlapping marker gives E1492. The marker records names
+only. It adds no access restriction.
+
 ## Annotations
 
 Every function's annotations are Python's, as `inspect.signature` and `typing.get_type_hints`
