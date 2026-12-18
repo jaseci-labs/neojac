@@ -1726,6 +1726,13 @@ b'ab<7>'
   A range outside the buffer raises `RustPanic`. When earlier code copied
   the slice and the original address is unavailable, port gives E4001.
   Keep the buffer alive and in place while using its raw pointer.
+- **A read-only byte helper can accept both arrays and byte strings.** A
+  function that reads a slice length and copies individual bytes in
+  `for (i, &b) in slice[..n].iter().enumerate()` can take Jac `bytes`.
+  Port follows uses through checked ranges and calls to other helpers.
+  It can copy the contents of a local fixed array or range when every
+  use observes only its length or byte values. A call that observes a
+  pointer rules out this copy.
 - **A ported byte writer can work on part of a fixed array.** For example,
   `write(8, &mut data, ByteBounds(2, 4))` lends positions 2 through 5 of
   an `array[u8, 8]`. Import `ByteBounds` from `rust`. The capacity is known
