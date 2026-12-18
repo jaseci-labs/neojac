@@ -2109,6 +2109,13 @@ A mutating C++ method needs a mutable receiver. For example, while a pointer fro
 the call. Read accessors can share a receiver, so a range can use both `begin()` and
 `end()` on the same vector.
 
+An inline non-virtual C++ method can also share its receiver when it returns
+a number, a Boolean or an enum by value and the compiler can prove it only
+reads the object. For example, `consume(p, p->count())` can read a count while
+the first argument borrows `p`, even when `count` lacks a `const` qualifier.
+The proof checks calls inside the method. A helper that writes to the object
+or a method returning a mutable alias cannot use this rule.
+
 A C++ function can tie a returned class pointer or reference to a parameter with
 `[[clang::lifetimebound]]`. For example, in
 `Entry *find(Table& t [[clang::lifetimebound]])`, the result borrows `t`. This also applies to
