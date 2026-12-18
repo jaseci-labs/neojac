@@ -247,6 +247,13 @@ names, as a Python class body reads them: `static has big: int = small + 1;` aft
 `static has small: int = 1;` reads the class's `small` ahead of any global of that name.
 Natively a class's statics are not names in its body (W2001).
 
+An unannotated assignment in a Python class body, such as `names = ["base"];`,
+creates the attribute before the next statement runs. A later augmented assignment
+to that name, such as `names += ["extra"];`, runs in place, including inside an
+`if` or `try`. CPython stores the result of the operation back into the class
+namespace, even when `__iadd__` returns a different object. This form requires
+an earlier plain assignment to the name in the class body.
+
 A class body can remove temporary names after using them. For example, after
 `static has small: int = 1;` and `static has big: int = small + 1;`, the statement
 `del small;` leaves `big` equal to 2 and removes `small` from the class namespace.
