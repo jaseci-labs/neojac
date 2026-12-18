@@ -29,7 +29,7 @@ marker blocks checking and building with E4057, even inside an unused function.
 Port preserves edits to the draft. Use `--strict` to refuse unsupported constructs
 without writing a draft.
 
-In a project with a `jac.toml` above the file, port reads the file as the project builds it.
+For a file governed by `jac.toml` and `archwire.jac`, port reads the file as the project builds it. Where standalone modules are allowed, port keeps the Python source in place and applies the destination project’s lint rules to the translation. Review the output and any `annexes` with `neojac port --check --json <file>`.
 
 **Never write `human_mode = true`** (`writing-jac`, step 1).
 
