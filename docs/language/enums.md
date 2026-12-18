@@ -14,7 +14,7 @@ that is one of its members with that member's fields.
 ## Syntax
 
 ```ebnf
-enum_decl ::= decorators "enum" access_tag NAME ("[" type_params "]")? (":" atomic_chain | "(" atomic_chain ("," atomic_chain)* ")")? ("{" (enum_member "," | module_code)* "}" | ";")
+enum_decl ::= decorators "enum" access_tag NAME ("[" type_params "]")? (":" atomic_chain | "(" conformance_list ")")? ("{" (enum_member "," | module_code)* "}" | ";")
 
 enum_member ::= NAME ("(" member_fields ")")? ("=" expression)?
 

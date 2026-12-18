@@ -1,7 +1,7 @@
 ---
 description: Declaring a function, method, ability or accessor without a body and giving the body in an impl block, in the same module or in an impl annex file; an impl whose body is the target's instructions, an asm body, one for each calling convention; what an asm body chooses and repeats as the program compiles; and asm templates, instructions with a name that an asm body expands.
 keywords: impl, impl block, .impl.jac, declaration, forward declaration, asm, asm body, assembly, instructions, calling convention, sysv, win64, aapcs, asm template, masked, zeroed, broadcast
-grammar: inline_asm, impl_def, conformed_builtin, impl_target_name, asm_block, asm_stmt, asm_if, asm_elif, asm_else, asm_for, asm_use, asm_operand, asm_template
+grammar: impl_def, conformance_list, conformed_builtin, impl_target_name, asm_block, asm_stmt, asm_if, asm_elif, asm_else, asm_for, asm_use, asm_operand, asm_template
 ---
 # Impl blocks
 
@@ -13,7 +13,9 @@ declarations and their docstrings in one file, the code in another.
 ## Syntax
 
 ```ebnf
-impl_def ::= decorators "impl" (conformed_builtin | impl_target_name ("." impl_target_name)*) ("[" type_params "]")? (func_signature | "(" (atomic_chain ("," atomic_chain)*)? ")" | event_sig)? ("asm" NAME asm_block | "{" ((NAME (":" pipe)? ("=" expression)? ",")* "}" | block_rest) | "by" expression ";")
+impl_def ::= decorators "impl" (conformed_builtin | impl_target_name ("." impl_target_name)*) ("[" type_params "]")? (func_signature | "(" conformance_list? ")" | event_sig)? ("asm" NAME asm_block | "{" ((NAME (":" pipe)? ("=" expression)? ",")* "}" | block_rest) | "by" expression ";")
+
+conformance_list ::= atomic_chain ("," atomic_chain)* ","?
 
 conformed_builtin ::=
     "f64"
@@ -196,9 +198,8 @@ Inside a native function, an `asm` statement runs instructions at that point and
 then continues with the next statement. The compiler checks each instruction
 with the target assembler. A block can be empty.
 
-```ebnf
-inline_asm ::= "asm" "{" (any_word ("." any_word)* ";")* "}"
-```
+The [statement grammar](lexical-structure.md) uses `"asm" asm_block`. The compiler
+checks the restrictions on inline instructions after parsing the block.
 
 ```jac
 def wait_step {

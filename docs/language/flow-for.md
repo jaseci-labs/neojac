@@ -22,7 +22,9 @@ ranges. `flow e` on an expression, which makes a task, is a different construct
 ([Control flow](control-flow.md)):
 
 ```ebnf
-for_stmt ::= "comptime"? "async"? "flow"? "for" (":" NAME)? atomic_chain ("=" expression "while" expression "with" atomic_chain assignment? | "in" expression) block else_stmt?
+for_stmt ::=
+    ("comptime" | "flow") for_head atomic_chain for_in_tail
+    | "async"? for_head ("shared" atomic_chain for_in_tail | atomic_chain ("=" expression "while" expression "with" atomic_chain assignment? block else_stmt? | for_in_tail))
 ```
 
 It takes three forms:

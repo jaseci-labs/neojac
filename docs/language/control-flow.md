@@ -1,7 +1,7 @@
 ---
 description: The statements that choose and repeat: if/elif/else, while, for over an iterable, the for-while-with loop, forever, switch with fallthrough, break and continue, the else clause of a loop, defer, named loops and switches left or continued by break:name and continue:name, and the do block, an expression that runs statements and gives a value.
 keywords: control flow, if, elif, else, while, for, for loop, while loop, forever, switch, default, fallthrough, break, continue, loop else, for else, defer, cleanup, scope exit, named loop, labelled break, label, break:name, continue:name, do block, block expression, statement expression
-grammar: if_stmt, elif_stmt, else_stmt, while_stmt, for_stmt, forever_stmt, switch_stmt, switch_case, defer_stmt, do_block, do_stmts
+grammar: if_stmt, elif_stmt, else_stmt, while_stmt, for_stmt, for_head, for_in_tail, forever_stmt, switch_stmt, switch_case, defer_stmt, do_block, do_stmts
 ---
 # Control flow
 
@@ -80,7 +80,13 @@ with entry {
 ## `for`
 
 ```ebnf
-for_stmt ::= ("async"? "for" (":" NAME)? ("shared"? atomic_chain "in" expression | atomic_chain "=" expression "while" expression "with" atomic_chain assignment?) | ("comptime" | "flow") "for" (":" NAME)? atomic_chain "in" expression) block else_stmt?
+for_stmt ::=
+    ("comptime" | "flow") for_head atomic_chain for_in_tail
+    | "async"? for_head ("shared" atomic_chain for_in_tail | atomic_chain ("=" expression "while" expression "with" atomic_chain assignment? block else_stmt? | for_in_tail))
+
+for_head ::= "for" (":" NAME)?
+
+for_in_tail ::= "in" expression block else_stmt?
 ```
 
 The rule has two loops: `for x in iterable` and the counting loop `for x = a while c with step`.
