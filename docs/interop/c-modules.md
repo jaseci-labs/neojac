@@ -2259,6 +2259,13 @@ Copying a pointer to a local object with `memcpy` or `memmove` still leaves it
 bound to that object. If the deleter may destroy the objects, the compiler keeps
 the buffer's lifetime bound on the loaded pointer.
 
+If a function receives a caller's buffer, it cannot leave a pointer to a local
+object in that buffer. Jac checks indexed writes and follows the contents
+through a defaulted move assignment. A setter in an installed header can also
+keep a pointer. When the receiving class has a pointer array and the setter's
+effects are opaque, pass only pointers that may outlive the call. The same
+check applies when a second translated function makes the write.
+
 Two local closures can share a sequence of pointers while both read it. In
 `visible(items[i])`, a C++ parameter of type `Item *const &` receives the address of the
 pointer slot in `items`. For a standard vector or deque with its usual allocator, or a
