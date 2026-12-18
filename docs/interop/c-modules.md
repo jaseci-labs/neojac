@@ -2186,6 +2186,11 @@ when it proves the pointer stays within the call. For a virtual method or a
 function that retains the pointer, `const[Level]` preserves the access restriction
 while allowing the usual lifetime checks to follow the handle.
 
+A field can keep the same restriction. For example, `has item: const[Level] | None = None;`
+holds a pointer to a read-only level. You can replace the pointer or clear it by
+assigning `None`. Reading the field selects the const overload of `get` and copying
+the handle to a local still prevents calls to methods that change the level.
+
 A type assertion such as `p as Level` keeps this access restriction. Jac rejects
 boxing the read-only handle as `any` or placing it in an unqualified collection.
 Both would let another reader obtain a writable handle. If callers need to

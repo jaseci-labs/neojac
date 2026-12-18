@@ -572,7 +572,9 @@ can update a member through `set(row.second)`. A function that only reads the ob
 takes `k: &Key`. A direct call to a function or method can borrow a `const Level *`
 as `&Level` when the pointer stays within the call. A virtual method or a function
 that retains the handle takes `const[Level]`, or `const[Level] | None` for a nullable
-pointer. A `const Level *` result carries the same qualifier. Calling a method through
+pointer. A `const Level *` result carries the same qualifier. An object's field can
+hold that handle as `has item: const[Level] | None = None;`. The pointer can be
+replaced, and the object it points to remains read-only. Calling a method through
 the handle selects the const overload even when the original object was mutable.
 A local const reference bound
 to an lvalue borrows it. A field bound to a constructor's matching const reference keeps
