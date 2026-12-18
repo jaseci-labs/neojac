@@ -429,6 +429,11 @@ parameters reads it: `def add(x: int, y: int = 1, *rest: any)` is `function (x, 
 with no default's text (a Jac default is Jac's to evaluate). Natively a function's text is
 `function () { [native code] }`.
 
+When the JavaScript host exposes the emitted body through this wrapper,
+it installs a non-enumerable `toString` method on the function itself.
+`Reflect.ownKeys(f)` and `Object.hasOwn(f, "toString")` can therefore
+differ from the original JavaScript function.
+
 **JavaScript's arguments are bound by the function's parameters**, on every host: its positional
 parameters by position, its `*args` the arguments past them, a parameter left out its default
 (None where it has none, as `undefined` is). Arguments past what it names are dropped where it
@@ -740,6 +745,11 @@ In a Node or browser space, a `class` without a base is a JavaScript class. Its 
 runs when JavaScript calls `new`, including when the caller is a file that stays JavaScript.
 Calling the class from Jac constructs it the same way. An `obj` without a base keeps
 Jac's field constructor and value equality.
+
+A concrete public method on the constructor can share its name with a
+method on the prototype. For example, `Lexer.lex(text)` calls `static def lex`,
+and `Lexer().lex(text)` calls `def lex` on the instance. Each has its own
+signature. Declaring two methods of the same name on either side is E0077.
 
 An instance field initializer can use `self` to read earlier fields or call a method.
 JavaScript initializes fields in declaration order for each new object. A base
