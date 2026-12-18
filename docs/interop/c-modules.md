@@ -2538,8 +2538,14 @@ is `std::pair<iterator, bool>`, is `s.insert_move(...)` in a program that never 
   `j.op_assign_move(items.erase_std_set_iterator_i32(j));`. The checker needs proof that
   the earlier iterator still points to a different entry. A backward step, an intervening
   call that can change the iterator, or another live copy of the erased position can
-  prevent that proof. Vector erasure can also invalidate later positions and keeps its
-  exclusive borrow requirement. As in C++, check for the end before advancing or erasing.
+  prevent that proof. As in C++, check for the end before advancing or erasing an element.
+- **A sequence can consume an iterator at its last use.** For example, the C++ expression
+  `s.erase(std::unique(s.begin(), s.end()), s.end())` removes the tail of a string after
+  `std::unique` compacts adjacent duplicates. The returned position still borrows `s`,
+  even when the tail is empty. The erase call can use both positions before it changes
+  the string. A vector erase can invalidate later positions as well as the erased one,
+  including copies converted to const iterators. Use the new position that `erase`
+  returns and check for the end before reading it. That position in turn borrows the vector.
 - **A raw cursor into a C++ array borrows the array’s owner.** For example, a table can
   store its cells in a `std::unique_ptr<Cell[]>` and return a `Cell*` from `begin()`. In
   ported code, both `++it` and `it++` keep the borrow. The latter gives the old position
