@@ -1493,8 +1493,20 @@ For a local record implementing `AsRef<[u8]>`, `neojac port` keeps the
 `AsRef[bytes]` bound on a generic function. Each call of `as_ref()` runs at
 its original point in the body. A getter that updates a counter can therefore
 return a different byte sequence on each call. A record with several
-`AsRef` targets or a call that needs this projection from a native type
-gives E4001.
+`AsRef` targets gives E4001.
+
+Rust's unsized `[u8]` target appears in Jac as `AsRef[bytes]`. Text supplies
+its UTF-8 bytes. A byte slice or a `Vec[u8]` supplies its contents. The result
+of `AsRef[bytes].as_ref(data)` is a snapshot that stays valid after the call,
+including when a later call changes the vector. Use `data.as_slice()` to
+borrow the vector itself. A Rust expression that observes a pointer into a
+copied projection gives E4001.
+
+For a fieldless `Copy` enum, port writes a Rust array such as
+`[Key::First; 3]` as a list of three enum values. Copying the array produces
+an independent list. A derived `Clone` on a containing record invokes the
+enum's `clone` method for each element, preserving the behavior of a custom
+implementation.
 
 A Rust crate can implement `From<Span>` or `PartialEq<Span>` for an external
 type such as `Range<usize>` when it defines `Span`. For concrete value types
