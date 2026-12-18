@@ -951,6 +951,17 @@ each call goes through a shim it compiles.
   last use of all its cursors. Port refuses comparisons of element
   addresses and a mix of boxed and inline storage for the same saved
   iterator type.
+- **A saved enumeration of a local iterator owns its position.** For
+  a concrete local iterator `Names`, port can store `names.enumerate()`
+  as `rust.Enumerate[Names]`. Its `next()` advances the source once and
+  increments the index only when the source yields an item. For example,
+  a group name of `None` in an iterator of `Option<&str>` gets an index.
+  If the source yields another item after exhaustion, numbering resumes
+  where it stopped. A `for` loop also starts at the saved position.
+  `size_hint()` and `count()` use the source's overrides. Without them,
+  `default_size_hint()` reports an unknown count and `default_count()`
+  steps to exhaustion. The source needs one supported `IteratorStep.Item`,
+  the default `enumerate` and `fold`, and no observable destructor.
 - **A local adapter can forward another iterator's items.** For an
   implementation with `I: Iterator + ExactSizeIterator`, port uses
   `I: IteratorStep & ExactSizeIterator` from `rust` and `std.iter`.
