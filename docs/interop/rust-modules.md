@@ -1243,7 +1243,7 @@ each call goes through a shim it compiles.
   where the program asks for both, by Rust's own impl: `Vec[u8]` is a `Write`
   (`v.write_all(b"ab")`, `v.write_fmt(f"<{n}>")`), and a `[W: Write]` takes it.
   To an interface with a type parameter it conforms at each argument rustc says it implements
-  it at, among the numbers, `bool`, `&str` and the types the program names, each an `impl` of
+  it at, among the numbers, `bool`, `str`, `&str` and the types the program names, each an `impl` of
   its own: with `OsString`, `String` and `PathBuf` imported, `OsString` conforms to `From[&str]`,
   `From[String]`, `From[PathBuf]` and `From[OsString]`. A call chooses among them by its
   argument's type, and `into()` by the type its result is given to
@@ -1255,6 +1255,11 @@ each call goes through a shim it compiles.
   Rust's `a == ip`. `==` is Rust's `PartialEq<Self>` alone, as above: of two values of
   different classes (`a == ip`) it is E1110. A reference argument other than `&str`
   is not conformed to yet.
+- **Use `str` for Rust's unsized text type in a trait argument.** With
+  `AsRef` imported from `std.convert`, `AsRef[str].as_ref(owner)` on an
+  `Arc[str]` calls Rust's `AsRef<str>` implementation. Jac receives a string
+  and the original `Arc` keeps its identity and reference count. An
+  `AsRef[&str]` call requires a distinct Rust implementation for `&str`.
 - **Call a Rust comparison predicate directly** when the two operands have
   different Rust types. With `import from std.cmp.PartialOrd { le }`,
   `le[Level, Filter](level, filter)` calls `<Level as PartialOrd<Filter>>::le`.
