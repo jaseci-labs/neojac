@@ -1562,8 +1562,10 @@ native signature. Jac functions still take scalar parameters by value.
 - **A task passed to LLVM's `ThreadPoolInterface::async` can enter Jac on a pool worker.**
   The binding follows the inherited method on `StdThreadPool`, including the overload
   that takes a task group before the task. A submission may return while the task still
-  runs. Keep the task's inputs alive through completion and call `pool.wait()` before
-  reading its results.
+  runs. Keep the task's inputs alive through completion. Before reading the results,
+  call the pool's zero-argument `wait()`. If C++ also declares a group overload, the
+  Jac binding may name the all-jobs method `wait_()`. Clang identifies the override
+  that joins the whole pool. Waiting for a single group leaves other jobs running.
 - **An owned pool can join a worker that borrows its receiver.** For example, a Jac
   object can declare `has n: i32 = 42, pool: own StdThreadPool = StdThreadPool();`
   and end a parameterless method with
@@ -1593,12 +1595,16 @@ native signature. Jac functions still take scalar parameters by value.
   field to an atomic counter with `fetch_add`. For an ordinary integer
   counter, it can hold a `std_lock_guard[std_mutex]` on a mutex the
   receiver owns. Declare the guard at the beginning of the block and
-  update the counter in that block. A guard used to protect the list
+  update the counter in that block. For example, the worker can add
+  `job.value` to a total or increment a completion count with `done += 1`.
+  A guard used to protect the list
   append must leave scope before the task starts. A guard cannot
   authorize clearing the list or sharing the job. The compiler still
   checks that the pool joins before the receiver releases its fields.
 
-  Within the guard a worker can also copy a string into a result slot,
+  Within the guard a worker can assign a literal such as `"done"` to a
+  `std::string` the job owns. A pointer to shared storage needs a separate
+  lifetime and synchronization check. A worker can also copy a string into a result slot,
   as in C++ `object[job.index] = job.path;`. The receiver owns the
   `std::vector<std::string>`, constructed with its count and the standard
   allocator. The job owns the string and supplies the integer index.
