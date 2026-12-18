@@ -1298,11 +1298,11 @@ figure/4/9 4
   class has no `init`, the base's constructor that takes no arguments makes the part, before
   `init`'s body runs (after the fields' defaults and before `postinit` where there is no
   `init`); where the base has none, that too is E2335.
-- **The C++ part is a subclass of `C`** whose overrides of every virtual method of `C` and its
-  bases call the Jac object's method of that name. A method the Jac class does not override, and
+- **The C++ part is a subclass of `C`** whose overrides call the Jac object’s method of
+  the same name. A method the Jac class does not override, and
   `super.area()`, run C++'s own definition. A pure virtual method the Jac class does not
   override raises `NotImplementedError` when called.
-- **A virtual method that is not public is forwarded too.** A `protected` one, pure or with a
+- **Protected virtual methods are forwarded too.** A `protected` one, pure or with a
   definition of its own (napi's `AsyncWorker::Execute` and `OnOK`), is overridden as a public one
   is (`override def run`), and C++'s own calls of it reach the Jac method; `super.done(r)` runs
   C++'s definition. Jac has no `protected`: a program may call such a method on an object of a
@@ -1312,15 +1312,13 @@ figure/4/9 4
   such as `int count(int n) const`, `self.count(n)` selects the overload through the native
   subclass. Calling that method on a native object without a Jac subclass raises
   `RuntimeError`. This covers instance methods without a `&` or `&&` qualifier.
-- **A class whose `private` virtual has a definition of its own cannot be derived**: that
-  definition is one only the class itself calls, which no Jac override may take the place of. Nor
-  can a class with no virtual method. An `obj` that names such a class as its base is E5133
-  where it is declared, with the reason (`'Plan.init' of the C module 'tally' cannot be bound: a
-  Jac class cannot derive it: its virtual method step: it is private, and its definition is one a
-  class deriving it cannot call`, or `it has no virtual method, and a Jac class derives only a C++
-  class C++ calls through one`); the class itself is bound, and Jac makes and uses it as it is. A
-  class a Jac class may derive is derived the same way from any header, one that declares no
-  template among them.
+- **A private virtual method with a concrete implementation stays in C++.** For example,
+  `obj Planned(Plan) {}` inherits `Plan.go()`, which still calls its private `step()`.
+  A Jac method named `step` in this subclass is refused with E5133. A private pure
+  virtual method can receive a Jac override.
+- **The base must be polymorphic.** Jac can use a class with no virtual methods directly,
+  and reports E5133 if an `obj` names it as its base. When a local header and a source
+  file both import the same installed base, callbacks use the same class in both places.
 - **The Jac object owns its C++ part**, which is deleted when the Jac object is dropped: a class
   whose destructor runs code makes the deriving class an owned value too, bound `own`.
 - **The Jac class's `destroy` is its C++ part's destructor's body.** It runs once, when the part
