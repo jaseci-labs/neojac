@@ -1396,6 +1396,12 @@ entity not found False
 panic: called `Option::unwrap()` on a `None` value
 ```
 
+When `neojac port` translates a struct update such as
+`Span { start: next(), ..previous() }` on a local `Copy` value record, it evaluates
+the explicit fields in written order, then evaluates `previous()` once and copies
+the omitted fields. Even an update that supplies every field runs the base
+expression. Updates that require a field move or borrow give E4001.
+
 `Clone` is the interface the import gives of `std`'s trait, to which a Jac struct conforms and,
 by the annex neojac ships, `int`, `str` and the sized numbers do:
 
