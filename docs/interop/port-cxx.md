@@ -1097,8 +1097,10 @@ when its lifetime ends. For example, `std::vector<int> xs;` becomes
 `has xs: own std_vector[i32] | None = std_vector[i32]();`. After the destructor body,
 `destroy` clears these fields in reverse declaration order with assignments such as
 `self.xs = None;`, then calls `super.destroy();` when the base has a destructor.
-Port generates `destroy` even if only the members need it. A library member with no default
-constructor, such as `tally::Counter kept;`, has no default value. Each `init` sets it.
+Port generates `destroy` even if only the members need it. A field like `Cache memo;` uses
+`Cache()` when Clang selects `explicit Cache(unsigned reserve = 0)` and the interface can
+supply the default. A library member with no default constructor, such as
+`tally::Counter kept;`, has no default value. Each `init` sets it.
 
 A local of such a class made by a constructor, `TempConverter conv(this);`, is
 `conv: TempConverter = TempConverter(self);` and `&conv` is `conv`. If a class used through
