@@ -77,6 +77,8 @@ enum ByEventKind {
     TOOL_RESULT = "tool_result",
     USAGE = "usage",
     DONE = "done",
+    THINKING = "thinking",
+    PLAN = "plan",
 }
 
 enum ByEnd {
@@ -112,8 +114,30 @@ obj Reads {
         files: int = 0;
 }
 
+obj Approval {
+    has tool: str,
+        kind: str = "",
+        args: dict[str, any] = {},
+        call_id: str = "";
+}
+
+obj Task {
+    has name: str,
+        system: str,
+        prompt: str,
+        result_schema: dict[str, any] | None = None,
+        live: bool = False,
+        model: str = "",
+        effort: Effort = Effort.DEFAULT,
+        approve: any = None;
+}
+
 obj Model {
     def open(host: dyn Host) abst;
     def ask(request: ModelRequest) -> Iterator[ByEvent] abst;
     def reads -> Reads abst;
+
+    def does_tasks -> bool;
+
+    def work(task: Task) -> Iterator[ByEvent];
 }

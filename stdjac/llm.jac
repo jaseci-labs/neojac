@@ -19,6 +19,7 @@ import from llm.contract {
     PartKind,
     Reads,
     Stop,
+    Task,
 }
 
 enum IterationAction {
@@ -47,7 +48,8 @@ obj LLM(By, ByStreams, ByChooser) {
         conversation: list[Message] | None = None,
         select: any = 1,
         intent: str = "",
-        model: str = "";
+        model: str = "",
+        approve: any = None;
 
     def invoke(call: ByCall) -> any;
     def stream(call: ByCall) -> Iterator[ByEvent];
@@ -55,6 +57,7 @@ obj LLM(By, ByStreams, ByChooser) {
     def answer(call: ByCall, live: bool) -> Iterator[ByEvent];
     def run_tools(named: dict[str, ByTool], uses: list[Part]) -> list[tuple[Part, Shown
         | None]];
+    def delegate(call: ByCall, live: bool, worker: dyn Model, system: str) -> Iterator[ByEvent];
 }
 
 def llm(
@@ -69,6 +72,7 @@ def llm(
     select: any = 1,
     intent: str = "",
     model: str = "",
+    approve: any = None,
 ) -> LLM;
 def model_of(asker: LLM) -> dyn Model;
 def kind_most(kinds: dict[str, int], ctype: str) -> int;
@@ -78,3 +82,4 @@ def opens_turn(m: Message) -> bool;
 def latest_turns(history: list[Message], most: int) -> list[Message];
 def tool_args(raw: str) -> any;
 def run_tool(tool: &ByTool, call_id: str, raw: str) -> tuple[Part, Shown | None];
+def last_json(text: str) -> any;
