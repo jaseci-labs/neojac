@@ -199,6 +199,12 @@ is named so where its namespace or class declares the name more than once, wheth
 reading binds every one (`std_lock_guard[std_mutex].make_std_mutex(m)`, beside the constructor
 that takes an `adopt_lock_t`), and an operator that is no member always is (`op_sub_Counter_i32`).
 
+When two translated overloads would have the same name, port keeps the qualifiers of
+the receiver and each parameter that tell them apart. For example, `read(Item *)` and
+`read(const Item *)` become `read_ptr_Item` and `read_ptr_Item_arg1_1_const`. The numbers
+identify the first argument and the first pointer layer. Across source files, a call
+imports the overload Clang selected from the unit that defines it.
+
 If two namespaces supply the same class template name, their overloads keep the namespace.
 For example, `read(left::Box<int>)` and `read(right::Box<int>)` become `read_left_Box_i32`
 and `read_right_Box_i32`. If a project header specializes an installed template and both
@@ -562,7 +568,12 @@ ported caller gives it a handle (`l.link(addressof(p))`). A file-local function 
 directly that only uses a pointer to a retained C++ object borrows that object for the
 call. For example, `static void set(Key *k) { k->put(21); }` takes `k: &mut Key` and
 can update a member through `set(row.second)`. A function that only reads the object
-takes `k: &Key`. A local const reference bound
+takes `k: &Key`. A direct call to a function or method can borrow a `const Level *`
+as `&Level` when the pointer stays within the call. A virtual method or a function
+that retains the handle takes `const[Level]`, or `const[Level] | None` for a nullable
+pointer. A `const Level *` result carries the same qualifier. Calling a method through
+the handle selects the const overload even when the original object was mutable.
+A local const reference bound
 to an lvalue borrows it. A field bound to a constructor's matching const reference keeps
 that borrow. For example, a translated struct's `const Table &ids;` becomes
 `has ids: &Table;`. A call such as `self.ids.find(key)` selects the const overload and
