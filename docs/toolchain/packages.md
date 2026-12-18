@@ -847,12 +847,13 @@ After `absorb`, review the [layers](../language/modules-layers.md) and run
   into layers and add a rule at each level a wire crosses. A wildcard such
   as `pkg.*` still places one box per module.
 - **E2204** identifies a dependency cycle. Grouping modules can resolve a cycle
-  between layers, but a cycle between individual modules requires a change to
-  the dependencies. For example, a Python function that imports `pkg.b` and a
-  reverse import under `if TYPE_CHECKING:` both count in the Python source
-  graph. Both imports may work at runtime. Move a shared type into a third
-  module if both modules need it. Run `neojac fmt --fix archwire.jac` to
-  refresh the wires after changing the imports.
+  between layers. Sibling modules in one `cpython` space are checked for
+  [cycles in module initialization](../language/modules-layers.md#the-boxes-of-a-level-do-not-take-from-each-other).
+  A function that imports `pkg.b` on demand can coexist with an import in
+  the other direction. Both imports still need wires. Outside that scope
+  both count toward E2204. To break a cycle, consider moving a shared type
+  into a third module. Run `neojac fmt --fix archwire.jac` to refresh the
+  wires after changing the imports.
 
 It declares a space for each npm tree that is a program's
 ([A space of a tree](../apps/archwire.md#a-space-of-a-tree)), named for its package, in the
