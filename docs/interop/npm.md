@@ -220,8 +220,9 @@ graph import {
   assignment runs in source order. Exporting an interface this way adds only
   a declaration.
 - **A TypeScript import assignment** such as `import run = require("./run.cjs")`
-  loads the CommonJS module at that statement. Port `run.cts` with its consumer
-  to keep a load that follows other statements in order. If the only use is
+  in a Node `.cts` file loads the module at that statement, whether the
+  provider stays in JavaScript or ships as a translated CommonJS module.
+  If the only use is
   `ReturnType<typeof run>` and TypeScript erases the import, the provider stays
   unstarted. A qualified alias like `import Open = Api.Stream` refers to the same
   object as `Api.Stream`.
