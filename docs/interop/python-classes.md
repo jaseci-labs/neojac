@@ -568,7 +568,12 @@ carry a Python class, type parameter or factory call as metadata. For example, t
 value. The checker still resolves the name `Record`. The wrapper itself has no runtime
 representation. This lets `neojac port` preserve a Python abstract method whose body
 falls through and a generic decorator that writes an attribute on the function it receives.
-An ordinary Jac return type such as `-> Record` keeps its usual static checks.
+
+The same rule applies to Python classes imported from another module in the project.
+If `Report` is a Python class, a parameter annotated with `Report` accepts a test double
+that implements the methods the function calls. Python still sees the original class
+in the annotation. A parameter or result that names an imported Jac `obj` keeps its
+usual Jac type checks.
 
 In a signature such as `def read(value: PythonAnnotation[make_type()]) -> any`, Jac checks
 the call and leaves the parameter type as `any`. CPython calls `make_type()` when code
