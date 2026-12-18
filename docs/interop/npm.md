@@ -465,6 +465,8 @@ A JavaScript caller sees an `async def` method of a JavaScript `class` as a nati
 method. A typed Jac call of that same method works like a call of an `obj` method or
 a standalone `async def`. It returns a [coroutine](../language/async.md) that starts
 when driven. Ported JavaScript uses `js_promise` to start such a call immediately.
+Access to a JavaScript [private name](#private-names) uses the host directly, so a
+private async method starts immediately even when passed out as a function.
 
 **An async generator crosses as JavaScript's own**: where a Jac async generator reaches
 JavaScript (an argument, a result), JavaScript's `for await` drives it, its `next(v)`, `return(v)`
@@ -783,6 +785,12 @@ This prints `2 None`. A subclass can declare its own `#value` without changing t
 class's field. A property with the string key `"#value"` is a separate, public property.
 JavaScript enforces the receiver check even when a function is passed to other code.
 A private name is separate from Jac's `:priv` access control.
+
+A JavaScript `class` can use `static has` for a [property](../language/fields.md)
+with a getter, a setter or both. In the accessor, `cls` is the constructor that
+received the access. An inherited accessor sees the subclass as `cls`. Accessing
+a private static field through that subclass fails JavaScript's receiver check,
+since only the declaring constructor owns that field.
 
 The JavaScript runtime also uses private instance fields on the `obj` types it implements
 as JavaScript classes. A membership test such as `` `#instance in value `` checks the receiver

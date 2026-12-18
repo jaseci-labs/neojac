@@ -128,7 +128,9 @@ with entry {
   `glob`s, in the order they are written, and before its `with entry` code. A
   static's value may read a `glob` or a static declared above it; one declared
   below has no value yet (E2200). See [Variables](variables.md#initialization-order).
-- A static property (a `static has` with accessors) is not built yet (E5090).
+- A [JavaScript class](../interop/npm.md#private-names) can declare a `static has`
+  with accessors. Use `cls` in place of `self` for the receiving constructor. Other
+  hosts and Jac objects reject static properties (E5090).
 
 **A callable static field is a method.** A static field reached through an
 instance and called is called with the instance first, and read through an
@@ -521,7 +523,7 @@ a property in the base, and give the subclass its own accessors.
 | W3004 | `def __init__` or `def __post_init__` |
 | W3043 | `@property` on a method |
 | W3013 | A `;` after a property's `}` |
-| E5090 | A `deleter`, a static property, one field name in two bases |
+| E5090 | A `deleter`, a static property outside a JavaScript class, one field name in two bases |
 
 ```jac
 # expect: E2103, E0077
