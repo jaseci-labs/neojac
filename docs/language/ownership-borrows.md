@@ -239,7 +239,14 @@ moves.
   E1303; an owner given to an `own` parameter after a loan of it in the same
   call (`take(&a, a)`) is E1304. Loans of different fields
   (`f(&mut t.left, &t.right)`) do not conflict.
-  The borrow of an argument stays live while later arguments run.
+  When a parameter takes `&mut T` and the argument is a local name, the
+  call reserves that local while it evaluates the remaining arguments.
+  For example, `set_value(s, s.n + s.items[0])` can read the old values
+  before the function gets exclusive access to `s`. A later argument
+  cannot change or move `s`, or keep another borrow of it into the call.
+  Writing `&mut s` explicitly starts exclusive access immediately, so
+  `set_value(&mut s, s.n)` is E1302.
+  An explicit borrow stays live while later arguments run.
   For example, `read_after(&a, a.change())` is E1302 when `change` takes
   a mutable receiver. In `read_after(n=a.change(), r=&a)` the change
   finishes before the borrow begins. Keyword arguments run in source order.
