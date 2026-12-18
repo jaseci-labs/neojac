@@ -1,6 +1,6 @@
 ---
 description: Using npm packages and Node's built-in modules from a native Jac program - imports by quoted name, how their names are checked from TypeScript declarations, how values cross, Node's loop, and neojac node, npm and npx.
-keywords: npm, npm package, Node.js, JsObject, JsNull, js_error, js, node:, Node-API, TypeScript declarations, js_add, js_truthy, js_item, js_method, js_iter, JsUnpack, js_array, js_invoke, js_with_length, js_promise, js_awaited, js_for_in, js_typeof, js_meta, js_global, js_mod, js_shl, js_band, js_new_target, js_rest, js_delete, js_prototype, js_as_method, js_arrow, js_named, js_async_generator, new.target, extends, CommonJS, require
+keywords: npm, npm package, Node.js, JsObject, JsNull, js_error, js, node:, Node-API, TypeScript declarations, js_add, js_truthy, js_item, js_method, js_iter, JsUnpack, js_array, js_invoke, js_with_length, js_promise, js_awaited, js_for_in, js_typeof, js_meta, js_global, js_set_global, js_mod, js_shl, js_band, js_new_target, js_rest, js_delete, js_prototype, js_as_method, js_arrow, js_named, js_async_generator, new.target, extends, CommonJS, require
 ---
 # npm and Node
 
@@ -650,10 +650,18 @@ written as that operator where it stands, with nothing imported for it: `js_add(
 `a + b`. These are `js_truthy`, `js_typeof`, `js_number`, `js_neg`, `js_bnot`, `js_add`,
 `js_sub`, `js_mul`, `js_div`, `js_pow`, `js_mod`, `js_lt`, `js_le`, `js_gt`, `js_ge`, `js_shl`,
 `js_shr`, `js_ushr`, `js_band`, `js_bor`, `js_bxor`, `js_same`, `js_loose_eq`, `js_in`, `js_item`,
-`js_set_item`, `js_delete`, `js_arguments`, `js_import`, `js_meta` and `js_new_target`, `js_method` and
-`js_global` where the method's or the global's name is written as a string, and `new(C, ...)`.
+`js_set_item`, `js_delete`, `js_arguments`, `js_import`, `js_meta` and `js_new_target`, `js_method`,
+`js_global` and `js_set_global` where the method's or the global's name is written as a string,
+and `new(C, ...)`.
 The others are functions of the JavaScript host's runtime. `JsNull` is written there as
 JavaScript's `null` itself.
+
+With a literal name such as `js_set_global("status", value)`, a JavaScript host can
+emit the assignment `status = value` directly. Local Jac names stay separate. A
+computed name, a name that cannot stand alone in an ES module, a name occupied by
+a top-level Jac binding, or a call from native code selects an existing property
+of the host's global object. For a missing property, `globalThis.status` gives
+`undefined` while `js_global("status")` throws.
 
 | Function | JavaScript |
 |---|---|
@@ -691,7 +699,8 @@ JavaScript's `null` itself.
 | `js_import(specifier, options)` | A dynamic import in the calling JavaScript module. It returns a promise for the module namespace. Pass `None` for no options. In an npm tree, relative paths start at the forwarder. |
 | `js_meta()` | The calling module's `import.meta`: its `url`, `filename`, `dirname` and `main`, the forwarder's place where JavaScript runs the module through one, and every other member the module's own (`js_meta().env`), as a bundler rewrites it ([above](#a-projects-own-javascript)) |
 | `js_new_target()` | `new.target` of the call that reached the function it is written in: the function JavaScript called with `new`, else `None` ([below](#a-class-with-a-javascript-base)) |
-| `js_global(name)` | The global `name` read where the call is written |
+| `js_global(name)` | Read a JavaScript global. A missing binding throws `ReferenceError`. A binding whose value is `undefined` gives `None`. |
+| `js_set_global(name, value)` | Assign the JavaScript global in strict mode and return the value supplied to JavaScript. A missing binding throws `ReferenceError` after the value expression runs. Use `js_set_item(globalThis, name, value)` to create a property. |
 | `js_as_method(f, key)` | An object literal's method of `key` made of `f`, which takes the object, JavaScript's `this`, as its first parameter: `{ m(x) { ... } }` is `("m", js_as_method(m, "m"))` among `Object.fromEntries`' entries. Its `name` is the key's, JavaScript cannot construct it (`new o.m()` is a `TypeError`), and of a generator function it is a generator method |
 | `js_arrow(f, name)` | Marks a fresh Jac function as an arrow before handing it to JavaScript. JavaScript sees the supplied name and the function’s arity. It cannot construct the function with `new`. Aliases keep the same identity. The ported body captures its lexical `this` |
 | `js_named(f, key, prefix = "")` | `f`, whose JavaScript `name` is the one JavaScript gives a function of the name or key `key`: a string the string, a symbol its description in brackets (`[Symbol.iterator]`), or nothing where it has none; with `prefix` `"get"` or `"set"`, an accessor's, `"get k"`. A Jac function has a JavaScript `name` where it crosses to JavaScript, and that is the name its face is given; a function JavaScript made is named in place |
