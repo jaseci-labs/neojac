@@ -2248,6 +2248,17 @@ compiler treats that result as a possible loan. Declare the bound explicitly whe
 the implementation is elsewhere or the relationship passes through code the compiler
 cannot follow.
 
+A temporary array of pointers can go away while an object it points to survives.
+For example, after copying caller-provided pointers into a local buffer, a function
+can return `buffer.data()[0]` if the caller keeps the object alive. Returning
+`&buffer.data()[0]` would leave the caller with the address of a dead slot.
+The compiler can prove this distinction for a wrapper whose only field is a
+`std::unique_ptr<Item*[]>` and whose destruction only releases the array. It also
+recognizes a deleter that just deallocates the array with `std::allocator`.
+Copying a pointer to a local object with `memcpy` or `memmove` still leaves it
+bound to that object. If the deleter may destroy the objects, the compiler keeps
+the buffer's lifetime bound on the loaded pointer.
+
 Two local closures can share a sequence of pointers while both read it. In
 `visible(items[i])`, a C++ parameter of type `Item *const &` receives the address of the
 pointer slot in `items`. For a standard vector or deque with its usual allocator, or a
