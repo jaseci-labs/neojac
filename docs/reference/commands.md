@@ -512,6 +512,59 @@ neojac login [<address>] [<option>...]
 
 Its guide: [toolchain/publish](../toolchain/publish.md) (`neojac docs toolchain/publish`).
 
+### `neojac repo`
+
+Show storage and branch status for this project.
+
+```sh
+neojac repo [<option>...]
+neojac repo <action> [<argument>...]
+```
+
+Every action accepts `--json`.
+
+| Action | What it does |
+|---|---|
+| `neojac repo list` | List your stored repositories |
+| `neojac repo connect <provider>` | Save the committed branch on Neojac or its GitHub remote |
+| `neojac repo push` | Save the current branch to its connected repository |
+| `neojac repo pull` | Fast-forward from the connected repository |
+| `neojac repo clone <name> <directory>` | Clone a stored repository into a new directory |
+
+| Options for `neojac repo` | What it does |
+|---|---|
+| `--json` | Print machine-readable JSON |
+
+| Options for `neojac repo connect` | What it does |
+|---|---|
+| `--as <name>` | Repository name |
+| `--move` | Replace this project’s storage provider after syncing |
+
+| Options for `neojac repo clone` | What it does |
+|---|---|
+| `--branch <name>` | Branch to check out |
+
+Its guide: [toolchain/community](../toolchain/community.md) (`neojac docs toolchain/community`).
+
+### `neojac draft`
+
+Review or edit a local sharing draft.
+
+```sh
+neojac draft [<target>] [<option>...]
+```
+
+| Option | What it does |
+|---|---|
+| `--json` | Print machine-readable JSON |
+| `--title <title>` | Display title |
+| `--about <text>` | Short description |
+| `--tags <tags>` | Comma-separated tags |
+| `--cover <path>` | Project-relative PNG cover image, up to 2 MiB |
+| `--notes <text>` | Release notes |
+
+Its guide: [toolchain/community](../toolchain/community.md) (`neojac docs toolchain/community`).
+
 ### `neojac account`
 
 Show your developer account and sharing terms.
