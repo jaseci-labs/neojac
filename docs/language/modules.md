@@ -494,6 +494,11 @@ decorators. A module has at most one (E2250), and `default` marks one declaratio
   and `count` to JavaScript. An ES module sees later assignments to the global through
   either import. Write `:pub` on a default function, class or enum to export its
   name too.
+- **`default glob def:pub handle(n: int) -> int { return n; }`** exports one
+  [reassignable function](variables.md#reassignable-functions-with-glob-def) as both
+  `default` and `handle`. An ES module can call the initial function during a cycle.
+  Either import sees a later assignment. As with other public globals, this declaration
+  does not register an app endpoint.
 
 `greet.jac`:
 
