@@ -652,6 +652,9 @@ The host can also start a module when it is imported, as described below.
   ([Enums](enums.md)).
 - **Order within a module:** globals are given their values in the order written, and `with entry`
   blocks run in the order written. Declare a global above the entry blocks that read it.
+  In a JavaScript space, global initializers that run code, `with entry` blocks and
+  [classes over values](../interop/npm.md#a-class-over-a-value) run in their combined
+  source order. A hoisted function binding is available before these statements.
 - **Imports for side effects.** In a JavaScript space, `import from registry {}` and
   `import registry;` start the provider before the importing module runs its own code.
   The corresponding wire is `registry ++> main;`. An import of selected names or an

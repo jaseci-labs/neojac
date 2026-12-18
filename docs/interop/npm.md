@@ -947,13 +947,18 @@ caught thrown
 
 ### A class over a value
 
-On a JavaScript host a class's base may be a global of type `any`, as a JavaScript class
-`extends` an expression: JavaScript makes the class over the value the global holds, a JavaScript
-class or a function JavaScript constructs (a Jac function by its face, `self` the new object).
-Such a class, and every class derived from it, is made where its statement runs, as Python makes
-a class: in module code, in order with the module's other statements, so a class over a global
-made after it is a `NameError`, as reading the global there is. A base of another type is E2312.
-Natively a base is a class.
+On a JavaScript host a `class` or `obj` can derive from a global of type `any`
+or a call that returns `any`. JavaScript uses the value as the base. It can be
+a JavaScript class or a constructor function, including the JavaScript face of
+a Jac function whose `self` receives the new object.
+
+The base is evaluated once when the declaration runs. For example,
+`class Issue(js_global("Error")) {}` reads the host's `Error` at that statement.
+In module code a class over a value and every class derived from it are created
+in order with the module's other statements. Reading a Jac global defined later
+raises `NameError`. Reading a class created this way in another Jac module starts
+the module that provides it, including when the read supplies a base for another class.
+A global or call result with a different static type is E2312. Natively a base is a class.
 
 <!-- example: not checked: runs in a node space -->
 ```jac
