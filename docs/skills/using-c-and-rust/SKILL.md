@@ -86,7 +86,8 @@ Buffers and pointers, as above: a `bytearray` argument lets C write in place; `&
 variable's address for one call to a pointer C may write through, and `&x` does to one it only
 reads through (`ptr[T] | &T`, a header's `const T *`); `None` is C's `NULL` for any pointer
 parameter; memory from `calloc` is a `ptr[T]`, indexed unchecked, freed by
-C's `free`, its size `sizeof(T)` (`import from jaclang.comptime { sizeof }`); `p.view(n)` is a bounds-checked view, indexed (never iterated) with
+C's `free`. Import `sizeof` and `alignof` from `jaclang.comptime` for a type's size and alignment
+in bytes on the target. `p.view(n)` is a bounds-checked view, indexed (never iterated) with
 `range(len(v))`. A Jac `list` is not a C array: copy into C memory. Where C keeps an address
 after the call, use `pin(x)` (`neojac docs pin`); to give C a Jac object as a callback's user
 data, `hold(obj)`, taken back in the callback by `held[T](p)` (a `TypeError` for an address C

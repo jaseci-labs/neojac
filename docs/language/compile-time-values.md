@@ -1,6 +1,6 @@
 ---
-description: What a compile-time value may be and compute (ints of any size, floats, strs, bytes, collections, structs of plain data), what the evaluator runs, how a value is read where code runs, and target(), define(), bits(), signed(), sizeof(), offsetof() and embed() from jaclang.comptime.
-keywords: compile-time value, target, define, value of the build, vector_bits, bits, signed, sizeof, offsetof, embed
+description: What a compile-time value may be and compute (ints of any size, floats, strs, bytes, collections, structs of plain data), what the evaluator runs, how a value is read where code runs, and target(), define(), bits(), signed(), sizeof(), alignof(), offsetof() and embed() from jaclang.comptime.
+keywords: compile-time value, target, define, value of the build, vector_bits, bits, signed, sizeof, alignof, offsetof, embed
 ---
 # Compile-time values
 
@@ -371,6 +371,30 @@ with entry {
 The other compile-time helpers of `jaclang.comptime`, which read a type's
 fields and members, are on [Reflection](reflection.md).
 
+## alignof()
+
+`alignof(T)` gives the alignment in bytes that the target ABI requires for `T`.
+An address is aligned for `T` when it is a multiple of that value. The compiler
+evaluates the query for each generic specialization and accounts for a struct's
+`@align` and `@packed` declarations. An array takes the alignment of its element.
+As with `sizeof`, a type without a C layout gives E1636.
+
+```jac
+import from jaclang.comptime { alignof, sizeof }
+
+def alignment[T] -> int {
+    return alignof(T);
+}
+
+with entry {
+    print(sizeof(array[u32, 3]), alignment[array[u32, 3]]());
+}
+```
+
+```output
+12 4
+```
+
 ## offsetof()
 
 `offsetof(T, "field")`, from `jaclang.comptime`, is how many bytes into a value of `T` the
@@ -473,7 +497,7 @@ def f -> int {
 | E1126 | A compile-time int does not fit the type it is read as. |
 | E1245 | `target()`'s record (or a type) is used as a value of the program. |
 | E1570 | `bits()` or `signed()` of a type that is not a number type. |
-| E1636 | `sizeof()` of a type C does not lay out: an `obj`, a `str`, a `list`, a struct holding one. |
+| E1636 | `sizeof()` or `alignof()` requires a C layout. An `obj`, a `str`, a `list` and a struct holding any of them lack one. |
 | E2383 | `define()` in a module no C module's table lists, of a name the table does not define, or where code runs. |
 
 ## Differences from Python and the reference design
