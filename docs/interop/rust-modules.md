@@ -1963,11 +1963,17 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
 - **A concrete native iterator supports `skip(n)`.** The returned `Skip` takes
   ownership of the cursor at its current position. Rust advances the cursor on demand.
   The adapter and its clones keep the original owner's loans.
+- **`it.size_hint()` calls Rust at the current cursor.** A concrete iterator or
+  an `impl Iterator` gives `tuple[usize, usize | None]`, the lower bound and an
+  optional upper bound. If the type already has a member called `size_hint`,
+  the trait method is `iterator_size_hint`, with a suffix such as `_2` if
+  needed. The same rule applies to `next`, `nth`, `skip`, `take`, `copied` and
+  `cloned`. A ported loop calls the trait's step even when the type has its
+  own `next` method.
 - **A method or a function that returns `impl Iterator<Item = T>` gives Rust's boxed
-  `Box<dyn Iterator<Item = T>>`**, a class whose methods are `next()`, and `nth(n)` where the
-  program calls it: `steps = t.ids();` of `pub fn ids(&self) -> impl Iterator<Item = u32> + '_`,
-  and `steps = evens(n);` of a free function, are stepped as any iterator is, and
-  `it = walk(n); first = it.next(); third = it.nth(1);` step it by Rust's own `next` and `nth`.
+  `Box<dyn Iterator<Item = T>>`.** For example, `steps = t.ids();` calls a method
+  declared as `pub fn ids(&self) -> impl Iterator<Item = u32> + '_`. To step a
+  returned iterator, use `it = walk(n); first = it.next(); third = it.nth(1);`.
   What the result borrows is what its opaque type
   captures: one that captures no lifetime (`fn evens(n: u32) -> impl Iterator<Item = u32>`, a
   method's `-> impl Iterator<Item = u32> + use<>`) borrows nothing of the call, and one that
