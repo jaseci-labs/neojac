@@ -31,6 +31,15 @@ except_clause ::= "except" "*"? expression ("as" NAME)? block
    one unwinds, and when a `return`, `break` or `continue` leaves the `try`, `except` or `else`
    block.
 
+In a CPython space, `except any` catches every exception, including `SystemExit`
+and `KeyboardInterrupt`. It works like Python's bare `except:` even when a local
+name hides `BaseException`. Use `except any as value` to bind the original
+exception. A bare `raise` rethrows that same object.
+
+In CPython and JavaScript spaces, put `except any` last. A typed handler
+can match first. An `except*` handler needs an exception class to select
+a subgroup, so it cannot use `any` (E2126).
+
 In a JavaScript space, `except any as value` catches the original value JavaScript threw.
 It may be an object, a number, `null` or `undefined`. A sole `except any` clause does no
 conversion, even when the handler ignores the value. A preceding typed clause still tests the
@@ -145,7 +154,7 @@ finally runs
 1
 ```
 
-- **An `except` clause always names a class.** To catch every error, write `except Exception`.
+- **Use `except Exception` for ordinary errors.**
   `except BaseException` also catches `SystemExit` and `KeyboardInterrupt`, which `Exception` does
   not.
 - **Two clauses may bind the same fresh name to different classes.** Outside a cpython space,
@@ -483,7 +492,7 @@ with entry {
 
 ## Differences from Python
 
-- An `except` clause names a class; there is no bare `except:`.
+- Write `except any` in a CPython space for Python’s bare `except:`.
 - `raise ValueError` without a call is refused; write `raise ValueError()`.
 - Outside a cpython space, `except ... as e` cannot reuse the name of a local.
 - An uncaught exception's traceback leaves out the runtime's own frames, and shows a source line
