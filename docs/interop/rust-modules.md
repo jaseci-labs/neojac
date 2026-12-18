@@ -951,6 +951,18 @@ each call goes through a shim it compiles.
   last use of all its cursors. Port refuses comparisons of element
   addresses and a mix of boxed and inline storage for the same saved
   iterator type.
+- **A saved flatten keeps the source cursor.** For a local iterator
+  `Rows` yielding `Option<Row>`, port stores `rows.flatten()` as
+  `rust.FlattenOptions[Row, Rows](rows, fused)`. The source implements
+  `rust.OptionIterator[Row | None]`. Each `next()` skips absent rows
+  and returns the first present row or `None` when the source ends.
+  After the end, the adapter stops polling the source unless rustc
+  confirmed an implementation of `FusedIterator` (`fused = True`).
+  In that case Rust forwards even those later calls, so the source
+  can still have observable effects. The cursor retains any borrows
+  the source holds. Port needs a concrete value iterator with the
+  default `flatten` and `fold`, no significant destructor, and items
+  representable as a nullable scalar or plain local value record.
 - **A saved enumeration of a local iterator owns its position.** For
   a concrete local iterator `Names`, port can store `names.enumerate()`
   as `rust.Enumerate[Names]`. Its `next()` advances the source once and
