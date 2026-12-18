@@ -765,6 +765,13 @@ signature. Subclasses inherit the two methods independently. Replacing
 `Child().lex` keep their bindings. Declaring two methods of the same name
 on either side is E0077.
 
+When Jac calls a public method with a declared signature, it evaluates the
+receiver and looks up the method once, before evaluating the arguments.
+For example, in `self.run(other=f(), value=g())`, a getter for `run` runs
+first, then `f()`, then `g()`. If `f()` replaces `run`, this call still uses
+the original method and receiver. Jac passes the values in parameter order.
+The same rule applies to static methods and calls through `super`.
+
 JavaScript gets the same callback when a public method returns it or a
 public field or getter exposes it. A callback declared with a leading
 `self` takes JavaScript's `this` as that argument. A typed Jac call or
