@@ -476,7 +476,7 @@ units starts
 ### A module's default
 
 ```ebnf
-default_element ::= "default" (global_vars | decorated)
+default_element ::= "default" (ability | global_vars | decorated)
 ```
 
 `default` before a declaration makes it the module's default: a function, a class of any kind, an

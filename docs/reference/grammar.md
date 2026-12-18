@@ -62,11 +62,11 @@ enum_decl ::= decorators "enum" access_tag NAME ("[" type_params "]")? (":" atom
 
 test_decl ::= decorators "test" STRING* block
 
-docstring_target ::= STRING (test_decl | enum_decl | type_alias | global_vars | comptime_element | asm_template | impl_def | module_code | default_element | decorated)
+docstring_target ::= STRING (test_decl | enum_decl | type_alias | ability | global_vars | comptime_element | asm_template | impl_def | module_code | default_element | decorated)
 
-default_element ::= "default" (global_vars | decorated)
+default_element ::= "default" (ability | global_vars | decorated)
 
-ability ::= decorators "comptime"? "override"? "class"? "static"? "async"? ("def" | "can") access_tag (PRIVATE_NAME | NAME | "init" | "postinit")? ("[" type_params "]")? (event_sig | func_signature) where_clause? (block | ("by" expression | "abst")? ";")
+ability ::= decorators "glob"? "comptime"? "override"? "class"? "static"? "async"? ("def" | "can") access_tag (PRIVATE_NAME | NAME | "init" | "postinit")? (":" "any")? ("[" type_params "]")? (event_sig | func_signature) where_clause? (block | ("by" expression | "abst")? ";")
 
 global_vars ::= decorators "glob" ("*" | access_tag global_var ("," global_var)*) ";"
 
@@ -85,7 +85,14 @@ sem_def ::= "sem" impl_target_name ("." impl_target_name)* "=" STRING+ ";"
 
 module_code ::= "with" ("entry" | "exit")? (":" NAME)? block
 
-decorated ::= global_vars | test_decl | ability | enum_decl | impl_def | archetype
+decorated ::=
+    ("@" atomic_chain)* (archetype | ability)
+    | global_vars
+    | test_decl
+    | ability
+    | enum_decl
+    | impl_def
+    | archetype
 
 async_element ::= ability | archetype
 
@@ -123,7 +130,7 @@ inherit_list ::= (call_arg ("," call_arg)* ","?)?
 
 where_clause ::= "where" expression ("," expression)?
 
-archetype_member ::= (type_alias | STRING? (ability | has_stmt | members_if | members_try | comptime_global | archetype | enum_decl | impl_def | module_code | stmt))?
+archetype_member ::= (type_alias | STRING? (decorated | has_stmt | ability | members_if | members_try | comptime_global | archetype | enum_decl | impl_def | module_code | stmt))?
 
 atomic_chain ::= atom ("?" (("<." | "." | ".>")? attr_name | index_slice) | ("<." | "." | ".>") attr_name | "(" ("=" (kw_arg ("," kw_arg)* ","?)? | call_args) ")" | "[" filter_body | index_slice)*
 

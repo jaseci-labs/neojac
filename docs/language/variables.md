@@ -265,9 +265,46 @@ with entry {
 11 n 22 7 7
 ```
 
+### Reassignable functions with `glob def`
+
+A module-level `glob def` declares a global and the function it initially holds. The function
+is available before ordinary global initializers run. Assigning another value changes what future
+reads and calls of that name see. A value saved earlier still calls the original function.
+
+```jac
+glob original = handle;
+
+glob def handle(n: int) -> int {
+    return n + 1;
+}
+
+def replace(n: int) -> int {
+    return n + 3;
+}
+
+with entry {
+    handle = replace;
+    print(original(2), handle(2));
+}
+```
+
+```output
+3 5
+```
+
+The binding above has type `Callable[[int], int]`. A replacement must match the signature.
+This form takes a fixed set of positional parameters. For a dynamic binding, write
+`glob def:priv handle: any(n: int = 0) -> int { return n + 1; }`. The `any` applies to the
+global. The compiler still checks the initial function's parameters and return type. Use this
+form for defaults, variadic parameters, keyword-only parameters or an async function.
+
+The declaration belongs at the top of a hosted module. It can take an access tag on `def`
+and can have a separate `impl` body. It cannot be generic, decorated or delegated with `by`.
+A plain `def` still declares a function whose name cannot be reassigned.
+
 ### Initialization order
 
-A module's globals and the static fields of its archetypes (see [Fields](fields.md)) are given
+A module's remaining globals and the static fields of its archetypes (see [Fields](fields.md)) are given
 their values when the program starts, in the order they are written in the module, before its
 `with entry` code runs. An initializer may call functions and construct objects, and whatever it
 reads must already have its value: a global or static declared above it, or one that only a
