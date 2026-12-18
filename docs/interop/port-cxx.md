@@ -1092,6 +1092,15 @@ borrows the object. For example, `const Options* options;` becomes
 `options: &Options | None = None`. The block `with hold(state) { ... }` registers the view
 for synchronous calls. The callback reads `held[State](arg)` and cannot keep the view.
 
+When the source of a retained class includes a header that ports too, port uses the
+header's retained declarations at the original include site. For example,
+`use.kept.h` includes `local.kept.h` so the C++ shim sees the macros and types it needs
+without defining an inline function a second time after its body has moved to Jac.
+
+Two files that include the same installed header share its externally visible enum types.
+Different values for the same member cause E5133. An enum in an anonymous namespace is
+local to each translation unit.
+
 A class owns its library members. A member whose destructor runs code can be cleared
 when its lifetime ends. For example, `std::vector<int> xs;` becomes
 `has xs: own std_vector[i32] | None = std_vector[i32]();`. After the destructor body,
