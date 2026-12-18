@@ -337,6 +337,11 @@ Each instance is its class to `isinstance`, `repr` and `type(c).__name__`.
 
 - The type given must conform (E1283), where it is written or found from a
   construction.
+- A bound can use the class's other type parameters. In
+  `struct Envelope[T, V: Value[T]]`, a method can call operations from
+  `Value[T]` on a field of type `V`. At `Envelope[int, Entry]`, the
+  compiler checks that `Entry` conforms to `Value[int]`. A conformance
+  only to `Value[str]` fails with E1283.
 - The class's name alone gives each parameter `any` (`Sorted` is a
   `Sorted[any]`), which conforms to `Ordered` alone.
 - A body that makes a `T` from a number (`has total: T = 0`) takes number
