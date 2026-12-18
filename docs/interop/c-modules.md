@@ -1907,12 +1907,14 @@ though nothing in Jac names it, and ends when the last is destroyed, once.
   holds, so the value `OnScopeLeave[Callable[[], None]](...)` gives borrows what the closure it
   keeps borrows: a local that owns it ends where its block ends, and what the closure borrows
   may not be moved or deleted before then
-  ([E1304](../reference/diagnostics/e13-1.md#e1304)). A standard library container of `std::function`s
-  (`std::vector<std::function<void()>>`) and a class by reference among the callable's
-  parameters are not done yet.
-- A `std::function` the library gives back, names as a class template's argument
-  (`std::vector<std::function<void()>>`), or takes by a non-const reference to fill, is not bound:
-  a call of such a member is [E5133](../reference/diagnostics/e51.md#e5133), saying which.
+  ([E1304](../reference/diagnostics/e13-1.md#e1304)).
+- A standard container can name a callback with the same Jac type. For example,
+  `std::unordered_map<int, std::function<int(int)>>` becomes
+  `std_unordered_map[i32, Callable[[i32], i32]]`. Iterating this map lets a ported method
+  test and call the stored target in place. A mutable callback retains its state between
+  calls. A callback taking an object by value uses the header that defines the object.
+- A member returning a `std::function` or taking one by non-const reference to fill is
+  unbound. [E5133](../reference/diagnostics/e51.md#e5133) identifies the unsupported member.
 - A class that holds a `std::function<int(int)> on_step` exposes a method named `on_step`.
   Calling `t.on_step(v)` invokes the target stored in the C++ object. In a ported method,
   `if (on_step)` and `on_step == nullptr` test that same field without copying the target.
