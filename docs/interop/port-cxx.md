@@ -1014,6 +1014,13 @@ the module of the file that defines it gives it to the others.
 
 ## Classes whose objects have one owner
 
+A scalar or raw pointer field whose address C++ takes on an owned class has one slot of its
+native type. For example, when a move assignment calls `std::swap(state_, rhs.state_)` on
+two `const char *` fields, each object has its own `state_: array[ptr[i8], 1]`. The call
+receives the addresses of `self.state_[0]` and `rhs.state_[0]`. Reading, initializing and
+copying the field use that same element. A field holding a managed Jac object has no such
+native pointer slot.
+
 A member declared `= delete` supplies no executable operation. It neither makes an overload
 of another member nor gives a class ownership through a deleted copy or move constructor.
 A class of the file with a destructor, a copy constructor or a move constructor of its own, or
