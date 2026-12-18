@@ -738,12 +738,16 @@ each call goes through a shim it compiles.
   prove a field's requirements through its declared type parameter bounds.
   For shared tuples, both `Send` and `Sync` are required for either thread
   guarantee and `RefUnwindSafe` for either unwind guarantee.
-  A field with interior mutation
-  can satisfy `Send` and `UnwindSafe` but prevents `Sync` and `RefUnwindSafe`.
+  A field with interior mutation can satisfy `Send` and `UnwindSafe` but
+  prevents `Sync` and `RefUnwindSafe`.
   Unproven types, including unconstrained generic fields, borrowed fields,
   payload enums and native handles, fail with
   [E1543](../reference/diagnostics/e15-2.md#e1543). Rust worker callbacks
-  also require a separate check of what their methods do.
+  also require a separate check of their storage and what their methods do.
+  A Jac tuple held directly or inside a worker callback's field gives
+  [E1542](../reference/diagnostics/e15-2.md#e1542). Jac manages the tuple’s
+  reference count across its own parallel threads. A native Rust thread
+  runs outside that protocol.
 - **A trait object's auto traits are part of its type.** A shared reference
   such as `&(dyn Trait + Sync)` can borrow a native value when rustc identifies an
   imported class with the required traits. A parameter of type
