@@ -787,7 +787,7 @@ as a call of a Jac generic method may ([Generics](../language/generics.md)): `o.
   for a `const` string. A number given by reference is its place, a `ptr`:
   `duos.emplace_back[&mut i32, &mut i32](addressof(a), addressof(b))` takes the addresses of
   two `i32` locals, as port writes an `int` local whose address C++ takes.
-- **A `const` in a type argument is written `const[T]`**, there and nowhere else
+- **A `const` in a type argument is written `const[T]`**
   ([E1652](../reference/diagnostics/e16.md#e1652)), and names another instance, as in C++:
   `b.data[const[i8]]()` is `data<const char>`, `b.data[i8]()` is `data<char>`. What the instance
   gives is typed as Jac types it, `ptr[i8]` for a `const char *`. A type argument whose const
@@ -2156,6 +2156,19 @@ reads the object. For example, `consume(p, p->count())` can read a count while
 the first argument borrows `p`, even when `count` lacks a `const` qualifier.
 The proof checks calls inside the method. A helper that writes to the object
 or a method returning a mutable alias cannot use this rule.
+
+A function that returns a read-only handle to a native C++ class can declare
+`def lookup(depth: i32) -> const[Level] | None;`. This is how `port` can preserve
+the pointee's `const` in a result such as `const Level *`. Once the caller rules
+out `None`, calling `level.get()` selects the `const` overload. Local aliases keep
+this restriction. The caller cannot write through the handle, pass it to a
+mutable parameter or return it as a mutable handle. Calling the function by name
+keeps the result contract. Taking it as a function value loses that contract and
+is rejected.
+
+The qualifier describes access. A borrowed result such as `&Level` also carries
+a lifetime requirement. Neither `const[Level]` nor an unqualified `Level` lets
+a function return the address of a local owner that will be destroyed on return.
 
 A C++ function can tie a returned class pointer or reference to a parameter with
 `[[clang::lifetimebound]]`. For example, in
