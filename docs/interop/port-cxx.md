@@ -883,6 +883,14 @@ if a C++ `Shelf` holds `Box boxes[3]`, a ported method that calls `boxes[i].put(
 the element inside the shelf. The field lends the first box, and indexing uses the size of
 `Box` on the selected target. C++ constructs and destroys the boxes with the shelf.
 
+For `std::sort(table.begin(), table.end(), table.less)`, the two bounds can share one
+exclusive loan of the range. Clang must resolve the standard `sort` or `stable_sort`
+and show that both accessors only read the same inline array or array owned by
+`std::unique_ptr`. Jac also checks that the receiver is one unaliased local owner and
+that evaluating the comparator cannot access it. A live loan of an element still
+prevents the sort. If the element is a nested class of a template, a pointer to it
+and a reference in the comparator both use the same class definition.
+
 When a reference starts at a member reached through an indexed pointer, the port keeps
 a local handle to the member. For example, `const Key& k = rows[i]->key;` still reads
 the original key after an update. A class pointer stored in a C-layout header record
