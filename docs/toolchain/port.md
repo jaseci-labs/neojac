@@ -473,10 +473,11 @@ E4012 too, naming that one: modules that import each other port together.
   ```
 
   A dependency can read the original docstring, or `None`, as soon as it
-  starts importing. The initializer runs only once, so changes made by the
-  dependency survive. Edit the string literal or `None` in the Jac file to
-  change the value. Remove the flag to give the declaration ordinary Jac
-  assignment order. An invalid flag or a missing declaration is E5158.
+  starts importing. The declaration does not run again after the imports,
+  so changes made by the dependency survive. Edit the string literal or
+  `None` in the Jac file to change the value. Set `doc = false` to give the
+  declaration ordinary Jac assignment order. An invalid flag or a missing
+  declaration with `doc = true` is E5158.
 
   An import in a function stays where it loads ([an import in a code body](../language/modules.md#an-import-in-a-code-body))
   and gets its wire too; a re-export (`export { total as summed } from "./total"`) is an `include`
