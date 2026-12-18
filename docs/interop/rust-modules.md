@@ -1396,6 +1396,15 @@ entity not found False
 panic: called `Option::unwrap()` on a `None` value
 ```
 
+A Rust crate can implement `From<Span>` or `PartialEq<Span>` for an external
+type such as `Range<usize>` when it defines `Span`. For concrete value types
+that need no destruction or retained borrow, `neojac port` writes the selected
+methods as Jac functions. Both `Range::from(span)` and `span.into()` call the
+conversion for the destination type. The comparison `range != span` calls an
+explicit `ne` when provided and otherwise negates `eq`. These functions cannot
+satisfy a generic bound such as `T: Into<Range<usize>>`. Passing a value that
+requires that implementation to such a function gives E4001.
+
 For direct calls of `std::mem::size_of::<T>()` and `std::mem::align_of::<T>()`
 with a concrete type, `neojac port` uses rustc's layout of the original Rust
 type for each target. The resulting `usize` gives the size including padding
