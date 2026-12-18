@@ -2166,6 +2166,14 @@ mutable parameter or return it as a mutable handle. Calling the function by name
 keeps the result contract. Taking it as a function value loses that contract and
 is rejected.
 
+A parameter like `p: const[Level] | None` accepts either a mutable or a read-only
+handle. Both select the read-only overload inside the function. An override must
+also accept a read-only handle, so a call through the base method preserves the
+same restriction. For a C++ `const Level *` parameter, `port` can use `&Level`
+when it proves the pointer stays within the call. For a virtual method or a
+function that retains the pointer, `const[Level]` preserves the access restriction
+while allowing the usual lifetime checks to follow the handle.
+
 The qualifier describes access. A borrowed result such as `&Level` also carries
 a lifetime requirement. Neither `const[Level]` nor an unqualified `Level` lets
 a function return the address of a local owner that will be destroyed on return.
