@@ -194,7 +194,7 @@ block_rest ::= stmts "}"
 
 wired_name ::= ARCHWIRE_KEYWORD | NAME
 
-wire_payload ::= "{" (("*" | any_word | wired_name) ("as" wired_name)? ("," ("*" | any_word | wired_name) ("as" wired_name)?)* ","?)? "}"
+wire_payload ::= "{" (("*" | any_word | wired_name) "?"? ("as" wired_name)? ("," ("*" | any_word | wired_name) "?"? ("as" wired_name)?)* ","?)? "}"
 
 wire_target ::= wire_module_path ("|" wire_module_path)* wire_payload?
 
