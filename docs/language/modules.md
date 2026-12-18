@@ -64,7 +64,7 @@ The second error is an import that names no module: The reference design's `impo
 
 ```ebnf
 import_stmt ::=
-    "include" "{" any_word "as" NAME ("," any_word "as" NAME)* ","? "}"
+    ("include" | "import") "{" any_word "as" NAME ("," any_word "as" NAME)* ","? "}"
     | ("lazy" ("include" | "import") | "comptime"? ("include" | "import" "type"?)) ("from" from_path import_items | (STRING | (NAME | KEYWORD) ("." (NAME | KEYWORD))*) ("as" NAME)? ("," (STRING | (NAME | KEYWORD) ("." (NAME | KEYWORD))*) ("as" NAME)?)* ";")
 
 from_path ::= ("." | "...")* (STRING | (NAME | KEYWORD) ("." (NAME | KEYWORD))*)?
@@ -97,6 +97,7 @@ modules.
 | `import from .sibling { name }` | `name`, from a module found relative to this file |
 | `import from . { sibling }` | `sibling`, the module beside this file, whole |
 | `import from util {}` | Nothing: `util` is imported for what its code does, which a JavaScript or CPython space runs when the module is imported ([Module code](#module-code-with-entry)) |
+| `import { counter as count }` | A second name for a binding, visible only in this module |
 | `include util;` | Every name `util` declares or imports, as if written here |
 | `include from util { pad, trim as strip }` | `pad` and `strip`, as names of this module's own |
 
@@ -288,10 +289,15 @@ module's too);
 `include from util { twice, counter as count }` takes those named, under the names given. A
 relative path takes no items for all of it: `include from .util`, with no `;`.
 
-A module can give its own binding a second name with `include { counter as count }`.
-An assignment through either name changes the same global. A private `counter` can have
-a public `count`. This form creates no dependency on another module. It is unavailable
-in a cpython space.
+A module can give a binding a second name with `import { counter as count }`.
+The new name is visible only in the module. Use `include { counter as count }` to
+publish it too. A private `counter` can have a public `count`.
+
+Both forms refer to the same declaration. An assignment through either name changes
+the same global, and a function keeps its signature and identity. The alias adds no
+initialization step or dependency on another module. The original name must resolve
+in the module, and each alias needs a fresh name. Both forms are unavailable in a
+cpython space.
 
 - **It takes what the module itself says.** `include pkg;` takes what the package's
   `__init__.jac` declares and imports, and never a module of the package that some other module's
