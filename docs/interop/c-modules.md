@@ -775,6 +775,10 @@ as a call of a Jac generic method may ([Generics](../language/generics.md)): `o.
 - **Its type arguments are Jac types**, as the interface writes C++ types: a class of the module, a
   `libcxx` class, a number type (`i32` for `int`, `int` for a 64-bit integer, `float` for
   `double`), or `None` for `void`: `c.settled[None](True)` is `c.settled<void>(true)`.
+- **An enum argument keeps its declaring namespace.** If Clang deduces
+  `alpha::Reloc::ID` and `alpha::Code::ID` for a parameter pack, `port` can write
+  `reader.combine[alpha_Reloc_ID, alpha_Code_ID](a, b)`. This selects the same
+  specialization even when both enums use the same integer type.
 - **A type argument says what C++ instantiated**: `T` is the type by value, `&T` is
   `const T &` and `&mut T` is `T &`, as a def's parameter given to C++ is read.
   `said.emplace_back[std_string](s)` is the instance for an rvalue, which moves `s` into the
@@ -1039,6 +1043,13 @@ Jac types as the interface writes C++ types (a class of the module, a `libcxx` c
 type, or `None` for `void`: v8's `Maybe<void>` is `Maybe[None]`). It is the module's own class, the same Jac class its functions take and give, with its
 constructors, methods and operators bound as any class's are. The program's build makes each
 instance the program names, whether or not the module's C++ reaches it.
+
+Before exposing an operation that destroys an instance or passes it by value,
+neojac asks Clang to check the destructor, including cleanup of members and bases.
+For example, a header can declare `Stock` without defining it and still provide
+`Item<Stock>` with a `Stock *` field. If `~Item()` calls `ptr->release()`, that
+operation needs the definition of `Stock`. The interface skips overloads that
+need this destruction and can still bind an overload taking `const Item<Stock> &`.
 
 A class in an anonymous namespace belongs to its translation unit. A class or function
 template instantiated with that class belongs to the same unit. For example, the C++ code
@@ -2115,6 +2126,14 @@ A mutating C++ method needs a mutable receiver. For example, while a pointer fro
 `s.c_str()` is still in use, `s.clear()` would invalidate it and the checker rejects
 the call. Read accessors can share a receiver, so a range can use both `begin()` and
 `end()` on the same vector.
+
+When a local C++ aggregate holds a mutable reference to a native object, the
+aggregate borrows that object for its lifetime. For example, after
+`Reading r{s}` binds a `Stream &in` field, `port` can write a call to `s.next()`
+as `r.in.next()`. This works for an aggregate translated to Jac or kept in C++
+when the two locals still denote the same objects and later calls only need
+them as receivers. Taking an alias of `r` or capturing it in a lambda prevents
+that proof. A `const Stream &` field cannot grant mutable access.
 
 For mutable global storage, using `name.c_str()[0]` immediately keeps the pointer
 inside one expression. Saving the pointer in a local or returning it from a
