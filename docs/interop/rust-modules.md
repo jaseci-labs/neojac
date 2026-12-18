@@ -1505,7 +1505,17 @@ For direct calls of `std::mem::size_of::<T>()` and `std::mem::align_of::<T>()`
 with a concrete type, `neojac port` uses rustc's layout of the original Rust
 type for each target. The resulting `usize` gives the size including padding
 or the ABI alignment in bytes. Editing the translated Jac record leaves the
-constant unchanged. A type that still depends on a generic parameter gives E4001.
+constant unchanged.
+
+Inside a generic function, a direct `align_of::<T>()` on a type parameter becomes
+`usize(alignof(T))`. The [target alignment](../language/compile-time-values.md#alignof)
+is computed when Jac instantiates the function. Port follows the parameter through
+calls to other generic functions and checks the Rust type arguments it finds.
+Numbers, booleans, fixed numeric arrays and naturally aligned records of those
+types preserve alignment. Field reordering can affect the size of such a record
+but leaves its maximum field alignment unchanged. A packed or explicitly aligned
+record gives E4001, as does a size query on an open type parameter. A new Jac
+call to the generic function requires a type with a C layout (E1636).
 
 When `neojac port` translates a struct update such as
 `Span { start: next(), ..previous() }` on a local `Copy` value record, it evaluates
