@@ -541,7 +541,11 @@ guarantee.
 - **A `match` whose subject is a sum covers every member, or ends with a case
   that takes what is left** (`case _:` or a capture); one that does not is
   E1292, which names the members left out. A case covers its member when it
-  has no guard and its sub-patterns take every value.
+  has no guard and its sub-patterns take every value. Several unguarded
+  cases can also cover a member together. For fields that hold sums, the
+  checker considers each combination of their members. Matching both
+  `Pair.Both(Label.Blank, _)` and `Pair.Both(_, Label.Blank)` still leaves
+  `Pair.Both(Label.Mark(_), Label.Mark(_))` uncovered.
 - `==` and `!=` compare the member and then its fields, as a struct's equality
   compares its fields, and a sum is hashed likewise, so it is a dict's key or a
   set's member where its fields hash. `str` and `repr` give `Shape.Circle(r=1.0)`
