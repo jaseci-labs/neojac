@@ -418,21 +418,30 @@ holds what JavaScript sets on it, and a native function takes no attribute of Ja
 On every host the face's `name` is the function's, a nested `def`'s own name among them (`add`,
 where a lambda's is empty), and its `length` is the count of its positional parameters before
 `*args`, `self` not counted where JavaScript gives it as `this`, as mocha reads `length` to tell
-a test that takes `done`: `def add(x: int, y: int = 1, *rest: any)` has `length` 2. On a
-JavaScript host a function's text to JavaScript (`String(f)`, `f.toString()`) is its own emitted
-JavaScript where JavaScript's arguments bind to its parameters as they stand (no keyword-only
-parameter, `*args`, `**kwargs`, default or `self`), so a library that sends a function's text to
-run elsewhere, as Playwright's `page.evaluate(() => ...)` sends it to a browser page, sends code
-that runs there: `def twice(x: int) -> int` reads `function twice(x) { ... }`. Elsewhere it is the
-face's, written with the function's own parameter list, as a test runner that reads a hook's
-parameters reads it: `def add(x: int, y: int = 1, *rest: any)` is `function (x, y, ...rest)`,
-with no default's text (a Jac default is Jac's to evaluate). Natively a function's text is
-`function () { [native code] }`.
+a test that takes `done`: `def add(x: int, y: int = 1, *rest: any)` has `length` 2.
 
-When the JavaScript host exposes the emitted body through this wrapper,
-it installs a non-enumerable `toString` method on the function itself.
-`Reflect.ownKeys(f)` and `Object.hasOwn(f, "toString")` can therefore
-differ from the original JavaScript function.
+On a JavaScript host, ordinary functions inherit `Function.prototype.toString`.
+`String(f)`, `f.toString()` and `Function.prototype.toString.call(f)` show the
+same emitted JavaScript. The compiler adds no own `toString` property. This
+text can differ from the original JavaScript or TypeScript spelling.
+
+A simple function such as `def twice(x: float) -> float { return x * 2.0; }`
+can cross as the emitted body itself. Code that serializes the function,
+such as Playwright's `page.evaluate`, can then run that body in a new
+context. This requires a self-contained body. The compiler checks ordinary
+positional parameters and scalar expressions before exposing a body directly.
+A function that needs argument binding, conversion or module startup can
+expose a wrapper instead. Its text can refer to the surrounding module or
+runtime. For example, `def add(x: int, y: int = 1, *rest: any)` gives the
+wrapper `function (x, y, ...rest)`. Jac supplies the default at the call.
+Natively a function's text is `function () { [native code] }`.
+
+The first JavaScript reference keeps its identity. A callback passed out
+before its module starts runs startup on the first call. A standalone body
+published during startup stays callable even if the module later throws.
+Calling that body from JavaScript does not retry initialization. A later
+[Jac use of the module](../language/modules.md#an-import-in-a-code-body)
+can still retry the failed startup.
 
 **JavaScript's arguments are bound by the function's parameters**, on every host: its positional
 parameters by position, its `*args` the arguments past them, a parameter left out its default
