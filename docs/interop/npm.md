@@ -675,6 +675,7 @@ of the host's global object. For a missing property, `globalThis.status` gives
 | `js_same(a, b)`, `js_loose_eq(a, b)` | `a === b`; `a == b`, JavaScript's own loose equality (`not js_loose_eq(a, b)` is `a != b`) |
 | `js_in(key, object)` | JavaScript's `key in object` includes inherited properties. It evaluates the key expression first and the object second, then converts the key. A proxy can intercept the lookup with its `has` trap. |
 | `js_instanceof(value, ctor)` | JavaScript's `value instanceof ctor`. The right operand can supply `Symbol.hasInstance`. A Jac function crosses as its JavaScript function, so an arrow without a prototype throws when tested against an object. |
+| `js_class_instanceof[C](value)` | In native code, tests whether `value` belongs to the Jac class `C` or a subclass. A native port uses this for a translated class even when a local binding shadows `isinstance`. |
 | `js_array(items)` | JavaScript's own array of `items`, which crosses to JavaScript as itself, not as a copy as a Jac list does; natively a `JsObject` |
 | `js_array_append(a, value)` | Defines a new own element at the end of the JavaScript array. An inherited setter for that index never runs. |
 | `js_array_extend(a, source)` | Reads the source iterator once in order and defines each value at the end of the array. Spreading a sparse array reads each missing slot as a value. |
