@@ -306,8 +306,10 @@ graph import {
   and `dirname` give the forwarder’s location. This lets a worker start the same
   module in its own thread with `new Worker(js_meta().filename)`. In Node,
   `js_meta().main` is true when Node starts that forwarder as its entry.
-  Port uses these properties for CommonJS `__filename`, `__dirname` and
-  `require.main === module`.
+  Port uses these properties for CommonJS `__filename` and `__dirname`.
+  In a CommonJS module in a Node space, `require.main === module` compares
+  the current `main` of the wrapper's `require` with the wrapper's `module`.
+  A change to `require.main` through a saved loader affects that comparison.
 - **Node resolves imports from the forwarder’s directory.** In a laid tree,
   `import()` and `import.meta.resolve()` still find a sibling by relative path.
   Node looks for packages in the same order as in the original tree. Both operations
