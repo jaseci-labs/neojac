@@ -960,6 +960,11 @@ each call goes through a shim it compiles.
   where it stopped. A `for` loop also starts at the saved position.
   When the source implements `Debug`, the enumerator formats its current
   source as `iter` and its next index as `count`.
+  When the source implements `Clone`, `cursor.clone()` calls the source's
+  `Clone` method once and copies the next index. A struct that derives
+  `Clone` can also hold a shared reference to a local record alongside
+  the cursor. Both copies borrow the same record, which need not
+  implement `Clone`.
   `size_hint()` and `count()` use the source's overrides. Without them,
   `default_size_hint()` reports an unknown count and `default_count()`
   steps to exhaustion. The source needs one supported `IteratorStep.Item`,
