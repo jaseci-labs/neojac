@@ -2051,6 +2051,13 @@ on it.
   address is taken to hold a `Wrap`. For a typed data pointer such as `unsigned char *bytes`,
   `port` translates `reinterpret_cast<Wrap *>(bytes)` to `held[Wrap](ptr(bytes))`. The cast
   preserves the address and leaves ownership with the original owner.
+- **An opaque C handle can carry a C++ loan.** If a wrapper returns
+  `reinterpret_cast<Module *>(handle)`, Clang can follow the pointer back to the argument
+  when the wrapper's definition is visible. A ported constructor can store a reference to
+  that module through an unchanged handle parameter. The caller must keep the module alive
+  for as long as the reference is used. Passing a wrapped local to a function that keeps
+  the reference can let the local escape its scope (E1306). Adopting the borrowed module
+  as an owner gives E1334.
 - **`disown(o)` gives an owner up and is its handle; `adopt(h)` makes an owner of a handle's
   object**, for an object whose end C++ decides (one that deletes itself, one a C++ function keeps
   and deletes later), and one the program is to end that C++ gave as a pointer
