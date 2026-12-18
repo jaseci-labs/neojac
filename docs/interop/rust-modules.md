@@ -1260,6 +1260,11 @@ each call goes through a shim it compiles.
   `Arc[str]` calls Rust's `AsRef<str>` implementation. Jac receives a string
   and the original `Arc` keeps its identity and reference count. An
   `AsRef[&str]` call requires a distinct Rust implementation for `&str`.
+  In `def size[T: AsRef[str]](item: T)`, a call of `item.as_ref()` invokes
+  the selected method at that point. Jac's builtin `str` uses Rust's
+  implementation for `&str`. The import requires that implementation to
+  work at every borrow lifetime. The native call copies the text into
+  a Jac string before it releases its temporary receiver.
 - **Call a Rust comparison predicate directly** when the two operands have
   different Rust types. With `import from std.cmp.PartialOrd { le }`,
   `le[Level, Filter](level, filter)` calls `<Level as PartialOrd<Filter>>::le`.
@@ -1268,7 +1273,8 @@ each call goes through a shim it compiles.
   `std.cmp.PartialEq`. Both type arguments must be concrete and free of lifetimes.
 - **A builtin conforms to an interface the import gives by Rust's own impl**: `bytes` (Rust's
   `&[u8]`), `str` (`&str`), `int` (`i64`), `float` (`f64`), `bool` and the sized numbers, to each
-  interface with no type parameter that rustc says its Rust type implements, where an annex
+  interface rustc proves for its Rust type with no type argument or one supported concrete
+  argument, where an annex
   neojac ships gives the builtin no conformance of its own (`Clone`) and the trait's methods take
   and give `Self` as their receiver alone. `b"ab".read_to_string(s)` and
   `Read.read_to_string(b"ab", s)` are Rust's `<&[u8] as Read>::read_to_string`, the slice made
