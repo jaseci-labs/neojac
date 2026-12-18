@@ -1601,6 +1601,13 @@ native signature. Jac functions still take scalar parameters by value.
   authorize clearing the list or sharing the job. The compiler still
   checks that the pool joins before the receiver releases its fields.
 
+  A worker can compute the number it adds or the index of a result
+  slot. For example, `total.fetch_add(scaled(job.value, 2))` can call a
+  translated helper that does arithmetic. The compiler checks the
+  expression and every helper it reaches. The computation can read scalar
+  job fields. A read from the receiver, access to mutable global state,
+  or a call to a native function with unknown effects prevents the proof.
+
   A worker can wake waiters with `notify_one()` or `notify_all()` on a
   `std::condition_variable` or `std::condition_variable_any` the receiver
   owns. It can do so after releasing the guard. The notification alone
@@ -1613,8 +1620,8 @@ native signature. Jac functions still take scalar parameters by value.
   `std::vector<std::string>`, constructed with its count and the standard
   allocator. The job owns the string and supplies the integer index.
   The caller must keep the index in range, as for C++ `operator[]`.
-  A separate alias to the storage, a method call to compute the index,
-  or a write after the guard ends prevents this proof.
+  A separate alias to the storage or a write after the guard ends
+  prevents this proof.
 
   The receiver's destructor runs before its fields are destroyed. It
   can use a separate scalar field, such as an integer file descriptor
