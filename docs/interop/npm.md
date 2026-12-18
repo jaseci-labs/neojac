@@ -242,6 +242,12 @@ graph import {
   reads and writes the executing Node module's `exports` property. A caller that
   replaces the property on the cache record changes what even an existing
   closure sees through `module.exports`.
+- **Package entry points.** A translated CommonJS call like
+  `const { read } = require("data")` loads the package through the caller's
+  Node loader, including at the start of the file. The package's `require`
+  condition applies, even when an ES import of the same name selects a
+  different entry. Calling a parameter named `require` uses the argument
+  you supplied.
 - **Reloading CommonJS.** In Node, deleting a translated module's entry from
   `require.cache` lets its next `require` run the module again with fresh locals,
   classes and functions. Existing callers keep the objects they already received,
