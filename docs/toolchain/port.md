@@ -461,6 +461,23 @@ E4012 too, naming that one: modules that import each other port together.
   has no effect. Imports that follow executable code or rebind a name run
   at their original position in the module's code.
 
+  When the source has no docstring or its first paragraph exceeds the
+  [summary limit](../language/modules-layers.md#what-a-box-says-it-is-for),
+  the Jac module opens with a generated summary. In a CPython space the
+  original value stays in the leading `glob __doc__: any` declaration.
+  The table marks this with `doc = true`.
+
+  ```toml
+  [port.python]
+  "shop/use.jac" = { bindings = ["gcd"], doc = true }
+  ```
+
+  A dependency can read the original docstring, or `None`, as soon as it
+  starts importing. The initializer runs only once, so changes made by the
+  dependency survive. Edit the string literal or `None` in the Jac file to
+  change the value. Remove the flag to give the declaration ordinary Jac
+  assignment order. An invalid flag or a missing declaration is E5158.
+
   An import in a function stays where it loads ([an import in a code body](../language/modules.md#an-import-in-a-code-body))
   and gets its wire too; a re-export (`export { total as summed } from "./total"`) is an `include`
   wire, `include web.total ++> web.gives { total as summed }`, naming every name it gives.
