@@ -1756,6 +1756,23 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   the vector borrowed. The two types have separate storage and cannot be
   passed in place of each other.
 
+  For a list of optional `Copy` records, a Rust slice can borrow the
+  original storage. `ListView[Point | None].of(&points)` reads the
+  list. `ListViewMut[Point | None].of(&mut points)` permits indexed
+  replacement. Both types come from `rust` and have `len()`, `is_empty()`,
+  `sub(start, end)` and `sub_from(start)`. Their indices and range
+  endpoints are `usize`. A subrange shares its owner's storage and
+  uses indices relative to its start. A method can return a view of
+  its own list field. The owner stays borrowed through the last use
+  of that view or a subrange, and the view cannot outlive the owner.
+
+  `port` selects these views for a list whose optional payload is a
+  local `Copy` record with no borrowed fields or destruction. Rust's
+  `xs.get(i).copied()` returns `rust.Option[Point | None]` in Jac. An
+  invalid index gives `None()`, and a slot containing no point gives
+  `Some(None)`. Returning a reference to the optional slot itself is
+  unsupported.
+
   To store an iterator over a range of plain records in a Jac list, use
   `ListIter[Point].of(&points, start, end)` from `rust`. The bounds are
   `usize` values. Omit `end` to use the rest of the list, or both bounds
