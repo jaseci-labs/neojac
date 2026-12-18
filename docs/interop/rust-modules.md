@@ -1646,8 +1646,12 @@ b'ab<7>'
   selected offset once, then checks the `usize` index. In `items[key()] = value()`,
   `value()` runs first. This applies to direct reads and writes of plain
   records in a Jac list or list view and to numbers and booleans in a
-  boxed slice. Keep a borrowed result, a method that
-  computes its offset from `self`, or one that uses its caller's location in Rust.
+  boxed slice. In a vector of copyable tuples without interior mutability,
+  `let end = &mut rows[key].1` checks the position once. When the field is
+  a plain record, each successful `*end = value` updates the original row.
+  A later `?` returning an error leaves the earlier writes in place. Keep
+  a reference to a copied field that escapes or enters a closure in Rust.
+  The offset method must be independent of `self` and of its caller's location.
 - **A local key can select a byte or text range.** A Rust `Index<Span>`
   implementation for `[u8]` or `str` can return `&self[span.range()]` when
   the `Range<usize>` depends on the key alone. The receiver runs before the
@@ -1680,6 +1684,14 @@ b'ab<7>'
   borrows. The vector keeps those borrows, including when a function fills a slot of
   a vector passed to it. The import names `Index` and `IndexMut` in its `import from rust`.
   A program imports them only where it names them.
+- **A native vector can lend a mutable item.** For example, when
+  `rows` is a `Vec[Vec[u8]]`, `rows.index_mut(usize(0)).push(u8(42))` appends
+  to the first row in place. The method requires an exclusive receiver
+  and a Rust class item that carries no borrows. It calls Rust's
+  `IndexMut<usize>`, which checks the bounds before the next argument runs.
+  The outer vector stays borrowed through the last use of the row, including
+  while evaluating later arguments. Port uses this method for
+  `rows[key].push(value)` when a local `IndexMut<Key>` supplies the position.
 - **Shared references to numbers normally cross by value.** For example,
   `Option<&u32>` becomes `Option[u32]`, just as Rust's `.copied()` copies the number.
   A free Rust function can borrow one or more numbers or booleans from native
