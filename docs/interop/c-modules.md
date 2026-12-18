@@ -2067,6 +2067,11 @@ on it.
   subclass the handle has the type of its nearest imported C++ base. Calls through that
   base still reach the Jac overrides. A managed place could end the object while the handle
   is used, so taking its handle gives E1333.
+- **A handle keeps its owner in place through the handle's last use.** When
+  `entry.option` owns a C++ string, `view = addressof(entry.option)` borrows that
+  field. Copying the handle keeps the same loan. You can update `entry.index`
+  while using `view`. Finish using all copies of the handle before replacing
+  `entry.option` or moving `entry` into an owning collection.
 - **The address of a C++ reference member points to its referent.** For a translated
   `const Source &fixed` member, `port` writes `(&fixed)->value()` as `self.fixed.value()`.
   The field already borrows the object. The call keeps the const overload and the loan
