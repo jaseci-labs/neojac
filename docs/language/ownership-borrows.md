@@ -153,6 +153,10 @@ moves.
   conditional, the final expression of a `do` block and a value carried by
   `break` to that block. A shared borrow can only lend a shared result.
   Writing through an `&mut` result changes the original struct.
+  A shared loan can also select a struct at a fixed tuple position.
+  For example, `def second(row: &tuple[int, Spot]) -> &Spot { return &row[1]; }`
+  lends the stored item. Replacing or deleting the tuple while the
+  result is live gives E1303 or E1304. Tuple items cannot be lent mutably.
 - **A result that borrows from an argument is as long-lived as what was
   lent.** `return lend_back(&p)` of an `own` local `p` returns a borrow of
   `p`, and is E1306 as `return &p` is; so is a chain of such calls

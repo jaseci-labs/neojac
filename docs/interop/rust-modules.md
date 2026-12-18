@@ -734,7 +734,11 @@ each call goes through a shim it compiles.
   imported from `rust`. The same checks apply to associated types and to
   implementations added in another module. Jac checks scalars, immutable
   text and bytes, plain enums, tuples, fixed arrays and plain value structs
-  recursively, including private fields. A field with interior mutation
+  recursively, including private fields. A conditional implementation can
+  prove a field's requirements through its declared type parameter bounds.
+  For shared tuples, both `Send` and `Sync` are required for either thread
+  guarantee and `RefUnwindSafe` for either unwind guarantee.
+  A field with interior mutation
   can satisfy `Send` and `UnwindSafe` but prevents `Sync` and `RefUnwindSafe`.
   Unproven types, including unconstrained generic fields, borrowed fields,
   payload enums and native handles, fail with
@@ -1491,7 +1495,10 @@ panic: called `Option::unwrap()` on a `None` value
 
 For a local record implementing `AsRef<[u8]>`, `neojac port` keeps the
 `AsRef[bytes]` bound on a generic function. Each call of `as_ref()` runs at
-its original point in the body. A getter that updates a counter can therefore
+its original point in the body. Generic projections name the target explicitly,
+as in `AsRef[bytes].as_ref(data)` and `AsRef[str].as_ref(data)`. A function
+can forward its type argument even when a value supports both projections.
+A getter that updates a counter can therefore
 return a different byte sequence on each call. A record with several
 `AsRef` targets gives E4001.
 
@@ -1692,11 +1699,19 @@ b'ab<7>'
 - **A local record can use shared storage.** Port translates `Arc::new(record)`
   to `LocalArc[Record].new(record)` from `rust` when the record has no native
   representation. The record must be concrete, with no borrowed storage,
-  interior mutation or observable destructor. The handle holds a private
-  reference to an `ArcStorage[Record]` allocation. Both `handle.get()` and
-  `storage.read()` lend the stored record for reading. `handle.clone()` shares
+  interior mutation or observable destructor. A one-element tuple holds
+  the record. `handle.get()` lends it for reading. `handle.clone()` shares
   the allocation, and `handle.ptr_eq(other)` checks whether the two handles
   share it. Distinct allocations compare false even for equal records.
+
+  A fresh allocation can hold a local trait object. For example,
+  `let a: Arc<dyn Read> = Arc::new(record)` uses
+  `LocalArc[dyn Read].new(record)`. A shared method in
+  `impl<P: Read + ?Sized> Read for Arc<P>` dispatches through
+  `impl LocalArc[T: Read](Read)`. Converting an existing allocation to a
+  trait object or widening an implementation limited to sized payloads
+  gives E4001.
+
   Keep the allocation in Rust for weak references, reference counts, mutable
   projections, worker captures or calls through a native boundary. `Arc<str>`
   and records that the Rust import can represent retain native storage.
