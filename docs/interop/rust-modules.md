@@ -1641,6 +1641,17 @@ b'ab<7>'
   Keep the implementation in Rust if it observes the key's address,
   reads or forwards its caller location, or needs a second indexing
   implementation. Keep uses that borrow the indexed scalar in Rust.
+- **A local record can use shared storage.** Port translates `Arc::new(record)`
+  to `LocalArc[Record].new(record)` from `rust` when the record has no native
+  representation. The record must be concrete, with no borrowed storage,
+  interior mutation or observable destructor. The handle holds a private
+  reference to an `ArcStorage[Record]` allocation. Both `handle.get()` and
+  `storage.read()` lend the stored record for reading. `handle.clone()` shares
+  the allocation, and `handle.ptr_eq(other)` checks whether the two handles
+  share it. Distinct allocations compare false even for equal records.
+  Keep the allocation in Rust for weak references, reference counts, mutable
+  projections, worker captures or calls through a native boundary. `Arc<str>`
+  and records that the Rust import can represent retain native storage.
 - **A box can hold a translated enum with payloads.** Port translates
   `Box::new(Kind::Miss { at: 42 })` to `LocalBox[Kind](Kind.Miss(at=42))`.
   `LocalBox` comes from `rust`. It keeps the enum in a heap object.
