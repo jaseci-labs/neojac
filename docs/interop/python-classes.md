@@ -569,6 +569,21 @@ value. The checker still resolves the name `Record`. The wrapper itself has no r
 representation. This lets `neojac port` preserve a Python abstract method whose body
 falls through and a generic decorator that writes an attribute on the function it receives.
 
+A builtin in a runtime annotation follows Python lookup too. In
+`` def read(items: PythonAnnotation[`list[`int]]) -> any ``, the escaped names refer to
+Python bindings. If a caller sets `module.int = str` before first reading
+`module.read.__annotations__`, the annotation for `items` is `list[str]`. An unbound name
+that Python does not supply is a compile error. A type parameter bound such as
+`` T: PythonAnnotation[`int] `` is evaluated when Python reads `__bound__`. Defaults
+and lazy type aliases follow the same lookup rule.
+
+A nested function in a CPython space can also declare runtime type parameters.
+Write `def read[T](item: PythonAnnotation[T]) -> PythonAnnotation[T]` to refer to
+the parameter in its signature. Each execution of the declaration creates a new
+parameter object. Its closures share the object and its bound can refer to an
+enclosing local. Nested functions with static generic signatures or compile-time
+parameters are still unsupported.
+
 The same rule applies to Python classes imported from another module in the project.
 If `Report` is a Python class, a parameter annotated with `Report` accepts a test double
 that implements the methods the function calls. Python still sees the original class
