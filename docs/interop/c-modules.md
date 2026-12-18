@@ -2729,6 +2729,13 @@ is `std::pair<iterator, bool>`, is `s.insert_move(...)` in a program that never 
   the string. A vector erase can invalidate later positions as well as the erased one,
   including copies converted to const iterators. Use the new position that `erase`
   returns and check for the end before reading it. That position in turn borrows the vector.
+- **A pointer can supply the new size before a C++ container resizes.**
+  For example, in `buf.resize(p - &buf[0])`, the difference is an integer.
+  The call evaluates the receiver and its arguments before changing the buffer.
+  Taking the address of another element of a standard string or vector keeps
+  the existing pointer valid. A pointer comparison or null test also produces
+  an independent value. Passing the pointer itself, keeping an alias for
+  later or using it after the resize keeps the borrow live across the call.
 - **A raw cursor into a C++ array borrows the array’s owner.** For example, a table can
   store its cells in a `std::unique_ptr<Cell[]>` and return a `Cell*` from `begin()`. In
   ported code, both `++it` and `it++` keep the borrow. The latter gives the old position
