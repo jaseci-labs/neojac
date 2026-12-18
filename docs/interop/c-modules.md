@@ -2360,6 +2360,14 @@ with entry {
   `Level.__neojac_static_High()`. The handle keeps the same address and selects const
   methods. Initializing a local value from the member copies the object. An expression
   such as `options().current` still evaluates `options()` once.
+- **A handle to a const object remains read only through local aliases.** A native method
+  that returns `const Level &` lets you call `get() const` on the result. Passing the handle
+  to `resetLevel(Level &)` or calling a non-const method on it fails the check. A const
+  method returning `Level &` can still give you a mutable handle to another object.
+  A translated function returning `const Level &` declares `-> &Level`. The borrow may
+  come from a parameter or from a const object with static storage duration. For a
+  native getter, Clang must establish that origin on every return path. A thread-local
+  object lives only as long as its thread, so it cannot supply a permanent borrow.
 - **A class's public number and `bool` fields are properties**, read and, unless `const`, written
   as Jac's: a `std_pair[i32, i32]`'s `p.first` and `p.second`. A bit-field is one too, of its
   type: `bool loud : 1;` is `o.loud`, a `bool`, and `unsigned level : 3;` is `o.level`, a `u32`,
