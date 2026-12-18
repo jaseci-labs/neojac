@@ -1597,10 +1597,14 @@ native signature. Jac functions still take scalar parameters by value.
   receiver owns. Declare the guard at the beginning of the block and
   update the counter in that block. For example, the worker can add
   `job.value` to a total or increment a completion count with `done += 1`.
-  A guard used to protect the list
-  append must leave scope before the task starts. A guard cannot
+  A guard used to protect the list append must leave scope before the task starts. A guard cannot
   authorize clearing the list or sharing the job. The compiler still
   checks that the pool joins before the receiver releases its fields.
+
+  A worker can wake waiters with `notify_one()` or `notify_all()` on a
+  `std::condition_variable` or `std::condition_variable_any` the receiver
+  owns. It can do so after releasing the guard. The notification alone
+  does not tell the caller that the task has finished.
 
   Within the guard a worker can assign a literal such as `"done"` to a
   `std::string` the job owns. A pointer to shared storage needs a separate
