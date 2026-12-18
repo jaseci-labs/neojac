@@ -969,6 +969,14 @@ each call goes through a shim it compiles.
   `default_size_hint()` reports an unknown count and `default_count()`
   steps to exhaustion. The source needs one supported `IteratorStep.Item`,
   the default `enumerate` and `fold`, and no observable destructor.
+- **An iterator can lend records to a stored callback.** A bound such as
+  `F: FnMut(&Input<'_>, &mut Count) -> bool` on the iterator implementation
+  lets each call read its input and update a separate inline record. Each
+  borrow must have an independent lifetime, including the lifetime inside
+  `Input`. A callback can return a local record or a value such as
+  `Result<Option<Count>, Issue>` when the records have no loans and no
+  significant destruction. Returning the input reference or requiring a
+  specific lifetime keeps this implementation in Rust.
 - **A local adapter can forward another iterator's items.** For an
   implementation with `I: Iterator + ExactSizeIterator`, port uses
   `I: IteratorStep & ExactSizeIterator` from `rust` and `std.iter`.
