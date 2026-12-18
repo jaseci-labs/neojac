@@ -915,6 +915,12 @@ a local handle to the member. For example, `const Key& k = rows[i]->key;` still 
 the original key after an update. A class pointer stored in a C-layout header record
 keeps its native address in the record, including the null address.
 
+A translated function returning `Level *&` returns the address of the pointer slot
+as `ptr[ptr]`. For example, `pick(x, y) = p` updates the slot selected by `pick`.
+Every return path must select storage that outlives the call, such as a reference
+parameter or a function-local static pointer. Keeping the address of a local owner
+in static storage after the owner expires fails with `E1306`.
+
 A local C++ array can hold borrowed object pointers. For example,
 `rows[i] = job.view(); read(rows.data(), n);` keeps the loan of `job` through the
 call to `read`. Clang checks the accessor body to establish that the slot belongs
