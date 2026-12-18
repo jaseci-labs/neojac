@@ -919,6 +919,16 @@ each call goes through a shim it compiles.
   `DoubleEndedIterator::next_back(&mut steps)` keep their separate
   implementations. A call through a generic `DoubleEndedIterator` bound
   still requires a conformance that port cannot translate.
+- **A saved enumeration borrows its boxed slice.** Port translates
+  `bits.iter().enumerate()` on a `Box<[bool]>` to
+  `EnumeratedSlice[bool, Box[[bool]]](&bits, usize(0), bits.len())`.
+  `EnumeratedSlice` comes from `rust` and `Box` from `std.boxed`.
+  Its last argument is the exclusive end. With either `next()` or
+  `next_back()`, each pair holds the original index and the scalar value.
+  A clone advances independently. The slice stays borrowed until the
+  last use of all its cursors. Port refuses comparisons of element
+  addresses and a mix of boxed and inline storage for the same saved
+  iterator type.
 - **A local adapter can forward another iterator's items.** For an
   implementation with `I: Iterator + ExactSizeIterator`, port uses
   `I: IteratorStep & ExactSizeIterator` from `rust` and `std.iter`.
