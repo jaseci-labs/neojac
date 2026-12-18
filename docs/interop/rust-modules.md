@@ -1694,6 +1694,12 @@ b'ab<7>'
   limits and, for text, both UTF-8 boundaries. An `IndexMut<Span>` projection
   passed to a function taking `&mut [u8]` narrows the borrowed array's range
   and writes into the original storage.
+- **A slice address keeps the original byte storage.** Port translates
+  `bytes.as_ptr()` and `bytes[start..end].as_ptr()` using the original buffer
+  and the checked offset. An empty tail points one past the last byte.
+  A range outside the buffer raises `RustPanic`. When earlier code copied
+  the slice and the original address is unavailable, port gives E4001.
+  Keep the buffer alive and in place while using its raw pointer.
 - **A ported byte writer can work on part of a fixed array.** For example,
   `write(8, &mut data, ByteBounds(2, 4))` lends positions 2 through 5 of
   an `array[u8, 8]`. Import `ByteBounds` from `rust`. The capacity is known
