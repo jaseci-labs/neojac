@@ -1551,6 +1551,13 @@ b'ab<7>'
   records in a Jac list or list view and to numbers and booleans in a
   boxed slice. Keep a borrowed result, a method that
   computes its offset from `self`, or one that uses its caller's location in Rust.
+- **A local key can select a byte or text range.** A Rust `Index<Span>`
+  implementation for `[u8]` or `str` can return `&self[span.range()]` when
+  the `Range<usize>` depends on the key alone. The receiver runs before the
+  key and the selected range expression runs once. Slicing checks the byte
+  limits and, for text, both UTF-8 boundaries. An `IndexMut<Span>` projection
+  passed to a function taking `&mut [u8]` narrows the borrowed array's range
+  and writes into the original storage.
 - **A subscript is the `Index` conformance the import gives for each key**: every `impl Index<K>
   for T` whose key its type fixes is a conformance of `T`'s class to `rust`'s `Index[K, V]`,
   `V` its `Output`, and each `impl IndexMut<K>` to `IndexMut[K, V]`; a position (`usize`) and a
