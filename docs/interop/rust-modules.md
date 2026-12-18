@@ -376,6 +376,10 @@ each call goes through a shim it compiles.
   and `case Bound.Unbounded:`. The first two cases give you a copy of the
   index. Keeping the enum itself keeps a shared borrow of the range until
   the enum's last use. A write to the range during that borrow gives E1302.
+  When a Rust call passes a pair such as `(Bound::Included(5), Bound::Unbounded)`
+  to a generic `RangeBounds<usize>` parameter by value, port emits a private
+  wrapper for the tuple. Its methods use `as_ref()` to lend each endpoint.
+  This also works with the other integer index types.
 - **Assigning a named numeric or boolean field** updates the Rust struct in place.
   For example, `r.start = usize(4);` updates a `Range[usize]`. The setter requires
   exclusive access to the receiver, just like a method taking `&mut self`. A shared
@@ -1508,6 +1512,20 @@ is `[]`. Converting an empty byte slice to `[u8; 0]` produces the same fixed
 array type. The conversion checks the exact input length as it does for every
 other array length. The C import rules for opaque records still apply at a
 foreign boundary.
+
+A Rust function taking one `&[u32]` can return a slice of identifiers with
+`slice::from_raw_parts(s.as_ptr().cast::<Id>(), s.len())`. If `Id` is a
+single-field `#[repr(transparent)]` record that implements `Copy`, port can
+express that cast as a `rust.MappedSlice[Slice[u32], Id]`. Reading an item
+constructs the record from the original storage. Nested transparent records
+work the same way. The pointer and length must come from the same input.
+
+The corresponding `from_raw_parts_mut` function takes a `VecRangeMut[Vec[u32]]`
+and returns a `MappedSliceMut[Vec[u32], Id]`. Pass
+`vec_range_mut(&mut data, usize(1), usize(3))` to select positions 1 and 2.
+Assigning a whole identifier to `view[usize(0)]` writes its integer value
+back to `data[usize(1)]`. The exclusive borrow lasts through the final use
+of the view. A conflicting write to `data` during that borrow gives E1302.
 
 For direct calls of `std::mem::size_of::<T>()` and `std::mem::align_of::<T>()`
 with a concrete type, `neojac port` uses rustc's layout of the original Rust
