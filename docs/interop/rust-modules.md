@@ -1396,6 +1396,13 @@ entity not found False
 panic: called `Option::unwrap()` on a `None` value
 ```
 
+For a local record implementing `AsRef<[u8]>`, `neojac port` keeps the
+`AsRef[bytes]` bound on a generic function. Each call of `as_ref()` runs at
+its original point in the body. A getter that updates a counter can therefore
+return a different byte sequence on each call. A record with several
+`AsRef` targets or a call that needs this projection from a native type
+gives E4001.
+
 A Rust crate can implement `From<Span>` or `PartialEq<Span>` for an external
 type such as `Range<usize>` when it defines `Span`. For concrete value types
 that need no destruction or retained borrow, `neojac port` writes the selected
