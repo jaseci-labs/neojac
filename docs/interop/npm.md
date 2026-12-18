@@ -254,8 +254,16 @@ graph import {
   For a reference to `module` or a computed access such as `module[key]`,
   the port uses `js_module_record()` to read the record of that particular
   execution. A function from a previous load keeps its record after eviction.
-  This operation needs an active Node wrapper. Reassigning the wrapper’s
-  `module` parameter itself is unsupported.
+  When a Jac caller starts the module first, Node loads its wrapper to
+  provide the same record. Reassigning the wrapper’s `module` parameter
+  itself is unsupported.
+- **Writing a read-only export.** In strict code, assigning to a read-only
+  `module.exports` throws a `TypeError`. In non-strict code it leaves the
+  property unchanged and the assignment evaluates to its right-hand value.
+  When the port exposes a Jac declaration directly, it records a non-strict
+  final assignment as `sloppy_default = true` in the module’s
+  `[port.javascript]` table. The Node wrapper uses that assignment mode
+  when publishing the declaration.
 - **Package entry points.** A translated CommonJS call like
   `const { read } = require("data")` loads the package through the caller's
   Node loader, including at the start of the file. The package's `require`
