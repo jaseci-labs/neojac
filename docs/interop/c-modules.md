@@ -2355,6 +2355,11 @@ with entry {
   `Counter`, `Counter.__neojac_static_hits()` returns a `ptr[i32]` to the same location
   C++ reads and writes. For a `thread_local` member the address belongs to the calling thread.
   This binding excludes volatile members.
+- **A static member of a C++ class type keeps its original storage.** For a declaration
+  such as `static const Level High;`, `port` reads `Level::High` through
+  `Level.__neojac_static_High()`. The handle keeps the same address and selects const
+  methods. Initializing a local value from the member copies the object. An expression
+  such as `options().current` still evaluates `options()` once.
 - **A class's public number and `bool` fields are properties**, read and, unless `const`, written
   as Jac's: a `std_pair[i32, i32]`'s `p.first` and `p.second`. A bit-field is one too, of its
   type: `bool loud : 1;` is `o.loud`, a `bool`, and `unsigned level : 3;` is `o.level`, a `u32`,
