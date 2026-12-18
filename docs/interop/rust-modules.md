@@ -1396,6 +1396,12 @@ entity not found False
 panic: called `Option::unwrap()` on a `None` value
 ```
 
+For direct calls of `std::mem::size_of::<T>()` and `std::mem::align_of::<T>()`
+with a concrete type, `neojac port` uses rustc's layout of the original Rust
+type for each target. The resulting `usize` gives the size including padding
+or the ABI alignment in bytes. Editing the translated Jac record leaves the
+constant unchanged. A type that still depends on a generic parameter gives E4001.
+
 When `neojac port` translates a struct update such as
 `Span { start: next(), ..previous() }` on a local `Copy` value record, it evaluates
 the explicit fields in written order, then evaluates `previous()` once and copies
