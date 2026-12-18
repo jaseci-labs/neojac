@@ -646,16 +646,20 @@ port: complete. 1 checked.
   Runs that only read the project can share the claim. Give each its own `-o` directory
   outside the project. If a previous run needs recovery or the project needs generated
   manifests, the run still needs an exclusive claim. A run that dies releases its claim.
-- **A run that is stopped leaves nothing half made.** Each change is journalled
-  (`.jac/port/journal.json`: the texts it replaces, the files it makes, the sources it moves)
-  before it is applied. This includes the manifests generated from `jac.toml` while reading the
-  project. A dry run or a wholly refused port restores those files and removes any directories it
-  created that are still empty. A successful step keeps its headers and updated manifests.
-  Ctrl-C puts the change
-  back at once; after a kill, the next `neojac port` in the project undoes what the journal
-  holds, and says so, before it does anything else. Until then the project is neither as it was
-  nor as the port would leave it. Both `neojac check` and `neojac build` report E4013, even for a
-  source path the interrupted run has already moved.
+- **An interrupted port can be recovered.** Before changing the project, port records
+  the files it replaces, creates or moves in `.jac/port/journal.json`. This includes the
+  manifests it generates from `jac.toml` while reading the project. A dry run or a
+  wholly refused port restores those files and removes directories it created that
+  are still empty. A successful step keeps its headers and updated manifests.
+  Ctrl-C restores the project immediately. If the process is killed, run
+  `neojac port --check` on the original path. Port first undoes the interrupted
+  change and reports which files it restored.
+- **Recover before using the project.** Until recovery, `check`, `build`, `run` and
+  `test` report E4013, even if the interrupted run already moved the source.
+  The same guard applies to parsing, formatting, precommit checks, project queries,
+  architecture views, development builds and space emitters. You can still pass a
+  path in the interrupted project as an argument to an unrelated program after
+  `neojac run other.jac --`.
 - **Edits after a stop are protected.** The journal records the digest of each planned
   output before port writes it. Recovery checks the whole change first. A file that differs
   from both its original contents and the recorded outputs, or a source recreated alongside
@@ -705,7 +709,7 @@ To port a checkout's runtime, set `NEOJAC_CARRIED` to the directory containing `
 writes the Jac beside the source, sets the source aside and updates the module's `cmodule.toml`
 and `rt/archwire.jac` together. A check undoes those changes. The runtime is claimed and journalled as a project is, in `rt/.jac/port/`:
 a run on any path of it that a kill stopped is undone by the next `neojac port` on a path of it,
-and until then `neojac check` and `neojac build` of its files refuse them (E4013). The runtime a
+and until then `check`, `build`, `run` and `test` refuse its files (E4013). The runtime a
 release's store wrote out into the cache is never changed: a path in it is E4051, with
 `--check` too.
 The runtime's `node_helpers` space names the scripts neojac runs to read JavaScript, TypeScript,
