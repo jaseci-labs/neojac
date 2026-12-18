@@ -494,6 +494,12 @@ original name when it creates the function, before any Python decorators
 run. Without the marker, Jac uses the name as written. For example,
 `def _Secret__read` keeps that full name, and `def __read` binds `__read`.
 
+For a nested class, use the `"class"` role. For example, Python binds a
+class declared as `__Inner` inside `Secret` to `_Secret__Inner`. Write
+`@python_private("__Inner", "class")` on `class _Secret__Inner`. Its own
+method `__read` binds to `_Inner__read`, using the inner class’s original
+name. The rule also covers a class declared inside a method.
+
 For a property declared as `has _Secret__count`, put
 `@python_private("__count")` on the class. It applies to all declared
 accessors. If only the getter was spelled `__count` and the setter was
