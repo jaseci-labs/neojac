@@ -2174,6 +2174,16 @@ when it proves the pointer stays within the call. For a virtual method or a
 function that retains the pointer, `const[Level]` preserves the access restriction
 while allowing the usual lifetime checks to follow the handle.
 
+A type assertion such as `p as Level` keeps this access restriction. Jac rejects
+boxing the read-only handle as `any` or placing it in an unqualified collection.
+Both would let another reader obtain a writable handle. If callers need to
+share the object, pass the read-only handle directly.
+
+When a native method returns a pointer by reference, the object's qualifier
+determines which methods a caller can use. For example, `const Level *&`
+gives read-only access to the level. With `Level *const &` the pointer slot
+is fixed and the level can still be updated.
+
 The qualifier describes access. A borrowed result such as `&Level` also carries
 a lifetime requirement. Neither `const[Level]` nor an unqualified `Level` lets
 a function return the address of a local owner that will be destroyed on return.
