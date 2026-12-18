@@ -909,6 +909,12 @@ the code of a Python file that imports it runs, so a Jac module that imports `he
 after the Jac modules `helper.py` imports. Its defs and classes are made where they stand in its
 code, so a reload whose code raises keeps what was made before the raise, as Python's does.
 
+For an entry such as `shop.use`, Python loads the package initializer
+(`shop/__init__.py` or `shop/__init__.jac`) first. When the initializer imports
+`shop.use`, a subsequent `import shop.use` sees the same module. Executing the
+entry as `__main__` has its own namespace. If package initialization raises
+before the child starts, a later import can retry.
+
 A module loaded by its path under another name (`importlib.util.spec_from_file_location("used",
 path)` of a module the space emitted) is a module of its own, as in Python: its code runs there,
 the names its imports give are bound in it, and `sys.modules` holds it only where the loader puts
