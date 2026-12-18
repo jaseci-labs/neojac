@@ -851,6 +851,12 @@ a decorator or a default of the importer reads it while the importer is made. A 
 names stays one place, its module's: Jac lets a program write a global through the name an import
 gives it, and every name of it sees the write.
 
+A [ported Python module](../toolchain/port.md) keeps the Python binding rule for imported
+globals. For example, after `from stock import table as prices`, mutating `stock.table`
+in place also changes what `prices` sees. Replacing `stock.table` leaves `prices` pointing
+to the previous object. Replacing the importer's `prices` changes what its functions read.
+Reloading the importer takes the current `stock.table` again.
+
 Every module of the space has its `__spec__` and `__loader__`, the module the program starts with
 too, so `importlib.reload(m)` runs a module's code again, and an importer's reload takes the
 current value of each name it imports.
