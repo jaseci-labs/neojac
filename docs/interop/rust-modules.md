@@ -1522,13 +1522,18 @@ b'ab<7>'
   Keep the implementation in Rust if it observes the key's address,
   reads or forwards its caller location, or needs a second indexing
   implementation. Keep uses that borrow the indexed scalar in Rust.
-- **A local key can select a record in a vector or slice.** For
+- **A boxed slice of numbers or booleans supports indexing.** Read or
+  write `bits[i]` on a `Box[[bool]]` with a `usize` position. Rust checks the
+  index against the slice length and accesses the original allocation.
+  Writing through a shared borrow of the box gives E1331.
+- **A local key can select a record in a vector or an item in a slice.** For
   `impl<T> Index<Key> for Vec<T>` or `[T]`, port can translate a method
   returning `&self[key.offset()]`. The corresponding `IndexMut<Key>` method
   can use a different offset. The translation evaluates the key and the
   selected offset once, then checks the `usize` index. In `items[key()] = value()`,
   `value()` runs first. This applies to direct reads and writes of plain
-  records in a Jac list or list view. Keep a borrowed result, a method that
+  records in a Jac list or list view and to numbers and booleans in a
+  boxed slice. Keep a borrowed result, a method that
   computes its offset from `self`, or one that uses its caller's location in Rust.
 - **A subscript is the `Index` conformance the import gives for each key**: every `impl Index<K>
   for T` whose key its type fixes is a conformance of `T`'s class to `rust`'s `Index[K, V]`,
