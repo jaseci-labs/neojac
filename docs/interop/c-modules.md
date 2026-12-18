@@ -2126,6 +2126,15 @@ compiler treats that result as a possible loan. Declare the bound explicitly whe
 the implementation is elsewhere or the relationship passes through code the compiler
 cannot follow.
 
+Two local closures can share a sequence of pointers while both read it. In
+`visible(items[i])`, a C++ parameter of type `Item *const &` receives the address of the
+pointer slot in `items`. For a standard vector or deque with its usual allocator, or a
+standard array, the compiler can follow that reference through visible helpers to a
+read of the pointer value. This includes a helper that returns the reference for its
+caller to read immediately. A helper that saves the address, writes through it, or
+has no visible body leaves the capture exclusive. Indexing a map can insert an entry,
+so this rule does not apply to its `operator[]`.
+
 If a visible function returns the address of a static or thread-local object, that
 object keeps its own lifetime. For example, a method that returns `&stable` for a
 function-local `static Entry stable;` leaves its receiver free for other uses. The
