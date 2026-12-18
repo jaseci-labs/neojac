@@ -835,6 +835,21 @@ each call goes through a shim it compiles.
   `Clone::clone(&key)` becomes `Clone.clone(key)`, and derived clones
   of records containing a `Key` also use the trait. A collision that
   needs a qualified static method or associated item is refused.
+- **Repeating a record runs its clone method.** For a local `Copy`
+  record stored in a Jac list, `vec![value; n]` becomes
+  `rust.repeated(value, n, duplicate)`. The value and the length are
+  evaluated once, in that order. A zero length skips cloning. For a
+  positive length, the callback runs once for each slot before the
+  last, which receives the original value. With an optional record the
+  callback clones only a present payload. Cloning the entire list also
+  calls the trait method for each present payload.
+
+  A numeric record with a custom `Clone` stays local because a native
+  proxy would copy its fields without running that method. Keep a call
+  that needs to pass that vector to another crate in Rust. Both
+  `rust.repeated` and `rust.resize` call
+  `rust.reserve_items(xs, size)` before growing a list. A capacity
+  overflow raises `RustPanic` before the first clone.
 - **Growing a vector preserves the record's clone behavior.** For a
   `Vec` stored as a Jac list of local `Copy` records, `port` lowers
   `rows.resize(n, value)` to `rust.resize`. The length and fill expressions
