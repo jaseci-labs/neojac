@@ -237,12 +237,19 @@ graph import {
   replaces that value later, a caller that kept the earlier object still has it. In
   translated CommonJS, `exports` starts out referring to the same object as
   `module.exports`. Assigning one leaves the other alone. Assigning a property changes
-  the object that binding holds at the time.
+  the object that binding holds at the time. When the port writes
+  `default glob:priv module_exports_1: any = js_module_exports();`, this binding
+  reads and writes the executing Node module's `exports` property. A caller that
+  replaces the property on the cache record changes what even an existing
+  closure sees through `module.exports`.
 - **Reloading CommonJS.** In Node, deleting a translated module's entry from
   `require.cache` lets its next `require` run the module again with fresh locals,
   classes and functions. Existing callers keep the objects they already received,
   including values captured while loading a cycle. An ES module that imported
-  the earlier instance keeps its namespace.
+  the earlier instance keeps its namespace. A saved `require` becomes
+  `js_module_require()`. It keeps the loader of that particular invocation, so a
+  dependency loaded through it has the same parent and appears in the same
+  `module.children` list as it did in Node.
 - **A Node entry can stay in JavaScript or TypeScript.** When you migrate a dependency,
   `neojac run` still runs the entry named in the space as Node's main module. A caller
   that imports `./reader.mjs` keeps that path. The forwarder there takes JavaScript
