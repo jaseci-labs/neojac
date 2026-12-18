@@ -355,11 +355,14 @@ with entry {
 refused: below absolute zero
 ```
 
-- **`getter`** takes no parameters and returns a value of the property's
+- **`getter`** takes no arguments and returns a value of the property's
   type. `x.name` calls it, each time it is read.
 - **`setter(v: T)`** names its parameter. Written without a signature
   (`setter { ... }`), the parameter is named `value`. `x.name = e` calls it,
   and `e` must be of the property's type (E1001).
+- In a [Python class](../interop/python-classes.md#properties), the first parameter
+  of an accessor can name the receiver explicitly, as in `getter(me: "Box")` and
+  `setter(me: "Box", value: int)`. Elsewhere the receiver is implicit.
 - A property can use the enclosing type's parameters. For example,
   `has current: T` in `Crate[T]` reads and accepts an `int` on a `Crate[int]`.
 - **`deleter`** is in the grammar and not built yet (E5090).

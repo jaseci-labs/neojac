@@ -792,6 +792,13 @@ with the field's annotation as its result's and the field's doc string as its `_
 `@x.setter` taking the setter's annotated value. Read off the class, `C.x` is the `property`
 object, as Python's is.
 
+In a Python class you can write the receiver explicitly to keep its name, annotation or
+positional-only status. For example, `getter(me: "Box", /)` and
+`setter(me: "Box", value: int)` bind the instance as `me`. Python exposes those signatures
+on `Box.x.fget` and `Box.x.fset`. The property still takes no arguments on a read and one
+value on a write. For Python accessors with defaults or variadic parameters, `neojac port`
+keeps the decorated functions and their original signatures.
+
 ## A module's imported names
 
 A module holds the names its imports and wires bind as its attributes, as Python's import binds
