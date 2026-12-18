@@ -749,7 +749,10 @@ Jac's field constructor and value equality.
 A concrete public method on the constructor can share its name with a
 method on the prototype. For example, `Lexer.lex(text)` calls `static def lex`,
 and `Lexer().lex(text)` calls `def lex` on the instance. Each has its own
-signature. Declaring two methods of the same name on either side is E0077.
+signature. Subclasses inherit the two methods independently. Replacing
+`Child.lex` changes calls through `Child` while `Lexer.lex` and
+`Child().lex` keep their bindings. Declaring two methods of the same name
+on either side is E0077.
 
 An instance field initializer can use `self` to read earlier fields or call a method.
 JavaScript initializes fields in declaration order for each new object. A base
