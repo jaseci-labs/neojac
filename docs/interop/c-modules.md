@@ -1913,8 +1913,11 @@ though nothing in Jac names it, and ends when the last is destroyed, once.
   `std_unordered_map[i32, Callable[[i32], i32]]`. Iterating this map lets a ported method
   test and call the stored target in place. A mutable callback retains its state between
   calls. A callback taking an object by value uses the header that defines the object.
-- A member returning a `std::function` or taking one by non-const reference to fill is
-  unbound. [E5133](../reference/diagnostics/e51.md#e5133) identifies the unsupported member.
+  For `handlers[key] = f;` the port checks the exact specialization of the native
+  parameter `f`. It lends that parameter to the assignment, which copies its target once,
+  including any state it holds. Assigning an empty callback clears the entry.
+- A member returning a `std::function` by value or taking one by non-const reference to fill
+  is unbound. [E5133](../reference/diagnostics/e51.md#e5133) identifies the unsupported member.
 - A class that holds a `std::function<int(int)> on_step` exposes a method named `on_step`.
   Calling `t.on_step(v)` invokes the target stored in the C++ object. In a ported method,
   `if (on_step)` and `on_step == nullptr` test that same field without copying the target.
