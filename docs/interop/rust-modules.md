@@ -1860,8 +1860,10 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
 - **An unsized slice in a native Rust type argument** uses the Rust spelling `[T]`.
   For example, write `NonNull[[u8]]` for Rust's `NonNull<[u8]>`. The enclosing value
   stays in Rust and carries the slice length. The element can be a numeric type, a
-  `bool` or a sized type imported from Rust. A parameter that requires `Sized`,
-  such as the element of `Vec`, rejects `[T]`.
+  `bool` or a sized type imported from Rust. The byte slice `[u8]` also accepts
+  the spelling `bytes` in a type argument. For example, `RangeBounds[bytes]`
+  lends a `Bound[&bytes]`, Rust's `Bound<&[u8]>`. A parameter that requires
+  `Sized`, such as the element of `Vec`, rejects `[T]` under either spelling.
 
 - **A tuple can carry a native slice.** For a type `Item` imported from Rust,
   `items.split_first()` on a `Slice[Item]` returns `Option[tuple[&Item, Slice[Item]]]`.
