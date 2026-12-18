@@ -765,6 +765,12 @@ signature. Subclasses inherit the two methods independently. Replacing
 `Child().lex` keep their bindings. Declaring two methods of the same name
 on either side is E0077.
 
+JavaScript gets the same callback when a public method returns it or a
+public field or getter exposes it. A callback declared with a leading
+`self` takes JavaScript's `this` as that argument. A typed Jac call or
+field read keeps the Jac function, so Jac passes `self` explicitly.
+Assigning a JavaScript function to the field preserves its identity.
+
 An instance field initializer can use `self` to read earlier fields or call a method.
 JavaScript initializes fields in declaration order for each new object. A base
 class initializes them before the constructor body runs. A subclass initializes
