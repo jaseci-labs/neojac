@@ -412,6 +412,18 @@ each call goes through a shim it compiles.
   from a local variable. Jac rejects field construction when the record
   has no lifetime to carry the loan. Use a Rust constructor that supplies
   a value with the required lifetime.
+- **A ported record can keep an imported handle with static lifetimes.**
+  For a field such as `view: View<'static>`, port uses `Static[View]`
+  from `rust`. If `saved(self)` returns `View<'static>`, Jac can write
+  `v = Static[View](View.new[bytes](data).saved());` and call
+  `v.get().bytes()`. The constructor checks the exact native result.
+  Rust must prove that the declared and instantiated result types have
+  only static lifetimes, no interior mutability and no significant drop
+  behavior. Port accepts the result directly or through a single-use
+  immutable binding. A native `Clone` implementation also permits
+  `Static[View](v.get().clone())`. An inherent method named `clone`
+  supplies no such guarantee. The stored handle is read-only through
+  `get()`. Keep operations requiring mutable access in Rust.
 - **A borrowed `Copy` struct can combine native handles.** For example, a public
   `Pair<'a>` with fields `left: Ty<'a>`, `right: Ty<'a>` and `n: u32` is made as
   `Pair(left=x.ty(), right=y.ty(), n=1)`. The pair keeps both owners alive.

@@ -93,6 +93,15 @@ with entry {
 P(x=1.0, y=2.0) P(x=0.0, y=3.0) P(x=0.0, y=0.0)
 ```
 
+In a native program, `make = P;` lets you call `make(y=3.0)` with the
+same field checks and defaults. A generic factory can infer its type
+arguments at the call. If you use `make: any = P;`, Jac checks the
+arguments at run time. Such a call requires a concrete layout. For
+example, `type(pair)` supplies the specialization of an existing pair.
+An unbound generic, a struct carrying a loan, an overlaid record,
+a record with bit-fields or a type with protected native storage raises
+`TypeError` when called through `any`.
+
 ## Layout
 
 Each field is at the first offset its alignment allows, as in a C struct
