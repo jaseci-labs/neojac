@@ -518,12 +518,18 @@ A Python name used as a type (`EmailStr`, `uuid.UUID`, `Literal["a", "b"]`) is `
 checker, on every host.
 
 In a cpython space, `import from jaclang.comptime { PythonAnnotation }` lets a signature
-carry a Python class or type parameter as metadata. For example, the return annotation
+carry a Python class, type parameter or factory call as metadata. For example, the return annotation
 `-> PythonAnnotation[Record]` gives Python the class `Record`. The function can return any
 value. The checker still resolves the name `Record`. The wrapper itself has no runtime
 representation. This lets `neojac port` preserve a Python abstract method whose body
 falls through and a generic decorator that writes an attribute on the function it receives.
 An ordinary Jac return type such as `-> Record` keeps its usual static checks.
+
+In a signature such as `def read(value: PythonAnnotation[make_type()]) -> any`, Jac checks
+the call and leaves the parameter type as `any`. CPython calls `make_type()` when code
+first reads `read.__annotations__`. It caches a successful result. If the call raises,
+the next read tries again. A qualified name such as `web.Request` uses the module that
+the import actually bound, including an import inside a `try`.
 
 **An annotation may name a variable of the module, and may be a string**, as Python's may. A
 `glob` named where a type stands (`Annotated[Kind, "which"]`, where module code binds
