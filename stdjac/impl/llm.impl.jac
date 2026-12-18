@@ -24,6 +24,7 @@ impl llm(
     select: any = 1,
     intent: str = "",
     model: str = "",
+    approve: any = None,
 ) -> LLM {
     return LLM(
         max_tokens=max_tokens,
@@ -37,6 +38,7 @@ impl llm(
         select=select,
         intent=intent,
         model=model,
+        approve=approve,
     );
 }
 
@@ -147,9 +149,15 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
         system += " A file among them is an object that says its name here (\"file\"), its size "
             "and its type; each file follows the arguments, after its name.";
     }
+    asked = model_of(self);
+    if asked.does_tasks() {
+        for event in self.delegate(call, live, asked, system) {
+            yield event;
+        }
+        return;
+    }
     kept = self.conversation;
     before: list[Message] = list(kept) if kept is not None else [];
-    asked = model_of(self);
     turn: list[Message] = [
         Message(
             role="user",
@@ -307,6 +315,113 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
             );
         }
     }
+}
+
+impl LLM.delegate(call: ByCall, live: bool, worker: dyn Model, system: str) -> Iterator[ByEvent] {
+    if len(self.tools) > 0 {
+        raise ByError(call.name + ": a worker does not take the program's tools yet");
+    }
+    if len(call.files) > 0 {
+        raise ByError(call.name + ": a worker is not shown files yet");
+    }
+    if self.conversation is not None {
+        raise ByError(call.name + ": a worker keeps its own session; conversation= is for models");
+    }
+    prompt = json.dumps(call.args);
+    if not live and call.result_schema is not None {
+        prompt += "\n\nWhen you are done, end your reply with only JSON that fits this schema:\n"
+            + json.dumps(call.result_schema);
+    }
+    tries = 0;
+    while True {
+        began = time.time();
+        text = "";
+        ended = ByEnd.ANSWERED;
+        for event in worker.work(
+            Task(
+                name=call.name,
+                system=system,
+                prompt=prompt,
+                result_schema=None if live else call.result_schema,
+                live=live,
+                model=self.model,
+                effort=self.effort,
+                approve=self.approve,
+            ),
+        ) {
+            if event.kind == ByEventKind.DONE {
+                text = event.text;
+                ended = event.ended;
+            } elif event.kind == ByEventKind.USAGE {
+                used: ByUsage = event.usage if event.usage is not None else ByUsage();
+                used.requests = 1;
+                used.seconds = time.time() - began;
+                for hook in _usage_hooks {
+                    hook(used);
+                }
+                yield ByEvent(kind=ByEventKind.USAGE, usage=used);
+            } elif live {
+                yield event;
+            }
+        }
+        if live {
+            yield ByEvent(kind=ByEventKind.DONE, text=text, ended=ended);
+            return;
+        }
+        try {
+            if ended == ByEnd.CUT {
+                raise ValueError("the reply ran past max_tokens");
+            }
+            value: any = last_json(text);
+            result: any = call.decode(value) if call.decode is not None else value;
+            yield ByEvent(kind=ByEventKind.DONE, text=text, ended=ended, value=result);
+            return;
+        } except Exception as e {
+            tries += 1;
+            if tries > self.max_output_retries {
+                raise ByError(
+                    call.name
+                        + ": the worker's reply doesn't fit its result ("
+                        + str(e)
+                        + "): "
+                        + text[-300:],
+                );
+            }
+            prompt = "That didn't fit: " + str(e) + ". Reply with only the JSON.";
+        }
+    }
+}
+
+impl last_json(text: str) -> any {
+    said = text.strip();
+    try {
+        return json.loads(said);
+    } except json.JSONDecodeError {}
+    fence = said.rfind("```");
+    if fence > 0 {
+        start = said.rfind("```", 0, fence);
+        if start >= 0 {
+            inside = said[start + 3:fence];
+            if inside.startswith("json") {
+                inside = inside[4:];
+            }
+            try {
+                return json.loads(inside.strip());
+            } except json.JSONDecodeError {}
+        }
+    }
+    reader = json.JSONDecoder();
+    for i in range(len(said) - 1, -1, -1) {
+        if said[i] == "{" or said[i] == "[" {
+            try {
+                (value, end) = reader.raw_decode(said, i);
+                if said[end:].strip().strip("`").strip() == "" {
+                    return value;
+                }
+            } except json.JSONDecodeError {}
+        }
+    }
+    raise ValueError("no JSON at the end of the reply");
 }
 
 impl LLM.invoke(call: ByCall) -> any {
