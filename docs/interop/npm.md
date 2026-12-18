@@ -271,10 +271,10 @@ graph import {
   different entry. Calling a parameter named `require` uses the argument
   you supplied.
 - **Native callers of Node built-ins.** A literal `require("node:path")` or
-  `require("path")` uses Node's `getBuiltinModule` when the call executes.
-  You can read a property or call a method on the returned object. This
-  lookup goes straight to the built-in, so a substitute in `require.cache`
-  cannot affect it. Use a Node space when a caller needs the CommonJS
+  `require("path")` uses Node's loader when the call executes. The bare
+  name sees a substitute in `require.cache`. The `node:` prefix selects
+  the built-in even when there is a substitute. The native loader belongs
+  to the host executable. Use a Node space when a caller needs its own
   loader, including a computed `require`, a saved `require`, or
   `require.main`. The module's `__dirname`, `__filename`, and
   `import.meta` also need a JavaScript host.
