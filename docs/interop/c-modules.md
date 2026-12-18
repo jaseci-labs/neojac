@@ -2069,6 +2069,10 @@ on it.
   subclass the handle has the type of its nearest imported C++ base. Calls through that
   base still reach the Jac overrides. A managed place could end the object while the handle
   is used, so taking its handle gives E1333.
+- **The address of a C++ reference member points to its referent.** For a translated
+  `const Source &fixed` member, `port` writes `(&fixed)->value()` as `self.fixed.value()`.
+  The field already borrows the object. The call keeps the const overload and the loan
+  still depends on the original owner.
 - **`addressof(items[i])` gives a handle to an inline C++ object** when a fixed array stores
   the class's objects in place. Replacing that item updates the value observed through the
   handle. The handle borrows the array's storage and cannot escape it or take ownership.
