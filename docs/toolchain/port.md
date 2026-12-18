@@ -468,6 +468,13 @@ E4012 too, naming that one: modules that import each other port together.
   determine the module and original name Python reads. Each local name
   may appear only once.
 
+  A Python body import stays at its execution point. If every lookup
+  of a named member is in a `try` suite with handlers, the port can write
+  a [fallible wire](../language/modules-wiring.md) such as
+  `shop ++> shop.use { token? as value }`. Python decides whether a
+  raised error reaches a handler. A package member with a possible child
+  module keeps both dependencies and Python's package lookup order.
+
   If a Python import from outside the project precedes a project import, the
   table also records that order. For example, `import fractions as ratios`
   followed by `from .mathx import gcd` gives this entry.
