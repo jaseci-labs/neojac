@@ -440,9 +440,12 @@ function only a source staying C++ declares, for itself (`namespace duo { int si
 }` in `one.cpp`, `int sixfold(int n)` in `six.cpp`), ports to the module's `def` of it, which
 port wires into that source's module (`duo.six --> duo.one { sixfold }`): the module's shim
 writes the source's declaration, in its namespaces, after the headers the source includes, and
-defines the function for C++ as the call of that `def`. A declaration of C's linkage (`extern
-"C" int sevenfold(int n);`) has no shim: the `def` is given by its C name. Two files of the
-module ported, together or
+defines the function for C++ as the call of that `def`. A source-only declaration with C
+linkage (`extern "C" int sevenfold(int n);`) uses the C name directly. For declarations in
+headers, Clang resolves `#include <api.h>` using the file's include paths and flags. The
+same header included as `#include "api.h"` supplies the same conversions. For example, a
+C-linkage factory returning a retained C++ class pointer gives its caller the native address.
+Two files of the module ported, together or
 apart, bind one Jac class for each class of the header (`three.cpp`'s `peek` takes `one.cpp`'s
 `Stock` and `Pair<int>`); a file whose translation unit reads one of them differently from the
 unit the header's module was read through is refused where the class is bound (E5133). A
