@@ -2482,9 +2482,17 @@ its own entry. `insert` replaces that entry. `get_or_insert` and
 the slot is empty to run its initializer. The result borrows the entry's
 `item` field, so changing the point through it updates the caller's
 optional value. Reading `slot.value` gives an ordinary `Point | None`.
-Port supports borrowing the entry of a local or a forwarded mutable
-reference. A record field held as a boxed optional value has no stable
-entry to lend. The draft marks that borrow as unresolved (E4001).
+For `slot.as_mut().unwrap()`, port lends `&mut slot.unwrap_mut().item`.
+An empty slot raises the same panic as Rust's `unwrap`.
+
+Port can lend the entry of a local, a forwarded mutable reference or
+a field of a concrete local record. For example, calling
+`self.names.as_mut().unwrap().next()` twice advances the same saved
+enumerator. Two records initialized from the same copied option get
+independent entries. Port reports E4001 if the containing record can
+itself be copied, since the two copies would then share the mutable
+entry. Owners with a C layout, generic parameters, derived methods or
+observable destruction also require a different storage contract.
 
 Rust's `RefCell<T>` of what `neojac port` writes as Jac's own is `rust`'s `RefCell[T]`.
 `borrow()` gives a `Ref[T]` and `borrow_mut()` a `RefMut[T]`: a guard, which an `own` local holds
