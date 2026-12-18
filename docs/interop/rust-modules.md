@@ -1555,6 +1555,14 @@ b'ab<7>'
   Keep the implementation in Rust if it observes the key's address,
   reads or forwards its caller location, or needs a second indexing
   implementation. Keep uses that borrow the indexed scalar in Rust.
+- **A box can hold a translated enum with payloads.** Port translates
+  `Box::new(Kind::Miss { at: 42 })` to `LocalBox[Kind](Kind.Miss(at=42))`.
+  `LocalBox` comes from `rust`. It keeps the enum in a heap object.
+  Its `value` field can be borrowed and replaced, and two boxes compare
+  by their values. Cloning a box allocates another object and clones the
+  value. The enum must be local and non-generic, with no borrowed storage,
+  interior mutation or observable destructor. Keep a box in Rust if you
+  pass it to another crate, need its address or lend the box itself mutably.
 - **A boxed slice of numbers or booleans supports indexing.** Read or
   write `bits[i]` on a `Box[[bool]]` with a `usize` position. Rust checks the
   index against the slice length and accesses the original allocation.
