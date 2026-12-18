@@ -1870,6 +1870,12 @@ one reference to it, each copy the library makes holds one more, and each copy d
 its one back. So a closure, and what it captured, stays while the library keeps any copy of it,
 though nothing in Jac names it, and ends when the last is destroyed, once.
 
+- **A callback can lend a pointer into its storage.** For example, a C++
+  lambda can resize a captured string and return `text->data()`. When porting
+  that lambda with its caller, the generated signature on x86-64 is
+  `Callable[[u64], &ptr[i8]]` for a `size_t` argument and a signed `char`.
+  Finish using the pointer before the next resize can invalidate it.
+
 - **The library keeps what it is given, so what it is given may not borrow.** A closure that
   captures an `own` local or a `&` parameter, or a `&Callable` parameter given on, would be
   called after what it borrows has ended: it is

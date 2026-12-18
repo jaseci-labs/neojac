@@ -313,10 +313,16 @@ moves.
   type is wanted takes its unannotated parameter the same way. A call through
   a value of the type, `f(&b)` or `f(b)`, lends `b` for the call, and
   `f(&mut b)` to a `Callable[[&mut Buffer], None]` lends it mutably (`f(&b)`
-  there is E1328). Kept or returned from the lambda, the parameter is E1306,
-  as from a def. A def with a `&` parameter is such a function value too; a
-  function that takes its argument by value is not (E1053), since it would
-  keep what is only lent.
+  there is E1328). Storing the parameter beyond the call or returning it
+  by value raises E1306. A function that takes its argument by value cannot
+  satisfy this signature (E1053).
+- **A callable can return a borrow.** A function or lambda of type
+  `Callable[[&Buffer], &Buffer]` can return its input. For example,
+  `lambda (b: &Buffer) -> &Buffer { return b; }` has this type. The result
+  must stay within the lifetime of the borrowed inputs and any loans the
+  callable captures. Returning a reference to a local owner through such
+  a callback raises E1306. Keep the result's `&` or `&mut` in the signature
+  when passing the callable on.
 - **A shared borrow is not lent on mutably** (E1331): with `b: &Buffer`,
   `bump(&mut b)` and `bump(b)` to `def bump(b: &mut Buffer)` would change
   what `b` was lent to read.
