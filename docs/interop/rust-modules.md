@@ -958,6 +958,8 @@ each call goes through a shim it compiles.
   a group name of `None` in an iterator of `Option<&str>` gets an index.
   If the source yields another item after exhaustion, numbering resumes
   where it stopped. A `for` loop also starts at the saved position.
+  When the source implements `Debug`, the enumerator formats its current
+  source as `iter` and its next index as `count`.
   `size_hint()` and `count()` use the source's overrides. Without them,
   `default_size_hint()` reports an unknown count and `default_count()`
   steps to exhaustion. The source needs one supported `IteratorStep.Item`,
@@ -2491,8 +2493,9 @@ a field of a concrete local record. For example, calling
 enumerator. Two records initialized from the same copied option get
 independent entries. Port reports E4001 if the containing record can
 itself be copied, since the two copies would then share the mutable
-entry. Owners with a C layout, generic parameters, derived methods or
-observable destruction also require a different storage contract.
+entry. An owner can derive `Debug`, which displays the optional value.
+A fixed layout, type or constant parameters, other derives or observable
+destruction require a different storage contract.
 
 Rust's `RefCell<T>` of what `neojac port` writes as Jac's own is `rust`'s `RefCell[T]`.
 `borrow()` gives a `Ref[T]` and `borrow_mut()` a `RefMut[T]`: a guard, which an `own` local holds
