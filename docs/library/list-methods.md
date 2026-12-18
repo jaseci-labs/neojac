@@ -45,6 +45,21 @@ both natively and on a JavaScript host.
 | `xs.reverse()` | Reverses the list in place |
 | `xs.sort(key=None, reverse=False)` | Sorts the list in place. The sort is stable |
 
+A sort computes its key once per input item, in input order. During
+`xs.sort()` the original items are held separately, so a key or comparison
+that reads `xs` initially sees an empty list. Leave `xs` alone until the
+sort returns. Appending even an item that a Jac callback then pops raises
+`ValueError` after sorting the original items. If a key raises, the list
+gets its original items back and the exception propagates.
+
+The native and Node hosts track removals made through Jac list operations.
+A callback that instead changes an external Python list or a JavaScript
+array directly and undoes the change before returning can escape detection.
+Do not rely on any such changes being preserved.
+
+`sorted(xs, key=...)` takes a copy before the first key call. Changes to
+`xs` by the key stay visible to the caller without changing the items sorted.
+
 On the native host, `xs.reserve(capacity: int)` makes room for at least
 `capacity` items and returns `None`. It preserves the length, items and their
 order. Requesting less space leaves the current storage in place. A larger
