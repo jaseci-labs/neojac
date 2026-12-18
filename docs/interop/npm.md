@@ -270,6 +270,14 @@ graph import {
   condition applies, even when an ES import of the same name selects a
   different entry. Calling a parameter named `require` uses the argument
   you supplied.
+- **Native callers of Node built-ins.** A literal `require("node:path")` or
+  `require("path")` uses Node's `getBuiltinModule` when the call executes.
+  You can read a property or call a method on the returned object. This
+  lookup goes straight to the built-in, so a substitute in `require.cache`
+  cannot affect it. Use a Node space when a caller needs the CommonJS
+  loader, including a computed `require`, a saved `require`, or
+  `require.main`. The module's `__dirname`, `__filename`, and
+  `import.meta` also need a JavaScript host.
 - **Reloading CommonJS.** In Node, deleting a translated module's entry from
   `require.cache` lets its next `require` run the module again with fresh locals,
   classes and functions. Existing callers keep the objects they already received,
@@ -697,6 +705,7 @@ of the host's global object. For a missing property, `globalThis.status` gives
 | `js_iter(x)`, `js_for_in(o)` | the values of `for ... of`, even when the iterator has only `next`. Leaving the loop early calls its `return` if present. The second function yields the keys `for (k in o)` visits |
 | `with JsUnpack(o) as items { ... }` | Opens the iterator once. Use `items.take()` for each value, `items.take(False)` for a hole and `items.rest()` for the remaining values. A missing value is `None`. Evaluate each default before taking the next item. Leaving the block closes an unfinished iterator. If a default throws, its exception survives a failure during close. |
 | `js_arguments()` | A JavaScript method’s original `arguments` object. It includes extra arguments and keeps omitted arguments distinct from explicit `undefined` values. |
+| `js_node_builtin(spec)` | Loads a Node built-in by name, with or without the `node:` prefix as supported by Node. Returns `None` for a name Node does not recognize as a built-in. |
 | `js_import(specifier, options)` | A dynamic import in the calling JavaScript module. It returns a promise for the module namespace. Pass `None` for no options. In an npm tree, relative paths start at the forwarder. |
 | `js_meta()` | The calling module's `import.meta`: its `url`, `filename`, `dirname` and `main`, the forwarder's place where JavaScript runs the module through one, and every other member the module's own (`js_meta().env`), as a bundler rewrites it ([above](#a-projects-own-javascript)) |
 | `js_new_target()` | `new.target` of the call that reached the function it is written in: the function JavaScript called with `new`, else `None` ([below](#a-class-with-a-javascript-base)) |
