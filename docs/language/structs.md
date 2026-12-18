@@ -112,7 +112,9 @@ A width after a field's type makes it a **bit-field**. For example, `has ready: 
 corresponds to C's `unsigned ready : 1;`. The field needs an integer type or `bool` wide
 enough for its bits (E2263) and an integer literal for its width (E0181). Reads extend
 the sign of signed fields. Writes truncate to the field width and preserve neighboring
-bits. Structs, unions and C records can have bit-fields (E2262).
+bits. Structs, unions and C records can have bit-fields (E2262). A field can use
+the full width of its type, including all 128 bits of an `i128` or `u128`. For
+packed layouts see [C bit-fields](../interop/c-libraries.md#bit-fields-and-arrays).
 
 A bit-field named `_` reserves space. For example, `has _: u32: 4;` takes four bits.
 A struct may contain several such fields. They take no constructor arguments (E2265)

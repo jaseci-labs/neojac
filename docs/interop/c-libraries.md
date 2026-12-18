@@ -496,6 +496,13 @@ and `_: u32: 0` to `unsigned : 0;`. A record can have several unnamed fields.
 A struct and a union have bit-fields too, laid out the same way
 ([Structs](../language/structs.md#bit-fields)); any other archetype has none (E2262).
 
+In a record declared with `@packed` or `@packed(n)`, the target also determines
+whether bit-fields may cross a storage unit. For example, a three-bit field followed
+by a 64-bit field under `#pragma pack(1)` occupies nine bytes on Linux x86-64.
+Reading or writing the second field preserves the first three bits. Windows starts
+a separate unit when the field type changes size. The C module reader and
+`neojac port` check every offset, the size and the alignment against Clang.
+
 A field of type `array[T, N]`, `T` a number, a pointer, a C function pointer
 (`Callable[[P], R] | None`), a C record, a Jac struct of plain C data or an array of these,
 has C array layout in the record. For example, C's `const char *names[3];` is `names: array[ptr[i8], 3]`, and
