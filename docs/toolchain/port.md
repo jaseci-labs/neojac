@@ -604,6 +604,13 @@ port: complete. 1 checked.
   module specifiers such as `"./store.js"` in `module.exports = require("./store.js")`.
   If you change the public API in Jac, update those lists to match what you
   want ES importers to see.
+- **CommonJS can load a file that stays in JavaScript.** A generated wire such
+  as `lib.half as required_2 ++> lib.twice;` connects the two modules. In the
+  `[port.javascript]` entry for `lib/twice.jac`, `requires = ["required_2"]`
+  tells Node to load that dependency when the binding is read. A load inside a
+  function waits for the call. An earlier local assignment keeps the value it
+  captured even after cache eviction. If you rename the alias on the wire,
+  update its entry in `requires` too.
 - **Node scripts keep their interpreter.** If a source begins with a hashbang
   such as `#!/usr/bin/env node`, port saves that line and the file's execute bits
   alongside its extension. A script executable by everyone has this mapping.

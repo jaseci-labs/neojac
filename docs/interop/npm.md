@@ -249,7 +249,9 @@ graph import {
   the earlier instance keeps its namespace. A saved `require` becomes
   `js_module_require()`. It keeps the loader of that particular invocation, so a
   dependency loaded through it has the same parent and appears in the same
-  `module.children` list as it did in Node.
+  `module.children` list as it did in Node. In a cycle, a caller sees the
+  properties already assigned on `exports` in their original order. Later writes
+  to that same object remain visible to callers holding it.
 - **A Node entry can stay in JavaScript or TypeScript.** When you migrate a dependency,
   `neojac run` still runs the entry named in the space as Node's main module. A caller
   that imports `./reader.mjs` keeps that path. The forwarder there takes JavaScript
