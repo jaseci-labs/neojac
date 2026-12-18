@@ -2526,6 +2526,11 @@ with entry {
   (`std_to_string_i32`), is E1145 of the import. A type argument a template does not take does not
   compile in libcxx: E5200.
 
+A `std_lock_guard[std_mutex]` can synchronize through a shared `&std_mutex`.
+The guard releases the mutex when it goes out of scope. C++ requires a non-const
+mutex, so passing a `const[std_mutex]` to the guard is an error, including through
+a local alias or a closure.
+
 ```jac
 import from libcxx { std_lock_guard, std_mutex, std_string, std_vector }
 
