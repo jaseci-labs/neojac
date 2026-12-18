@@ -364,11 +364,14 @@ with entry {
 ```
 
 - **Where it stands.** An impl that conforms a type stands in the module that
-  declares the type or in the one that declares the interface, an annex of
-  either included (see [Impl blocks](impl.md)), and nowhere else (E2108). A
-  type conforms to an interface once, by its bases or by one impl (E2109); to
-  a generic interface at each of several arguments, by an impl for each
-  (below).
+  declares the type or the interface. For a concrete class and an interface
+  with one concrete class argument, the module that declares the argument
+  may also provide the impl. For example, the module that declares `Span`
+  can supply `impl Source(Into[Span])`. A type alias for a closed class
+  identifies that same class and confers no ownership. Annexes belong to
+  their module (see [Impl blocks](impl.md)). An unrelated module gets E2108.
+  Each combination of a type, an interface and its arguments has at most
+  one conformance (E2109).
 - **Its methods belong to the conformance.** Through a bound (`[T: Shown]`)
   and through `dyn Shown` the conformance's methods run, and so they do when
   called by the interface's name, `Shown.show(x)`, which is never ambiguous.
@@ -1559,7 +1562,7 @@ the interface requires as `Self.zero()` is refused (E5090).
 | E1188 | A static function an interface requires, called through a `dyn` or through the interface itself |
 | E1189 | `dyn` of an interface that requires static functions alone |
 | E1293 | A call of a method that several conformances of one interface at different arguments give, which nothing decides |
-| E2108 | An impl conforming a type stands in neither the type's module nor the interface's |
+| E2108 | The module does not declare the type, the interface or an eligible sole argument |
 | E2109 | A second conformance of a type to an interface at one argument |
 | E2110 | An impl that names several interfaces |
 | E2112 | An impl conforming a type holds what is neither a method nor a compile-time member |
