@@ -445,6 +445,22 @@ E4012 too, naming that one: modules that import each other port together.
   even when its provider is now Jac. Removing a name restores Jac's live binding for
   an imported global.
 
+  If a Python import from outside the project precedes a project import, the
+  table also records that order. For example, `import fractions as ratios`
+  followed by `from .mathx import gcd` gives this entry.
+
+  ```toml
+  [port.python]
+  "shop/use.jac" = { bindings = ["gcd"], after = { gcd = "ratios" } }
+  ```
+
+  `bindings` is the same list of names as above. Each key in `after` names a
+  wire binding and the value names the inline import it follows. If loading
+  `fractions` fails, Python never reaches the import of `mathx`. When editing
+  imports, keep the names in `after` in sync. A pair with a missing name
+  has no effect. Imports that follow executable code or rebind a name run
+  at their original position in the module's code.
+
   An import in a function stays where it loads ([an import in a code body](../language/modules.md#an-import-in-a-code-body))
   and gets its wire too; a re-export (`export { total as summed } from "./total"`) is an `include`
   wire, `include web.total ++> web.gives { total as summed }`, naming every name it gives.
