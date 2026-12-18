@@ -976,7 +976,8 @@ each call goes through a shim it compiles.
   `Input`. A callback can return a local record or a value such as
   `Result<Option<Count>, Issue>` when the records have no loans and no
   significant destruction. Returning the input reference or requiring a
-  specific lifetime keeps this implementation in Rust.
+  specific lifetime keeps this implementation in Rust. A wrapper around
+  the iterator can forward that same callback signature.
 - **A local adapter can forward another iterator's items.** For an
   implementation with `I: Iterator + ExactSizeIterator`, port uses
   `I: IteratorStep & ExactSizeIterator` from `rust` and `std.iter`.
@@ -2446,11 +2447,17 @@ it, and `unwrap`, `expect`, `unwrap_or`, `is_some` and `is_none` are Rust's. `ne
 `Option` the caller writes for the type it gives `T`.
 
 A generic helper can forward `Result<Option<T>, E>` or `Result<E, Option<T>>`
-when the other arm stays the same. At a call with a scalar type, the helper
-runs once and port converts the selected arm to the caller's representation.
+when the other arm stays the same. At a call with a scalar or a loan-free
+inline record, the helper runs once and port converts the selected arm to
+the caller's representation.
 `Ok(None)` stays distinct from `Err(e)`. A failing `unwrap`, `unwrap_err` or
 `expect` prints the rejected option as `None` or `Some(value)`. Keep conversions
 that require changing both arms or moving an owner with a destructor in Rust.
+
+For a local `Result<Option<T>, E>`, `transpose()` evaluates its receiver once.
+The output is absent only for `Ok(None)`. Both a present value and an error
+produce an item, so a fallible iterator can yield an error without ending
+the sequence. The values must have no loans or significant destruction.
 
 ```jac
 import from rust { Option }
