@@ -740,8 +740,14 @@ each call goes through a shim it compiles.
   guarantee and `RefUnwindSafe` for either unwind guarantee.
   A field with interior mutation can satisfy `Send` and `UnwindSafe` but
   prevents `Sync` and `RefUnwindSafe`.
-  Unproven types, including unconstrained generic fields, borrowed fields,
-  payload enums and native handles, fail with
+  For an imported Rust handle, rustc must prove each required trait for
+  every lifetime the handle can carry. An implementation valid only for
+  `'static` cannot establish this. Copies can share one Rust value, so either
+  thread guarantee needs both `Send` and `Sync`. Both unwind guarantees
+  require `RefUnwindSafe`, and `UnwindSafe` also needs its own proof.
+  The ownership checker still tracks any loans carried by the handle.
+  Unproven types, including unconstrained generic fields, Jac reference
+  fields, payload enums and scoped native handles, fail with
   [E1543](../reference/diagnostics/e15-2.md#e1543). Rust worker callbacks
   also require a separate check of their storage and what their methods do.
   A Jac tuple held directly or inside a worker callback's field gives
