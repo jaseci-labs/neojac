@@ -246,6 +246,9 @@ moves.
   cannot change or move `s`, or keep another borrow of it into the call.
   Writing `&mut s` explicitly starts exclusive access immediately, so
   `set_value(&mut s, s.n)` is E1302.
+  The same rule applies to a mutable receiver passed as an argument.
+  In a method, `set_value(self, self.n)` reads the old value before
+  the call, while `set_value(&mut self, self.n)` is E1302.
   An explicit borrow stays live while later arguments run.
   For example, `read_after(&a, a.change())` is E1302 when `change` takes
   a mutable receiver. In `read_after(n=a.change(), r=&a)` the change
