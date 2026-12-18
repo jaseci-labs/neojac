@@ -2116,6 +2116,21 @@ A mutating C++ method needs a mutable receiver. For example, while a pointer fro
 the call. Read accessors can share a receiver, so a range can use both `begin()` and
 `end()` on the same vector.
 
+For mutable global storage, using `name.c_str()[0]` immediately keeps the pointer
+inside one expression. Saving the pointer in a local or returning it from a
+function requires a lifetime guarantee. For example, an exported getter that
+returns `records[i].label.c_str()` lets a caller keep that address across
+`records.clear()`. Even if callers usually finish reading before the next
+mutation, the ABI cannot express that limit. `port` reports E4001 at the source
+and keeps the operation in the draft. This also applies to a saved local pointer
+with no intervening writes, because Jac cannot yet prove the lifetime of that
+borrow from a mutable global.
+
+A private collection of separately owned objects can provide a longer lifetime.
+When appending leaves those objects in place and the compiler can prove no one
+can mutate a label or remove its owner, the lookup can return a borrowed
+`&ptr[i8]`. Each arm of a conditional return must have a valid lifetime.
+
 An inline non-virtual C++ method can also share its receiver when it returns
 a number, a Boolean or an enum by value and the compiler can prove it only
 reads the object. For example, `consume(p, p->count())` can read a count while
