@@ -2529,7 +2529,8 @@ with entry {
 A `std_lock_guard[std_mutex]` can synchronize through a shared `&std_mutex`.
 The guard releases the mutex when it goes out of scope. C++ requires a non-const
 mutex, so passing a `const[std_mutex]` to the guard is an error, including through
-a local alias or a closure.
+a local alias or a closure. A Jac helper that takes `&std_mutex` may lock it,
+so it also requires a non-const mutex at the call site.
 
 ```jac
 import from libcxx { std_lock_guard, std_mutex, std_string, std_vector }
