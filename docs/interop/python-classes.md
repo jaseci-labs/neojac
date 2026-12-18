@@ -200,6 +200,12 @@ with entry {
 slow 8
 ```
 
+A class inside a function can take its decorator from an argument or a local
+definition. A nested class can use a callable from the enclosing class namespace.
+Python evaluates the decorator expressions from top to bottom before executing the
+class body. It then applies them from bottom to top and binds the last result to
+the class name. If one raises, an enclosing handler can catch the exception.
+
 In a native or JavaScript space the same decorator is E1490: a decorator there is a
 compile-time function.
 
