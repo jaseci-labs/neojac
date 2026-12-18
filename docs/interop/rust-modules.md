@@ -2304,6 +2304,13 @@ it, and `unwrap`, `expect`, `unwrap_or`, `is_some` and `is_none` are Rust's. `ne
 `fn on<T>(..) -> Option<T>` as `def on[T](..) -> Option[T]`, and a call of it gives the caller the
 `Option` the caller writes for the type it gives `T`.
 
+A generic helper can forward `Result<Option<T>, E>` or `Result<E, Option<T>>`
+when the other arm stays the same. At a call with a scalar type, the helper
+runs once and port converts the selected arm to the caller's representation.
+`Ok(None)` stays distinct from `Err(e)`. A failing `unwrap`, `unwrap_err` or
+`expect` prints the rejected option as `None` or `Some(value)`. Keep conversions
+that require changing both arms or moving an owner with a destructor in Rust.
+
 ```jac
 import from rust { Option }
 
