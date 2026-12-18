@@ -369,6 +369,13 @@ each call goes through a shim it compiles.
   `sess: &'a Session` gives a `&Session` that lives as long as what the struct borrows.
   A class whose Rust type implements `Deref` to a struct also gives read access to that
   struct's public fields where the class has no field of the same name.
+- **A range bound can borrow its index.** Import `RangeBounds` and `Bound`
+  from `std.ops`. For `R: RangeBounds[usize]` and `r: R`, the calls
+  `r.start_bound()` and `r.end_bound()` return `Bound[&usize]`. You can
+  match the result with `case Bound.Included(i):`, `case Bound.Excluded(i):`
+  and `case Bound.Unbounded:`. The first two cases give you a copy of the
+  index. Keeping the enum itself keeps a shared borrow of the range until
+  the enum's last use. A write to the range during that borrow gives E1302.
 - **Assigning a named numeric or boolean field** updates the Rust struct in place.
   For example, `r.start = usize(4);` updates a `Range[usize]`. The setter requires
   exclusive access to the receiver, just like a method taking `&mut self`. A shared
