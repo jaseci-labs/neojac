@@ -1134,6 +1134,11 @@ borrows the object. For example, `const Options* options;` becomes
 `options: &Options | None = None`. The block `with hold(state) { ... }` registers the view
 for synchronous calls. The callback reads `held[State](arg)` and cannot keep the view.
 
+If a header that stays in C++ forward-declares a class defined in the source,
+the definition stays in the retained header so both languages use the same class.
+Eligible method bodies still move to Jac. A forward declaration in the same source
+as its definition does not by itself prevent the class from moving to Jac.
+
 When the source of a retained class includes a header that ports too, port uses the
 header's retained declarations at the original include site. For example,
 `use.kept.h` includes `local.kept.h` so the C++ shim sees the macros and types it needs
