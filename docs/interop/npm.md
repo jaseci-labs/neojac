@@ -245,6 +245,17 @@ graph import {
   closure sees through `module.exports`. If the export is a factory, an initializer
   such as `const Database = require("./database")(getBinding)` calls that
   function immediately and keeps its result.
+- **The CommonJS wrapper.** At the top level, `this` and `exports` begin as
+  the same object. An arrow that captures that `this` keeps the original
+  object even if the module assigns new values to both `exports` and
+  `module.exports`. A `require` of the module itself consults Node’s current
+  cache entry. A caller in a cycle therefore sees whatever the module has
+  published so far, initially the empty exports object.
+  For a reference to `module` or a computed access such as `module[key]`,
+  the port uses `js_module_record()` to read the record of that particular
+  execution. A function from a previous load keeps its record after eviction.
+  This operation needs an active Node wrapper. Reassigning the wrapper’s
+  `module` parameter itself is unsupported.
 - **Package entry points.** A translated CommonJS call like
   `const { read } = require("data")` loads the package through the caller's
   Node loader, including at the start of the file. The package's `require`
