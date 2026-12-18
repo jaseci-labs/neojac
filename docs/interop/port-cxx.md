@@ -902,6 +902,14 @@ A slot can hold a pointer from `new` or a borrowed pointer. Reading through
 object fails with `E1334`. The check considers all slots of the same array
 together, so a possible loan in another element can also prevent adoption.
 
+When a native record contains `Spot *slots[2]`, a braced initializer `{&t, nullptr}`
+becomes `array[ptr, 2](addressof(t).__neojac_part(), ptr())`. Indexing the field reads
+or writes that same storage. A copy of the record carries each field's loans, including
+through nested records and conditional choices. One field can hold a fresh allocation
+while another borrows a local. All elements of an array share one set of possible loans.
+A class whose constructor stays in C++ can also retain the pointers it received.
+Trying to adopt a pointer that might still be borrowed fails with `E1334`.
+
 A pointer to a pointer to a library object is what the library's interface writes for one, `ptr[ptr]`:
 a place that holds the object's address. `Spot **p = new Spot *(&t);` is `p: ptr[ptr]` made by
 C++'s own `operator new` and given `addressof(t).__neojac_part()`; `*p` is the handle it holds,
