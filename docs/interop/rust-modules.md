@@ -912,6 +912,13 @@ each call goes through a shim it compiles.
   `size_hint()` through `IteratorSizeHint` with the same type constraints.
   It returns a lower bound of type `usize` and an optional upper bound on
   the number of remaining items. An upper bound of `None` means unknown.
+- **A local iterator can advance from either end.** When a local struct
+  implements `DoubleEndedIterator` for all its instances, port translates
+  `next_back()` as a mutable method on the same cursor as `next()`. Calling
+  one can exhaust the other. An inherent `next_back()` and an explicit
+  `DoubleEndedIterator::next_back(&mut steps)` keep their separate
+  implementations. A call through a generic `DoubleEndedIterator` bound
+  still requires a conformance that port cannot translate.
 - **A local adapter can forward another iterator's items.** For an
   implementation with `I: Iterator + ExactSizeIterator`, port uses
   `I: IteratorStep & ExactSizeIterator` from `rust` and `std.iter`.
