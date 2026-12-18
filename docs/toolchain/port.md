@@ -304,6 +304,13 @@ reader checks the inputs of every program in a batch before reusing it. A change
 to a declaration, an inherited configuration, the files matched by a glob or a
 previously missing module can make the reader run again for the batch.
 
+The first time a checkout reuses a reading from another directory, TypeScript
+constructs the program to check resolution and module format. The reader also
+compares the declarations it would emit for a project. A successful check
+still reports `found`. Later runs in that directory can recheck the recorded
+inputs without constructing the program again. This includes missing files,
+such as a `package.json` above the checkout that could change strict mode.
+
 For Rust, each `cargo` line names a package, target, command and plan identifier.
 It ends in `planned` when Cargo resolved the build graph and `found` on reuse.
 A matching `cargo-metadata` line ends in `read` or `found`. Targets can share
