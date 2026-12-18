@@ -577,6 +577,13 @@ that Python does not supply is a compile error. A type parameter bound such as
 `` T: PythonAnnotation[`int] `` is evaluated when Python reads `__bound__`. Defaults
 and lazy type aliases follow the same lookup rule.
 
+A nested declaration can use an enclosing name in a runtime annotation. In
+`def read(value: PythonAnnotation[kind] := kind) -> any`, Python saves the default
+when the definition runs. It looks up `kind` for the annotation when code first
+reads `read.__annotations__`. For a method this lookup can see a class attribute
+defined later in the same class. An ordinary name in the method body still follows
+function scope.
+
 A nested function in a CPython space can also declare runtime type parameters.
 Write `def read[T](item: PythonAnnotation[T]) -> PythonAnnotation[T]` to refer to
 the parameter in its signature. Each execution of the declaration creates a new
