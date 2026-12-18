@@ -1616,9 +1616,23 @@ b'ab<7>'
   `remove`) is bound once, with `Q` the key's `Deref` target: a `Vec<u8>` key is looked up by
   `bytes` (`[u8]`), a `String` key by a `str`, and a key with no `Deref` target by the key
   itself. Jac has no overloading, so this one instance stands for those Rust makes per call.
+  For `Arc<str>`, `Rc<str>` and `Box<str>` keys, pass a Jac `str`. For example,
+  `map.contains_key("résumé")` looks up the borrowed text without constructing
+  another owner. Port keeps this map in Rust when its values are plain numeric
+  records such as `#[derive(Clone, Copy)] struct Id(usize)`. Replacing a value with
+  an equal key preserves the original key. A map that needs a Jac dictionary
+  instead requires a lookup key with the same representation as the stored key.
+- **Call-scoped Rust text arguments borrow Jac's UTF-8 storage.** Rust receives the
+  exact byte length, including embedded zeros. A surrogate raises `UnicodeEncodeError`
+  before the call. Strings that Rust can retain keep a separate backing buffer.
+  A Rust owner converted to Jac text by `AsRef[str]` still copies its text.
 - **A map is indexed by the same form**: `ranks[b"ab"]` is Rust's `ranks[&b"ab"[..]]`, through
   `Index<&Q>`, and panics where the key is missing, as Rust's does. A map keyed by a number is
   indexed by the number: `decoder[u32(1)]` is Rust's `decoder[&1]`, the item lent by the map.
+  For a reference key, rustc must prove the implementation accepts the key
+  for the duration of the call independently of the receiver. The importer
+  checks `Index` and `IndexMut` separately. A type that accepts any `&str` to
+  read but requires `&'static str` to write only provides shared subscripting.
 - **A translated record can implement `Index` for scalar reads.** For
   example, `impl<K: PartialEq, V> Index<&K> for Entry<K, V>` becomes a
   conformance to `rust.Index[&K, V]` with `__getitem__` as its method.
