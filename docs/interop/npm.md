@@ -270,6 +270,12 @@ graph import {
   condition applies, even when an ES import of the same name selects a
   different entry. Calling a parameter named `require` uses the argument
   you supplied.
+- **Replacing the CommonJS loader.** Assigning to `require` in a Node
+  CommonJS module changes the binding that its functions share. A caller
+  that saved the original loader can still use it. A local literal request
+  keeps its module dependency, but only the original loader takes the
+  module import path. A replacement receives the source specifier, such
+  as `"./db"`. After cache eviction each invocation has its own binding.
 - **Native callers of Node built-ins.** A literal `require("node:path")` or
   `require("path")` uses Node's loader when the call executes. The bare
   name sees a substitute in `require.cache`. The `node:` prefix selects
