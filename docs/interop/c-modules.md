@@ -1038,6 +1038,12 @@ for `Wrap[Entry].make()` and `std_make_unique_T1[Entry]()` shares the unit that 
 each get their own `Entry` and instances, under their own C++ standard and preprocessor
 definitions.
 
+Two translation units that include the same installed header share a Jac enum for each
+externally visible C++ enum it declares. For example, a method that takes `Base::Linkage`
+accepts a value of that enum from another file. If preprocessor settings give a member
+different values in the two units, neojac reports E5133. An enum in an anonymous namespace
+has internal linkage, so each translation unit gets its own type and values.
+
 An instance has the members of the class body C++ picks for its arguments: the template's, or a
 specialization's the header writes, partial (`template <Weighed T, int N> class Buf<T, N>`) or
 explicit (`template <> class Buf<bool, 2>`). `Buf[Mark, 3]`, an instance of the partial one,
@@ -2987,6 +2993,11 @@ impl Stock.scaled(k: i32) -> i32 {
   namespace's scope in a header of the module (`const int kBase = 2;`) is a global of its value
   in the header's interface, as a C header's `static const` is, and the module binds it with
   the header's classes.
+  When `use.cpp` includes `local.h` and both files port, `use.kept.h` can include
+  `local.kept.h` where the original include stood. This lets the retained declarations use
+  macros, names and types from the header. An inline function translated to Jac has one
+  implementation. The generated C++ shim calls it without including the original body.
+  Sources still compiled as C++ can continue to include `local.h`.
   If a retained member template calls a file-local helper, port keeps the helper and the
   file-local numeric storage it uses in this header. For example, a retained function that
   increments `static int count;` and a Jac caller that reads the counter use one address
