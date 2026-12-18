@@ -432,8 +432,8 @@ E4012 too, naming that one: modules that import each other port together.
 - writes its imports of the project's modules as wires in `archwire.jac`: a module that
   `shop/use.py` imported, `from .mathx import gcd`, is the wire `shop.mathx ++> shop.use { gcd }`,
   naming what the Jac reads, and the module's Jac imports nothing of the project at its top level.
-  For a CPython space, `port` records the local names of top-level Python `from` imports
-  on these wires in `jac.toml`. The key is the importer's Jac path from the project root.
+  For a CPython space, `port` records the local names that top-level Python imports
+  bind on these wires in `jac.toml`. The key is the importer's Jac path from the project root.
 
   ```toml
   [port.python]

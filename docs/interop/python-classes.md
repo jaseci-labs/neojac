@@ -870,6 +870,11 @@ in place also changes what `prices` sees. Replacing `stock.table` leaves `prices
 to the previous object. Replacing the importer's `prices` changes what its functions read.
 Reloading the importer takes the current `stock.table` again.
 
+The same rule applies to a module alias. After `import stock as inventory`, assigning
+a replacement to the importer's `inventory` changes which object its functions use for
+`inventory.table`. A dotted import such as `import shop.stock` loads the submodule and
+binds the package name `shop`.
+
 Every module of the space has its `__spec__` and `__loader__`, the module the program starts with
 too, so `importlib.reload(m)` runs a module's code again, and an importer's reload takes the
 current value of each name it imports.
