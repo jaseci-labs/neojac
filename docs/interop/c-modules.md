@@ -736,6 +736,15 @@ Nothing needs to be `extern "C"`.
 | A function template of a header library | `f_[A, B](args)`, the instance `f<A, B>`, made for the program ([below](#function-templates)) |
 | A class template of the module | `T[A, B]`, the class `T<A, B>` by its template form, made for the program ([below](#class-templates)); a Jac class may derive one made with itself (CRTP, below); the standard library's are `libcxx`'s |
 
+If two overloads would have the same Jac name because a class pointer
+and a reference both name the class, the differing parameters keep the
+way C++ passes them. For example, the overloads of `pick(int, ...)` on
+`Item *`, `const Item *`, `Item &` and `const Item &` become
+`pick_i32_ptr_Item`, `pick_i32_ptr_const_Item`, `pick_i32_refmut_Item` and
+`pick_i32_ref_Item`. A typedef of `const Item` has the same effect.
+The port calls the overload Clang selected, including when constructing
+an object.
+
 When a C++ overload returns a reference to a const number or character, port uses
 the address of that element in the original object. For example, `&text[i]` on a
 `const std::string&` calls the const subscript overload. Its address helper is
