@@ -1501,6 +1501,14 @@ explicit `ne` when provided and otherwise negates `eq`. These functions cannot
 satisfy a generic bound such as `T: Into<Range<usize>>`. Passing a value that
 requires that implementation to such a function gives E4001.
 
+When translating a Rust record such as `struct Packet<T> { marker: [T; 0], body: u8 }`,
+port keeps `marker` as `array[T, 0]`. The [empty array](../accel/arrays.md)
+aligns the record without occupying any bytes. Its derived Rust debug output
+is `[]`. Converting an empty byte slice to `[u8; 0]` produces the same fixed
+array type. The conversion checks the exact input length as it does for every
+other array length. The C import rules for opaque records still apply at a
+foreign boundary.
+
 For direct calls of `std::mem::size_of::<T>()` and `std::mem::align_of::<T>()`
 with a concrete type, `neojac port` uses rustc's layout of the original Rust
 type for each target. The resulting `usize` gives the size including padding
