@@ -3469,6 +3469,17 @@ graph import {
   comes from.
 - A function or a variable belongs to the file that defines it, whichever header declares it. A
   type, an enumerator and a macro belong to the file that holds them.
+  When you add a C caller after porting a source, run `neojac fmt --fix archwire.jac`.
+  For each target, the compiler looks up the function or data symbol among the C sources
+  and the Jac replacements listed for that target. For example, if `api.h` declares
+  `int advance(int);` and `part.jac` defines it, the call in `driver.c` needs
+  `m.part --> m.driver { advance }`. A file-local C function becomes a private definition
+  in the Jac replacement. The lookup skips private definitions and requires a unique
+  Jac provider to infer a wire.
+- An include inside a C function contributes statements to each function that includes it.
+  A block-local `static` variable keeps its value across calls. When two sources include
+  the same fragment, port keeps the file available to the remaining C source. Porting both
+  sources together moves the fragment once when no reader needs it.
 - **A header under the include path of a C module wired whole into the module is that
   module's**: a directory of its own, or one its table's `include` names (through `{lib}` too).
   What a ported source uses of such a header, a record, a function, a `static inline` function,

@@ -858,6 +858,13 @@ Source&` (`make[std_string, None](q, ...)` where a program writes `std::filesyst
 r(q)`), and `std::filesystem::path p(std::string("a/bc"))` calls
 `make_std_string_format_move` with the temporary in every program.
 
+A retained class can implement `a = a` and `a = std::move(a)` with observable effects.
+For a direct local or a reference bound to it, the generated method takes one mutable
+receiver. The native call uses that receiver for both operands of the overload Clang chose.
+This requires an assignment taking the same class by reference, returning a reference or
+`void`, and a directly bound native implementation. Port reports a source diagnostic if a
+translated operator would need overlapping loans of the receiver.
+
 A class argument passed as `T&&`, or by value when the class only moves, needs an exclusive
 borrow (`&mut T`). The native call can change the source, which stays alive in its moved-from
 state. A `const T&&` parameter takes a shared borrow (`&T`). The call still selects the const
@@ -1175,7 +1182,11 @@ a `do` block holds that owner until the entire C++ expression finishes. In
 `ready ? inspect(Guard(1)) : inspect(Guard(2))` only the selected arm constructs a guard.
 The guards that were constructed are destroyed in reverse order. When a local reference
 extends the lifetime instead, `const Guard &g = Guard(k);` gives a local owner and
-`g: &Guard` borrows it until the enclosing scope ends.
+`g: &Guard` borrows it until the enclosing scope ends. A local `Guard &&g = Guard(k);`
+similarly borrows its temporary as `&mut Guard`. A `const Guard &&` borrows it as `&Guard`.
+Binding `Guard &&g = std::move(original);` to a named object does not run a move constructor.
+Binding through `std::move(Guard(k))` would leave a dangling reference at the semicolon, so
+port refuses it. Volatile rvalue references to translated classes are also refused.
 
 A parameter referring to a class port writes as an `obj` borrows that object when the
 function is called directly and keeps no reference to it. For example, `Job &job` becomes
@@ -1236,7 +1247,8 @@ C++ standard library over an instance a header library's reading makes (`p == nu
 `std::unique_ptr<tally::Counter>`), the destructor of a class
 port does not write as an `obj`, an rvalue reference to anything other than a class object
 or a C record, a reference
-to a number a field of an `obj` holds, a reference to a temporary made where C++ evaluates it
+to a number in an `obj` field without native storage, a reference to a temporary made where
+C++ evaluates it
 only sometimes but one a parameter binds, a reference to a temporary a parameter binds where the
 call's callee has an effect (the `->` of a `std::unique_ptr` over a class of the file has none) or its object is a class value an effect makes, except a temporary of a library
 class or one made of
