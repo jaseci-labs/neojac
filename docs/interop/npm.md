@@ -242,7 +242,9 @@ graph import {
   `default glob:priv module_exports_1: any = js_module_exports();`, this binding
   reads and writes the executing Node module's `exports` property. A caller that
   replaces the property on the cache record changes what even an existing
-  closure sees through `module.exports`.
+  closure sees through `module.exports`. If the export is a factory, an initializer
+  such as `const Database = require("./database")(getBinding)` calls that
+  function immediately and keeps its result.
 - **Package entry points.** A translated CommonJS call like
   `const { read } = require("data")` loads the package through the caller's
   Node loader, including at the start of the file. The package's `require`
@@ -855,8 +857,11 @@ are JavaScript's, so `instanceof`, a stack trace and the base's own methods see 
 - **Its `has` fields are the object's**, its methods the class's, and the base's are inherited as
   JavaScript inherits them.
 - **It derives from the JavaScript class alone** (E2251).
-- **`js_new_target()`** of `js` is JavaScript's `new.target` where it is written: the class or
-  function JavaScript called with `new`, and `None` where it was called without `new` or by Jac.
+- **`js_new_target()`** of `js` gives the class or function JavaScript called with
+  `new`, or `None` for a plain call or a call from Jac. A constructor returned by a
+  factory sees its own construction target. An arrow in the original JavaScript
+  captures the target of its enclosing function, even if it runs after that
+  function returns.
 - A raised instance is the JavaScript exception, caught by its class as any Jac exception is.
 
 <!-- example: not checked: runs in a node space -->
