@@ -1590,6 +1590,17 @@ b'ab<7>'
   limits and, for text, both UTF-8 boundaries. An `IndexMut<Span>` projection
   passed to a function taking `&mut [u8]` narrows the borrowed array's range
   and writes into the original storage.
+- **A ported byte writer can work on part of a fixed array.** For example,
+  `write(8, &mut data, ByteBounds(2, 4))` lends positions 2 through 5 of
+  an `array[u8, 8]`. Import `ByteBounds` from `rust`. The capacity is known
+  at compile time, including through a generic function or a static method
+  of a local trait. A writer can narrow its own view with
+  `dst = &mut dst[1..]` in Rust. Port refuses rebinding to a different array.
+  To copy into a view, `rust.copy_from_bytes(8, &mut data, bounds, raw)`
+  takes a `bytes` source. With another fixed array, use
+  `rust.copy_from_array(8, &mut data, bounds, 6, &other, ByteBounds(1, 4))`.
+  Both functions validate the views and require equal lengths before writing.
+  Invalid bounds or unequal lengths raise `RustPanic`.
 - **A subscript is the `Index` conformance the import gives for each key**: every `impl Index<K>
   for T` whose key its type fixes is a conformance of `T`'s class to `rust`'s `Index[K, V]`,
   `V` its `Output`, and each `impl IndexMut<K>` to `IndexMut[K, V]`; a position (`usize`) and a
