@@ -452,6 +452,22 @@ E4012 too, naming that one: modules that import each other port together.
   even when its provider is now Jac. Removing a name restores Jac's live binding for
   an imported global.
 
+  Keep the names in source order. A nested list holds the names bound by
+  one `from` statement. For example, `from stock import cost as price, size`
+  followed by `from stock import sku` gives this entry.
+
+  ```toml
+  [port.python]
+  "shop/use.jac" = [["price", "size"], "sku"]
+  ```
+
+  Python calls the import hook with `("cost", "size")` together and then
+  `("sku",)` separately, even if the wire lists all three names. If you move
+  a name to another provider, change it to a whole-module import or give it
+  different lazy timing, that change splits the group. The current wires
+  determine the module and original name Python reads. Each local name
+  may appear only once.
+
   If a Python import from outside the project precedes a project import, the
   table also records that order. For example, `import fractions as ratios`
   followed by `from .mathx import gcd` gives this entry.
