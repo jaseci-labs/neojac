@@ -2184,6 +2184,20 @@ determines which methods a caller can use. For example, `const Level *&`
 gives read-only access to the level. With `Level *const &` the pointer slot
 is fixed and the level can still be updated.
 
+When translating a C++ function that returns a reference to a class pointer,
+`port` keeps the address of the original pointer slot. For example, a
+`Level *&pick(Level *&a, Level *&b, bool first)` that returns
+`first ? a : b` lets `pick(x, y, false) = p` change `y`. A local reference
+bound to the result observes later writes to that same slot. The Jac boundary
+uses `ptr[ptr]`, so a caller working directly with the raw address must
+respect the C++ qualifiers and the lifetimes of both the slot and the object.
+
+Each reachable return path needs storage that survives the call. A reference
+parameter names the caller's slot, and a function-local `static` pointer has
+its own persistent slot. A pointer passed by value lives in a separate local
+slot. Returning a reference to that slot is refused even when the object it
+points to has static storage.
+
 The qualifier describes access. A borrowed result such as `&Level` also carries
 a lifetime requirement. Neither `const[Level]` nor an unqualified `Level` lets
 a function return the address of a local owner that will be destroyed on return.
