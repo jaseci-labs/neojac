@@ -273,6 +273,12 @@ and shutdown apply to that executor. A worker can run a task another worker
 submitted to the same pool while the submitting worker is busy. Execution order
 can differ from submission order. `map` still yields results in input order.
 
+When a native worker calls `result()`, `exception()`, `wait` or `as_completed`
+without a timeout, it can run a queued call it is waiting for on its own
+executor. This lets a single worker submit a child and use its result.
+A timed wait leaves execution to other workers. Avoid cyclic dependencies
+and release any lock the child needs before waiting.
+
 With `shutdown(cancel_futures=True)`, the executor cancels queued calls and
 lets running calls finish. The cancelled futures count as complete for
 `wait` and `as_completed`. A completion callback can inspect the closed
