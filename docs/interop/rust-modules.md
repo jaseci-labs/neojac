@@ -792,8 +792,8 @@ each call goes through a shim it compiles.
 - **A worker can call a checked Jac implementation during the call.** For a
   shared `&(dyn Trait + Sync)` or a slice of these references, the import keeps
   each Jac receiver alive until Rust returns. Rust borrows an adapter for that
-  call. A worker enters the Jac runtime to invoke a method, with the original
-  caller's execution lock released while it waits. The receiver must be of the
+  call. Workers can invoke Jac methods concurrently. While the original
+  caller waits in Rust, the collector can proceed without it. The receiver must be of the
   exact checked class. Its fields and reachable methods must be safe to share.
   An owned `Box<dyn Trait + Send>` transfers ownership and cannot use this
   borrowing protocol. A slice may mix native values and Jac implementations.
