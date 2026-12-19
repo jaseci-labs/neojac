@@ -1,11 +1,13 @@
 graph layers {
-    regatta | terrain | tide | voyage | shore | main;
+    regatta | terrain | tide | voyage | shore | main | beacon;
 }
 
 graph spaces {
     space web: browser { entry main; terrain | tide | voyage | shore; }
     space races: native { regatta; }
     app greywake { run races; serve web; }
+    space coast: native { entry beacon; }
+    app beacon { run coast; }
 }
 
 graph import {

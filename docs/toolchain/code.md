@@ -634,7 +634,12 @@ GPU time for each pass. **Builds** includes frame history and the driver number.
 Choose **Polar** to look down on the disk. In **Playtest**, pause and step once
 to advance the orbits by 1/60 second. This scene has no recorded timeline.
 
-Open `examples/greywake` from a checkout and choose **Studio → Run**. It needs WebGL 2 and WebAssembly.
+In `examples/greywake`, choose **Studio → beacon → Run** for the native
+[Beacon Sound flight](../../examples/greywake/README.md#beacon-sound).
+Pick **Channel** and pause in **Playtest** to inspect a wave. In **World**,
+select **Lighting** to follow its sampled textures back to **Surface**.
+
+For the time trial, choose **Studio → greywake → Run**. It needs WebGL 2 and WebAssembly.
 Wait for **North Reach** to appear. The player steers a launch through three buoys to
 the harbor. The same running app stays open across all six screens.
 
@@ -690,7 +695,13 @@ allocation count covers memory allocated by the graph, including transfer
 buffers. Driver and swapchain allocations are outside that count.
 
 See [Perihelion](../../examples/perihelion/README.md) for the native controls
-and shader interface.
+and shader interface. For a lit mesh, see `engine.deferred` in Greywake's
+`beacon.jac` and `impl/beacon.coast.impl.jac`. Supply positions, normals and
+linear base colors with `Mesh.vertex`, then connect indices with `Mesh.triangle`.
+Call `deferred(gpu, mesh)` once and pass `camera.parameters(gpu, sun)` to
+`gpu.frame` each frame. A camera at zero yaw looks along positive Z, with
+positive Y up. Angles are in radians. Geometry outside the sun's orthographic
+volume receives direct light without shadows.
 
 ### Connecting a game
 

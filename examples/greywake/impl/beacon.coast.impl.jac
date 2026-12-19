@@ -1,0 +1,203 @@
+impl coast_height(x: float, z: float) -> float {
+    dx = x + 12.0;
+    dz = z - 3.0;
+    ridge = 5.0 - math.sqrt(0.23 * dx * dx + 0.28 * dz * dz);
+    bank = 0.46 * (-x - 14.0) - 0.006 * z * z;
+    far = 0.24 * (z - 46.0) + 5.0 * math.cos(x * 0.12 + 1.0) - 5.0;
+    cape = 0.44 * (x - 25.0) - 0.009 * (z - 23.0) * (z - 23.0);
+    rock = max(max(ridge, bank), max(far, cape));
+    return min(4.15, ridge)
+        if ridge > 3.6
+        else rock
+            + 0.68 * math.sin(1.7 * x + 0.3 * z)
+            + 0.52 * math.sin(1.18 * z - 0.72 * x)
+            + 0.21 * math.cos(3.4 * x + z)
+            + 0.91 * math.sin(0.54 * x - 0.22 * z);
+}
+
+impl terrain(mesh: Mesh) {
+    moss = Material(0.138, 0.205, 0.074);
+    gravel = Material(0.34, 0.195, 0.105);
+    granite = Material(0.13, 0.102, 0.093);
+    cliff = Material(0.058, 0.055, 0.064);
+    needles = Material(0.019, 0.092, 0.062);
+    pine = Material(0.046, 0.151, 0.07);
+    size = 216;
+    for j in range(size + 1) {
+        z = -31.0 + j * 0.5;
+        for i in range(size + 1) {
+            x = -54.0 + i * 0.5;
+            y = coast_height(x, z);
+            nx = coast_height(x - 0.25, z) - coast_height(x + 0.25, z);
+            nz = coast_height(x, z - 0.25) - coast_height(x, z + 0.25);
+            mat = cliff
+                if y < 0.62
+                else (
+                    granite
+                        if nx * nx + nz * nz > 0.8
+                        else (moss if y > 1.7 else gravel)
+                );
+            n = mesh.vertex(x, y, z, nx, 0.5, nz, mat);
+            if i and j and y > -4.0 {
+                mesh.triangle(n - size - 2, n - 1, n);
+                mesh.triangle(n - size - 2, n, n - size - 1);
+            }
+        }
+    }
+    seed = 651;
+    for k in range(1450) {
+        seed = (seed * 1664525 + 1013904223) & 0xffffffff;
+        x = (seed / 4294967296.0 - 0.5) * 103.0;
+        seed = (seed * 1664525 + 1013904223) & 0xffffffff;
+        z = seed / 4294967296.0 * 91.0 - 16.0;
+        y = coast_height(x, z);
+        if y < 1.6 or (abs(x + 12) < 5.0 and abs(z - 3) < 5.0) {
+            continue;
+        }
+        h = 1.8 + 3.1 * ((seed % 967) / 967.0);
+        leaf = pine if k % 3 else needles;
+        mesh.frustum(x, y - 0.55, z, 0.11, 0.07, h * 0.66, granite, 5);
+        for level in range(3) {
+            mesh.frustum(
+                x,
+                y + h * (0.14 + 0.2 * level),
+                z,
+                h * (0.23 - 0.036 * level),
+                0.0,
+                h * 0.59,
+                leaf,
+                6,
+            );
+        }
+    }
+    for row in range(3) {
+        stone = Material(0.11, 0.145, 0.183);
+        for i in range(350) {
+            x = (i - 175) * 4.0;
+            z = 100.0 + row * 60.0 + 6 * math.cos(x * 0.14);
+            y = (10.0 + row * 7.0)
+                * (
+                    1.0
+                    + 0.45 * math.sin(0.058 * x + row)
+                    + 0.3 * math.cos(0.135 * x - 0.65 * row)
+                    + 0.15 * math.sin(0.6 * x + 4.0 * row)
+                );
+            a = mesh.vertex(x, -3.0, z - 29.0, -0.1, 0.6, -0.8, stone);
+            mesh.vertex(x, y, z, 0.1, 0.7, -0.8, stone);
+            if i {
+                mesh.triangle(a - 2, a - 1, a);
+                mesh.triangle(a, a - 1, a + 1);
+            }
+        }
+    }
+}
+
+impl ocean(mesh: Mesh) {
+    water = Material(0.012, 0.138, 0.169, 0.205, 0.12);
+    size = 384;
+    for j in range(size + 1) {
+        z = -37.0 + j * 0.3125;
+        for i in range(size + 1) {
+            x = -60.0 + i * 0.3125;
+            n = mesh.vertex(x, 0.0, z, 0.0, 1.0, 0.0, water);
+            if i and j {
+                mesh.triangle(n - size - 2, n - 1, n);
+                mesh.triangle(n - size - 2, n, n - size - 1);
+            }
+        }
+    }
+}
+
+impl tower(mesh: Mesh) {
+    red = Material(0.69, 0.038, 0.016, 0.28);
+    white = Material(0.94, 0.82, 0.63);
+    iron = Material(0.037, 0.042, 0.056, 0.36, 0.78);
+    lens = Material(1.0, 0.39, 0.065, 0.2, 0.0, 5.5);
+    x = -12.0;
+    z = 3.0;
+    mesh.frustum(x, 3.4, z, 2.15, 2.0, 1.6, iron);
+    mesh.frustum(x, 5.0, z, 1.9, 1.62, 3.0, white);
+    mesh.frustum(x, 8.0, z, 1.62, 1.43, 2.0, red);
+    mesh.frustum(x, 10.0, z, 1.43, 1.15, 3.0, white);
+    mesh.frustum(x, 13.0, z, 1.2, 1.85, 0.47, iron);
+    mesh.frustum(x, 13.47, z, 1.85, 1.85, 0.15, red);
+    mesh.frustum(x, 13.62, z, 1.1, 1.1, 1.6, lens);
+    mesh.frustum(x, 15.22, z, 1.5, 0.16, 0.96, red);
+    mesh.frustum(x, 16.18, z, 0.09, 0.05, 1.3, iron);
+    for k in range(12) {
+        a = k * math.pi / 6.0;
+        mesh.frustum(
+            x + 1.12 * math.cos(a),
+            13.6,
+            z + 1.12 * math.sin(a),
+            0.055,
+            0.055,
+            1.65,
+            iron,
+            5,
+        );
+        mesh.frustum(
+            x + 1.78 * math.cos(a),
+            13.6,
+            z + 1.78 * math.sin(a),
+            0.035,
+            0.035,
+            0.7,
+            iron,
+            5,
+        );
+    }
+    mesh.frustum(x, 14.28, z, 1.81, 1.81, 0.035, iron, 24, False);
+}
+
+impl swell(
+    i: int,
+    points: tensor[f32, _, 4],
+    normals: tensor[f32, _, 4],
+    colors: tensor[f32, _, 4],
+    phase: f32,
+) {
+    x = points[i, 0];
+    z = points[i, 2];
+    a = f32(0.31) * x + f32(0.82) * z - phase * f32(2.933);
+    b = f32(-1.19) * x + f32(1.72) * z - phase * f32(4.529);
+    c = f32(3.07) * x + f32(2.32) * z - phase * f32(6.144);
+    d = f32(-3.42) * x + f32(6.95) * z - phase * f32(8.717);
+    h = f32(0.13) * math.sin(a)
+        + f32(0.052) * math.sin(b)
+        + f32(0.032) * math.sin(c)
+        + f32(0.018) * math.sin(d);
+    points[i, 1] = h;
+    normals[i, 0] = -f32(0.0403) * math.cos(a)
+        + f32(0.06188) * math.cos(b)
+        - f32(0.09824) * math.cos(c)
+        + f32(0.06156) * math.cos(d);
+    normals[i, 1] = f32(1);
+    normals[i, 2] = -f32(0.1066) * math.cos(a)
+        - f32(0.08944) * math.cos(b)
+        - f32(0.07424) * math.cos(c)
+        - f32(0.1251) * math.cos(d);
+    froth = saturate((h - f32(0.183)) * f32(16));
+    colors[i, 0] = f32(0.006) + froth * f32(0.41);
+    colors[i, 1] = f32(0.093) + h * f32(0.25) + froth * f32(0.53);
+    colors[i, 2] = f32(0.114) + h * f32(0.18) + froth * f32(0.49);
+}
+
+impl landscape(gpu: FrameGraph) {
+    mesh = Mesh();
+    ocean(mesh);
+    rows = len(mesh.points) // 4;
+    terrain(mesh);
+    tower(mesh);
+    waves = shader(
+        "compute",
+        kernel(swell).code("portable"),
+        [
+            Port("points", "storage", 0),
+            Port("normals", "storage", 1),
+            Port("colors", "storage", 2),
+            Port("phase", "uniform", 1),
+        ],
+    );
+    deferred(gpu, mesh, modifiers=[("Swell", rows, waves)]);
+}

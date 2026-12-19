@@ -1,5 +1,9 @@
 # Greywake
 
+Choose **greywake** for the browser race or **beacon** for the [native flight](#beacon-sound).
+
+## Harbor time trial
+
 Pilot the launch through the three glowing buoys in order and finish at the
 lighthouse dock. The timer starts when you sail. A bell marks each crossing.
 
@@ -71,3 +75,32 @@ index storage, material types and surface properties for the selected model.
 available, GPU render time. Each measurement retains up to 240 samples.
 Starting a run clears the timing history. GPU samples arrive asynchronously.
 The frame budget uses the 60 Hz simulation target.
+
+## Beacon Sound
+
+Choose **Studio → beacon → Run** or run `neojac dev beacon` in this directory.
+You need a Vulkan 1.1 display with floating-point color attachment support.
+
+Drag to look around or use the arrow keys. Fly with **WASD**, use **Q/E**
+to descend or climb and hold **Shift** for speed. **Space** pauses the
+sun and waves. **R** returns to the approach. **Esc** closes the window.
+
+Choose **Channel** for the waterline or **Beacon** for the lantern. Save a
+view, move and recall it to restore your position, direction and lens.
+In **Playtest**, pause and step to advance the waves by 1/60 second.
+This flight has no replay timeline.
+
+In **World**, inspect **Swell** to see the Jac compute pass that updates
+148,225 water vertices. **Sun shadows** and **Geometry** read the same
+positions. **Lighting** reads four surface textures and writes linear HDR.
+**Tone mapping** prepares the final image for the display. **Builds**
+reports the GPU time for each pass when timestamps are available.
+
+To capture the three initial views without flying, run the built program
+with a filename prefix. The following commands write `coast-Approach.png`,
+`coast-Beacon.png` and `coast-Channel.png` in the current directory.
+
+```sh
+neojac build beacon --program --release -o build/beacon
+build/beacon --capture coast-
+```

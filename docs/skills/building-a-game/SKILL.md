@@ -24,6 +24,13 @@ execute. Verify both standalone play and the desktop viewport, including pause,
 resize, selection and stopping. Test shader output against known data before
 measuring a release build on the target GPU.
 
+For an indexed 3D scene, use the native **beacon** app in
+[`examples/greywake`](../../../examples/greywake/README.md#beacon-sound).
+Build a mesh with linear colors and normals. Schedule deformation kernels in
+`deferred` before the shadow and surface passes. Inspect each attachment in
+World. Check saved views from more than one camera position and capture the
+same poses on each device with the built program's `--capture` option.
+
 For live scene inspection in a browser space, follow
 [Connecting a game](../../toolchain/code.md#connecting-a-game) and the Greywake
 example in `examples/greywake`. Add the `libraries/gameview` path package to the
