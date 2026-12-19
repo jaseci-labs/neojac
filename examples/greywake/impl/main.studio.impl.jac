@@ -2,6 +2,11 @@ impl Helm.handle(msg: any) {
     w = self.world;
     op: str = msg.op;
     arg: any = getattr(msg, "value", None);
+    if self.fleet
+        and op in ["play", "step", "seek", "time", "recording", "crew", "compare"]
+    {
+        return;
+    }
     if op == "select" and w.items.has(arg) {
         w.chosen = arg;
         w.layers();
@@ -13,6 +18,9 @@ impl Helm.handle(msg: any) {
         w.frame_item();
     } elif op == "isolate" {
         w.isolated = not w.isolated;
+        for rival in self.rivals {
+            rival.model.visible = not w.isolated;
+        }
         w.layers();
     } elif op == "layer"
         and arg in ["Lit", "Bounds", "Wireframe", "Physics", "Streaming"]
@@ -33,17 +41,15 @@ impl Helm.handle(msg: any) {
             self.seek(0);
         }
         self.play(arg);
-    } elif op == "recording"
-        and Array.isArray(arg)
-        and len(arg) <= 36000
-        and all([
-            isinstance(v, int) and v == Math.floor(v) and abs(v) <= 4
-            for v in arg
-        ])
-    {
+    } elif op == "recording" and self.valid_log(arg) {
+        self.clear_rivals();
         self.seek(0);
         w.trip.fork();
         self.past = arg;
+    } elif op == "crew" and arg and self.valid_crew(arg) {
+        self.clear_rivals();
+        self.load_crew(arg);
+        self.seek(0);
     } elif op == "seek" and isinstance(arg, int) {
         self.seek(arg);
     } elif op == "time" and isinstance(arg, int) {
@@ -64,6 +70,7 @@ impl Helm.handle(msg: any) {
 impl Helm.snapshot -> any {
     w = self.world;
     p = w.trip;
+    self.hud.hidden = self.link.host != "" and w.view != "Player";
     if self.dirty {
         w.draw();
     }
@@ -108,26 +115,41 @@ impl Helm.snapshot -> any {
         "cameras": ["Orbit", "Map", "Player", "Fly", "Dolly"],
         "layers": ["Lit", "Bounds", "Wireframe", "Physics", "Streaming"],
         "commands": [
-            "play",
-            "seek",
-            "step",
             "camera",
             "home",
             "frame",
             "layer",
             "isolate",
             "pose",
-            "time",
             "select",
-            "recording",
-            "compare",
             "capture",
-        ],
+        ]
+            + (
+                []
+                    if self.fleet
+                    else [
+                        "play",
+                        "seek",
+                        "step",
+                        "time",
+                        "recording",
+                        "crew",
+                        "compare",
+                    ]
+            ),
         "scenario": "Harbor approach",
         "rules": "impl/voyage.impl.jac",
         "capture": shot,
         "matched": matched,
         "inputs": self.past if shot != "" else [],
+        "crew": [
+            {"index": rival.lane, "tick": rival.trip.tick, "inputs": rival.past}
+            for rival in self.rivals
+            if rival.model.visible or w.isolated
+        ]
+            if shot
+            else [],
+        "network": self.network(),
         "physics": p.basin.inspect(),
         "streaming": w.streaming(),
         "checkpoints": len(p.saves),
@@ -149,12 +171,8 @@ impl Helm.compare(take: any) {
     w = self.world;
     if not take
         or not w.items.has(take.selection)
-        or not Array.isArray(take.inputs)
-        or len(take.inputs) > 36000
-        or not all([
-            (isinstance(v, int) and v == Math.floor(v)) and abs(v) <= 4
-            for v in take.inputs
-        ])
+        or not self.valid_log(take.inputs)
+        or not self.valid_crew(getattr(take, "crew", None) or [])
         or not (isinstance(take.tick, int) and take.tick == Math.floor(take.tick))
         or take.tick < 0
         or take.tick > len(take.inputs)
@@ -180,7 +198,22 @@ impl Helm.compare(take: any) {
     alone = w.isolated;
     preview = Basin(engine=trip.basin.engine);
     preview.open();
+    saved_inputs = self.past;
+    saved_samples = self.samples;
+    saved_mode = self.mode;
+    previous = self.rivals;
+    for rival in previous {
+        rival.model.visible = False;
+    }
+    self.rivals = [];
     try {
+        crew: any = getattr(take, "crew", None) or [];
+        self.load_crew(crew);
+        for (i, rival) in enumerate(self.rivals) {
+            rival.trip.seek(crew[i].tick, rival.past);
+            rival.model.visible = not take.isolated;
+            self.place(rival);
+        }
         w.trip = Voyage(basin=preview, route=trip.route);
         for packed in take.inputs[:take.tick] {
             w.trip.input(packed);
@@ -195,14 +228,28 @@ impl Helm.compare(take: any) {
         w.camera.updateProjectionMatrix();
         w.renderer.setDrawingBufferSize(take.size[0], take.size[1], 1);
         w.draw();
+        self.past = take.inputs;
+        self.samples = [];
+        self.mode = "Paused";
+        self.shot = w.renderer.domElement.toDataURL("image/jpeg", 0.88);
+        candidate: any = self.snapshot();
         self.matched = {
-            "capture": w.renderer.domElement.toDataURL("image/jpeg", 0.88),
+            "proposal": candidate,
+            "capture": candidate["capture"],
             "triangles": w.renderer.info.render.triangles,
             "draws": w.renderer.info.render.calls,
             "target": w.trip.target(),
             "tick": w.trip.tick,
         };
     } finally {
+        self.past = saved_inputs;
+        self.samples = saved_samples;
+        self.mode = saved_mode;
+        self.clear_rivals();
+        self.rivals = previous;
+        for rival in previous {
+            rival.model.visible = not alone;
+        }
         w.trip = trip;
         preview.close();
         w.restore(camera);

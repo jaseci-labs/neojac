@@ -25,6 +25,13 @@ known starting state. Keep renderer measurements separate from simulation time.
 Use the viewer's discovered Studio controls when Follow is on. Verify an actual
 run, rewind to a known tick and compare a saved take after making a change.
 
+For multiplayer, keep the clock on the server. Advertise the operations that
+are currently available and reject time changes while connected. Keep room
+credentials out of snapshots. Include the participants' input histories in a
+capture and verify that replay still works after closing the room. See the
+Greywake race service and the `network`, `crew`, `physics` and `streaming`
+fields in its inspection snapshot.
+
 The following steps cover a shared raylib desktop and browser game.
 
 ## Before you start

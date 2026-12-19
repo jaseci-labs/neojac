@@ -632,7 +632,7 @@ To start here each time, choose **Studio** in **Open projects in**. Switching
 Game Studio off returns that choice to Code. Opening Studio leaves the decision to run
 a project to you.
 
-Open `examples/greywake` from a checkout and choose **Studio → Run**. It needs WebGL 2.
+Open `examples/greywake` from a checkout and choose **Studio → Run**. It needs WebGL 2 and WebAssembly.
 Wait for **North Reach** to appear. The player steers a launch through three buoys to
 the harbor. The same running app stays open across all six screens.
 
@@ -645,6 +645,14 @@ the harbor. The same running app stays open across all six screens.
 | Playtest | Use **Play** and steer with WASD or the arrow keys. **Harbor approach** runs the pilot from the start. Replay a run or step through its inputs. Playing manually after rewinding replaces the rest of that run. |
 | Builds | Read local build status, draw counts and sampled frame intervals. The 95th percentile and the graph use elapsed time between animation frames, including browser scheduling. The budget comes from the game's tick rate. Open **CI runs** for the repository's workflow results. |
 
+In Greywake, use **Physics** to see the collision shapes or **Streaming** to
+inspect terrain resolution as the camera moves. **Builds** lists the active
+bodies, terrain cells and replay checkpoints. Hold **W** from the start to hit
+the cargo. Click the contact time in Playtest to inspect the collision.
+Choose **Multiplayer** to host or join a local race. While the server controls
+the clock, you can inspect and capture. Leave the race to replay the take
+with the other boats.
+
 **Capture** keeps a take in this project page. Select it and click the image to mark a
 point. **Ask agent** or **Report moment** prepares an editable session draft with the
 frame, its selection, source, camera, events and measurements. A playtest report includes
@@ -656,7 +664,9 @@ Studio keeps the last eight takes in memory. Export a take before closing the pa
 Its JSON includes the image, scene data and recorded inputs. For an isolated change,
 use **Worktree** in a Git project, run the same game there and **Import take**. Choose
 **Compare with current** to replay the saved inputs at the original tick, camera and
-resolution. Drag the split across the two images. A draft made here includes both.
+resolution. Drag the split across the two images. Choose **Request changes** to draft a message with both images, or **Keep
+proposal** to save the reproduced frame as a new local take when the game
+supports it. Keeping a take leaves files and branches unchanged.
 Use **Changes** to review the files. Removing a take only removes its local snapshot.
 
 ### Connecting a game

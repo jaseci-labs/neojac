@@ -39,3 +39,23 @@ therefore cannot unload the ground under a moving body.
 
 The game uses the WebAssembly build of Rapier in `physics/`. Its version
 and Apache 2.0 license are included there.
+
+## Race with another player
+
+Choose **Multiplayer → Host race**. In a second browser on this machine, open
+the address next to the room code. Choose **Multiplayer**, enter the eight
+characters and choose **Join**. The host starts a three-second countdown.
+Up to four players share a race. Steer with WASD. Each boat runs its own
+physics so you can pass through another player's translucent boat.
+
+The native race service orders inputs at 60 Hz. It returns a neutral control
+after half a second of silence. An absent player loses their place after
+30 seconds. Leaving as host closes the room. A race lasts up to ten minutes.
+
+In Studio, **Playtest** shows the round trip, server and local ticks, and
+other players' objectives. Capture a take while racing. Leave the race to
+rewind or compare it. The take includes the other boats' inputs. The room
+code and seat credentials stay out of it.
+
+For a standalone local build, run `neojac build greywake --release -o build/greywake`
+and start `build/greywake`. Open the displayed address to play.

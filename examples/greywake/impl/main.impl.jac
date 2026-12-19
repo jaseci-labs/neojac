@@ -30,6 +30,7 @@ impl start {
 impl Helm.setup {
     self.world.open();
     self.keys = new(Set);
+    self.races();
     self.bell = document.createElement("audio");
     self.bell.src = new(
         URL, "static/web.files/sound/harbor.wav", document.baseURI
@@ -77,12 +78,21 @@ impl Helm.event(e: any) {
         self.drag = None;
         return;
     }
+    if e.target is not window
+        and self.panel.contains(e.target)
+        and (e.type not in ["keydown", "keyup"] or e.target.tagName == "INPUT")
+    {
+        return;
+    }
     if e.type in ["keydown", "keyup"] {
         if e.type == "keyup" {
             self.keys.delete(e.code);
             return;
         }
         if e.repeat {
+            return;
+        }
+        if self.fleet and e.code in ["Space", "KeyR"] {
             return;
         }
         if e.code == "Space" {
@@ -102,7 +112,7 @@ impl Helm.event(e: any) {
             "ArrowDown",
         ]
         {
-            if w.view == "Fly" {
+            if self.fleet or w.view == "Fly" {
                 self.keys.add(e.code);
                 return;
             }
@@ -152,7 +162,9 @@ impl Helm.event(e: any) {
 }
 
 impl Helm.play(mode: str) {
-    self.keys.clear();
+    if mode != "Live" or self.mode != "Live" {
+        self.keys.clear();
+    }
     if mode != "Paused" and self.mode == "Paused" {
         self.samples = [];
     }
@@ -162,6 +174,7 @@ impl Helm.play(mode: str) {
         self.world.view = "Dolly";
     }
     if mode in ["Live", "Pilot"] {
+        self.clear_rivals();
         if self.world.trip.won or mode == "Pilot" {
             self.world.trip.seek(0, self.past);
             self.world.ticks = 0;
@@ -195,7 +208,20 @@ impl Helm.chime {
     );
 }
 
+impl Helm.controller -> int {
+    steer = int(self.keys.has("KeyD") or self.keys.has("ArrowRight"))
+        - int(self.keys.has("KeyA") or self.keys.has("ArrowLeft"));
+    motor = int(self.keys.has("KeyW") or self.keys.has("ArrowUp"))
+        - int(self.keys.has("KeyS") or self.keys.has("ArrowDown"));
+    return steer + 3 * motor;
+}
+
 impl Helm.step {
+    room = self.fleet;
+    if room is not None {
+        self.sail_together(room);
+        return;
+    }
     p = self.world.trip;
     if self.mode == "Sequence" {
         self.world.ticks = (self.world.ticks + 1) % 960;
@@ -210,16 +236,18 @@ impl Helm.step {
             return;
         }
         packed = self.past[p.tick];
+        for rival in self.rivals {
+            if p.tick < len(rival.past) {
+                rival.trip.input(rival.past[p.tick]);
+                self.place(rival);
+            }
+        }
     } else {
         if p.tick >= 36000 {
             self.play("Paused");
             return;
         }
-        steer = int(self.keys.has("KeyD") or self.keys.has("ArrowRight"))
-            - int(self.keys.has("KeyA") or self.keys.has("ArrowLeft"));
-        motor = int(self.keys.has("KeyW") or self.keys.has("ArrowUp"))
-            - int(self.keys.has("KeyS") or self.keys.has("ArrowDown"));
-        packed = self.pilot() if self.mode == "Pilot" else steer + 3 * motor;
+        packed = self.pilot() if self.mode == "Pilot" else self.controller();
         self.past.append(packed);
     }
     passed = p.lit;
@@ -236,13 +264,17 @@ impl Helm.step {
 impl Helm.seek(tick: int) {
     self.play("Paused");
     self.world.trip.seek(tick, self.past);
+    for rival in self.rivals {
+        rival.trip.seek(tick, rival.past);
+        self.place(rival);
+    }
     self.world.ticks = self.world.trip.tick;
 }
 
 impl Helm.frame(now: float) {
     elapsed = now - self.last if self.last > 0 else 0.0;
     self.last = now;
-    if self.world.view == "Fly" and self.keys.size > 0 {
+    if not self.fleet and self.world.view == "Fly" and self.keys.size > 0 {
         speed = Math.min(elapsed, 75) * 0.016;
         ahead = int(self.keys.has("KeyW")) - int(self.keys.has("KeyS"));
         side = int(self.keys.has("KeyD")) - int(self.keys.has("KeyA"));
