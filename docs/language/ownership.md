@@ -327,6 +327,12 @@ a frozen buffer on a hit and `None` on a miss. For example, after `row = rows[0]
 Jac checks that every return in the resolved implementation reads
 from the receiver.
 
+Checking an optional struct against `None` preserves its fields' ownership.
+If every possible receiver declares the field as `imm`, you can return
+the field as `imm`. If only some do, you can read the value. Writing
+through it could change a frozen object, and returning it as `imm` could
+expose a writable alias. Narrow the receiver to a specific type first.
+
 For a direct call to a function returning `&T`, Jac can also trace the
 result back to a shared parameter. Every return must select the same
 parameter or an item or field stored in it. For example, a helper that
