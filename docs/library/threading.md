@@ -267,6 +267,12 @@ has `result(timeout=None)`, `exception`, `done`, `running`, `cancel`, `cancelled
 `add_done_callback`; `wait(fs, timeout=None, return_when=ALL_COMPLETED)` and
 `as_completed(fs, timeout=None)` wait for several. `result()` raises what the call raised.
 
+Native executors use the same work-stealing scheduler as `flow` tasks. Each
+executor has its own workers so that `max_workers`, thread names, initializers
+and shutdown apply to that executor. A worker can run a task another worker
+submitted to the same pool while the submitting worker is busy. Execution order
+can differ from submission order. `map` still yields results in input order.
+
 With `shutdown(cancel_futures=True)`, the executor cancels queued calls and
 lets running calls finish. The cancelled futures count as complete for
 `wait` and `as_completed`. A completion callback can inspect the closed
@@ -425,7 +431,7 @@ for shared integers.
 
 | Form | What it does | Page |
 |---|---|---|
-| `flow for` | Runs a loop's iterations in chunks on a pool of threads (`JAC_THREADS` wide, 4 unless set) and joins them before the loop ends; the compiler checks what the body may touch | [Control flow](../language/control-flow.md), [Parallel loops over tensors](../accel/parallel-loops.md) |
+| `flow for` | Splits independent iterations into up to `JAC_THREADS` chunks (default 4). The caller and native task workers run the chunks and join before the loop ends. | [Control flow](../language/control-flow.md), [Parallel loops over tensors](../accel/parallel-loops.md) |
 | `atomics.Atomic[T]` | An integer that threads change in one step | [Atomics](../language/numbers-atomics.md) (`neojac docs atomics`) |
 
 `JAC_THREADS` is described with the other environment variables in
