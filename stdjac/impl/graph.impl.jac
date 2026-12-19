@@ -552,15 +552,41 @@ impl find_root(user: str) {
         return;
     }
     r = Root();
-    _new_roots[user] = jid(r);
-    _roots[jid(r)] = r;
+    rid = jid(r);
+    (_store_here, codec) = keeper();
+    data = node_text(r, rid);
+    try {
+        s.write(
+            Writing(
+                roots={user: rid},
+                rows=[Row(id=rid, kind="n", type_name=codec.node_type(r), data=data)],
+            ),
+        );
+    } except StoreConflict {
+        winner = node_kept(s.root_of(user));
+        if winner is None {
+            raise;
+        }
+        _roots[jid(winner)] = winner as Root;
+        _user_roots[user] = winner as Root;
+        return;
+    }
+    _nodes[rid] = r;
+    _kept[rid] = data;
+    _versions[rid] = 1;
+    _edges_at[rid] = {};
+    _roots[rid] = r;
     _user_roots[user] = r;
 }
 
-impl enter_caller(user: str, call: int) {
+impl refresh_graph {
     if _store is not None {
         in_turn(take_in);
     }
+}
+
+impl enter_caller(user: str, call: int) {
+    refresh_graph();
     if user == "" {
         rt_caller_enter(root.shared, True, "", call);
     } else {
@@ -587,109 +613,109 @@ impl Alone.waits -> bool {
 }
 
 impl store_in_turn(turns: dyn Turns) {
-    _turns = turns;
+    _gate.turns = turns;
 }
 
 impl in_turn(work: Callable[[], None]) {
-    _turns.take(work);
+    _gate.turns.take(work);
 }
 
-impl refusal -> StoreConflict {
-    return StoreConflict(ids=list(_refused));
+impl StoreGate.refusal -> StoreConflict {
+    return StoreConflict(ids=list(self.refused));
 }
 
 impl begun(user: str) -> Flight {
     f = Flight();
-    in_turn(lambda { pass_gate(f) });
+    in_turn(lambda { _gate.pass_gate(f) });
     if not f.within {
         enter_caller(user, f.call);
     }
     return f;
 }
 
-impl pass_gate(f: Flight) {
+impl StoreGate.pass_gate(f: Flight) {
     outer = rt_caller_call();
-    if outer in _running {
+    if outer in self.running {
         f.call = outer;
         f.within = True;
         return;
     }
-    if _settling and not _turns.waits() {
-        raise refusal();
+    if self.settling and not self.turns.waits() {
+        raise self.refusal();
     }
-    while _settling {
-        _turns.rest();
+    while self.settling {
+        self.turns.rest();
     }
-    _numbered += 1;
-    f.call = _numbered;
-    f.epoch = _epoch;
-    _running[f.call] = 1;
+    self.numbered += 1;
+    f.call = self.numbered;
+    f.epoch = self.epoch;
+    self.running[f.call] = 1;
 }
 
-impl leave(f: Flight) {
-    left = _running[f.call] - 1;
+impl StoreGate.leave(f: Flight) {
+    left = self.running[f.call] - 1;
     if left > 0 {
-        _running[f.call] = left;
+        self.running[f.call] = left;
     } else {
-        del _running[f.call];
+        del self.running[f.call];
     }
-    settle();
+    self.settle();
 }
 
-impl refuse(ids: list[str]) {
-    _settling = True;
-    _epoch += 1;
-    _refused = list(ids);
+impl StoreGate.refuse(ids: list[str]) {
+    self.settling = True;
+    self.epoch += 1;
+    self.refused = list(ids);
 }
 
-impl settle {
-    if not _settling or len(_running) > 0 {
+impl StoreGate.settle {
+    if not self.settling or len(self.running) > 0 {
         return;
     }
     try {
         put_back();
     } finally {
-        _settling = False;
-        _turns.wake();
+        self.settling = False;
+        self.turns.wake();
     }
 }
 
-impl keep(f: Flight, lost: list[StoreConflict]) {
+impl StoreGate.keep(f: Flight, lost: list[StoreConflict]) {
     try {
-        if _epoch == f.epoch {
+        if self.epoch == f.epoch {
             try {
                 write_changes();
             } except StoreConflict as e {
-                refuse(e.ids);
+                self.refuse(e.ids);
             } except Exception {
-                refuse([]);
+                self.refuse([]);
                 raise;
             }
         }
-        if _epoch != f.epoch {
-            lost.append(refusal());
+        if self.epoch != f.epoch {
+            lost.append(self.refusal());
         }
     } finally {
-        leave(f);
+        self.leave(f);
     }
 }
 
-impl drop(f: Flight) {
+impl StoreGate.drop(f: Flight) {
     try {
-        if _epoch == f.epoch and unwritten() {
-            refuse([]);
+        if self.epoch == f.epoch and unwritten() {
+            self.refuse([]);
         }
     } finally {
-        leave(f);
+        self.leave(f);
     }
 }
 
-impl rejoin(f: Flight) {
-    while _settling {
-        _turns.rest();
+impl StoreGate.rejoin(f: Flight) {
+    while self.settling {
+        self.turns.rest();
     }
-    f.epoch = _epoch;
-    _running[f.call] = _running.get(f.call, 0) + 1;
+    f.epoch = self.epoch;
+    self.running[f.call] = self.running.get(f.call, 0) + 1;
 }
 
 impl kept_call(user: str, work: Callable[[], any]) -> any {
@@ -710,19 +736,19 @@ impl kept_call(user: str, work: Callable[[], any]) -> any {
             ran = True;
         } finally {
             if not ran {
-                in_turn(lambda { drop(f) });
+                in_turn(lambda { _gate.drop(f) });
             }
         }
         lost: list[StoreConflict] = [];
-        in_turn(lambda { keep(f, lost) });
+        in_turn(lambda { _gate.keep(f, lost) });
         if len(lost) == 0 {
             return out;
         }
         tried += 1;
-        if tried >= TRIES or not _turns.waits() {
+        if tried >= TRIES or not _gate.turns.waits() {
             raise lost[0];
         }
-        in_turn(lambda { rejoin(f) });
+        in_turn(lambda { _gate.rejoin(f) });
         enter_caller(user, f.call);
     }
 }
@@ -737,7 +763,7 @@ impl stream_begun(user: str) -> Flight {
 
 impl stream_paused(f: Flight) {
     if not f.within {
-        in_turn(lambda { leave(f) });
+        in_turn(lambda { _gate.leave(f) });
     }
 }
 
@@ -746,14 +772,14 @@ impl stream_resumed(f: Flight) -> StoreConflict | None {
         return None;
     }
     lost: list[StoreConflict] = [];
-    in_turn(lambda { resume(f, lost) });
+    in_turn(lambda { _gate.resume(f, lost) });
     return lost[0] if len(lost) > 0 else None;
 }
 
-impl resume(f: Flight, lost: list[StoreConflict]) {
-    _running[f.call] = _running.get(f.call, 0) + 1;
-    if _epoch != f.epoch {
-        lost.append(refusal());
+impl StoreGate.resume(f: Flight, lost: list[StoreConflict]) {
+    self.running[f.call] = self.running.get(f.call, 0) + 1;
+    if self.epoch != f.epoch {
+        lost.append(self.refusal());
     }
 }
 
@@ -765,7 +791,7 @@ impl stream_kept(f: Flight) {
 
 impl stream_failed(f: Flight) {
     if not f.within {
-        in_turn(lambda { drop(f) });
+        in_turn(lambda { _gate.drop(f) });
     }
 }
 
@@ -774,26 +800,26 @@ impl commit {
         return;
     }
     lost: list[StoreConflict] = [];
-    in_turn(lambda { commit_now(lost) });
+    in_turn(lambda { _gate.commit_now(lost) });
     if len(lost) > 0 {
         raise lost[0];
     }
 }
 
-impl commit_now(lost: list[StoreConflict]) {
-    if _settling {
-        lost.append(refusal());
+impl StoreGate.commit_now(lost: list[StoreConflict]) {
+    if self.settling {
+        lost.append(self.refusal());
         return;
     }
     try {
         write_changes();
     } except StoreConflict as e {
-        refuse(e.ids);
+        self.refuse(e.ids);
         lost.append(e);
-        settle();
+        self.settle();
     } except Exception {
-        refuse([]);
-        settle();
+        self.refuse([]);
+        self.settle();
         raise;
     }
 }
@@ -1047,9 +1073,6 @@ impl write_changes {
     for nid in doomed {
         w.gone.append(Row(id=nid, kind="n", type_name="", data="", version=_versions[nid]));
     }
-    for (user, rid) in _new_roots.items() {
-        w.roots[user] = rid;
-    }
     if len(_new_shared) > 0 {
         w.shared = _new_shared[0];
     }
@@ -1090,7 +1113,6 @@ impl write_changes {
         _shapes[name] = shape;
     }
     _new_shapes.clear();
-    _new_roots.clear();
     _new_shared.clear();
     _removed.clear();
     if mark == _mark[0] + 1 {
@@ -1300,9 +1322,6 @@ impl unwritten -> bool {
         return True;
     }
     fresh: list[Node] = [root.shared] if len(_new_shared) > 0 else [];
-    for rid in _new_roots.values() {
-        fresh.append(_roots[rid]);
-    }
     for r in fresh {
         for into in [False, True] {
             if len(rt_edges_held(r, into)) > 0 {
@@ -1339,11 +1358,8 @@ impl unwritten -> bool {
 }
 
 impl put_back {
-    (s, c) = keeper();
+    (_s, c) = keeper();
     fresh: list[Node] = [root.shared] if len(_new_shared) > 0 else [];
-    for rid in _new_roots.values() {
-        fresh.append(_roots[rid]);
-    }
     for r in fresh {
         for into in [False, True] {
             for link in rt_edges_held(r, into) {
@@ -1387,14 +1403,5 @@ impl put_back {
         }
     }
     _removed.clear();
-    for (user, rid) in list(_new_roots.items()) {
-        if s.root_of(user) != "" {
-            del _new_roots[user];
-            del _user_roots[user];
-            if rid in _roots {
-                del _roots[rid];
-            }
-        }
-    }
     adopt_shared();
 }

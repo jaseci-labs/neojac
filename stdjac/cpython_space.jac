@@ -1,10 +1,11 @@
-"""A cpython space run inside the app's program: its modules loaded by its runtime, its calls carried in process, its jobs."""
+"""A cpython space run inside the app's program: its modules loaded by its runtime, its
+calls carried in process, its jobs."""
 
 import json;
 import sys;
 import importlib;
 import from schedule.contract { Scheduled }
-def load_cpython_space(space: str, dir: str) -> any;
+def load_cpython_space(space: str, dir: str) -> tuple[any, any, dict[str, str]];
 def run_cpython_space(
     space: str,
     dir: str,
@@ -26,7 +27,11 @@ glob _cpython_host: bool = register_space_host(
             port: Callable[[str, bytes, str, bool], tuple[int, bytes]],
         ) -> list[Scheduled] { return run_cpython_space(space, dir, mine, port); },
         job=lambda (
-            space: str, dir: str, name: str, input: any, note: Callable[[str, str], None]
+            space: str,
+            dir: str,
+            name: str,
+            input: any,
+            note: Callable[[str, str], None],
         ) -> any { return run_cpython_job(space, dir, name, input, note); },
     ),
 );

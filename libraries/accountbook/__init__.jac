@@ -1,4 +1,5 @@
-"""Accounts of a username and a password, their sessions, and signing in by GitHub, Google or a device, over a `Book`."""
+"""Accounts of a username and a password, their sessions, and signing in by GitHub,
+Google or a device, over a `Book`."""
 
 import base64;
 import hashlib;
@@ -34,8 +35,11 @@ glob LIMIT_SECONDS: int = 900,
      DEVICE_LETTERS: str = "BCDFGHJKLMNPQRSTVWXZ",
      DEVICE_LENGTH: int = 8,
      CLOSED: str = "this app makes no new accounts: ask whoever runs it for one",
-     GOOGLE_ISSUERS: list[str] = ["https://accounts.google.com", "accounts.google.com"],
-     VOUCHING: list[str] = ["github", "google"],
+     GOOGLE_ISSUERS: tuple[str, str] = (
+         "https://accounts.google.com",
+         "accounts.google.com",
+     ),
+     VOUCHING: tuple[str, str] = ("github", "google"),
      CHECK_SECONDS: int = 86400,
      RESET_SECONDS: int = 3600,
      MAIL_PER_USER: int = 3,
@@ -67,8 +71,8 @@ obj Book {
 obj AccountsAuth(Auth, AuthSettings) {
     has rounds: int = 600000,
         username: str = "[a-z0-9][a-z0-9._-]{2,31}",
-        username_rule: str = "a username is 3 to 32 letters, digits, '.', '_' or '-', starting "
-            "with a letter or a digit",
+        username_rule: str = "a username is 3 to 32 letters, digits, '.', '_' or '-', "
+            "starting with a letter or a digit",
         login_per_user: int = 5,
         login_per_client: int = 30,
         register_per_client: int = 10,
@@ -136,7 +140,9 @@ obj AccountsAuth(Auth, AuthSettings) {
     def externals(provider: str) -> list[str];
 }
 
-def asked_json(url: str, headers: dict[str, str], body: bytes | None = None) -> dict[str, any];
+def asked_json(
+    url: str, headers: dict[str, str], body: bytes | None = None
+) -> dict[str, any];
 def an_address(email: str);
 def token_key(token: str) -> str;
 def password_record(password: str, rounds: int) -> str;

@@ -1,6 +1,6 @@
 ---
 description: The methods and operators of list, with their signatures and where they differ from Python's.
-keywords: list methods, list.append, list.extend, list.insert, list.pop, list.remove, list.clear, list.copy, list.count, list.index, list.reverse, list.sort
+keywords: list methods, list.append, list.extend, list.insert, list.pop, list.remove, list.clear, list.copy, list.count, list.index, list.reverse, list.sort, list.reserve, list.move_from
 ---
 # list methods
 
@@ -11,7 +11,8 @@ Python's `list`, with Python's results and error messages.
 
 | Expression | Result |
 |---|---|
-| `xs + ys`, `xs * n` | A new list: concatenation, repetition |
+| `xs + ys` | A fresh list whose elements can have either input type. A [`list[any]`](../language/types-any.md#an-any-reaching-a-typed-place) on either side gives a `list[any]` |
+| `xs * n` | A new list repeating the original items |
 | `xs[i]`, `xs[a:b:c]` | An item (`IndexError` out of range), a new list |
 | `xs[i] = v`, `xs[a:b] = ys` | Replaces an item, or a slice by the items of a list |
 | `del xs[i]`, `del xs[a:b:c]` | Removes an item or a slice |
@@ -26,6 +27,10 @@ list as it was. A list held in an `any` is indexed by the same rules, with the s
 
 ## Methods
 
+When a list is held in an `any`, a call with `*args` checks the number of arguments after
+expansion. For example, `xs.append(*[1, 2])` raises `TypeError` and leaves the list unchanged,
+both natively and on a JavaScript host.
+
 | Method | Result |
 |---|---|
 | `xs.append(v)` | Adds `v` at the end |
@@ -39,6 +44,43 @@ list as it was. A list held in an `any` is indexed by the same rules, with the s
 | `xs.index(v, start=0, stop=len)` | The position of the first item equal to `v`; `ValueError` when there is none |
 | `xs.reverse()` | Reverses the list in place |
 | `xs.sort(key=None, reverse=False)` | Sorts the list in place. The sort is stable |
+
+A sort computes its key once per input item, in input order. During
+`xs.sort()` the original items are held separately, so a key or comparison
+that reads `xs` initially sees an empty list. Leave `xs` alone until the
+sort returns. Appending even an item that a Jac callback then pops raises
+`ValueError` after sorting the original items. If a key raises, the list
+gets its original items back and the exception propagates.
+
+The native and Node hosts track removals made through Jac list operations.
+A callback that instead changes an external Python list or a JavaScript
+array directly and undoes the change before returning can escape detection.
+Do not rely on any such changes being preserved.
+
+`sorted(xs, key=...)` takes a copy before the first key call. Changes to
+`xs` by the key stay visible to the caller without changing the items sorted.
+
+On the native host, `xs.reserve(capacity: int)` makes room for at least
+`capacity` items and returns `None`. It preserves the length, items and their
+order. Requesting less space leaves the current storage in place. A larger
+request may move the storage, so reserve space before borrowing an item
+or taking its address.
+
+A negative capacity raises `ValueError`. A capacity too large to represent
+in the native allocator raises `OverflowError`. A list backed by Python
+storage raises `TypeError`. These errors leave the list unchanged.
+
+On the native host, `target.move_from(&mut source)` transfers the entire
+storage of `source` into `target` and returns `None`. It releases the old
+items in `target` and leaves `source` empty and ready for reuse. The items
+keep their order and addresses. Both lists keep their identities, so an
+alias of either list sees the change.
+
+Both lists must be mutable and have the same element type. End any borrows
+of either list before the call. Borrowing one variable twice in the same
+call is an error. If two variables refer to the same list, the transfer
+empties that list. Python-backed storage or incompatible element layouts
+raise `TypeError` before either list changes.
 
 ```jac
 with entry {
@@ -105,8 +147,6 @@ list index out of range
   ```
 
   Write `xs.extend(list(other))`, which takes any iterable.
-- **A starred target is not supported**: `(first, *rest) = xs` is refused (E0130). Write
-  `first = xs[0]; rest = xs[1:];`.
 - **Sorting items whose type has no order is a compile error** (E1110), where Python raises
   `TypeError` as the line runs: `xs.sort()` of objects of a class with neither `__lt__` nor
   `__gt__`, of dicts or of `None`s. A `key=` gives them one. Where the type does not say

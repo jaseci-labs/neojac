@@ -207,7 +207,7 @@ Author Guest | Post
 
 | Function | Gives |
 |---|---|
-| `fields(T)` | A class's or struct's fields in declaration order, a base's first: records with `name`, `type`, `has_default`, `doc` and `postinit` (whether the class sets the field in `postinit`, so that no constructor takes it) |
+| `fields(T)` | A class's or struct's fields in declaration order, a base's first: records with `name`, `type`, `has_default`, `doc` and `` `postinit `` (whether the class sets the field in `postinit`, so that no constructor takes it), read behind its backtick, `` f.`postinit ``, since after a dot the word names the post-initializer |
 | `params(f)` | A function's parameters: records with `name`, `type`, `has_default` and `doc`. `f` is a function, or a method named by its class (`params(Greeter.greet)`), whose `self` is not among them |
 | `returns(f)` | The type a function is declared to return (an `async` function's, the type its call gives when awaited). `f` is as for `params`. `@restspec` serves a function that returns `Markup` as HTML by it |
 | `kind(T)` | What a type is: a member of the enum `Kind` |
@@ -217,12 +217,14 @@ Author Guest | Post
 | `T.__name__` | A class's name, as a str, where `T` is a type known as the program compiles: a type parameter, or a type from `fields`, `type_args` or `subclasses` |
 | `bits(T)`, `signed(T)` | A number type's width in bits (8 for `u8`, 64 for `int` and `float`, 32 for `f32`), and whether it holds negative values; see [Compile-time values](compile-time-values.md) |
 | `sizeof(T)` | The bytes a value of `T` takes as C lays it out, for the target being built: a number, a `bool`, a `ptr`, a C record, a struct of those or an `array` of them (E1636 for any other type); see [Compile-time values](compile-time-values.md#bits-signed-and-sizeof) |
+| `alignof(T)` | The target ABI alignment of `T` in bytes. It accepts the same types as `sizeof(T)`. See [Compile-time values](compile-time-values.md#alignof) |
 | `sendable(T)` | Whether a value of `T` may be sent to another thread or space; see [Crossing](../accel/crossing.md) |
 | `only_reads(f)` | Whether the function `f` was declared [`@reads`](decorators.md#the-facts): calls of it may run at the same time as one another. It is answered once every decorator has run, and not while one runs (E0108) |
 | `nullable(T)` | Whether `None` is a value of `T`, as the checker has it where `None` is given for a `T`: a str, bytes, a list, a set, a dict and a class (whose types `\| None` adds nothing to), a union one of whose members is `None` or one of those, and `None`'s own type. Never an int, a float, a bool, an enum's, a struct's or a tuple's |
 | `noted(name)` | The functions a decorator marked with `note(f, name, value)` under that name, in the order the program declares them ([Decorators](decorators.md#writing-your-own)): records with `decl` (the function, as `params()` takes it), `value` (what the decorator gave), `name` and `module`. It is answered once every decorator has run, and not while one runs: in a decorator's own code it is E0108. It is how stdjac finds the functions its `@job` marks |
 | `holds(T, U)` | Whether a value of `T` may hold a value of `U`: `T` is `U`, or one of `T`'s fields, items, keys, values or members may hold one, or a class that derives from `T` may. What a walk over a value's parts is written with, so that it is no code for a type that holds nothing it looks for |
 | `target()` | What the build targets: its `os`, `arch` and `device`; see [Compile-time values](compile-time-values.md) |
+| `define(name)` | A value of the build: what the table of the C module that lists the module gives the define `name` for the target, a `str`, an `int` or `True`; see [Compile-time values](compile-time-values.md#define) |
 
 `Kind`'s members are `INT`, `FLOAT`, `STR`, `BOOL`, `BYTES`, `NONE`, `ANY`,
 `LIST`, `DICT`, `SET`, `TUPLE`, `UNION`, `ENUM`, `OBJ`, `NODE`, `EDGE`,

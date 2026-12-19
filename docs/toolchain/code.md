@@ -147,7 +147,7 @@ neojac code --welcome --window       # in a window of the app's
   it is, as git does (`Receiving objects: 45% (450/1000)`). What git refuses is said in git's
   words, and nothing is asked for on a terminal: a repository that needs a password is one git
   cannot read here.
-- **Agents says which agents are added and which are ready.** The agent in use is checked when
+- **Agents lists installed agents and their sign-in status.** The agent in use is checked when
   the welcome opens. **Agents...** opens the same sheet a project's page has
   ([Working with an agent](#working-with-an-agent)): it adds an agent, Claude, Codex and
   Antigravity first and the registry's others below, signs one in, and sets its variables, with
@@ -328,14 +328,15 @@ sessions.
   project servers and their agents running. Open the desktop again to return to an
   active conversation, including any question or permission request waiting for you.
   Once all turns finish, the app exits if no window is open. Stop and close ends the
-  turns and any app running in a project’s App card. Cancel leaves the window open.
+  turns, project shells and any app running in a project’s App card. Cancel leaves
+  the window open.
   A project server started separately from a terminal keeps its own lifetime.
 - **A release that is ready is said at the top of every window:** `Neojac <version> is ready.
   Restart to use it: it takes over when no other neojac command is running.`, with **Restart**.
   The app looks for one as it starts and once a day while it runs ([update](update.md#an-app)).
 - **Restart** closes the app's windows, ends its servers and starts the app again on the
   projects the windows showed, the one in front last, so its window shows that one; the release
-  takes over as that start begins. Where a turn or an app is running it
+  takes over as that start begins. Where a turn, project shell or app is running it
   asks first, as closing does. Where another neojac command is still running, the app comes
   back as it was and the line stays: the release takes over once none is.
 
@@ -427,6 +428,9 @@ distribution first.
   Windows' own, opened on the distribution's files, and what is chosen is told to the page as
   Linux names it. A folder of Windows, or of another distribution, is refused: `<folder> is not
   in Ubuntu: what Ubuntu's page asks for is a folder of Ubuntu's.`
+- **The App card waits for Windows to reach the preview port.** A server can be ready inside
+  the distribution before Windows forwards its port. The card uses `localhost` so a preview
+  forwarded over either IPv4 or IPv6 can open, including Expo's web preview.
 - **The servers in a distribution end with the app,** as its others do, and a distribution's
   welcome ends when no window shows it.
 - **A Neojac built from source has no release to fetch,** and says so.
@@ -523,10 +527,7 @@ opens [the welcome](#the-welcome-no-project) and no project.
   - **From the keyboard,** Enter on a box opens it, or chooses it where it does not open, and
     Space chooses it.
 - **The picture's bar**, above the crumbs, holds what the picture shows: **Layers** and
-  **Spaces**, the profile, **Summary** and **Contents**, **Trace**, **Weights** and **Changes**. The
-  cards Trace and Weights open, and the card of a layer that is opened or chosen, stand at the
-  picture's upper left under it, and the picture is fitted again beside them where the window has
-  the room.
+  **Spaces**, the profile and **Changes**. Layer details sit inside the canvas.
 - **The picture is a canvas.** A drag moves it, and so do the wheel and two fingers on a trackpad;
   a pinch, or the wheel with Ctrl or Cmd held, zooms where the pointer is. At the lower right,
   `−` and `+` zoom, the percentage fits the picture so that it reads (a tall one to its width),
@@ -545,42 +546,27 @@ opens [the welcome](#the-welcome-no-project) and no project.
   the box whose code is shown and of where an agent is. It lists only the marks the picture shown
   has, each drawn as the picture draws it, so it changes with the picture. The list starts folded to keep the diagram clear.
   Click **Legend** to open or close it. The page remembers your choice.
-- **Hover over an arrow** to see who imports from whom, how many names are imported and
-  which rules allow the import. Click the arrow to list the names and read the rules.
-  Click a name to see its declaration in the source panel without leaving the diagram.
-  For names without a project declaration, such as imports from external packages, the panel
-  shows the import site. A shared line lists imports for all its branches.
-  Press Escape or click elsewhere to dismiss the list.
+- **Hover over an arrow** to see which box imports names from the other, how many names
+  it imports and which rules allow the import. Thicker arrows carry more distinct names.
+  Click the arrow to list the names and read the rules. A shared line lists imports for
+  all its branches. Press Escape or click elsewhere to dismiss the list.
+  - **Click an imported name** to open its declaration in the source panel without
+    leaving the diagram. If the project has no declaration for the name, as with an
+    external package, the panel opens the line that imports it.
 - **Find** looks up a layer, a module or a wired name as it is typed (`/` goes to it). A layer or
   a module is opened; a name opens the module that provides it, with its code at the name's
   declaration.
 - **Layers and Spaces** switch the view, in a project of more than one space, and a project
   with profiles has a list of them.
-- **Summary and Contents** switch between each layer’s
-  [description](../language/modules-layers.md#what-a-box-says-it-is-for) and a list of its
-  members. Module boxes always show descriptions. The URL records Contents as `say=members`.
-- **Hover over a box** to highlight its direct connections and read more of its description.
+- **Layer summaries** appear in the diagram. Hover over a layer or focus it with the
+  keyboard to see its contents.
 - **A layer opened says what it is for**: where it has a docstring, a card holds its name, its
   summary and the rest of the docstring as Markdown, which **Less** folds and **More** opens
   again. A layer that is chosen takes the card's place until nothing is chosen.
-- **Trace** follows the wires from a box. Pressed, a click on a box traces it in place of choosing
-  it, and a click with Shift held does so whether Trace is pressed or not.
-  - Select a box and choose **Used by** to see which modules depend on it, or **Depends on**
-    to see its dependencies. Both lists include indirect connections and show the distance in wires.
-  - **A second box:** the way between the two, by the shortest chain of wires, in whichever
-    direction one exists. The card lists each wire on the way, in order, with the names it
-    carries, and a click on one shows it in `archwire.jac`.
-  - **Show only traced boxes**, on until it is taken off, draws only the boxes and arrows traced; off,
-    the whole picture is drawn with them lit. Escape takes back the second box, then the first,
-    then puts Trace away. The trace is in the address (`trace=`, `to=`, `reach=up`, `all=1`).
-- **Weights** draws each arrow as thick as the number of names it carries, and opens a card that
-  lists every box with the names it provides and how many boxes it provides them to, and the
-  names it imports and how many boxes it imports them from. **Provides** and **Imports** sort the list,
-  and a click on a box shows it in the picture. The address keeps it (`weigh=1`).
 - **Changes** always carries the lines added and removed since the revision it compares with,
   whatever is shown. Pressed, it marks [what has changed](arch.md#what-has-changed---diff) on the
-  picture, and says at its top right how many modules and layers that is. The code then follows the picture: it
-  shows the changes of whatever is open, a layer's or the whole project's as much as a module's.
+  picture. Hover over **Changes** to see the comparison point and file count. The code pane
+  shows the changes for the open module, layer or project.
   - **The code is a diff:** the lines added in green, the lines removed in red where they stood,
     and the unchanged code between changes folded to a line that a click opens (**Whole file**
     shows it all).
@@ -617,9 +603,10 @@ opens [the welcome](#the-welcome-no-project) and no project.
 The code view is a client of [the language server](lsp.md): `neojac code` starts a `neojac lsp` of
 its own the first time code is shown, and relays between it and the page. So what a name is said
 to be is what an editor is told, and the first answer about a file waits for its program to be
-checked, which the code view says while it lasts (`checking main.jac...`). The server also indexes
-the project's other programs in the background, as it does for an editor. A file that is not Jac
-is shown as it is, with no answers. Only files of the project and of neojac's runtime are shown.
+checked, which the code view says while it lasts (`checking main.jac...`). Opening a file
+starts document analysis. The first **Find references** request starts indexing the
+project's other programs. Other languages have syntax highlighting without Jac language
+services. Only files of the project and of neojac's runtime are shown.
 
 ## Code, Swarm, Repo and Docs
 
@@ -630,8 +617,31 @@ shows now:
 |---|---|
 | **Code** | The picture with its code, and one session's conversation beside it. It is what the page opens on |
 | **Swarm** | [The swarm](#the-swarm): the sessions' conversations side by side, in place of both |
-| **Repo** | [The repository](#the-repository): its changes, history and branches, and its host's pull requests, issues and runs, in place of both |
+| **Repo** | [The repository](#the-repository): its changes, files, history and branches, and its host's pull requests, issues and runs, in place of both |
 | **Docs** | [The docs](#the-docs), in place of the picture |
+
+## Project terminals
+
+In **Code**, choose **Toggle terminal** next to the image button in the prompt, or
+press **Ctrl + backtick**. The first time you open it, a shell starts in the
+project directory. The panel slides up under the prompt and leaves the architecture
+in view. Press the shortcut again to hide it and return to the prompt.
+
+- **+** opens another shell. Each tab keeps its own working directory and history.
+  **Hide terminal** leaves the shells running. The **×** on a tab ends that shell.
+- Drag the divider or focus it and press the up and down arrows to change the height.
+  **Maximize terminal** fills the conversation column. **Restore terminal** brings
+  the prompt back.
+- Select terminal text and choose **Add to prompt** to put it in the current draft.
+  Check it for secrets before you send it. The terminal doesn't send its contents
+  to the agent automatically.
+- Choose **View command output** on a command in the conversation to read the
+  agent's output in a separate tab. Opening that tab never runs the command.
+
+Terminals belong to the open project. Switching conversations keeps the same
+shells. Switching projects takes you to that project's shells. Ending the
+project server ends its shells. The terminal is available in Desktop and on a
+local project page served on loopback. A recording has no shell.
 
 ## The swarm
 
@@ -659,11 +669,19 @@ beside it. The pane that lists the sessions stays where it is. The address keeps
 
 ## The repository
 
-**Repo** shows the project's git repository in place of the picture and the conversation beside
-it: what is changed here, its history and its branches, and what the host of its remote holds of
-it, the pull requests, the issues and the workflow runs. The host is GitHub, or a GitHub
-Enterprise server. The pane that lists the sessions stays where it is. The address keeps the view
-(`stage=repo`) and the tab shown in it (`repo=changes`).
+**Repo** opens on **Changes** alongside the conversation and terminal. Select **Files** to browse the project, even before you initialize Git. Select **Settings →
+Open projects in → Repo** to make it your starting view. Use **Project** for storage,
+**History** for past revisions and **Branches** for branches and stashes.
+
+When the project has a GitHub remote, **Pull requests**, **Issues** and **Actions**
+appear in Repo. Sign in to GitHub when prompted. If the repository has issues disabled,
+Repo hides **Issues**. You can [connect a remote](#saving-and-sharing-a-repository)
+from **Project**.
+
+Changes refresh while you work. Select **All changes** to leave a file or module.
+Review history and draft a message during a turn. Staging, committing, discarding and
+stashing wait until the agent finishes. **Stash all** includes untracked files, even
+outside a filtered view. Commit messages survive tab changes.
 
 Everything it does to the repository is a command of [`neojac git`](git.md) run in the project,
 and what the command said is shown when it is refused. It starts no `git` and no `gh` of the
@@ -677,13 +695,39 @@ revert that stopped part way is said there, with **Go on** and **Abort**.
 
 | Tab | Shows, and does |
 |---|---|
-| **Overview** | Of the host: the pull requests that wait for your review, your own, the issues assigned to you, and the runs on this branch. A repository with no remote is [published](#publishing-a-repository) from here |
-| **Changes** | The files staged, changed, not tracked and in conflict, each with the lines it adds and takes away, and the change of the one chosen. A file or all of them are staged and unstaged, a change is discarded, the changes are stashed. **Commit** makes a commit of what is staged with what you wrote (Ctrl or Cmd with Enter does too), and **Amend** changes the last one |
+| **Changes** | The files staged, changed, not tracked and in conflict, each with the lines it adds and takes away, and the change of the one chosen. A file, a module, a layer or all listed files can be staged and unstaged, a change is discarded, the changes are stashed. **Commit** makes a commit of what is staged with what you wrote (Ctrl or Cmd with Enter does too), and **Amend** changes the last one |
+| **Files** | [Browse files](#browsing-files), preview images and Markdown, and read highlighted source alongside the conversation |
+| **Project** | [Save or share a repository](#saving-and-sharing-a-repository), see the current branch and manage storage. With a GitHub remote, review pull requests, assigned issues and runs on this branch |
 | **History** | The commits of every branch, or of this one, newest first, each with the branches and tags at it, narrowed by text in their messages. A commit chosen shows its message and what it changed, file by file |
 | **Branches** | The branches, each with what it follows and how far apart they are: one is switched to, made (**New**), merged into this one, and deleted, one whose commits are nowhere else only by **Delete unmerged**. Below them the stashes (**Apply**, **Drop**), the work trees, the remote branches and the tags |
-| **Pull requests** | The host's pull requests, filtered as the host filters them (`is:open author:@me`). One opened shows its conversation, its review threads, its checks and its files as patches. It is commented on, reviewed (a click on a line of a patch writes a comment there; **Approve**, **Request changes** or **Send as comments** sends them as one review), its threads answered and resolved, its branch updated, and it is made a draft or ready, merged, closed and opened again. **Check out** fetches its branch and goes to it. **Show on the architecture** fetches its head and draws [the picture](#the-picture-and-the-code) with what it changes marked on it. **New** opens one for this branch |
+| **Pull requests** | The host's pull requests, filtered as the host filters them (`is:open author:@me`). One opened shows its conversation, its review threads, its checks and its files as patches. It is commented on, reviewed (a click on a line of a patch writes a comment there; **Approve**, **Request changes** or **Send as comments** sends them as one review), its threads answered and resolved, its branch updated, and it is made a draft or ready, merged, closed and opened again. **Check out** fetches its branch and goes to it. **Architecture** shows the changes since the common ancestor. If the revisions are missing locally, **Fetch for review** gets them without switching branches. **New** opens one for this branch |
 | **Issues** | The host's issues, filtered the same way: one is read, commented on, closed and opened again, and a new one written |
 | **Actions** | The workflow runs, of one workflow or of all, of this branch or of every one, and by status, followed as they go. A run shows its jobs and their steps, and a job its log, opened at what failed. A run is run again, whole or its failed jobs, or cancelled; a run of a contributor's branch that waits is approved, and a deployment that waits for review is approved or rejected. **Run workflow** starts one that can be started by hand, with its inputs, and a workflow is turned off and on |
+
+### Review changes on the architecture
+
+**Changes** shows the working tree on [the project diagram](#the-picture-and-the-code).
+Choose a file to open its change. In **Changes**, choose a layer or module to narrow the
+file list. Select **All changes** to restore the whole list. **Stage shown** and
+**Unstage shown** affect only the files listed in that group. **Commit** includes everything
+staged, including files outside the current selection.
+
+Select a connection to inspect it. Expand the changed wires to see which names were added
+or removed. Choose **Actual size** to scroll through the diagram and **Fit diagram**
+to see the whole picture. **Open in Code** takes the selected revision and focus to the source view.
+
+- In **History**, select a commit or use the slider to move through the listed commits.
+  The diagram compares a commit with its first parent.
+- In **Branches**, **Compare** shows both branches since their common ancestor and lists
+  the modules changed on both sides.
+- In a pull request, the same selection filters **Files** and review threads in
+  **Conversation**. In an issue, expand **Link architecture** to insert a layer, module or
+  wire into the comment draft. You can edit the comment before sending it.
+- In **Actions**, the diagram uses the workflow file at the run's revision when available
+  locally. Arrows show declared job dependencies. A job opens its log when its displayed
+  name matches exactly one declaration and one run job. Matrix names can differ.
+
+### Working with the repository
 
 - **Work is handed to a session from where it is found.** **Hand to a session** on a pull
   request, **Address in a session** on a review thread, **Hand the failures to a session** on
@@ -694,11 +738,62 @@ revert that stopped part way is said there, with **Go on** and **Abort**.
 - **The view follows the repository.** What is changed here is read again every few seconds while
   the view is shown, and when the page is looked at again; a run that is going is followed until
   it ends.
-- **A project in no git repository** is said to be in none: **Make this a repository**, at the
-  foot of the pane of sessions ([What it opens](#what-it-opens)), makes it one.
-- **One who [watches](#one-who-drives-and-those-who-watch)** reads all of it, the host's part as
-  the one signed in on the server may read it, and is given nothing that changes anything.
+- **A project without Git** opens directly on **Files**. Use **Make this a repository** at the
+  foot of the sessions pane to enable version control.
+- File browsing requires a driving client. A [watcher](#one-who-drives-and-those-who-watch)
+  cannot request the project's file tree or arbitrary file contents through Repo.
 - **The welcome and a recording have no Repo.**
+
+### Browsing files
+
+Choose **Repo → Files** or press **Ctrl+P** (**⌘P** on macOS) to find a file by name
+or path. Type a few letters in order, use the arrow keys and press **Enter**.
+In the tree, the left and right arrows collapse and expand folders. Drag the divider to
+resize the tree. **Show ignored files** includes local build output and other ignored paths.
+
+The viewer is read-only and follows changes on disk. Jac uses the same highlighting,
+outline and navigation as **Code**. Other supported languages and configuration
+formats, including TOML, YAML, JSON, Python, Rust, C, JavaScript and TypeScript,
+load their highlighting from the app. Unknown formats open as plain text.
+
+- **Find and copy**. Press **Ctrl+F** or **⌘F** to find text. Use **Enter** and
+  **Shift+Enter** to move between matching lines. Use the toolbar to wrap lines or
+  copy the file.
+- **Ask about some code**. Select text or click a line number and Shift-click
+  another to select a range. **Ask agent** adds a file and line reference to the
+  current draft. **Explain** also writes a question. You can remove the reference
+  or edit the question before you send it. Select **••• → Ask agent** for the whole
+  file when no lines are selected. Right-click a folder to reference the folder.
+- **Follow a Jac name**. Ctrl-click (⌘-click on macOS) or double-click a name in a
+  working file. Its definition, declaration or implementation opens in **Files** at the
+  matching line and column. Use the **Back** and **Forward** arrows above the file
+  or **Alt+Left** and **Alt+Right** to retrace your steps. A definition in the
+  runtime outside the project opens in **Code**.
+- **Find references**. Click a Jac name, then choose **Find references** below the
+  source or press **Shift+F12**. You can also right-click the name and choose
+  **Find references**. The first search waits for the project index. Results include
+  declarations and are grouped by file. Select a line and column to read that use.
+  The list stays open as you move between files. Press **Escape** or click **×** to
+  close it. Commit snapshots and files above 2,500 rows have no live language services.
+- **Move between views**. Choose **••• → Show in architecture** for a Jac file with
+  a place in the diagram. The folder button in **Code** reveals the file in **Files**.
+  A file link in a conversation step opens the file at the line the step names.
+- **Explore a revision**. Choose **••• → File history** or right-click a folder and
+  choose **Folder history**. Select a commit, then **Browse files** for its tree or
+  **Open file** on a diff for that version. A reference from a snapshot includes the
+  commit. Choose **Working tree** to return. Browsing never checks out the commit.
+- **Open the file manager**. In a desktop window, **Open folder** opens the project
+  in your system file manager. Choose **••• → Reveal in folder** to locate a file,
+  including a binary you want to open in another app. To switch projects, use
+  **Projects → Open a folder…**.
+
+Switch Markdown and SVG between **Preview** and **Source**. Image previews have zoom
+and fit controls. Above 2,500 source rows the viewer draws a scrolling window of
+unwrapped lines and shows Markdown as source. Large non-Jac sources above 384,000
+characters use plain text. Files above 4 MiB (12 MiB for images) or 250,000 source
+rows show their size instead of a preview. Binary files also show metadata.
+**Files** is available to the person driving the project. People watching or viewing
+a recording can still read the code shown in the architecture.
 
 ### Signing in to the host
 
@@ -727,7 +822,7 @@ each tab that asks the host shows **Sign in** in place of what it would show.
   ([Signing in to a server](git.md#signing-in-to-a-server)): once signed in, **Push**, **Pull**
   and **Fetch**, and `neojac git push` in a terminal, need nothing more. A transfer the host
   refuses for want of a sign-in shows the same card.
-- **Sign out**, under the name signed in on the Overview, forgets it.
+- **Sign out**, under your account name in **Project**, forgets it.
 - **An organization that asks for its single sign-on** refuses a sign-in that has not been through
   it. The view then shows **Single sign-on** with the address the host gave: **Open its single
   sign-on** opens it, and **Check again** reads once it is done. **Sign in again** forgets the
@@ -739,14 +834,21 @@ A commit is by a name and an email address. Where git has none, the Changes tab 
 above the message, filled in from the account signed in to the host where there is one, and keeps
 them as git's own (`user.name` and `user.email`, for every repository of yours) as it commits.
 
-### Publishing a repository
+### Saving and sharing a repository
 
-A repository with no remote is offered **Publish this repository** on its Overview: sign in, and
-the card names the repository, says who it is published as (you, or an organization you are in)
-and whether it is private. **Publish** makes the repository at the host, names it `origin` here
-and pushes the branch, which then follows it. It publishes to github.com unless another host is
-named under **Something else**, where a repository that exists already is named `origin` by its
-address instead.
+On **Repo → Project**, choose **Save to Neojac** to save the committed branch to your
+developer account. You can also select **Connect GitHub** to sign in and create a repository
+under your account or organization. Review the owner, name and visibility before choosing
+**Create and push**. To use an existing repository, connect its Git URL and review the
+destination before pushing. A push to a public GitHub repository is public on GitHub.
+
+Use **Repo → Share project** to share a committed version. Use **Repo → Publish app**
+to distribute an app built from it. See [Sharing and discovery](community.md) and
+[Publishing](publish.md) for visibility options and how to prepare a draft.
+
+The architecture in Repo groups changes by module. The Space and app labels come from the
+project's archwire. Selecting a module narrows the list of changed files. A commit includes
+every staged file, including staged files outside the selection.
 
 ## The docs
 
@@ -758,11 +860,11 @@ so a page can be read beside what an agent says.
 - **The map marks the page you are reading.** It sits to the left of the article and moves
   above it when the reading pane is narrow. The code view and the docs use the same Jac lexer.
 - **A link to another page moves the reader there**, to the heading it names. The page read and
-  its heading are in the address (`#docs=language%2Fwalkers&sect=spawning`), beside what else it
+  its heading are in the address (`#docs=language%2Fwalkers&sect=spawn`), beside what else it
   holds, so an address opens the docs where they were, and the browser's Back goes back.
 - **One box searches and looks up.** Typing shows the pages that mention the text, as
   [`docs search`](docs.md#search) finds them, each at the heading it matched. When the text is a
-  word `neojac docs <word>` answers with a page (a diagnostic's code, a keyword, a command, a rule
+  word `neojac docs <word>` answers with a page or section (a diagnostic's code, a keyword, a command, a rule
   of the grammar), what defines it is the first result. Enter goes to the first result, and Escape
   clears the box.
 - **A diagnostic's code opens its entry.** Resting on a diagnostic in the code shows it with its
@@ -833,39 +935,37 @@ neojac agent signin codex-acp chatgpt                  # sign it in by one of th
   `agents.json` in neojac's configuration directory, which only you can read (on Windows, by
   its access control list), never in the project. **Agents** in the page does the same: it lists the registry, adds from it, and sets
   or forgets a variable, whose value the page is never sent.
-- **Agents, at the foot of the sessions, also says whether each agent is ready, and signs it in.**
+- **Open Agents at the foot of the project list to check or change an account.**
+  Opening the sheet checks the selected agent. Adding or selecting an agent also checks it.
+  The same status appears on the welcome screen, in the sidebar and above an idle conversation.
 
-  | An agent is | When |
+  | Status | What it means |
   |---|---|
-  | **Ready** | It starts, speaks the protocol and opens a session |
-  | **Not ready** | It cannot be started, stopped as it started, did not begin, speaks another version, or is not signed in; the card says which, with what the agent printed or answered |
-  | **Not checked** | Nothing has asked yet. The round arrow checks it; the agent in use is checked when Agents opens, and one just added once it is fetched |
+  | **Signed in** | The agent confirmed an account. The card shows its label and the active email or name when provided. |
+  | **Sign in required** | The agent says you need to sign in, sometimes only after you send the first message. Choose a sign-in method on its card. |
+  | **No sign-in needed** | The agent explicitly says it needs no account. |
+  | **Key configured** | A key is saved locally and the agent hasn't verified it. Replace or forget it on the card. |
+  | **Account unknown** | The agent hasn't confirmed whether you're signed in. You can check again. |
+  | **Ready** | An agent without account reporting or sign-in methods opened a session. This only confirms the connection. |
+  | **Connection failed** | The card explains what failed. Fix the issue and select **Retry**. |
+  | **Not checked** | Select **Check connection** to ask the agent. |
 
-  A check starts the agent, asks it, and stops it again: a few seconds. An agent that offers a
-  way to sign in has a button for each (**Sign in: Claude Subscription**), whatever kind the way
-  is:
+  **Sign in** may launch the agent's own terminal or open your browser. Follow the instructions
+  there. If the agent accepts a key directly, **Use API key** sends it to the agent without
+  saving it in neojac. If a sign-in method needs environment variables, the form tells you
+  which ones neojac saves locally. The card checks again after sign-in.
 
-  | A way that is | Is taken by |
-  |---|---|
-  | The agent's own sign-in command | Running it on a terminal in Agents, which you see and type into |
-  | The agent's to carry out, when asked | Asking it, with what it says meanwhile shown on that terminal: the address it opens in your browser, a code to enter there. It is given a quarter of an hour |
-  | A key in a variable of its environment | A field for each variable the way names, with where the key comes from. The key is kept with the agent's variables, as `--env` keeps it, and is never sent back to the page |
+  A signed-in agent that supports logout offers **Sign out**. **Switch account** signs out
+  first, then lets you choose a sign-in method. Both ask for confirmation because the same
+  account may be in use by the agent's CLI or an active session. For agents that manage
+  sign-out themselves, use their own app or CLI, then choose **Check connection** under **•••**.
 
-  The agent is checked again when the way is done. neojac passes nothing of a sign-in on and
-  keeps nothing of it but a key you give it: the credentials are the agent's, where the agent
-  keeps them. A turn that fails because its agent is not signed in says so, with **Sign in**
-  beside it.
+  **•••** also contains **Variables** and **Remove agent**. Removing an agent from neojac
+  leaves its account signed in.
 
-  `neojac agent signin <name>` lists the same ways, each with its id and the variables it
-  takes, and `neojac agent signin <name> <way>` takes one on the terminal it is run on. A way
-  that takes a key says which variable to give the agent, with the `neojac agent add` that
-  gives it.
-
-  Some agents open a session without being signed in and refuse only what is asked of them. A
-  check finds such an agent ready; its first turn fails as above, and from then its card says
-  **Not ready**, not signed in, until a sign-in is begun from the card, it is given a variable,
-  or a turn of it is answered. Where the conversation begins, the page says the agent in use is
-  ready, or, once a check or a turn has found otherwise, that it is not, and why.
+  `neojac agent signin <name>` lists methods and their IDs. Use
+  `neojac agent signin <name> <way>` to start a terminal or browser flow. For a method that
+  takes environment variables, the command tells you which ones to set with `neojac agent add`.
 
 The conversation sits beside the picture. Drag the line between them to resize it.
 The two buttons beside the logo show and hide the project list and the conversation
@@ -881,8 +981,13 @@ below the picture.
   |---|---|
   | **Needs you** | Waits for your answer: its agent asked before it acts |
   | **Working** | Has a turn running |
+  | **Pinned** | An open session you starred on this device |
   | **Open** | Is idle with its agent still held. A green bar marks a finished turn you have not seen |
-  | **Earlier** | Was put away: its agent is stopped and its conversation kept |
+  | **Archived** | The agent has stopped and the conversation is kept |
+
+  Use the search field inside a project to filter sessions by title or agent. The star pins
+  a session in that project. When an agent reports child sessions over ACP, expand the
+  child’s name in the conversation to follow its work, including in Swarm.
 
   A row says the session's title, its agent, what it is doing or how many turns it has had, and
   when it last did anything. A click shows that conversation beside the pane, opening the session
@@ -925,7 +1030,7 @@ below the picture.
   for as long as the line is there: a turn whose agent has stopped ends, and says so.
 - **Each step shows what the agent did.** Click a step to see the command, its inputs and
   output, the files it touched or the diff of an edit. Click a file to open it in the code.
-  A failed command opens automatically with its output first. The agent can also report
+  Failed commands stay collapsed until you open them. Their output appears first. The agent can also report
   an exit code or a signal, even when the command printed nothing.
   When the agent continues, a group of more than three steps folds into a count by kind
   unless a step is open or you have already toggled the group. Click the count to expand it.
@@ -996,16 +1101,47 @@ tools.
 `neojac code` hands it to the agent it works with; any other agent or editor that takes an MCP
 server is given the command `neojac mcp`, started in the project (or with `--project <directory>`).
 
+Platform operations are opt-in. Start `neojac mcp --platform read` to include [discovery](community.md),
+project and release details, publication targets, account data, hosting settings and logs.
+Use `neojac mcp --platform write` only with an agent you trust to create local files, share source,
+publish apps and change hosting. This grants access for the session. There is no extra approval
+dialog for individual platform calls. Keep browser sign-in, sign-out, passwords and environment
+variable values in the terminal.
+
+Discover the available schemas with `tools/list`. For example, call `platform_explore` with
+`{"query":"game"}`, then `platform_clone` with `{"ref":"river/arena@3","directory":"my-game"}`.
+Pass `{"workspace":"my-game"}` to `platform_projects_lineage` to trace the clone's origin or
+to `platform_publish_targets` to see what you can publish. Check the signed-in developer with
+`platform_account` and available storage with `platform_account_usage`. Platform tools return
+the same JSON as the [CLI](publish.md#automation) in their text content.
+A publish or share requires `agree: true`. Check with the developer before agreeing to terms.
+An operation marked with `--yes` in the CLI needs `yes: true`.
+
 | Tool | Answers |
 |---|---|
 | `architecture` | The picture as `--json` prints it: the layers, or with `focus` a layer opened or a module with everything it takes and gives; with `view` `spaces`, the spaces and the apps |
 | `find` | Where a layer, a module or a wired name is: what it is, the module that provides it, its file |
 | `changes` | What has changed since a revision (`base`, or where the branch left the main branch): the modules and layers, and each file with its module and its lines |
+| `port_preview` | The [port](port.md) plan, unresolved sites and diagnostics for one or more project paths, without writing drafts or replacing the sources |
 | `check` | What `neojac check` prints for the project, and the status it ended with |
-| `symbols` | What a Jac file declares, with each name's line and column |
-| `docs` | A page of this documentation, what defines a word, or the list of pages |
+| `symbols` | Declarations in a Jac file, with locations, access modifiers, decorators, field types and signatures |
+| `docs` | A page or section (`apps/server#who-is-calling`), what defines a word, or the list of pages |
 
-Each call reads the project as it stands, so an answer is never of a file as it was.
+Each call reads the project as it stands.
+
+To preview a translation, call `port_preview` with arguments such as
+`{"paths":["shop/mathx.py","web/total.ts"]}`. Each path is a file or directory relative
+to the project root. Give at least one path. The tool runs `neojac port --check --json`
+and accepts no command-line options.
+
+Read the report in `structuredContent` or as JSON in the text result. Check `status`
+first. A `complete` report lists the translations. For a `partial` report, look in
+`partial` for each source and its `sites`. Each site records the original code,
+why it needs a translation and where it would appear in the draft. Check `refused`
+for sources that could not be translated at all. A `failed` report includes the
+command's diagnostics in `stderr`. The report also includes `exitCode`. A partial or
+failed report is a successful preview. An invalid request or a command that produced
+no usable report sets `isError`.
 
 In `neojac code`, the agent also has the following tools for the current session.
 
@@ -1247,8 +1383,9 @@ host too:
 
 ```text
 default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline';
-img-src 'self' data: blob: https://avatars.githubusercontent.com; connect-src 'self';
-frame-src http://127.0.0.1:*; object-src 'none'; base-uri 'none';
+img-src 'self' data: blob: https://avatars.githubusercontent.com;
+connect-src 'self' http://127.0.0.1:*/__neojac/desktop/switch;
+frame-src http://127.0.0.1:* http://localhost:*; object-src 'none'; base-uri 'none';
 frame-ancestors 'self' http://127.0.0.1:*
 ```
 
@@ -1329,7 +1466,7 @@ A caller with no key or token, or one that is refused what it asks, is answered 
 
 | Function | Asks for |
 |---|---|
-| `picture(focus, view, profile, diff, base, at, trace, goal, up, whole, members)` | The picture, with the project's name and stamp. With `trace`, a box's id, what it reaches (what it takes from, with `up`), or with `goal` the way to that box, and the picture of those boxes alone unless `whole`; with `members`, each layer's box lists what it holds in place of its summary |
+| `picture(focus, view, profile, diff, base, at)` | The picture with layer summaries, contents, project name and stamp |
 | `source(file, line, diff, base, at)` | A file's lines |
 | `find(q)` | What a word names |
 | `stamp(client)` | The number that changes when the project's files do |
@@ -1337,10 +1474,11 @@ A caller with no key or token, or one that is refused what it asks, is answered 
 | `turns(said, reads)` | One message of the [turns protocol](turns.md), as text: with `reads` true a method that changes nothing, which one who watches may ask; without it, any |
 | `lsp_taken(client)`, `lsp_send(client, said)` | The language server's messages for a client of it, and one sent to it |
 | `app_state(since)`, `app_calls()`, `app_openapi()`, `app_told(said)` | The running app: its state and output, what of it can be called, and what its card does |
+| `terminal_told(said)` | The local [project terminals](#project-terminals). A driver can list, start and stop shells, send input, resize a terminal and read its output by offset |
 | `signin_told(said)` | An agent's own sign-in, on a terminal |
-| `repo(said)`, `repo_told(said)` | [The repository](#the-repository): what `said` asks to read of it or of its host (`ask`), which one who watches may ask too; and what it is told to do (`do`): a change to the repository, a sign-in to its host or a sign-out, a repository published, an act on the host |
-| `projects()`, `projects_told(said)` | The projects this machine has opened, each with whether it is `open`, whether a `neojac code` serves it and, of an open one that is served, what that one is doing (`busy`: how many sessions are `working`, how many `asks` wait for an answer, whether its `app` runs, and the `states` of the sessions that work or wait); with the repository that is being cloned and how far it is (`cloning`). And one opened (`open`, on a `session` where one is named), closed (`shut`), made (`create`) or cloned (`clone`, with the address it is cloned `from` and the directory it is cloned `in`). `leave` is what a server tells the one that serves a project that was closed: one started for a page ends, and any other goes on |
-| `window_told(said)` | What a page in [a window of the app's](#what-the-app-keeps) asks of its window, which the server asks the app: what it `shows` (its view, its theme, its project and whether it is in `front`; the answer `goes` where the window was told to go), that it `close`, that the app `restart`, from the welcome that the app `choose` a folder to open, and that it `pick` a directory for a field |
+| `repo(said)`, `repo_told(said)` | [The repository](#the-repository): what `said` asks to read of it or of its host (`ask`), which a watcher may ask except for `files`; and what it is told to do (`do`): a change to the repository, a sign-in to its host or a sign-out, a repository published, an act on the host |
+| `projects()`, `projects_told(said)` | The projects this machine has opened, each with whether it is `open`, whether a `neojac code` serves it and, of an open one that is served, what that one is doing (`busy`: how many sessions are `working`, how many `asks` wait for an answer, whether its `app` runs, how many `terminals` are running, and the `states` of the sessions that work or wait); with the repository that is being cloned and how far it is (`cloning`). And one opened (`open`, on a `session` where one is named), closed (`shut`), made (`create`) or cloned (`clone`, with the address it is cloned `from` and the directory it is cloned `in`). `leave` is what a server tells the one that serves a project that was closed: one started for a page ends, and any other goes on |
+| `window_told(said)` | What a page in [a window of the app's](#what-the-app-keeps) asks of its window, which the server asks the app: what it `shows` (its view, its theme, its project and whether it is in `front`; the answer `goes` where the window was told to go), that it `close`, that the app `restart`, from the welcome that the app `choose` a folder to open, that it `pick` a directory for a field, or that it `reveal` a path in this project in the file manager |
 
 A server that shows [the welcome](#the-welcome-no-project) answers `docs_nav`, `docs_page`,
 `docs_find`, `turns`, `signin_told`, `projects`, `projects_told` and `window_told`, and refuses
@@ -1419,6 +1557,10 @@ run for good and any other read for a second.
   `--app-address`: a gateway gives it an address of its own, apart from the server's.
 
 ## A recording: a project with no server
+
+Recordings include session logs and images. To let visitors explore the architecture and
+committed source of a public project, [share a project version](community.md#explore-a-shared-version).
+Sharing generates the diagrams separately and does not upload a Desktop session recording.
 
 `neojac code --record <directory>` writes what the page shows of the project into a directory, as
 files that the page reads with no server behind them:

@@ -34,7 +34,7 @@ A program says these without importing them, as it says `root` and `print`:
 
 | Word | Abstraction | Page |
 |---|---|---|
-| `llm` | `llm` | [By and sem](../language/by-and-sem.md#asking-a-model-llm) |
+| `llm` | `llm` | [Asking a model: `llm`](../language/llm.md) |
 | `job`, `Job`, `JobNote` | `jobs` | [The server's words](stdjac-server.md) |
 | `schedule` | `schedule` | [The server's words](stdjac-server.md) |
 | `limit` | `limits` | [The server's words](stdjac-server.md) |
@@ -50,15 +50,15 @@ Every other name a program uses of stdjac is imported from `stdjac` itself:
 
 | For | Names | Page |
 |---|---|---|
-| The kept graph | `jobj`, `remove`, `allroots`, `grant`, `AccessLevel`, `commit`, `sweep`, `DataError`, and `StoreConflict`, what a write another's got ahead of raises | [Below](#the-kept-graph), and [An app's data](data.md) |
+| The kept graph | `jobj`, `remove`, `allroots`, `grant`, `AccessLevel`, `refresh_graph`, `commit`, `sweep`, `DataError`, and `StoreConflict`, what a write another's got ahead of raises | [Below](#the-kept-graph), and [An app's data](data.md) |
 | The server | `caller`, who the call being answered is from, and `JobFailed`, `consume_limit`, `address_checked`, `static_file`, `write_pages` | [The server's words](stdjac-server.md) |
 | Files | `FileError`, what a `File` made with a type that is none, or with bytes that are not its type's, raises | [Files](files.md) |
 | Crossings | The exceptions a failed crossing raises (`RemoteError`, `RemoteUnavailable`, `RemoteTimeout`, `RemoteRejected`, `RemoteDecodeError`, `RemoteFailed`), the `Request` a program that answers one itself is given, and the `Response` it answers with ([A path of its own](server.md#the-request-and-a-whole-reply)) | [Below](#crossings), and [Crossings](crossings.md) |
 | The codec | `encode`, `decode`, `CodecError`, `EncodeError`: values to JSON's values and back, by their types, as a crossing sends them | [Below](#the-codec) |
 | An app's program | `serve`, which serves the app until `stop_serving` ends it, and `show`, which shows its page in a window, served by a run of the program that runs as any run of it does | [Hosts](hosts.md#an-apps-program) |
 | The plan and the deployment values | `plan`, `keep_arrangement`, `remote_url`, `env_name`, `data_dir` | [Below](#the-plan) |
-| `by` | What `by` calls: the interfaces of what gives a result (`By`), of what answers as it goes (`ByStreams`) and of what chooses a walker's way (`ByChooser`), with `ByCall`, `ByTool`, `Shown`, `ByChoice`, `ByError`, `ByEvent`, `ByEventKind`, `ByEnd`, `ByUsage` | [By and sem](../language/by-and-sem.md) |
-| The language model | What `llm` is made of and given: `LLM`, `Effort`, `Message`, `IterationAction`, `IterationContext`, `on_usage`, `latest_turns` | [By and sem](../language/by-and-sem.md) |
+| `by` | What `by` calls: the interfaces of what gives a result (`By`), of what answers as it goes (`ByStreams`) and of what chooses a walker's way (`ByChooser`), with `ByCall`, `ByTool`, `Shown`, `ByChoice`, `ByError`, `ByEvent`, `ByEventKind`, `ByEnd`, `ByUsage` | [Answerers of your own](../language/by-answerers.md) |
+| The language model | What `llm` is made of and given: `LLM`, `Effort`, `Message`, `IterationAction`, `IterationContext`, `on_usage`, `latest_turns` | [Asking a model: `llm`](../language/llm.md) |
 | An abstraction the project declares | `plugin`, which gives the plugin bound for it, by its name: `plugin("greeting")` | [Plugins](plugins.md#a-projects-own-abstraction) |
 
 A built-in word that is imported, or one of these names imported from a module of stdjac, is
@@ -72,7 +72,7 @@ the project declares, whose interface its program holds the plugin as):
 | `store.contract` | `Store` | `Row`, `Changed`, `Writing`, `StoreConflict` | [Plugins](plugins.md#what-a-store-is-asked) |
 | `auth.contract` | `Auth` | `SignIn`, `SignInField`, `SignInAction`, `Session`, `DeviceSignIn`, `Rejected`, `AuthHost`, `bearer_token` | [The server's words](stdjac-server.md#what-a-plugin-conforms-to) |
 | `transport.contract` | `Transport` | `Request`, `Response`, `Tick`, `Claim`, `CannotListen`, `json_fail` | [Below](#transport) |
-| `llm.contract` | `Model` | `ModelRequest`, `ModelReply`, `ModelTool`, `Message`, `Part`, `PartKind`, `Stop`, `Effort`, and `ByEvent`, `ByEventKind`, `ByEnd`, `ByUsage`, `ByError` | [By and sem](../language/by-and-sem.md) |
+| `llm.contract` | `Model` | `ModelRequest`, `ModelReply`, `ModelTool`, `Message`, `Part`, `PartKind`, `Stop`, `Effort`, and `ByEvent`, `ByEventKind`, `ByEnd`, `ByUsage`, `ByError` | [Writing a model plugin](../language/by-answerers.md#writing-a-model-plugin) |
 | `jobs.contract` | `Jobs` | `JobState`, `JobsHost` | [The server's words](stdjac-server.md#what-a-plugin-conforms-to) |
 | `schedule.contract` | `Scheduler` | `Scheduled` | [The server's words](stdjac-server.md#what-a-plugin-conforms-to) |
 | `limits.contract` | `Limits` | | [The server's words](stdjac-server.md#what-a-plugin-conforms-to) |
@@ -205,6 +205,7 @@ The graph a serving app keeps, by the id each node and edge carries (`jid(x)`):
 | `remove(n: Node)` | Takes `n` and its edges out of the graph |
 | `allroots() -> list[Root]` | Every caller's root, never the shared one |
 | `grant(n: Node, level: AccessLevel = AccessLevel.READ)` | Records a level of access to `n` (`NO_ACCESS`, `READ`, `CONNECT`, `WRITE`), kept with it |
+| `refresh_graph()` | Reads updates from other instances of the app. A server does this on entry to each call. If you wait for an external lock, call this after acquiring it and before reading the graph. Local edits stay pending until the next write. |
 | `commit()` | Writes what changed in the graph since it was last written, now. A server writes it when each call returns; a call that runs long, or a stream, calls this where its work so far should be kept ([An app's data](data.md#when-the-graph-is-written)) |
 | `DataError` | What kept data an app cannot start with is reported as: `path` and `problem`. It is `common.contract`'s, which a plugin raises |
 

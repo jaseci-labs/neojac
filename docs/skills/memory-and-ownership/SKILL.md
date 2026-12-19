@@ -46,7 +46,9 @@ To hold only some modules to the contract, stay on `managed` or `rc` and list th
 
 2. **Write contract-keeping code.** Every heap-typed parameter states how it is passed: `&T` to
    read, `&mut T` to change, `own T` to take, `imm T` for a value nothing changes. Scalars need
-   none. Return fresh values as `own T`. Lend at the call: `&x`, `&mut x`.
+   none. A generic `own T` copies an inline struct and takes ownership of a class instance.
+   Write a concrete struct parameter as `p: Point` without `own`. Return fresh references as
+   `own T`. Lend with `&x` or `&mut x` at the call.
 
 ```jac
 obj Item {
@@ -186,7 +188,7 @@ def lend {
 | E1401 | A heap parameter with no state (contract) | `&T`, `&mut T`, `own T` or `imm T` |
 | E1404 | `any` or a union parameter (contract) | One concrete type |
 | E1405 | A closure captures a heap value (contract) | Pass it as an argument |
-| E1406 | A heap global under `nogc`; a borrowed value appended to an owning container | Move the data into a function; append a fresh or moved value |
+| E1406 | A heap global under `nogc`; a borrowed local or `imm` value appended to an owning container (a `&` parameter is E1306) | Move the data into a function; append a fresh or moved value |
 | E1403 | A heap value passed to a module not held to the contract | `managed(x)` (under `managed`/`rc` only) |
 | E1407 | The entry block leaves an exception unhandled (contract) | `try`/`except` around the call |
 

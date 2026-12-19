@@ -3,7 +3,7 @@ description: Every neojac command: what it does, its forms, its options and exam
 ---
 # Commands
 
-What `neojac help <command>` prints for each command, in the order `neojac help` lists them. This page is printed by `neojac help --markdown`, from the same table.
+What `neojac help <command>` prints for each command, in the order `neojac help --all` lists them. This page is printed by `neojac help --markdown`, from the same table.
 
 ## How a command line is read
 
@@ -19,7 +19,7 @@ Every command reads its arguments the same way, from the table this page is prin
 
 ### `neojac docs`
 
-Print the documentation: a page, or what defines a word.
+Browse or search the documentation.
 
 ```sh
 neojac docs [--json]
@@ -39,7 +39,7 @@ neojac docs --check
 
 Alone, prints the map: every section, and under its heading its pages, each by its path and title. `docs section <heading>` prints a section's pages, each with what it covers. The pages are Markdown, for this version of neojac, and need no network.
 
-A word is answered with what defines it: a page by its path (language/walkers) or the last part of it (walkers), a diagnostic code (E1307), a keyword or operator, a builtin, a module, a jac.toml key, an environment variable, a command, or a rule of the grammar.
+A word is answered with what defines it: a page by its path (language/walkers) or the last part of it (walkers), a diagnostic code (E1307), a keyword or operator, a builtin, a module, a jac.toml key, an environment variable, a command, or a rule of the grammar. Append #heading-id to a page path to read that section and its subheadings.
 
 Several words are one name (`neojac docs flow for`), and an operator is a word like any other, quoted where the shell would read it: `neojac docs '-->'`. A word that names nothing is an error, with the nearest that does; `docs search` finds the pages that mention a text. A word that names several things is answered with the first, after a note of the others.
 
@@ -50,7 +50,7 @@ Several words are one name (`neojac docs flow for`), and an operator is a word l
 | `neojac docs` | The map of the pages |
 | `neojac docs section basics` | A section's pages, each with what it covers |
 | `neojac docs start/primer` | The language in one page |
-| `neojac docs visit` | The page that defines a keyword |
+| `neojac docs visit` | What defines a keyword |
 | `neojac docs E1307` | What an error means, and the fix |
 | `neojac docs search edge filter` | Pages that mention a text |
 
@@ -87,7 +87,7 @@ Its guide: [toolchain/docs](../toolchain/docs.md) (`neojac docs toolchain/docs`)
 
 ### `neojac create`
 
-Make a new project, a git repository with its first commit.
+Create a project and its Git repository.
 
 ```sh
 neojac create [<directory>]
@@ -108,7 +108,7 @@ Its guide: [toolchain/projects](../toolchain/projects.md) (`neojac docs toolchai
 
 ### `neojac build`
 
-Compile a program, or a project's apps.
+Build a program or the apps in a project.
 
 ```sh
 neojac build [<program>...] -o <out> [<option>...]
@@ -161,7 +161,7 @@ A build compiles each module on its own and keeps what it compiles in the store 
 
 --explain ends a program's build by printing on stdout what it made and why, a line each. A unit is a module, or the modules that depend on each other, named by their keys joined with `+`. `unit <unit> took <whence>` is a unit taken from the store: an entry this project's builds made (here), one another project or working tree made (elsewhere), or one this neojac carries (carried). `unit <unit> made <wave>: <cause>` is a unit made, in the wave it was made in, for its cause: `no entry`; `file <path> changed`, `added` or `removed`; `settings changed`; `read <item> <aspect> <was> <now>`, what it read of another unit that moved, with the first digits of each fingerprint, where <aspect> is what of the item was read: decl, sum, rc, value, layout, copy, input, body, name, names, share, subs, fields, members, vtab, holds, face, noted or slot; `entry lacks <digest>`, an entry whose content the store lost; `entry from a check`, which holds no code; `made a copy that asks the whole program and that no request can name`: an @inline function whose code asks it (subclasses(), noted(), holds()), or a generic's instance that asks it and whose arguments name a kernel or a function made in a body, which only a unit made can make again (any other instance that asks is made again by the program's own unit, from what its unit's entry says it was made from). Or it is why every unit of the program is made: `a --release build optimizes the whole program`; `the memory contract is judged over the whole program`, under profile = 'nogc' or [memory] enforce; `a bare program`, `a program for WASI` or `UEFI`, or `a space that runs on <host>` other than native, `is not built apart, and is made whole`; `the program's IR is written whole`, with --emit-ir. Under it, `part <part> compiled` or `found` for each part of its code. Then a build's `program took`, the program's own unit taken from the store; `program made` with no cause, when one of the reasons above makes every unit, and for `build --carried`; or `program made: <cause>` with its parts: `no entry`, `entry lacks <digest>`, `read <item> <aspect> <was> <now>` for what a copy of the program's read, or `unit <unit> holds its copy <function> and was made`, `unit <unit> holds its copy of <module>'s code and was made` or `an instance <function> that asks the whole program was made`, for code that asks the whole program (subclasses(), noted(), holds()), which the program's unit makes with the whole program's answer. Then `oversized <part> <instructions> <function> <instructions>` for a part one function keeps larger than a part is meant to be, and `units <units> made <made> waves <waves>`. A build with nothing to do prints `unchanged <out>`.
 
-Before those, a line for each thing of another language the build made, or found in the store: `c <module>/<file> compiled` or `found`, a C or C++ source of a C module, or one neojac writes for it; `source <module>/<file> made` or `found`, that C neojac writes; `interface <module> read` or `found`, what Clang or rustdoc reads of a C module, a Rust module, or of the C++ standard library (libcxx); `uses <module>/<file>:<platform> read` or `found`, what Clang reads of what a C file of the project uses of the others; `host <file> linked` or `found`, the CPython or Node neojac links for a program; `std <target> compiled` or `found`, Rust's standard library for a target; `crate <package> compiled` or `found`, a crate, where `<package>.build` is its build script, `<package>.<name>` a program or another target of it, and `<package>@host` the crate compiled for this machine, for a build script or a procedural macro; `script <package> ran` or `found`, what its build script wrote; `rust <module> planned` or `found`, a Rust module that cargo planned, or that stands as its last build left it; `archive <module> made` or `found`, the archive a Rust module is linked from, and `archive std`, its standard library's; `library <file> linked` or `found`, the shared library a plain build's Rust is. A program of C or Rust alone prints these lines alone.
+Before those, a line for each thing of another language the build made, or found in the store: `c <module>/<file> compiled` or `found`, a C or C++ source of a C module, or one neojac writes for it; `source <module>/<file> made` or `found`, that C neojac writes; `interface <module> read` or `found`, the interface Jac uses of a C module, a Rust module, or the C++ standard library (libcxx); `clang <kind>/<first file>:<request> read` or `found`, each distinct request to Clang for a precompiled header (prefix), declaration index (index) or declarations (facts) when making a C or C++ interface; `uses <module>/<file>:<platform> read` or `found`, what Clang reads of what a C file of the project uses of the others; `host <file> linked` or `found`, the CPython or Node neojac links for a program; `std <target> compiled` or `found`, Rust's standard library for a target; `crate <package> compiled` or `found`, a crate, where `<package>.build` is its build script, `<package>.<name>` a program or another target of it, and `<package>@host` the crate compiled for this machine, for a build script or a procedural macro; `script <package> ran` or `found`, what its build script wrote; `cargo <package>:<target>:<command>:<key> planned` or `found`, the Cargo plan for that package and target; `rust <module> planned` or `found`, a Rust module that cargo planned, or that stands as its last build left it; `archive <module> made` or `found`, the archive a Rust module is linked from, and `archive std`, its standard library's; `library <file> linked` or `found`, the shared library a plain build's Rust is. A program of C or Rust alone prints these lines alone.
 
 A project's or an app's build prints a block for each program it builds, in the order it builds them, after the paths of what it built: a line `build <program> <out>`, then that program's lines as above. `<program>` is `<app>`, an app's own program, which holds its native spaces; `<app>.<space>`, a space of it compiled to JavaScript or Python, or a wasm space's module; `<app>.<package>`, the pages of a package the app's pages hold; `<app>@runner`, the CPython or Node an app of a hosted space runs on; or `<app>@setup`, a Windows app's setup program. A program whose build had nothing to do has `unchanged <out>` alone in its block. A package's wheel has no block. A project's or an app's check heads each block `check <program>`, with no <out>, where `<program>` may also be a space no app holds, by its name, or a module no space holds, by its path.
 
@@ -183,7 +183,7 @@ Its guide: [toolchain/build](../toolchain/build.md) (`neojac docs toolchain/buil
 
 ### `neojac run`
 
-Build a program, or one of a project's apps, and run it.
+Build and run a program or app.
 
 ```sh
 neojac run [<program>] [<option>...] [-- <argument>...]
@@ -209,6 +209,8 @@ neojac run <app> [<option>...] [-- <argument>...]
 
 A program is named as `neojac build` names one, and built as it builds one; then it runs, and neojac exits with its status.
 
+A Jac module that a cpython or a node space of its project holds runs on that space's host, as `__main__`: the space's program, built with the module as its entry, whatever entry the space names.
+
 An app is run from its project's root. It is built as `neojac build <app>` builds it, then runs in neojac's place: a signal sent to `neojac run` is sent to the app, and the status it ends with is the app's.
 
 A phone app (one that runs a hermes space) is installed on the Android phone or emulator that is connected, an emulator started when none is, and started there; a space it reaches at this machine's own address is reached from the phone as this machine's port.
@@ -226,7 +228,7 @@ Its guide: [apps/building](../apps/building.md) (`neojac docs apps/building`).
 
 ### `neojac dev`
 
-Work on an app: rebuild and restart it as you edit.
+Rebuild and restart an app as you edit.
 
 ```sh
 neojac dev <app> [<option>...] [-- <argument>...]
@@ -263,9 +265,8 @@ neojac code --welcome [--window] [--listen <address | port>]
 neojac code --view spaces [--profile <profile>]
 neojac code [<layer> | <module>] --diff [--base <revision>]
 neojac code [<layer> | <module>] --at <revision> [--diff]
-neojac code --secret <file> --workspace <name> [--origin <origin>]...
 neojac code [--listen <address | port>] [--address <address>]
-neojac code [--app-listen <address | port>] [--app-address <address>]
+neojac code [--app-listen <address | port>]
 neojac code --record <directory> [--at <revision>]
 neojac code --page <directory>
 ```
@@ -280,20 +281,16 @@ neojac code --page <directory>
 | `--diff` | Open with what has changed since this branch left the main branch marked on the picture |
 | `--base <revision>` | Count what changed, and the steps of the history, from this git revision, in place of where the branch left the main branch |
 | `--at <revision>` | Open on the project as it stood at this git revision |
-| `--secret <file>` | Answer a caller with a token signed with the secret this file holds, as a host makes one, and no key: the page that reaches it is its host's |
-| `--workspace <name>` | The workspace a token must name, with --secret |
-| `--origin <origin>` | Answer a page of this origin, with --secret; once for each |
 | `--record <directory>` | Write what the page shows of the project, its sessions and its history into this directory, as files a page reads with no server behind them |
 | `--page <directory>` | Write the page this neojac carries into this directory, for a host to serve, and open no project |
 | `--address <address>` | The address the server is reached at, behind a gateway, which it prints |
 | `--app-listen <address \| port>` | Where the app the page runs listens, in place of a free port of 127.0.0.1 |
-| `--app-address <address>` | The address the app the page runs is reached at, which the page frames |
 
 Run from inside a project, or in a directory that is to become one. A page is served that follows the project as it is edited, and its address is printed. The page shows the project's architecture as `neojac arch` draws it: a click on a layer or a module chooses it and a double click opens it, and a module chosen or opened shows its code beside the picture, read by the language server. Its side panel is a session of work with a coding agent, any number of them side by side (`neojac agent` adds one), which its Swarm shows together, and its App card builds and runs the project's apps and shows each where it is. With --window the app Neojac shows the page in a window of the desktop's own web view, and the command ends: the window is the app's.
 
 A directory with no archwire.jac is opened as it is, with nothing drawn and nothing written: the picture is drawn once an archwire.jac is written, by hand or by an agent asked for the project. A project whose wiring has errors is opened too, with each error drawn where it is.
 
-With --secret it is for a host that serves the page itself: it tells its own page of no server, and answers a caller with a token of its workspace, one who drives or one who only watches, and a page of an origin --origin names. --record writes what the page shows of the project, its sessions and its history as files, which the page reads with no server behind them, and --page writes the page itself, as this neojac carries it, for such a host to serve.
+--record writes what the page shows of the project, its sessions and its history as files, which the page reads with no server behind them, and --page writes the page itself, as this neojac carries it, for such a host to serve.
 
 With --welcome no project is opened, and the directory it is run in is not read. The page is the welcome: the projects opened before with their sessions, a project made, a folder opened, a repository cloned, the agents with which of them are ready, and the documentation. It is what the app Neojac shows when it has no project to open.
 
@@ -311,7 +308,7 @@ Its guide: [toolchain/code](../toolchain/code.md) (`neojac docs toolchain/code`)
 
 ### `neojac desktop`
 
-Run the app Neojac: the projects you have open, in a window of its own.
+Open Neojac Desktop.
 
 ```sh
 neojac desktop [<directory>...]
@@ -330,7 +327,7 @@ Its guide: [toolchain/code](../toolchain/code.md) (`neojac docs toolchain/code`)
 
 ### `neojac check`
 
-Check a program, or a project's apps, for errors without building.
+Check your code for errors.
 
 ```sh
 neojac check [<program>] [<option>...]
@@ -349,7 +346,7 @@ neojac check [<app>] --space <space> [<option>...]
 | `--profile <profile>` | Check the apps as the archwire's profile of that name arranges them |
 | `--place <directory>` | The place the program is for: the directory whose jac.toml provides the plugin of each abstraction the project leaves open (default: this machine, each abstraction's standard plugin) |
 | `--diagnostics <form>` | How diagnostics are written on stderr: human (the default), or json, one record a line |
-| `--explain` | Say which units it checked and which it took from the store, and what of C or Rust it read, compiled or found, and why, as `build --explain` does: for a project or an app, a block for each program it checks, headed `check <program>` |
+| `--explain` | Say which units it checked and which it took from the store, and what of C or Rust it read, compiled or found, and why, as `build --explain` does. For Rust modules and generated bindings, `metadata <package> checked` or `found` reports the type check without code generation. For a project or an app each program has a block headed `check <program>` |
 
 Runs everything a build checks (syntax, names, types, ownership, the memory profile's contract) and reports every error it finds, the tests of the modules it checks among them. Exits with status 1 when there are any.
 
@@ -433,21 +430,26 @@ Its guide: [toolchain/fmt](../toolchain/fmt.md) (`neojac docs toolchain/fmt`).
 Translate source in another language into Jac.
 
 ```sh
-neojac port [--check [--json]] [-o <out>] [<option>...] <path>...
+neojac port [--strict] [--check [--json] [--target <platform>]] [-o <out>] [options] <path>...
 neojac port --mapping <language>
 ```
 
 | Option | What it does |
 |---|---|
-| `--check` | Write nothing: report what would port and what is refused, and in a project the plan, and exit with status 1 if anything is refused |
+| `--strict` | Refuse incomplete files without producing drafts |
+| `--check` | Preview complete translations, drafts, refusals and the project plan without writing files |
+| `--target <platform>` | With --check, preview Rust sources for one native platform only |
 | `--json` | With --check, print what would port and the plan as data |
+| `--explain` | Explain reuse of C and C++ source trees and interfaces, Rust import graphs and lowering, and Cargo plans |
 | `-o <out>` | Where to write, for sources outside a project: a .jac file for one source, else a directory (default: beside each source) |
 | `--mapping <language>` | Print what port makes of each construct of a language: c, c++, rust, python or javascript |
 | `--diagnostics <form>` | How diagnostics are written on stderr: human (the default), or json, one record a line |
 
-Translates each source file into a Jac module that behaves as the file does, or refuses it and says why. A file is known by its extension, and a directory means every source under it that port translates. Each language is read by its own compiler, and the Jac is written in neojac's one layout, with the source's comments outside a project; in a project its rules hold, and the comments go as `neojac fmt --fix` has them go.
+Translates C, C++, Rust, Python, JavaScript and TypeScript into Jac. Each language is read by its own compiler. A directory selects the sources under it.
 
-A file ports whole or not at all: every construct port refuses is reported (E4001, E4005), nothing is written for that file, and the exit status is 1. An output that is already there is refused (E4003).
+Complete translations pass checking. For unsupported constructs, port keeps the source and writes an editable draft under .jac/port/ with unresolved sites marked. Existing drafts are preserved. Use --strict to refuse those files instead.
+
+Exit status 0 means complete, 3 means partial and 1 means failure or strict refusal. A source its own compiler rejects cannot produce a draft.
 
 In a project, a path is read as the project says, and porting a file moves its module in one change: the Jac is written beside the source, the source is moved to replaced-by-neojac/, its imports of the project's modules become ++> wires and its tables in jac.toml are updated, all of it only if the project then checks (E4008). Outside a project, the source is never changed.
 
@@ -491,84 +493,380 @@ Exits with status 1 when a check fails, when --verify finds a file to fix, or wh
 
 Its guide: [toolchain/lint](../toolchain/lint.md) (`neojac docs toolchain/lint`).
 
+## Community
+
 ### `neojac login`
 
-Sign in to neojac's cloud, for publish and cloud.
+Sign in to your developer account.
 
 ```sh
-neojac login [<address>]
+neojac login [<address>] [<option>...]
 ```
 
-Signs in to the platform, at https://launch.neojac.dev unless an address is given: it prints a link and a code. Whoever signs in on that page, or makes an account there, and says the program showing the code is theirs has signed it in; login waits for that, and keeps the session for `neojac publish` and `neojac cloud`, on this machine and for this user.
+| Option | What it does |
+|---|---|
+| `--json` | Print machine-readable JSON |
+| `--user <name>` | Account for --password-stdin |
+| `--password-stdin` | Read a password from a pipe for automation |
+| `--register` | Create the account with --user and --password-stdin |
+
+Its guide: [toolchain/publish](../toolchain/publish.md) (`neojac docs toolchain/publish`).
+
+### `neojac repo`
+
+Show storage and branch status for this project.
+
+```sh
+neojac repo [<option>...]
+neojac repo <action> [<argument>...]
+```
+
+Every action accepts `--json`.
+
+| Action | What it does |
+|---|---|
+| `neojac repo list` | List your stored repositories |
+| `neojac repo connect <provider>` | Save the committed branch on Neojac or its GitHub remote |
+| `neojac repo push` | Save the current branch to its connected repository |
+| `neojac repo pull` | Fast-forward from the connected repository |
+| `neojac repo clone <name> <directory>` | Clone a stored repository into a new directory |
+
+| Options for `neojac repo` | What it does |
+|---|---|
+| `--json` | Print machine-readable JSON |
+
+| Options for `neojac repo connect` | What it does |
+|---|---|
+| `--as <name>` | Repository name |
+| `--move` | Replace this project’s storage provider after syncing |
+
+| Options for `neojac repo clone` | What it does |
+|---|---|
+| `--branch <name>` | Branch to check out |
+
+Its guide: [toolchain/community](../toolchain/community.md) (`neojac docs toolchain/community`).
+
+### `neojac draft`
+
+Review or edit a local sharing draft.
+
+```sh
+neojac draft [<target>] [<option>...]
+```
+
+| Option | What it does |
+|---|---|
+| `--json` | Print machine-readable JSON |
+| `--title <title>` | Display title |
+| `--about <text>` | Short description |
+| `--tags <tags>` | Comma-separated tags |
+| `--cover <path>` | Project-relative PNG cover image, up to 2 MiB |
+| `--notes <text>` | Release notes |
+
+Its guide: [toolchain/community](../toolchain/community.md) (`neojac docs toolchain/community`).
+
+### `neojac account`
+
+Show your developer account and sharing terms.
+
+```sh
+neojac account [<option>...]
+neojac account <action> [<argument>...]
+```
+
+Every action accepts `--json`.
+
+| Action | What it does |
+|---|---|
+| `neojac account usage` | Show storage usage and your listing counts |
+
+| Options for `neojac account` | What it does |
+|---|---|
+| `--json` | Print machine-readable JSON |
+
+Its guide: [toolchain/publish](../toolchain/publish.md) (`neojac docs toolchain/publish`).
+
+### `neojac logout`
+
+Sign out on this device.
+
+```sh
+neojac logout [<option>...]
+```
+
+| Option | What it does |
+|---|---|
+| `--json` | Print machine-readable JSON |
+
+Its guide: [toolchain/publish](../toolchain/publish.md) (`neojac docs toolchain/publish`).
+
+### `neojac explore`
+
+Search shared projects.
+
+```sh
+neojac explore [<query>] [<option>...]
+```
+
+| Option | What it does |
+|---|---|
+| `--json` | Print machine-readable JSON |
+| `--creator <name>` | Show one creator |
+| `--tag <tag>` | Filter by tag |
+| `--page <number>` | Page number starting at 1 |
+| `--order <order>` | new, opened or forks |
 
 | Example | What it does |
 |---|---|
-| `neojac login` | Sign in, or make an account, in a browser |
+| `neojac explore --order forks` | Browse frequently forked projects |
 
-Its guide: [toolchain/publish](../toolchain/publish.md) (`neojac docs toolchain/publish`).
+Its guide: [toolchain/community](../toolchain/community.md) (`neojac docs toolchain/community`).
+
+### `neojac clone`
+
+Clone a shared project with attribution.
+
+```sh
+neojac clone <ref> [<directory>] [<option>...]
+```
+
+| Option | What it does |
+|---|---|
+| `--json` | Print machine-readable JSON |
+
+Use creator/name or a listing ID. Append @3 for version 3. Link-only listings require the ID.
+
+| Example | What it does |
+|---|---|
+| `neojac clone river/arena@3 my-game` | Start from a specific version |
+
+Its guide: [toolchain/community](../toolchain/community.md) (`neojac docs toolchain/community`).
+
+### `neojac projects`
+
+Manage shared projects and incoming offers.
+
+```sh
+neojac projects [<option>...]
+neojac projects <action> [<argument>...]
+```
+
+Every action accepts `--json`.
+
+| Action | What it does |
+|---|---|
+| `neojac projects lineage [<ref>]` | Trace a project's family or the origin of this clone |
+| `neojac projects info <ref>` | Read project history, family and versions |
+| `neojac projects source <ref> [<path>]` | List files or read one from a project version |
+| `neojac projects download <ref>` | Download your own Git bundle, including private projects |
+| `neojac projects withdraw <ref> --yes` | Withdraw your current listing |
+| `neojac projects report <ref> <reason>` | Report a listing to the operator |
+
+| Options for `neojac projects` | What it does |
+|---|---|
+| `--json` | Print machine-readable JSON |
+
+| Options for `neojac projects download` | What it does |
+|---|---|
+| `--output <path>` | New destination file |
+
+| Options for `neojac projects withdraw` | What it does |
+|---|---|
+| `--yes` | Confirm this change |
+
+Use creator/name or a listing ID. Append @3 for version 3. Link-only listings require the ID.
+
+| Example | What it does |
+|---|---|
+| `neojac projects lineage river/arena@3` | Trace the source of a project version |
+
+Its guide: [toolchain/community](../toolchain/community.md) (`neojac docs toolchain/community`).
+
+### `neojac share`
+
+Share your project and its Git history.
+
+```sh
+neojac share --agree --license <license> [<option>...]
+```
+
+| Option | What it does |
+|---|---|
+| `--json` | Print machine-readable JSON |
+| `--as <name>` | Listing name in the catalog |
+| `--title <title>` | Display title |
+| `--about <text>` | Short description |
+| `--tags <tags>` | Comma-separated tags |
+| `--cover <path>` | Project-relative PNG cover image, up to 2 MiB |
+| `--unlisted` | Only accessible by link |
+| `--agree` | Accept the current sharing terms |
+| `--private` | Only available to your account |
+| `--offer` | Offer this fork to the original creator |
+| `--license <license>` | License for this version of the source |
+
+Review all committed history for private data. Omit --agree to see the terms URL.
+
+| Example | What it does |
+|---|---|
+| `neojac share --license MIT --agree` | Share the current branch |
+
+Its guide: [toolchain/community](../toolchain/community.md) (`neojac docs toolchain/community`).
 
 ### `neojac publish`
 
-Publish an app: put it online at a name of its own, and look after it there.
+Publish an app or start the guided publisher.
 
 ```sh
-neojac publish <app> [--as <name>]
-neojac publish secrets [set <KEY>[=<value>] | unset <KEY>] [--as <name>]
-neojac publish logs [--lines <n>] [--as <name>]
-neojac publish domains [add <domain> | remove <domain>] [--as <name>]
-neojac publish delete [--as <name>] [--yes]
+neojac publish
+neojac publish [<app>] --agree --access <access> [<option>...]
+neojac publish <action> [<argument>...]
 ```
 
-| Option | What it does |
+Every action accepts `--json`.
+
+| Action | What it does |
 |---|---|
-| `--as <name>` | The app's name on the platform, which begins its address (default: the project's name) |
-| `--lines <n>` | How many of each instance's last lines logs prints (default: 200) |
-| `--yes` | Delete the app without asking for its name |
+| `neojac publish targets` | List release targets from this project's Archwire spaces |
 
-`publish <app>`, run in a project by someone signed in (`neojac login`), sends the project's files; the platform builds the app from them, runs it, and publish prints what the build says and then the app's address.
+| Options for `neojac publish` | What it does |
+|---|---|
+| `--json` | Print machine-readable JSON |
+| `--as <name>` | Listing name in the catalog |
+| `--title <title>` | Display title |
+| `--about <text>` | Short description |
+| `--tags <tags>` | Comma-separated tags |
+| `--cover <path>` | Project-relative PNG cover image, up to 2 MiB |
+| `--unlisted` | Only accessible by link |
+| `--agree` | Accept the current sharing terms |
+| `--access <access>` | instant, guest or account |
+| `--project <version>` | Credit your public project id@version |
+| `--file <path>` | Project-relative file to attach |
+| `--build <outputs>` | Build downloads as app:format:platform, separated by commas |
+| `--browser` | Include a playable browser build alongside downloads |
+| `--game` | List this release as a game |
+| `--api` | Publish public operations from the hosted app’s OpenAPI document |
+| `--connect <url>` | Connect client builds to this backend URL or 'hosted' for this release |
+| `--notes <text>` | What's new in this release |
+| `--host` | Deploy a Linux server build to your free hosting spot |
+| `--url <address>` | Your externally hosted HTTPS app |
 
-The platform builds from source: the project's own directory is sent, without what a build or an install made in it, so its packages are ones jac.toml and jac.lock name by a version or a repository.
+Use creator/name or a listing ID. Append @3 for version 3. Link-only listings require the ID.
 
-An app is published under one name, which is its address's first word. Every other form is about that app: its secrets are variables of its environment, which the app starts again with when one changes; its logs are what its instances said; its domains are other names it answers at. A domain is the app's once its owner has shown it is theirs: domains add prints the records to make where the domain's DNS is kept, and domains says how far each has got. delete takes the app away for good, with everything it keeps.
-
-secrets, logs, domains and delete are publish's own words: an app of one of those names is not published by it.
+Builds locally. Use --host for a server, --url for an external site or --build cli:cli:linux-x86_64 for a binary. Sharing source is optional.
 
 | Example | What it does |
 |---|---|
-| `neojac publish web` | Publish the project's app `web` |
-| `neojac publish web --as shop` | Under a name of its own |
-| `neojac publish secrets set ANTHROPIC_API_KEY` | Set a secret, asked for and not echoed |
-| `neojac publish logs --lines 50` | What its instances said last |
-| `neojac publish domains add shop.example` | Another name for it |
-| `neojac publish delete --as shop` | Take an app away for good |
+| `neojac publish web --access instant --agree` | Build and publish a browser app |
 
 Its guide: [toolchain/publish](../toolchain/publish.md) (`neojac docs toolchain/publish`).
 
-### `neojac cloud`
+### `neojac apps`
 
-Keep a project in neojac's cloud: list them, send one, bring one back.
+Browse published apps.
 
 ```sh
-neojac cloud projects
-neojac cloud send [--as <name>]
-neojac cloud clone <name> [<directory>]
+neojac apps [<option>...]
+neojac apps <action> [<argument>...]
 ```
 
-| Option | What it does |
+Every action accepts `--json`.
+
+| Action | What it does |
 |---|---|
-| `--as <name>` | send: the project's name in the cloud (default: the project's name) |
+| `neojac apps search <query>` | Search published apps |
+| `neojac apps mine` | List your published apps |
+| `neojac apps info <ref>` | Inspect a release, its versions, API and downloads |
+| `neojac apps download <ref>` | Download and verify a release file |
+| `neojac apps open <ref>` | Open the app in your browser |
+| `neojac apps save <ref>` | Save an app in this local profile |
+| `neojac apps saved` | List saved apps in this local profile |
+| `neojac apps unsave <ref>` | Remove a saved app |
+| `neojac apps withdraw <ref> --yes` | Withdraw your current listing |
+| `neojac apps report <ref> <reason>` | Report a listing to the operator |
 
-A project in the cloud is a repository the platform keeps for an account, worked on in a cloud instance: neojac on a machine of the platform's, in a browser.
+| Options for `neojac apps` | What it does |
+|---|---|
+| `--json` | Print machine-readable JSON |
+| `--creator <name>` | Show one creator |
+| `--tag <tag>` | Filter by tag |
+| `--page <number>` | Page number starting at 1 |
+| `--order <order>` | new, opened or forks |
+| `--format <type>` | Filter apps by format, such as game, web, api or cli |
+| `--access <access>` | free, instant, guest or account |
 
-projects lists the account's projects, and the hours its instances have been awake this month. send sends this git repository, every ref of it, as a project of that name. clone brings one back, as the platform last recorded it: its refs, its branch, and what its instance held that was not committed.
+| Options for `neojac apps search` | What it does |
+|---|---|
+| `--creator <name>` | Show one creator |
+| `--tag <tag>` | Filter by tag |
+| `--page <number>` | Page number starting at 1 |
+| `--order <order>` | new, opened or forks |
+| `--format <type>` | Filter apps by format, such as game, web, api or cli |
+| `--access <access>` | free, instant, guest or account |
+
+| Options for `neojac apps download` | What it does |
+|---|---|
+| `--file <name>` | Exact filename from apps info |
+| `--format <type>` | Download format such as cli, desktop or mobile |
+| `--platform <name>` | Target such as linux-x86_64 or android |
+| `--output <path>` | New destination file |
+
+| Options for `neojac apps withdraw` | What it does |
+|---|---|
+| `--yes` | Confirm this change |
+
+Use creator/name or a listing ID. Append @3 for version 3. Link-only listings require the ID.
 
 | Example | What it does |
 |---|---|
-| `neojac cloud projects` | The account's projects |
-| `neojac cloud send` | Send this repository as a project |
-| `neojac cloud clone shop` | Bring a project back, into shop/ |
+| `neojac apps search puzzle --access free` | Find apps you can try without an account |
+| `neojac apps download river/arena --format desktop` | Download the desktop release |
 
-Its guide: [toolchain/cloud](../toolchain/cloud.md) (`neojac docs toolchain/cloud`).
+Its guide: [toolchain/community](../toolchain/community.md) (`neojac docs toolchain/community`).
+
+### `neojac hosting`
+
+Manage hosting and check your waitlist position.
+
+```sh
+neojac hosting [<option>...]
+neojac hosting <action> [<argument>...]
+```
+
+Every action accepts `--json`.
+
+| Action | What it does |
+|---|---|
+| `neojac hosting claim` | Claim a free spot or join the waitlist |
+| `neojac hosting release --yes` | Release your spot or leave the waitlist |
+| `neojac hosting logs` | Read the latest server logs |
+| `neojac hosting env` | List environment variable names |
+| `neojac hosting env set <key>` | Read a value from standard input and restart the server |
+| `neojac hosting env remove <key> --yes` | Remove a server environment variable |
+| `neojac hosting domains` | List domains for your server |
+| `neojac hosting domains add <domain>` | Connect a domain to your server |
+| `neojac hosting domains remove <domain> --yes` | Disconnect a domain |
+
+| Options for `neojac hosting` | What it does |
+|---|---|
+| `--json` | Print machine-readable JSON |
+
+| Options for `neojac hosting release` | What it does |
+|---|---|
+| `--yes` | Confirm this change |
+
+| Options for `neojac hosting env remove` | What it does |
+|---|---|
+| `--yes` | Confirm this change |
+
+| Options for `neojac hosting domains remove` | What it does |
+|---|---|
+| `--yes` | Confirm this change |
+
+| Example | What it does |
+|---|---|
+| `neojac hosting claim` | Get a hosting spot or join the queue |
+
+Its guide: [toolchain/publish](../toolchain/publish.md) (`neojac docs toolchain/publish`).
 
 ## Packages
 
@@ -1008,14 +1306,15 @@ Its guide: [toolchain/turns](../toolchain/turns.md) (`neojac docs toolchain/turn
 Serve an agent the project as tools, over the Model Context Protocol.
 
 ```sh
-neojac mcp [--project <directory>]
+neojac mcp [--project <directory>] [--platform <mode>]
 ```
 
 | Option | What it does |
 |---|---|
+| `--platform <mode>` | Expose platform tools. read includes account data and logs. write also allows local files, publishing and hosting changes. |
 | `--project <directory>` | The project the tools answer about (default: the directory it is started in) |
 
-An agent starts it and speaks the Model Context Protocol to it, on its standard input and output. Its tools answer about the project: `architecture` is the picture `neojac arch` draws, as its boxes and its arrows with the names each wire carries; `find` says where a layer, a module or a wired name is; `changes` says what has changed since a revision; `check` checks the project; `symbols` lists what a file declares; `docs` prints the documentation.
+An agent starts it and speaks the Model Context Protocol to it, on its standard input and output. Its tools answer about the project: `architecture` is the picture `neojac arch` draws, as its boxes and its arrows with the names each wire carries; `find` says where a layer, a module or a wired name is; `changes` says what has changed since a revision. `check` checks the project. `port_preview` shows a translation plan and unresolved sites without writing drafts. `symbols` lists what a file declares and `docs` prints the documentation.
 
 `neojac code` gives it to the agent it works with. Any other agent or editor that takes an MCP server is given the command `neojac mcp`.
 
@@ -1110,6 +1409,7 @@ neojac emit-py <space> -o <dir> [--app <app> [<option>...]] [--explain]
 | `--laid` | emit-js: each source map names its Jac source at the source's project path under <dir>, where a laid npm tree links it, not in the project itself |
 | `--package <directory>` | emit-js: a browser space of the package in that directory, by its own archwire and jac.toml, as an app of this project that loads the package builds it |
 | `--explain` | Say what it made and what it took from the store, and why, as `build --explain` does |
+| `--canvas` | emit-js: the page an app shows a wasm space on, its canvas, which the app's build writes |
 | `--diagnostics <form>` | How diagnostics are written on stderr: human (the default), or json, one record a line |
 
 Run from a project's root: the modules of one space of its archwire, checked and written as an app's build would write them. emit-js is for a space on a JavaScript host (browser, node, hermes), emit-py for one on cpython.
@@ -1120,18 +1420,24 @@ Its guide: [toolchain/inspect](../toolchain/inspect.md) (`neojac docs toolchain/
 
 ### `neojac help`
 
-List the commands, or say what one takes.
+Explore commands and their options.
 
 ```sh
-neojac help [<command>]
+neojac help [<command> [<action>...]]
+neojac help --all
 neojac help --markdown
 ```
 
 | Option | What it does |
 |---|---|
+| `--all` | List every command, including runtimes and advanced tools |
 | `--markdown` | Print every command's help as one Markdown page (docs/reference/commands.md) |
 
-`neojac <command> --help` says the same of a command as `neojac help <command>`.
+Run `neojac help` for common commands. Use `neojac help <command>` or `neojac <command> --help` for details.
+
+| Example | What it does |
+|---|---|
+| `neojac help apps download` | Show only the options for downloading a release |
 
 ### `neojac version`
 
@@ -1187,26 +1493,3 @@ A neojac that follows the releases does this by itself: a build, a test run, an 
 | `neojac update off` | Stay at this release until asked |
 
 Its guide: [toolchain/update](../toolchain/update.md) (`neojac docs toolchain/update`).
-
-### `neojac telemetry`
-
-Show what neojac records of its use, or turn it off.
-
-```sh
-neojac telemetry
-neojac telemetry off
-neojac telemetry on
-```
-
-A release of neojac counts what it is used for: the commands run, how long each took and whether it failed, the options each was given by name, the codes of the diagnostics they reported, the kinds of program built and the platforms they were built for, and where in neojac an internal error was raised. Nothing a command was given, a file's name or its source among it, is recorded. A week's counts are one report, with a random ID made for that week; the first run on a machine says so on stderr.
-
-A week's report is sent as it stands, at most once a day, while the week goes on and once more when it has ended, to telemetry.neojac.dev (or where NEOJAC_TELEMETRY_URL says): by a build, a test run, an install or `neojac dev`, alongside its work. It waits for nothing and gives up after 5 seconds, and the collector keeps a week's latest report. Once the collector has all of an ended week, its records are deleted; a week is kept four weeks at most.
-
-Alone, says whether recording is on and what decided that, then prints what is recorded: each week's report as it stands, as it is sent, with when it was last sent and tried and when it is sent next. `off` stops recording and deletes what is recorded; `on` starts it again. NEOJAC_TELEMETRY=off or DO_NOT_TRACK=1 keeps it off wherever it is set, and a neojac built from source records nothing until `neojac telemetry on`.
-
-| Example | What it does |
-|---|---|
-| `neojac telemetry` | What is recorded on this machine |
-| `neojac telemetry off` | Stop recording, and delete what is recorded |
-
-Its guide: [toolchain/telemetry](../toolchain/telemetry.md) (`neojac docs toolchain/telemetry`).

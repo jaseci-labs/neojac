@@ -13,6 +13,7 @@ their own page, [Packed lists](packed-lists.md).
 | A variable, a parameter, a global | The struct's bytes | yes |
 | A field of an `obj`, `node`, `edge`, `walker` or struct | The struct's bytes, inside the holder | yes: `o.at.x = 1.0` |
 | A `list[P]` element | The struct's bytes, packed | yes: `ps[i].x = 1.0` |
+| An iterator's item (a generator's, `iter(ps)`'s) | The struct's bytes, in the generator's frame or the list | no: each read is a copy |
 | A `dict` value | A box of a copy | yes: `d[k].x = 1.0` |
 | A `dict` key, a `set` member | A box of a copy | no |
 | A tuple item | A box of a copy | no (E1504) |
@@ -68,7 +69,10 @@ P(x=3.0) P(x=1.0) P(x=7.0)
 `P | None` is an optional struct, held as an `any` holding a struct or
 `None`. `d.get(k)` of a dict of structs gives one. Test it with
 `is None` or `is not None`; to change the struct, copy it out to a variable
-of type `P`, change that, and assign it back.
+of type `P`, change that, and assign it back. A parameter of type `&P`
+can read that temporary copy during a call. The copy cannot back a
+borrow that survives the call (E1323). Passing the optional value to
+a parameter of type `&mut P` would change only the copy (E1504).
 
 ```jac
 struct P {
@@ -179,6 +183,11 @@ one (E1152).
   variable's last value, as in Python.
 - **A generator or async function holds its struct variables in its frame**
   across each `yield` and `await`. An async function may give a struct.
+- **An iterator may give structs** (`-> Iterator[P]`, a generator
+  expression, `iter(ps)`): each item is a copy, held by value in the
+  generator's frame or the list `iter()` walks, and what takes it (a loop's
+  target, `next`, `list()`, the tuples of `zip`) takes its own
+  ([Generators](generators.md#iterators-of-structs)).
 
 ```jac
 struct P {
@@ -276,6 +285,13 @@ it, as one bounded by an interface is copied for every type.
 A generic class given a struct holds it in place (`Cell[P]`), and a generic
 struct (`struct Duo[T]`) is an instance for each type. See
 [Generic classes](generics-classes.md).
+
+On native and WebAssembly targets, a struct can use its type parameter as
+the element type of a fixed array. For example, a field declared as
+`has items: array[T, 2];` in `struct Pair[T]` holds two elements in place.
+Each instance checks the array's element type and uses its size and alignment.
+`Pair[i64]` can store those two integers. `Pair[str]` is rejected with E1420
+because a string holds a reference. A copy of the struct copies both elements.
 
 ```jac
 struct P {
@@ -390,8 +406,14 @@ copied again.
 
 These are refused with E5090:
 
-- iterators giving structs: `reversed(ps)`, a generator of them
-  (`-> Iterator[P]`);
+- a `&` or `&mut` of a struct held where the place would keep a copy of the
+  value: a list's, a set's, a dict's or a tuple's item, an optional, an `any`,
+  a type argument, and a `&mut` field of a struct type
+  ([Borrows](ownership-borrows.md#a-struct-that-holds-a-borrow));
+- an iterator of structs where its items would be read as words, natively
+  and on wasm32, including an `any` converted to an `Iterator[P]`,
+  `iter()` of an `Iterable[P]` parameter, a set or a dict's view, and an async generator of
+  structs ([Generators](generators.md#iterators-of-structs));
 - a struct as the type of a shared generic method that subclasses override,
   which is called through its class.
 
@@ -414,8 +436,8 @@ def fill(i: int, out: tensor[f32, _]) {
     out[i] = 1.0;
 }
 
-def each -> Iterator[P] {
-    yield P();
+def each(x: any) -> Iterator[P] {
+    return x;
 }
 
 with entry {
@@ -425,7 +447,7 @@ with entry {
     print(pn[0].name);
     pc = ptr[P](0);
     print(pc.load(0, align=8));
-    print(next(each()));
+    print(next(each([P()])));
     kernel(fill);
 }
 ```
@@ -435,5 +457,5 @@ with entry {
 | E1504 | A write to a tuple's item, which is a temporary copy. |
 | E1152 | A `ptr` (or a tensor) is given a struct that holds a reference. |
 | E1467 | `load()` or `store()` is used on a `ptr` to a struct; index it. |
-| E5090 | An iterator of structs, which is not built yet. |
+| E5090 | An iterator of structs from an `any`, which is not built yet. |
 | E1540 | A kernel holds a struct with a reference in it. |

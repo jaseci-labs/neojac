@@ -1,4 +1,5 @@
-"""The `transport` contract: `Transport`, which sends a `Request` to another app and answers those that come to this one."""
+"""The `transport` contract: `Transport`, which sends a `Request` to another app and
+answers those that come to this one."""
 
 import json;
 import from common.contract { Host }
@@ -43,7 +44,7 @@ obj Transport {
     def claim(address: str) -> Claim abst;
     def listen(
         claim: Claim,
-        handle: Callable[[Request], Response],
+        handle: imm Callable[[Request], Response],
         ticks: list[Tick],
         listening: Callable[[str], None],
     ) abst;

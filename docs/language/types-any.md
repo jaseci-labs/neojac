@@ -111,6 +111,22 @@ None
 TypeError: expected ValueError, found int
 ```
 
+`xs + ys` makes a **fresh list**. Two lists with the same element type keep it.
+For different element types, the result can hold either type. For example,
+`[1] + ["two"]` gives a `list[int | str]`. Each element keeps its value and type,
+so a neighboring float never causes an integer to round to a float.
+A `list[any]` on either side makes the result a `list[any]`. Mixing borrowed items
+or items stored by value, such as structs, requires a common storage type (E1110).
+
+`xs += ys` extends **the existing list**, so it keeps the type of `xs`.
+For `ns: list[int]` and `held: list[any]`, `held += ns` accepts the integers.
+`ns += held` checks all the items first. If an item cannot be converted, a
+`TypeError` leaves `ns` unchanged. A statically incompatible list is refused
+(E1001). To keep those checks on every host, extend through the typed name.
+An explicitly widened `list[any]` alias uses the underlying representation.
+Native typed storage still checks its items, while Python and JavaScript lists
+accept values of any type through the alias.
+
 A `tuple[int, str]` assigns to a `tuple[int, any]` item by item. `v as list[any]` asserts that an
 `any` holds a list and lets typed code walk it: `for (i, w) in enumerate(v as list[any])`.
 

@@ -1,4 +1,5 @@
-"""Rocket Arena's frame in wasm: input sampled, the simulation stepped, the world and HUD drawn; score, health and deaths."""
+"""Rocket Arena's frame in wasm: input sampled, the simulation stepped, the world and
+HUD drawn; score, health and deaths."""
 
 obj RenderView {
     has cmd: &Cmd,
@@ -29,7 +30,7 @@ def draw_hud(w: &RenderView, rt: float);
 
 def render(w: &RenderView, alpha: float);
 
-def:pub init -> own Game;
+def:pub `init -> own Game;
 
 def:pub shutdown(w: own Game);
 

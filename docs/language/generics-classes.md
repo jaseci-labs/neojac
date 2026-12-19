@@ -175,7 +175,8 @@ CodecError: .item: expected an int, got 'x'
 
 A generic class's type parameter may have a default, `= T` after it, as Python's PEP 696 has: a
 use of the class that gives fewer arguments takes the defaults of the rest. `Tagged[int]` is
-`Tagged[int, str]`.
+`Tagged[int, str]`. A default may name the parameters before it, and is then the type made with
+the arguments given for them: `Keyed[str, int]` is `Keyed[str, int, list[str]]`.
 
 ```jac
 obj Tagged[T, L = str] {
@@ -183,19 +184,29 @@ obj Tagged[T, L = str] {
         label: L;
 }
 
+obj Keyed[K, V, Order = list[K]] {
+    has seen: Order,
+        values: dict[K, V] = {};
+}
+
 with entry {
     a: Tagged[int] = Tagged[int](value=1, label="one");
     b = Tagged[int, int](value=2, label=2);
     print(a.label, b.label + 1);
+    k = Keyed[str, int](seen=["b", "a"]);
+    k.seen.append("c");
+    print(k.seen, Keyed[str, int, set[str]](seen={"x"}).seen);
 }
 ```
 
 ```output
 one 3
+['b', 'a', 'c'] {'x'}
 ```
 
-- **A default is resolved where the class is declared**, in its module, and is a type of its
-  own: one that names another type parameter is E1254.
+- **A default is resolved where the class is declared**, in its module, with the parameters
+  before it standing for the arguments a use gives them. One that names itself or a parameter
+  after it is E1254.
 - **The parameters with defaults come last**: one without a default after one with a default
   is E1255.
 
@@ -282,6 +293,37 @@ base that takes or gives `T` (`override def get -> int` in a subclass of
 `Pair[int]`): this is not built yet (E5090), since the base holds `T`'s
 values as `any`s, which a call through it passes.
 
+## Classes bounded by a callback signature
+
+A type parameter can specify the signature of a stored function. The signature
+can refer to another parameter of the same class.
+
+```jac
+obj MappedBy[T, F: Callable[[T], T]] {
+    has x: T, op: F;
+
+    def apply -> T {
+        return self.op(self.x);
+    }
+}
+
+with entry {
+    delta = 3;
+    value = MappedBy(39, lambda (x: int) -> int { return x + delta; });
+    print(value.apply());  # 42
+}
+```
+
+Here `F` must be exactly `Callable[[int], int]` once `T` is `int`. The
+parameter types, borrow modes and result must agree (E1053). The body is
+checked against the declared signature (E1284). A conditional
+[conformance](interfaces.md) can put this bound on its `impl` alone. Then
+only instances matching the signature get those methods.
+
+An `obj` can keep a closure with captured values. A
+[struct](structs.md) field of a callable type still holds a C function
+pointer and requires a C-compatible signature (E1152).
+
 ## Classes bounded by interfaces
 
 A generic class whose type parameter is bounded by an interface, or by
@@ -295,6 +337,11 @@ Each instance is its class to `isinstance`, `repr` and `type(c).__name__`.
 
 - The type given must conform (E1283), where it is written or found from a
   construction.
+- A bound can use the class's other type parameters. In
+  `struct Envelope[T, V: Value[T]]`, a method can call operations from
+  `Value[T]` on a field of type `V`. At `Envelope[int, Entry]`, the
+  compiler checks that `Entry` conforms to `Value[int]`. A conformance
+  only to `Value[str]` fails with E1283.
 - The class's name alone gives each parameter `any` (`Sorted` is a
   `Sorted[any]`), which conforms to `Ordered` alone.
 - A body that makes a `T` from a number (`has total: T = 0`) takes number
@@ -349,7 +396,7 @@ Tally(total=1.6) Tally [1, 3]
 | E1560 | `isinstance(x, Box[int])`: a generic class given type arguments |
 | E1164 | A generic class given the wrong number of type arguments |
 | E1478 | A class given to a body that makes a `T` from a number |
-| E1254 | A type parameter's default names another type parameter |
+| E1254 | A type parameter's default names itself or a type parameter after it |
 | E1255 | A type parameter without a default follows one with a default |
 | E5090 | An override of a generic base's method taking or giving `T`, in a class giving `T` a type |
 

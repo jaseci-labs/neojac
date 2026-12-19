@@ -1,10 +1,13 @@
-"""`transport` over HTTP: requests sent to other apps, and the server that answers them, with streams and CORS."""
+"""`transport` over HTTP: requests sent to other apps, and the server that answers them,
+with streams and CORS."""
 
+import concurrent.futures as cf;
 import http.client;
 import ipaddress;
 import os;
+import queue;
 import re;
-import select;
+import selectors;
 import socket;
 import threading;
 import time;
@@ -29,9 +32,11 @@ glob MAX_HEAD: int = 1048576,
      FINISH_SECONDS: float = 10.0,
      PREFLIGHT_SECONDS: int = 7200,
      METHODS: str = "GET, HEAD, POST, PUT, PATCH, DELETE",
-     SENT_HEADERS: list[str] = ["Authorization", "Content-Type"],
+     SENT_HEADERS: tuple[str, str] = ("Authorization", "Content-Type"),
      MAX_CALLS: int = 256,
-     IDLE_SECONDS: float = 30.0,
+     NO_PING: int = 0,
+     CONTINUE: int = 1,
+     EVENT: int = 2,
      KEEPALIVE_SECONDS: float = 15.0;
 
 obj Refused(Exception) {
@@ -42,53 +47,53 @@ obj Refused(Exception) {
 def parse_request(buf: bytes) -> Request | None;
 def reads_interim(buf: bytes) -> bool;
 def write_response(
-    conn: any, r: Response, head_only: bool = False, headers: dict[str, str] | None = None
+    conn: any,
+    r: Response,
+    reason: str,
+    head_only: bool = False,
+    headers: dict[str, str] | None = None,
 );
 def respond(handle: Callable[[Request], Response], req: Request) -> Response;
 def client_of(headers: dict[str, str], peer: str, named: str) -> str;
 def origins_of(listed: str) -> list[str];
 def allowed_origin(req: Request, origins: list[str]) -> str;
-def crossed(headers: dict[str, str], req: Request, origins: list[str]) -> dict[str, str];
+def crossed(
+    headers: dict[str, str], req: Request, origins: list[str]
+) -> dict[str, str];
 def preflight(req: Request, origins: list[str]) -> Response | None;
+
+type Progress = queue.SimpleQueue[tuple[int, float]];
 
 obj Sending {
     has conn: any,
-        turn: any,
-        last: float,
-        interim: bool = False;
+        turn: threading.Lock,
+        progress: Progress,
+        result: cf.Future[any],
+        phase: int = NO_PING,
+        last: float = 0.0;
 }
 
-obj Calls {
-    has answer: Callable[[any, Request, bool], None],
-        client_header: str = "",
-        origins: list[str] = [],
-        turn: any = threading.Condition(),
-        queued: list[int] = [],
-        held: dict[int, bytes] = {},
-        read: list[int] = [],
-        tickets: int = 0,
-        threads: int = 0,
-        open: int = 0,
-        flying: int = 0;
-    def take(descriptor: int, request: bytes);
-    def settle;
-    def answered;
-    def landed;
-    def busy -> bool;
-    def work;
-}
+def note_phase(progress: Progress, phase: int);
 
 def answer_on(
-    conn: any,
-    req: Request,
-    interim: bool,
-    handle: Callable[[Request], Response],
-    sending: dict[int, Sending],
-    calls: Calls,
+    descriptor: int,
+    request: bytes,
+    client: str,
+    origins: list[str],
+    handle: imm Callable[[Request], Response],
+    reasons: imm dict[int, str],
+    turn: threading.Lock,
+    progress: Progress,
 );
 def keep_alive(sending: dict[int, Sending], now: float);
-def finish(calls: Calls, sending: dict[int, Sending], work: list[Callable[[], None]], woken: any);
-def run_work(work: list[Callable[[], None]]);
+def finish(
+    sending: dict[int, Sending],
+    work: list[Callable[[], None]],
+    turn: threading.Lock,
+    woken: any,
+    waiting: selectors.BaseSelector,
+);
+def run_work(work: list[Callable[[], None]], turn: threading.Lock);
 def events_of(r: any) -> Iterator[bytes];
 
 obj Bound(Claim) {
@@ -101,8 +106,8 @@ obj HttpTransport(Transport) {
 
     has work: list[Callable[[], None]] postinit,
         wake: list[any] postinit,
-        turn: any postinit,
-        ending: any postinit;
+        turn: threading.Lock postinit,
+        ending: threading.Event postinit;
 
     def postinit;
     def open(host: dyn Host);
@@ -111,11 +116,12 @@ obj HttpTransport(Transport) {
     def serving -> bool;
     def serves_paths -> bool;
 
+    def notify_loop;
     def on_loop(work: Callable[[], None]);
     def claim(address: str) -> Claim;
     def listen(
         claim: Claim,
-        handle: Callable[[Request], Response],
+        handle: imm Callable[[Request], Response],
         ticks: list[Tick],
         listening: Callable[[str], None],
     );

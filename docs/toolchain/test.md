@@ -136,11 +136,13 @@ hello, world
 
 `neojac build` makes the program, which prints its greeting; `neojac test` runs only the test. See [Tests](../language/tests.md#a-programs-main-code-and-its-tests) for which entry blocks run when.
 
-Beside each runner are `<runner>.build.log`, what its build printed; `<runner>.tests/`, which holds `<n>.log`, what the last run of the module's n-th test printed, and each test's own directory; and `<runner>.times`, how long each test took the last time it ran, which is what the next run orders them by.
+Each runner keeps its build output in `<runner>.build.log` and the output of its n-th test in `<runner>.tests/<n>.log`. The next run uses the durations in `<runner>.times` to schedule tests.
 
 ### A test's own directory
 
-Tests of one module run at the same time, so a test that writes files writes them where no other test does: in the directory `NEOJAC_TEST_DIR` names. It is there when the test starts, it is the test's alone, and it is the same directory each run, under `<runner>.tests/` and named by the test's name, so what a test leaves there (a project it built, with that project's own `.jac/`) is there the next time. `neojac test` empties nothing in it: a test that needs a directory empty makes it so. On Windows a tree that holds read-only files, as a git repository's objects are, is removed as [Files and directories](../library/files.md) shows. The directory of a test that is renamed or removed is deleted. Two runs of `neojac test` that take one module take turns on it, so that neither changes those directories under the other: the second says `neojac test: <module> waits for another run of its tests to end`, and runs when the first has ended.
+Write temporary files under `os.environ["NEOJAC_TEST_DIR"]`. Each test starts with its own empty directory under `<runner>.tests/`. When the test finishes, `neojac test` removes that directory and its contents, even if the test fails. Print any details you need for diagnosis so they remain in the log.
+
+Tests of one module run concurrently. Two invocations of `neojac test` that need the same module take turns. The second prints `neojac test: <module> waits for another run of its tests to end` before it runs.
 
 ```jac
 import os;
@@ -458,10 +460,14 @@ backend/pyproject.toml: pytest tests
   re-exported live (`export { count, Box } from ...`), a type by `export type { Kind } from ...`.
   A forwarder declares in its own text each value the module gives and never assigns again
   (`export const start = $m.start;`), so a tool that reads the file's text (a router reading a
-  route file's exports) finds them, and gives any other global live from the module. Everything
-  else emitted, the modules, their maps and the runtime, is apart in the laid tree's `.jac/`,
-  imported by relative paths. Each module's face is laid there beside its emission, under the
-  name TypeScript pairs with it (`.jac/lib/kinds.d.mts` beside `.jac/lib/kinds.mjs`), its
+  route file's exports) finds them, and gives any other global live from the module. In a laid
+  Node tree, a directory whose forwarders need dynamic imports or metadata
+  resolution also gets a shared `.jac-import.mjs`. The compiler adds a `$` to
+  the name until it is free. Node uses that directory to resolve relative
+  paths and find packages. The emitted modules, maps and runtime live under
+  the laid tree’s `.jac/` and use relative imports. Each module's face sits
+  beside its emission under the name TypeScript pairs with it
+  (`.jac/lib/kinds.d.mts` beside `.jac/lib/kinds.mjs`), its
   relative specifiers re-based from the face's place: a ported module by its emission beside it
   (`./kinds.mjs`), a file that stays by its path in the laid tree (`../../lib/shape`). A module
   with no face of its own gets the declarations of what it gives. No face stands among the

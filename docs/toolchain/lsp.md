@@ -72,6 +72,10 @@ The server indexes every program of the workspace folders: each main module noth
 - **Each program is indexed by [`neojac query index`](#query)**, which the server starts as itself, a few at a time (one for every eight processors, at least one and never more than eight), the programs of open documents first. It takes from the [store](store.md#how-a-build-decides-what-to-make-again) every unit that stands and every part already made, checks the units that have no part, writes their parts, and assembles the index. A host gives the parts of the units its program made ([below](#how-an-edit-is-checked)), one part each time it is idle, which the index of that program then takes.
 - **An index is kept in its program's own project, in the state of the neojac that made it, `.jac/build/<builder>/state/index/`** ([The store](store.md#what-a-project-keeps)), its parts in `parts/` there, with the digest of the content of every file the program read. A server started again takes each index whose files hold what they held, and makes nothing for it.
 - **A program is indexed again when a file of it is saved, or changes on disk.**
+- **A references request waits for pending workspace indexing** when indexing is enabled.
+  This lets the first result include uses in other programs and spaces. The desktop
+  enables workspace indexing on the first **Find references** request.
+  With indexing disabled, the server answers from the program it can check.
 - **The main modules and the spaces go first,** and the other files after them, so that a file a program already holds is not indexed as a program of its own.
 
 ## How an edit is checked
@@ -123,6 +127,14 @@ So an open file nobody edited is published again when an edit to another file ch
 | Renaming a file | A module renamed where it is has its imports, its wires and rules in `archwire.jac`, and its annexes and tests renamed with it |
 
 A name from a C module, a Rust module, a Python package or an npm package resolves to the interface neojac made of it, not to the header or the source it was read from.
+
+Hover and completion distinguish the [constructor and post-initializer](../language/fields.md#postinit)
+from ordinary methods with the same names. For example, `tank.init(7)` calls
+the constructor and `` tank.`init() `` calls the ordinary method. Rename
+changes the ordinary method, its implementations and its overrides together.
+It includes the backtick in each edit. To rename an ordinary method to
+`init` or `postinit`, enter `` `init `` or `` `postinit `` as the new name.
+The lifecycle methods have fixed names.
 
 ### Architecture
 
@@ -210,6 +222,8 @@ A program's index holds:
 | `named` | The declarations: name, kind, detail, file, line, column |
 
 `--no-lint` leaves the project's lint rules out, as a server whose `lint` setting is off asks. `neojac query index` is what the server runs for each program it indexes: it keeps the index and its parts in the project ([above](#which-program-a-file-is-checked-in)) as well as printing it, and takes every part that stands.
+
+`neojac query symbols` prints each declaration with its starting line and column. Indentation shows the members of each type. The outline includes access modifiers, decorators, field types, parameters and return types. Function bodies and field initializers are omitted. The `symbols` tool in `neojac mcp` returns the same outline.
 
 ```sh
 neojac query definition main.jac:12:9

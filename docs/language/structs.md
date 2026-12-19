@@ -93,6 +93,15 @@ with entry {
 P(x=1.0, y=2.0) P(x=0.0, y=3.0) P(x=0.0, y=0.0)
 ```
 
+In a native program, `make = P;` lets you call `make(y=3.0)` with the
+same field checks and defaults. A generic factory can infer its type
+arguments at the call. If you use `make: any = P;`, Jac checks the
+arguments at run time. Such a call requires a concrete layout. For
+example, `type(pair)` supplies the specialization of an existing pair.
+An unbound generic, a struct carrying a loan, an overlaid record,
+a record with bit-fields or a type with protected native storage raises
+`TypeError` when called through `any`.
+
 ## Layout
 
 Each field is at the first offset its alignment allows, as in a C struct
@@ -105,6 +114,114 @@ records are (see [Decorators](decorators.md#packed)).
 
 A struct never holds itself (E1501): a field of its own type would have no
 size.
+
+### Bit-fields
+
+A width after a field's type makes it a **bit-field**. For example, `has ready: u32: 1`
+corresponds to C's `unsigned ready : 1;`. The field needs an integer type or `bool` wide
+enough for its bits (E2263) and an integer literal for its width (E0181). Reads extend
+the sign of signed fields. Writes truncate to the field width and preserve neighboring
+bits. Structs, unions and C records can have bit-fields (E2262). A field can use
+the full width of its type, including all 128 bits of an `i128` or `u128`. For
+packed layouts see [C bit-fields](../interop/c-libraries.md#bit-fields-and-arrays).
+
+A bit-field named `_` reserves space. For example, `has _: u32: 4;` takes four bits.
+A struct may contain several such fields. They take no constructor arguments (E2265)
+and cannot be read as `s._` (E1030). Only an unnamed field can have width zero (E2264).
+Without a width, `_` is an ordinary field.
+
+Jac uses the target's C layout. A bit-field that would cross the end of its storage
+unit starts in the next one. For example, the byte following `has ready: u32: 1`
+at the start of a struct has offset 1 on Linux and macOS, and offset 4 on Windows.
+
+- Windows and UEFI reserve a whole storage unit per run of bit-fields of the same
+  storage size. Changing size or adding an ordinary field ends the run. A zero-width
+  field aligns the next field to its declared type only when it ends an active run.
+- On the other targets, `has _: u32: 0;` moves the next field to a four-byte
+  boundary. On Linux AArch64, unnamed fields also contribute to struct alignment.
+
+```jac
+import from jaclang.comptime { sizeof }
+
+struct Flags {
+    has ready: u32: 1 = 0,
+        kind: u32: 3 = 0,
+        _: u32: 4,
+        level: i32: 5 = 0,
+        _: u32: 0,
+        after: u8 = 0;
+}
+
+with entry {
+    f = Flags(ready=1, kind=5, level=-3, after=7);
+    f.kind = 9;
+    print(f.ready, f.kind, f.level, f.after, sizeof(Flags));
+}
+```
+
+```output
+1 1 -3 7 8
+```
+
+`kind` is three bits wide, so 9 is stored as 1, as C truncates it; `level` is signed and reads
+-3; the padding and the unit `_: u32: 0` closes put `after` at byte 4, and the struct is 8 bytes.
+
+A bit-field has no address (E1154). Bit-fields are native: in a `cpython` or JavaScript space
+they are E5090.
+
+### C function pointers
+
+A field of a `Callable` type holds C's function pointer, the function's address, as a C record's
+field does ([C libraries](../interop/c-libraries.md#callbacks)), and the struct stays plain data:
+copied byte for byte, held in C memory, given to C by `addressof`. Writing the field takes a named
+function, a lambda that captures nothing (`o.run = lambda (n: int) -> int { return n * 7; };`),
+`None` (C's `NULL`) or `Callable[[P], R](p)` of an address (E1195 otherwise); reading it
+gives a function value that calls the address. `Callable[[P], R] | None` says the pointer may be
+null; its signature is one C has (E1152). Two structs compare equal where their pointers hold the
+same address.
+
+An `array[Callable[[P], R] | None, N]` holds `N` of them: in a struct, a C record, a `glob` or a
+local, made zeroed (every item `None`) or from its items, each a named function or `None`. An item
+is read and written as such a field is, and `addressof(a[i])` is a `ptr[Callable[[P], R] | None]`
+to it, as `addressof(s.f)` is to a field.
+
+```jac
+import from jaclang.comptime { sizeof }
+
+def twice(x: i32) -> i32 {
+    return 2 * x;
+}
+
+def thrice(x: i32) -> i32 {
+    return 3 * x;
+}
+
+struct Ops {
+    has run: Callable[[i32], i32] | None = None,
+        n: i32 = 0;
+}
+
+glob steps: array[Callable[[i32], i32] | None, 3] = array[Callable[[i32], i32] | None, 3](
+    twice, None, thrice
+);
+
+with entry {
+    o = Ops(run=twice, n=4);
+    print(o.run(o.n), sizeof(Ops));
+    o.run = thrice;
+    last = steps[2];
+    if last is not None and steps[1] is None {
+        print(o.run(o.n), last(7));
+    }
+}
+```
+
+```output
+8 16
+12 21
+```
+
+Function pointers are native: in a `cpython` or JavaScript space they are E5090.
 
 ## Copies
 
@@ -158,8 +275,10 @@ list's element.
   instead. It may lend a struct local, in a function or in module code:
   after `r: &mut P = &mut a`, `r.x -= 3.0` changes `a`, judged as a borrow
   of an `own` value is ([Borrows](ownership-borrows.md#borrows)). A local
-  with no borrow annotation is a copy, as any assignment of a struct is. A closure or a generator cannot keep such a local
-  (E5090).
+  with no borrow annotation holds a copy. A closure can use a borrowed
+  local while the borrow is live. Wait until the closure's last use before
+  binding the local to another place
+  ([Closures over a borrowed struct](ownership-borrows.md#closures-over-a-borrowed-struct)).
 - **A function declared `-> &mut P` or `-> &P` gives the place**, not a
   copy: `def lend_at -> &mut P { return &mut self.at; }`. Its call is a
   place, so `b.lend_at().scale(10.0)` changes `b.at`; assigned to a local
@@ -228,7 +347,9 @@ P(x=2.5) P(x=50.0)
   where the struct is hashed, as a tuple's item does. A struct with a NaN
   field equals nothing, so it is never found again.
 - A struct is never `None`. `P | None` is an optional struct: an `any`
-  holding a struct or `None`.
+  holding a struct or `None`. A field read through it (`p.x`) has the
+  field's type, as a read through a union of structs that all declare it
+  does.
 
 ```jac
 struct P {
@@ -310,7 +431,9 @@ with entry {
 [Ownership](ownership.md)). A struct is a value its place holds, so they
 mark no binding of one (E1507), and no field of a struct owns what it holds
 (E1506): every copy would own it. `&` and `&mut` lend a struct's place as
-they lend any.
+they lend any. A field may be a borrow (`has src: &str;`): the struct then
+carries what it borrows, has no default for that field, and goes only where a
+borrow may ([A struct that holds a borrow](ownership-borrows.md#a-struct-that-holds-a-borrow)).
 
 ## Unions
 

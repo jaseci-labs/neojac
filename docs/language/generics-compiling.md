@@ -33,6 +33,15 @@ How a generic declaration compiles is the compiler's choice:
   where it is declared first, so a use its bounds do not provide is E1284
   there, not an error in one copy.
 
+A local declared with a mutable loan of a type parameter, such as
+`slot: &mut T = &mut target;`, needs the concrete type of the storage.
+The compiler checks the function for each type a call gives. This also
+applies to a generic struct's methods on native and WebAssembly targets.
+For a struct that carries no borrows, `saved: T = slot;` copies the old
+value and `slot = item;` writes through the loan. The caller must lend
+writable storage. A scalar cannot be lent this way (E1330), and a shared
+borrow cannot supply a mutable one (E1331).
+
 A method that is copied for each call neither overrides nor is overridden
 (E5090); see [Generic methods](generics.md).
 [Generic classes](generics-classes.md) are compiled the same way: one class
@@ -42,12 +51,55 @@ by an interface.
 
 ## Reflecting on a type parameter
 
+A class pattern can use the type a call gives. In `case T(x):`, `x` binds
+the first field of that class. In `case T.Found(value):`, `Found` names a
+variant of that sum, including a Rust enum imported as a sum. The compiler
+checks the variant and its fields separately for each specialization.
+
 A body may use a type parameter as a value: `T(x)` makes a `T`, `T.BYTES`
 reads a [compile-time member](interfaces.md), `fields(T)` takes it apart
-(see [Reflection](reflection.md)), `T is None` tests it, and `f[T](...)`
-passes it on. For an [array or a vector](../accel/vectors.md) type, `T(x)`
-puts `x` in every element. Such a body is copied for each type, and checked
-in each copy.
+(see [Reflection](reflection.md)), `T is None` tests it, `isinstance(x, T)`
+asks whether `x` is a `T`, `issubclass(T, C)` whether `T` is the class `C`
+or derives from it, and `f[T](...)` passes it on. For an [array or a
+vector](../accel/vectors.md) type, `T(x)` puts `x` in every element. Such a
+body is copied for each type, and checked in each copy: in each,
+`isinstance(x, T)` is `isinstance(x, <that type>)`, refused there (E1179)
+where that type is one `isinstance` does not take, such as an enum or
+`list[int]` (a copy cannot tell `list` from `list[any]`, and takes both as
+`list`), and `issubclass(T, C)` is a compile-time `bool`, the same answer
+`issubclass` gives at run time, so a `comptime if` on it compiles only the
+branch its copy picks, and that branch may use what only its `T` has. A
+type that conforms to `C` by an `impl` alone is not a subclass of it:
+
+```jac
+obj Keyed {
+    static def key -> str abst;
+}
+
+obj Named(Keyed) {
+    static def key -> str {
+        return "named";
+    }
+}
+
+obj Plain {}
+
+def key_of[T](x: any) -> str {
+    comptime if issubclass(T, Keyed) {
+        return T.key();
+    } else {
+        return f"plain {isinstance(x, T)}";
+    }
+}
+
+with entry {
+    print(key_of[Named](1), key_of[Plain](Plain()), key_of[str](2));
+}
+```
+
+```output
+named plain True plain False
+```
 
 ```jac
 def conv[T: Number](x: float) -> T {
