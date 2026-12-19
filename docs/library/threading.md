@@ -321,6 +321,13 @@ and shutdown apply to that executor. A worker can run a task another worker
 submitted to the same pool while the submitting worker is busy. Execution order
 can differ from submission order. `map` still yields results in input order.
 
+A completion callback can run on the worker that completed the future.
+It can read a shareable result such as an integer or a concurrent collection.
+For an ordinary mutable result, only the thread that created the future
+can call `result()` successfully. A callback running on another thread gets
+`TypeError` if it tries to read that result. Use `Transfer` to let a single
+recipient claim a mutable value.
+
 When a native worker calls `result()`, `exception()`, `wait` or `as_completed`
 without a timeout, it can run a queued call it is waiting for on its own
 executor. This lets a single worker submit a child and use its result.

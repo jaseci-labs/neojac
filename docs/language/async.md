@@ -480,7 +480,9 @@ together: True
   spaces (E1308).
 - A program must not rely on when a task's code runs relative to the code after its `flow`: only
   that `wait` delivers its outcome, and that the program does not end before the task has.
-  State that tasks share is guarded as threads' is, with a `threading.Lock`.
+  Use [Shared or a concurrent collection](../library/threading.md#how-threads-share-data)
+  for mutable state that several tasks need. A lock alone cannot make a
+  captured list safe to send.
 - What a task's expression is given follows [ownership](ownership.md): `flow read_it(&a)` lends
   `a` to the task for as long as the task is still to be waited for: writing `a` meanwhile is
   E1303, and borrowing it with `&mut` E1302. Once `wait` has given the result `a` may be written
