@@ -4,8 +4,9 @@ keywords: threading, threading.Shared, threading.Transfer, threading.ConcurrentL
 ---
 # threading, queue and concurrent.futures
 
-Six native modules start threads and let them work together, each with the names and behavior of
-CPython 3.15's module of the same name (see [The library](index.md), `neojac docs library`):
+These six native modules follow the interfaces of CPython 3.15, with
+ownership checks and synchronization for native Jac workers. See
+[The library](index.md) or run `neojac docs library`.
 
 | Module | What it has |
 |---|---|
@@ -16,8 +17,8 @@ CPython 3.15's module of the same name (see [The library](index.md), `neojac doc
 | `sched` | `scheduler`, a queue of events run in the order of their times |
 | `_thread` | What `threading` is written over: `start_new_thread`, `allocate_lock`, `get_ident` |
 
-A program that imports them has no CPython in it: the threads are the system's own, started by
-the program's runtime.
+A native program can use these modules without CPython. The runtime starts
+operating system threads that can run Jac code on separate cores.
 
 ```jac
 import threading;
@@ -287,6 +288,12 @@ parameter moves into the timer, even if you later cancel it. The timer keeps
 the invocation private. Cancellation before execution releases it, and a
 callback that has already started runs to completion. The `finished` event
 is set after cancellation or when the callback exits, including on error.
+
+On native Jac, `threading.enumerate()` and `threading.active_count()` include
+scheduler workers while they execute user work. Idle workers stay available
+for reuse and disappear from both views before their task reports completion.
+Explicit threads remain visible throughout their lifetime. Use `wait` for a
+task and `join()` for a thread you started.
 
 A thread starts in an empty `contextvars.Context` unless `context=` gives it one, as in CPython.
 
