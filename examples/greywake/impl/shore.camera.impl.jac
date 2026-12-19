@@ -76,12 +76,39 @@ impl Harbor.select_at(x: float, y: float) {
 }
 
 impl Harbor.layers {
+    for cell in self.cells.values() {
+        cell.mesh.material = self.surface(cell.steps);
+    }
     for item in Array.from(self.items.values()) {
         item.visible = not self.isolated or item.userData.id == self.chosen;
         for part in item.children {
             if getattr(part, "material", None) {
-                part.material.wireframe = self.layer == "Wireframe";
+                part.material.wireframe = self.layer == "Wireframe"
+                    or (self.layer == "Streaming" and item is self.region);
             }
+        }
+    }
+}
+
+impl Harbor.physics {
+    b = self.trip.basin;
+    self.sail.position.copy(b.hull.translation());
+    self.sail.quaternion.copy(b.hull.rotation());
+    self.crate.position.copy(b.freight.translation());
+    self.crate.quaternion.copy(b.freight.rotation());
+    self.collisions.visible = self.layer == "Physics" and not self.isolated;
+    if self.collisions.visible {
+        lines: any = b.space.debugRender();
+        geom: any = self.collisions.geometry;
+        positions: any = geom.getAttribute("position");
+        if not positions or positions.array.length != lines.vertices.length {
+            geom.dispose();
+            geom.setAttribute(
+                "position", new(self.api.BufferAttribute, lines.vertices, 3)
+            );
+        } else {
+            positions.array.set(lines.vertices);
+            positions.needsUpdate = True;
         }
     }
 }
@@ -89,8 +116,7 @@ impl Harbor.layers {
 impl Harbor.draw {
     p = self.trip;
     seconds = self.ticks / 60;
-    self.sail.position.set(p.x, 0.055 * Math.sin(3 * seconds), p.z);
-    self.sail.rotation.set(0, -p.yaw, 0.045 * Math.sin(2.8 * seconds));
+    self.physics();
     self.beam.rotation.y = seconds * Math.PI / 8;
     self.water.material.uniforms.seconds.value = seconds;
     for i in range(len(p.route)) {
@@ -124,6 +150,7 @@ impl Harbor.draw {
         );
         self.camera.lookAt(self.aim);
     }
+    self.stream();
     self.outline.visible = self.layer == "Bounds";
     if self.outline.visible {
         self.outline.box.copy(self.bounds());

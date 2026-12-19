@@ -6,8 +6,17 @@ obj Gate {
         name: str;
 }
 
+obj Checkpoint {
+    has tick: int,
+        data: any,
+        tiles: dict[str, float],
+        hits: list[int],
+        contacts: list[Contact];
+}
+
 obj Voyage {
-    has x: float = 0.0,
+    has basin: Basin,
+        x: float = 0.0,
         z: float = 21.0,
         yaw: float = 0.0,
         speed: float = 0.0,
@@ -20,8 +29,14 @@ obj Voyage {
             Gate(x=-1.0, z=4.0, name="Buoy 2"),
             Gate(x=5.0, z=-4.0, name="Buoy 3"),
             Gate(x=10.0, z=-10.0, name="Harbor dock"),
-        ];
+        ],
+        saves: list[Checkpoint] = [];
 
     def step(steer: int, motor: int);
+    def input(packed: int);
+    def record;
+    def fork;
+    def seek(tick: int, past: list[int]);
+    def sync;
     def target -> str;
 }

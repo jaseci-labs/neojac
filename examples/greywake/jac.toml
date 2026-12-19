@@ -1,12 +1,12 @@
 [project]
 name = "greywake"
-exclude = ["three/*"]
+exclude = ["three/*", "physics/*"]
 
 [packages]
 gameview = { path = "../../libraries/gameview" }
 
 [spaces.web]
-files = ["three", "sound"]
+files = ["three", "physics", "sound"]
 
 [spaces.web.ui]
 plugin = "dom"

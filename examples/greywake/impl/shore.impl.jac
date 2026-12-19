@@ -20,6 +20,22 @@ impl Harbor.open {
     self.ocean();
     self.route();
     self.boat();
+    self.collisions = new(
+        t.LineSegments,
+        new(t.BufferGeometry),
+        new(
+            t.LineBasicMaterial,
+            {
+                "color": "#9dffdc",
+                "depthTest": False,
+                "transparent": True,
+                "opacity": 0.86,
+            },
+        ),
+    );
+    self.collisions.frustumCulled = False;
+    self.collisions.renderOrder = 10;
+    self.scene.add(self.collisions);
     self.outline = new(t.Box3Helper, new(t.Box3), 0xffaa55);
     self.scene.add(self.outline);
     document.getElementById("root").append(self.renderer.domElement);
@@ -173,7 +189,7 @@ impl Harbor.tower {
 
 impl Harbor.hills {
     t: any = self.api;
-    far: any = self.group(
+    self.region = self.group(
         "rim",
         "Outer islands",
         "Landscape",
@@ -181,32 +197,19 @@ impl Harbor.hills {
         0,
         0,
         0,
-        "The outer islands enclose the course.",
+        "The archipelago streams around the camera at three levels of detail.",
     );
-    for band in range(3) {
-        mesh: any = new(t.PlaneGeometry, 1, 1, 288, 8);
-        points: any = mesh.attributes.position;
-        for i in range(points.count) {
-            u = (points.getX(i) + 0.5) * 2 * Math.PI;
-            v = points.getY(i) + 0.5;
-            a = u + band;
-            r = 49 + band * 21 + v * 16 + Math.sin(13 * a) * 2;
-            ridge = 9
-                + 4 * band
-                + 3.5 * Math.sin(7 * a)
-                + 2.8 * Math.sin(11 * a)
-                + 1.7 * Math.cos(23 * a)
-                + 0.9 * Math.sin(56 * a);
-            gap = 0.27 + Math.min(0.73, Math.abs(Math.cos(u) + 0.29) * 2);
-            h = -2 + v * (ridge * gap + Math.sin(a * 27 + v * 8) * 1.4);
-            points.setXYZ(i, Math.cos(u) * r, h, Math.sin(u) * r);
-        }
-        mesh.computeVertexNormals();
-        hill: any = self.solid(
-            far, mesh, ["#233546", "#314060", "#56607c"][band], 0, 0, 0
+    self.ground_finish = new(
+        t.MeshStandardMaterial,
+        {"color": "#273f52", "flatShading": True, "roughness": 0.92},
+    );
+    for tint in ["#97cdaa", "#849fbb", "#686b84"] {
+        self.levels.append(
+            new(
+                t.MeshStandardMaterial,
+                {"color": tint, "flatShading": True, "wireframe": True},
+            ),
         );
-        hill.material.side = t.DoubleSide;
-        hill.material.flatShading = True;
     }
     for sign in [-1, 1] {
         bank: any = self.group(
@@ -303,6 +306,26 @@ impl Harbor.route {
 
 impl Harbor.boat {
     t: any = self.api;
+    self.crate = self.group(
+        "freight",
+        "Drifting cargo",
+        "Rigid body",
+        "Channel",
+        0,
+        0,
+        9,
+        "The floating crate drifts under wave and contact forces. Sail into it to test "
+        "collisions.",
+    );
+    self.solid(self.crate, new(t.BoxGeometry, 1.08, 1.08, 1.08), "#a85426", 0, 0, 0);
+    for side in [-0.36, 0.36] {
+        self.solid(
+            self.crate, new(t.BoxGeometry, 1.1, 1.1, 0.09), "#302f38", 0, 0, side
+        );
+        self.solid(
+            self.crate, new(t.BoxGeometry, 0.09, 1.11, 1.11), "#322d2f", side, 0, 0
+        );
+    }
     self.sail = self.group(
         "launch",
         "Pilot launch",

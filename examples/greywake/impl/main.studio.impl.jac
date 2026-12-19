@@ -14,7 +14,9 @@ impl Helm.handle(msg: any) {
     } elif op == "isolate" {
         w.isolated = not w.isolated;
         w.layers();
-    } elif op == "layer" and arg in ["Lit", "Bounds", "Wireframe"] {
+    } elif op == "layer"
+        and arg in ["Lit", "Bounds", "Wireframe", "Physics", "Streaming"]
+    {
         w.layer = arg;
         w.layers();
     } elif op == "pose" {
@@ -39,8 +41,9 @@ impl Helm.handle(msg: any) {
             for v in arg
         ])
     {
-        self.past = arg;
         self.seek(0);
+        w.trip.fork();
+        self.past = arg;
     } elif op == "seek" and isinstance(arg, int) {
         self.seek(arg);
     } elif op == "time" and isinstance(arg, int) {
@@ -103,7 +106,7 @@ impl Helm.snapshot -> any {
             {"name": "Wind waves", "id": "sea", "start": 0, "end": 960},
         ],
         "cameras": ["Orbit", "Map", "Player", "Fly", "Dolly"],
-        "layers": ["Lit", "Bounds", "Wireframe"],
+        "layers": ["Lit", "Bounds", "Wireframe", "Physics", "Streaming"],
         "commands": [
             "play",
             "seek",
@@ -125,6 +128,9 @@ impl Helm.snapshot -> any {
         "capture": shot,
         "matched": matched,
         "inputs": self.past if shot != "" else [],
+        "physics": p.basin.inspect(),
+        "streaming": w.streaming(),
+        "checkpoints": len(p.saves),
         "stats": {
             "triangles": r.render.triangles,
             "draws": r.render.calls,
@@ -172,11 +178,12 @@ impl Helm.compare(take: any) {
     ticks = w.ticks;
     layer = w.layer;
     alone = w.isolated;
+    preview = Basin(engine=trip.basin.engine);
+    preview.open();
     try {
-        w.trip = Voyage(route=trip.route);
+        w.trip = Voyage(basin=preview, route=trip.route);
         for packed in take.inputs[:take.tick] {
-            motor = int(Math.round(packed / 3));
-            w.trip.step(packed - 3 * motor, motor);
+            w.trip.input(packed);
         }
         w.restore(take.camera);
         w.chosen = take.selection;
@@ -197,6 +204,7 @@ impl Helm.compare(take: any) {
         };
     } finally {
         w.trip = trip;
+        preview.close();
         w.restore(camera);
         w.camera.aspect = aspect;
         w.camera.updateProjectionMatrix();

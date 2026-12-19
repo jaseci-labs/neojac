@@ -27,6 +27,7 @@ void main() {
             },
         ),
     );
+    self.dome = dome;
     self.scene.add(dome);
 }
 
@@ -44,14 +45,16 @@ impl Harbor.ocean {
     );
     self.water = new(
         t.Mesh,
-        new(t.PlaneGeometry, 360, 360, 200, 200),
+        new(t.PlaneGeometry, 420, 420, 168, 168),
         new(
             t.ShaderMaterial,
             {"uniforms": {"seconds": {"value": 0.0}}, "vertexShader": """varying vec3 p;
 uniform float seconds;
 void main() {
     vec3 q = position;
-    q.z += sin(q.y * 2. + seconds * 1.6 + q.x * .62) * .06 + .052 * cos(q.x * 1.34 + seconds);
+    vec3 world = (modelMatrix * vec4(q, 1.)).xyz;
+    q.z += sin(-world.z * 2. + seconds * 1.6 + world.x * .62) * .06
+        + .052 * cos(world.x * 1.34 + seconds);
     p = (modelMatrix * vec4(q, 1.)).xyz;
     gl_Position = projectionMatrix * viewMatrix * vec4(p,1.);
 }""", "fragmentShader": """varying vec3 p;

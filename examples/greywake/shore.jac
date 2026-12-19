@@ -10,10 +10,20 @@ obj Harbor {
         chosen: str = "light",
         items: any = None,
         lens: any = None,
+        dome: any = None,
+        region: any = None,
+        cells: dict[str, Cell] = {},
+        levels: list[any] = [],
+        ground_finish: any = None,
+        center: str = "",
+        loaded: int = 0,
+        discarded: int = 0,
         water: any = None,
         outline: any = None,
         beam: any = None,
         sail: any = None,
+        crate: any = None,
+        collisions: any = None,
         aim: any = None,
         radius: float = 38.0,
         azimuth: float = -0.12,
@@ -39,9 +49,14 @@ obj Harbor {
     ) -> any;
     def sky;
     def hills;
+    def stream;
+    def tile(x: int, z: int, steps: int) -> Cell;
+    def surface(steps: int) -> any;
+    def streaming -> any;
     def tower;
     def route;
     def boat;
+    def physics;
     def ocean;
     def select_at(x: float, y: float);
     def bounds -> any;

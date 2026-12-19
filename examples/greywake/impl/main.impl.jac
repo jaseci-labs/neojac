@@ -6,12 +6,22 @@ impl start {
             ).href,
             None,
         );
-        helm = Helm(world=Harbor(trip=Voyage(), api=t));
+        r: any = await js_import(
+            new(URL, "static/web.files/physics/rapier.mjs", document.baseURI).href, None
+        );
+        await r["init"]();
+        basin = Basin(engine=r);
+        basin.open();
+        trip = Voyage(basin=basin);
+        trip.record();
+        helm = Helm(world=Harbor(trip=trip, api=t));
         helm.setup();
     } except Exception as e {
         box: any = document.createElement("div");
         box.id = "failure";
-        box.textContent = f"Greywake could not start. This game requires WebGL 2.\n{e}";
+        box.textContent = f"Greywake could not start. This game requires WebGL 2 and "
+            f"WebAssembly.\n"
+            f"{e}";
         document.getElementById("root").append(box);
         console.error(e);
     }
@@ -153,9 +163,10 @@ impl Helm.play(mode: str) {
     }
     if mode in ["Live", "Pilot"] {
         if self.world.trip.won or mode == "Pilot" {
-            self.world.trip = Voyage(route=self.world.trip.route);
+            self.world.trip.seek(0, self.past);
             self.world.ticks = 0;
         }
+        self.world.trip.fork();
         self.past = self.past[:self.world.trip.tick];
         self.world.view = "Player";
         self.world.isolated = False;
@@ -211,9 +222,8 @@ impl Helm.step {
         packed = self.pilot() if self.mode == "Pilot" else steer + 3 * motor;
         self.past.append(packed);
     }
-    power = int(Math.round(packed / 3));
     passed = p.lit;
-    p.step(packed - 3 * power, power);
+    p.input(packed);
     if passed < p.lit {
         self.chime();
     }
@@ -225,14 +235,8 @@ impl Helm.step {
 
 impl Helm.seek(tick: int) {
     self.play("Paused");
-    trip = Voyage(route=self.world.trip.route);
-    for i in range(max(0, min(tick, len(self.past)))) {
-        packed = self.past[i];
-        motor = int(Math.round(packed / 3));
-        trip.step(packed - 3 * motor, motor);
-    }
-    self.world.trip = trip;
-    self.world.ticks = trip.tick;
+    self.world.trip.seek(tick, self.past);
+    self.world.ticks = self.world.trip.tick;
 }
 
 impl Helm.frame(now: float) {
