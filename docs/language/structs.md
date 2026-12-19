@@ -432,9 +432,10 @@ mark (E1507). A struct field cannot be an exclusive owner (E1506) because
 copying the struct would duplicate that ownership.
 
 A field can hold a frozen reference, for example `has rows: imm list[str];`.
-Copies of the struct share the same list. Each copy can replace its own field
-with a fresh or already frozen list. Writing through the shared reference is
-E1309. See [Ownership](ownership.md) for the rules on freezing a value.
+Each copy of the struct keeps the same list alive, including a list made
+inside the constructor call. Replacing the field in one copy with a fresh
+or already frozen list leaves the other copies pointing to the original.
+Writing through the shared reference is E1309. See [Ownership](ownership.md) for the rules on freezing a value.
 
 `&` and `&mut` lend a struct's place as
 they lend any. A field may be a borrow (`has src: &str;`): the struct then
