@@ -49,13 +49,15 @@ impl reads_interim(buf: bytes) -> bool {
 }
 
 impl write_response(
-    conn: any, r: Response, head_only: bool = False, headers: dict[str, str] | None = None
+    conn: any,
+    r: Response,
+    reason: str,
+    head_only: bool = False,
+    headers: dict[str, str] | None = None,
 ) {
     pieces = r.pieces;
     length = r.length if r.length >= 0 else len(r.body);
-    lines: list[str] = [
-        "HTTP/1.1 " + str(r.status) + " " + str(http.client.responses.get(r.status, "")),
-    ];
+    lines: list[str] = ["HTTP/1.1 " + str(r.status) + " " + reason];
     if r.status != 204 {
         lines = lines + ["Content-Type: " + r.ctype, "Content-Length: " + str(length)];
     }
@@ -161,174 +163,123 @@ impl preflight(req: Request, origins: list[str]) -> Response | None {
     );
 }
 
-impl Calls.take(descriptor: int, request: bytes) {
-    with self.turn {
-        self.flying += 1;
-        self.tickets += 1;
-        self.held[self.tickets] = request;
-        self.queued.append(descriptor);
-        self.queued.append(self.tickets);
-        self.open += 1;
-        if self.open > self.threads and self.threads < MAX_CALLS {
-            self.threads += 1;
-            threading.Thread(target=self.work, daemon=True).start();
-        } else {
-            self.turn.notify();
-        }
-    }
-}
-
-impl Calls.settle {
-    with self.turn {
-        for ticket in self.read {
-            del self.held[ticket];
-        }
-        self.read.clear();
-    }
-}
-
-impl Calls.answered {
-    with self.turn {
-        self.open -= 1;
-    }
-}
-
-impl Calls.landed {
-    with self.turn {
-        self.flying -= 1;
-    }
-}
-
-impl Calls.busy -> bool {
-    with self.turn {
-        return self.flying > 0;
-    }
-}
-
-impl Calls.work {
-    forever {
-        descriptor = -1;
-        ticket = 0;
-        with self.turn {
-            while len(self.queued) == 0 {
-                if not self.turn.wait(IDLE_SECONDS) and len(self.queued) == 0 {
-                    self.threads -= 1;
-                    return;
-                }
-            }
-            descriptor = self.queued.pop(0);
-            ticket = self.queued.pop(0);
-        }
-        conn = socket.socket(fileno=descriptor);
-        conn.settimeout(10.0);
-        req: Request | None = None;
-        interim = True;
-        try {
-            req = parse_request(self.held[ticket]);
-            interim = reads_interim(self.held[ticket]);
-            if req is not None {
-                req.client = client_of(req.headers, str(conn.getpeername()[0]), self.client_header);
-            }
-        } except Exception as e {
-            print("request failed: " + str(e));
-        }
-        with self.turn {
-            self.read.append(ticket);
-        }
-        if req is None {
-            self.answered();
-            conn.close();
-        } else {
-            self.answer(conn, req, interim);
-        }
-        self.landed();
-    }
-}
-
 impl answer_on(
-    conn: any,
-    req: Request,
-    interim: bool,
-    handle: Callable[[Request], Response],
-    sending: dict[int, Sending],
-    calls: Calls,
+    descriptor: int,
+    request: bytes,
+    client: str,
+    origins: list[str],
+    handle: imm Callable[[Request], Response],
+    reasons: imm dict[int, str],
+    turn: threading.Lock,
+    phase: Atomic[int],
+    last: Atomic[int],
 ) {
-    told = False;
+    conn = socket.socket(fileno=descriptor);
     try {
-        waiting = Sending(
-            conn=conn, turn=threading.Lock(), last=time.monotonic(), interim=True
-        );
-        if interim {
-            sending[id(waiting)] = waiting;
+        conn.settimeout(10.0);
+        req = parse_request(request);
+        if req is None {
+            return;
         }
-        try {
-            asked = preflight(req, calls.origins);
-            r = asked if asked is not None else respond(handle, req);
-        } finally {
-            with waiting.turn {
-                sending.pop(id(waiting), None);
+        req.client = client;
+        if reads_interim(request) {
+            with turn {
+                last.store(int(time.monotonic() * 1000.0));
+                phase.store(CONTINUE);
             }
+        }
+        asked = preflight(req, origins);
+        r = asked if asked is not None else respond(handle, req);
+        with turn {
+            phase.store(NO_PING);
         }
         events = r.events;
-        headers = crossed(r.headers, req, calls.origins);
+        headers = crossed(r.headers, req, origins);
+        reason = reasons.get(r.status, "");
         if events is None {
-            told = True;
-            calls.answered();
-            write_response(conn, r, req.method == "HEAD", headers);
+            write_response(conn, r, reason, req.method == "HEAD", headers);
         } else {
-            lines = [
-                "HTTP/1.1 " + str(r.status) + " " + http.client.responses.get(r.status, ""),
-                "Content-Type: text/event-stream",
-                "Cache-Control: no-cache",
-                "X-Accel-Buffering: no",
-                "Connection: close",
-            ];
-            for (k, v) in headers.items() {
-                lines.append(k + ": " + v);
-            }
-            conn.sendall(("\r\n".join(lines) + "\r\n\r\n").encode("latin-1"));
-            s = Sending(conn=conn, turn=threading.Lock(), last=time.monotonic());
-            sending[id(s)] = s;
             try {
+                lines = [
+                    "HTTP/1.1 " + str(r.status) + " " + reason,
+                    "Content-Type: text/event-stream",
+                    "Cache-Control: no-cache",
+                    "X-Accel-Buffering: no",
+                    "Connection: close",
+                ];
+                for (k, v) in headers.items() {
+                    lines.append(k + ": " + v);
+                }
+                conn.sendall(("\r\n".join(lines) + "\r\n\r\n").encode("latin-1"));
+                with turn {
+                    last.store(int(time.monotonic() * 1000.0));
+                    phase.store(EVENT);
+                }
                 for event in events {
-                    with s.turn {
+                    with turn {
                         conn.sendall(event);
-                        s.last = time.monotonic();
+                        last.store(int(time.monotonic() * 1000.0));
                     }
                 }
             } finally {
-                del sending[id(s)];
+                with turn {
+                    phase.store(NO_PING);
+                }
                 events.close();
             }
         }
     } except OSError as gone {
-        print("request " + req.path + ": its client went: " + str(gone));
+        print("request: its client went: " + str(gone));
     } except Exception as e {
-        print("request " + req.path + " failed: " + str(e));
+        print("request failed: " + str(e));
+    } finally {
+        with turn {
+            phase.store(NO_PING);
+            try {
+                conn.shutdown(socket.SHUT_WR);
+            } except OSError {}
+            conn.close();
+        }
     }
-    if not told {
-        calls.answered();
-    }
-    try {
-        conn.close();
-    } except OSError {}
 }
 
 impl keep_alive(sending: dict[int, Sending], now: float) {
-    for s in list(sending.values()) {
-        if now - s.last < KEEPALIVE_SECONDS or not s.turn.acquire(False) {
+    for fd in list(sending.keys()) {
+        s = sending[fd];
+        if s.result.done() {
+            del sending[fd];
+            s.conn.close();
+            try {
+                s.result.result();
+            } except Exception as e {
+                print("request worker failed: " + str(e));
+            }
+            continue;
+        }
+        if s.phase.load() == NO_PING or not s.turn.acquire(False) {
             continue;
         }
         try {
-            (_, ready, _) = select.select([], [s.conn.fileno()], [], 0.0);
+            phase = s.phase.load();
+            if phase == NO_PING
+                or now * 1000.0 - s.last.load() < KEEPALIVE_SECONDS * 1000.0
+            {
+                continue;
+            }
+            with selectors.DefaultSelector() as writable {
+                writable.register(fd, selectors.EVENT_WRITE);
+                ready = writable.select(0.0);
+            }
             if len(ready) > 0 {
                 s.conn.sendall(
-                    b"HTTP/1.1 100 Continue\r\n\r\n" if s.interim else b": still here\n\n"
+                    b"HTTP/1.1 100 Continue\r\n\r\n"
+                        if phase == CONTINUE
+                        else b": still here\n\n",
                 );
+                s.last.store(int(now * 1000.0));
             }
-            s.last = now;
-        } except Exception {
-            s.last = now;
+        } except OSError {
+            s.phase.store(NO_PING);
         } finally {
             s.turn.release();
         }
@@ -352,27 +303,33 @@ impl events_of(r: any) -> Iterator[bytes] {
     }
 }
 
-impl finish(calls: Calls, sending: dict[int, Sending], work: list[Callable[[], None]], woken: any) {
+impl finish(
+    sending: dict[int, Sending],
+    work: list[Callable[[], None]],
+    turn: threading.Lock,
+    woken: any,
+    waiting: selectors.BaseSelector,
+) {
     deadline = time.monotonic() + FINISH_SECONDS;
-    while calls.busy() and time.monotonic() < deadline {
+    while len(sending) > 0 and time.monotonic() < deadline {
         keep_alive(sending, time.monotonic());
-        calls.settle();
-        run_work(work);
-        (ready, _, _) = select.select([woken], [], [], 0.05);
+        run_work(work, turn);
+        if len(sending) == 0 {
+            return;
+        }
+        ready = waiting.select(0.05);
         if len(ready) > 0 {
             woken.recv(4096);
         }
     }
-    for s in list(sending.values()) {
-        try {
-            s.conn.shutdown(socket.SHUT_RDWR);
-        } except OSError {}
-    }
 }
 
-impl run_work(work: list[Callable[[], None]]) {
-    while len(work) > 0 {
-        one = work.pop(0);
+impl run_work(work: list[Callable[[], None]], turn: threading.Lock) {
+    with turn {
+        batch = work.copy();
+        work.clear();
+    }
+    for one in batch {
         try {
             one();
         } except Exception as e {
@@ -419,18 +376,28 @@ impl HttpTransport.send(address: str, r: Request, seconds: float) -> Response {
 }
 
 impl HttpTransport.serving -> bool {
-    return len(self.wake) == 2;
+    with self.turn {
+        return len(self.wake) == 2;
+    }
 }
 
 impl HttpTransport.serves_paths -> bool {
     return True;
 }
 
+impl HttpTransport.notify_loop {
+    if len(self.wake) == 2 {
+        try {
+            self.wake[1].send(b"!");
+        } except BlockingIOError {}
+    }
+}
+
 impl HttpTransport.on_loop(work: Callable[[], None]) {
     with self.turn {
         self.work.append(work);
-        if len(self.wake) == 2 {
-            self.wake[1].send(b"!");
+        if len(self.work) == 1 {
+            self.notify_loop();
         }
     }
 }
@@ -438,9 +405,7 @@ impl HttpTransport.on_loop(work: Callable[[], None]) {
 impl HttpTransport.stop {
     with self.turn {
         self.ending.set();
-        if len(self.wake) == 2 {
-            self.wake[1].send(b"!");
-        }
+        self.notify_loop();
     }
 }
 
@@ -470,7 +435,7 @@ impl HttpTransport.claim(address: str) -> Claim {
 
 impl HttpTransport.listen(
     claim: Claim,
-    handle: Callable[[Request], Response],
+    handle: imm Callable[[Request], Response],
     ticks: list[Tick],
     listening: Callable[[str], None],
 ) {
@@ -478,6 +443,7 @@ impl HttpTransport.listen(
     accepting: int = s.fileno();
     at = s.getsockname();
     ends = socket.socketpair();
+    ends[1].setblocking(False);
     waker: any = ends[0];
     woken: int = waker.fileno();
     with self.turn {
@@ -485,15 +451,30 @@ impl HttpTransport.listen(
         self.wake.append(ends[1]);
     }
     sending: dict[int, Sending] = {};
-    answering: list[Calls] = [];
-    calls = Calls(
-        answer=lambda (conn: any, req: Request, interim: bool) {
-            answer_on(conn, req, interim, handle, sending, answering[0])
-        },
-        client_header=self.client_header.strip().lower(),
-        origins=origins_of(self.origins),
-    );
-    answering.append(calls);
+    workers = cf.ThreadPoolExecutor(max_workers=MAX_CALLS);
+    client_header = self.client_header.strip().lower();
+    allowed = self.origins;
+    reasons: imm dict[int, str] = {k: v for (k, v) in http.client.responses.items()};
+    def answer(
+        descriptor: int,
+        request: bytes,
+        client: str,
+        turn: threading.Lock,
+        phase: Atomic[int],
+        last: Atomic[int],
+    ) {
+        answer_on(
+            descriptor,
+            request,
+            client,
+            origins_of(allowed),
+            handle,
+            reasons,
+            turn,
+            phase,
+            last,
+        );
+    }
     now = time.monotonic();
     for t in ticks {
         t.next_at = now;
@@ -503,7 +484,9 @@ impl HttpTransport.listen(
     born: dict[int, float] = {};
     clients: dict[int, str] = {};
     closing: dict[int, float] = {};
+    waiting = selectors.DefaultSelector();
     def drop(fd: int, taken: bool = False) {
+        waiting.unregister(fd);
         if not taken {
             socks[fd].close();
         }
@@ -517,6 +500,8 @@ impl HttpTransport.listen(
     }
 
     try {
+        waiting.register(accepting, selectors.EVENT_READ);
+        waiting.register(woken, selectors.EVENT_READ);
         listening("http://" + str(at[0]) + ":" + str(at[1]) + "/");
         while not self.ending.is_set() {
             now = time.monotonic();
@@ -533,13 +518,10 @@ impl HttpTransport.listen(
                 next_at = min(next_at, t.next_at);
             }
             keep_alive(sending, now);
-            calls.settle();
-            run_work(self.work);
+            run_work(self.work, self.turn);
             left = max(0.0, next_at - time.monotonic());
-            (ready, _, _) = select.select(
-                [accepting, woken] + list(socks.keys()), [], [], left
-            );
-            for fd in ready {
+            for (key, _) in waiting.select(left) {
+                fd = key.fd;
                 if fd == woken {
                     waker.recv(4096);
                     continue;
@@ -560,6 +542,7 @@ impl HttpTransport.listen(
                         }
                         continue;
                     }
+                    waiting.register(conn.fileno(), selectors.EVENT_READ);
                     socks[conn.fileno()] = conn;
                     bufs[conn.fileno()] = b"";
                     born[conn.fileno()] = time.monotonic();
@@ -588,10 +571,30 @@ impl HttpTransport.listen(
                         done = True;
                     } else {
                         bufs[fd] = bufs[fd] + chunk;
-                        if parse_request(bufs[fd]) is not None {
-                            whole = bufs[fd];
+                        parsed = parse_request(bufs[fd]);
+                        if parsed is not None {
+                            if len(sending) >= MAX_CONNECTIONS {
+                                raise Refused(status=503, detail="the server is busy");
+                            }
+                            client = client_of(
+                                parsed.headers, clients[fd], client_header
+                            );
+                            turn = threading.Lock();
+                            phase = Atomic[int]();
+                            last = Atomic[int]();
+                            writer: int = c.dup().detach();
+                            try {
+                                result = workers.submit(
+                                    answer, writer, bufs[fd], client, turn, phase, last
+                                );
+                            } except Exception {
+                                socket.close(writer);
+                                raise;
+                            }
+                            sending[fd] = Sending(
+                                conn=c, turn=turn, phase=phase, last=last, result=result
+                            );
                             drop(fd, taken=True);
-                            calls.take(c.detach(), whole);
                         }
                     }
                 } except Refused as no {
@@ -601,6 +604,7 @@ impl HttpTransport.listen(
                             Response(
                                 status=no.status, ctype="text/plain", body=no.detail.encode("utf-8")
                             ),
+                            reasons.get(no.status, ""),
                         );
                         c.shutdown(socket.SHUT_WR);
                         closing[fd] = time.monotonic() + LINGER_SECONDS;
@@ -623,16 +627,25 @@ impl HttpTransport.listen(
                 }
             }
         }
+        waiting.unregister(accepting);
         s.close();
         for fd in list(socks.keys()) {
             drop(fd);
         }
-        finish(calls, sending, self.work, waker);
+        finish(sending, self.work, self.turn, waker, waiting);
     } finally {
         s.close();
         for fd in list(socks.keys()) {
             drop(fd);
         }
+        waiting.close();
+        for pending in sending.values() {
+            try {
+                pending.conn.shutdown(socket.SHUT_RDWR);
+            } except OSError {}
+            pending.conn.close();
+        }
+        workers.shutdown(False);
         with self.turn {
             self.wake.clear();
             self.ending.clear();
