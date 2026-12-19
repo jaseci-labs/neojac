@@ -1723,8 +1723,11 @@ with entry {
   `None`: `take(c.v)` of an `int` field is E1319.
 - **A container may own its elements**: `list[own T]`, `dict[str, own T]`.
   Overwriting an entry drops the old value at once, `pop` moves one out,
-  and the rest drop with the container. An element cannot be moved into
-  another owner in place (E1317).
+  and the rest drop with the container. On native targets the remaining
+  elements drop from the last slot to the first, including when a generic
+  field holds the collection. Each element releases its own fields before
+  the next element drops. Reading an element leaves it in its slot, so
+  moving it into another owner requires removing it first (E1317).
 - **An owned container's items drop with it**: `xs: own list[Buf]` drops
   each `Buf` it holds where `xs` is dropped, and an owned object's fields go
   with it the same way, unless something else still holds them.
