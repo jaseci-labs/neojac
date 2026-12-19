@@ -1323,7 +1323,7 @@ other it lists each app with what it shows:
 |---|---|---|
 | serves a browser space | **Page**, one for each | The page, in a frame |
 | runs a browser space (a desktop app), or a program that opens windows with [`webwindow`](../library/webwindow.md) | **Window** | Each window the program opens, drawn in the card with its title, its menus and its page ([below](#a-programs-windows)) |
-| runs a space with an `entry` | **Terminal** | The program on a terminal: what it prints, and what you type |
+| runs a space with an `entry` | **Program** | A terminal for input and output. Programs that connect a native viewport also open the **Viewport** tab. |
 | runs a native, node or cpython space with no `entry`, or serves a wasm space | **Calls** | Every function and walker a caller may call, each with a form |
 | runs a hermes space (a phone app) | **Phone** | The app as a page, at a phone's size, where its bundler serves it to a browser too ([below](#a-phone-app)) |
 
