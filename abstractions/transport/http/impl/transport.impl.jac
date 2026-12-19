@@ -163,6 +163,13 @@ impl preflight(req: Request, origins: list[str]) -> Response | None {
     );
 }
 
+impl note_phase(progress: Progress, phase: int) {
+    if not progress.empty() {
+        progress.get();
+    }
+    progress.put((phase, time.monotonic()));
+}
+
 impl answer_on(
     descriptor: int,
     request: bytes,
@@ -171,8 +178,7 @@ impl answer_on(
     handle: imm Callable[[Request], Response],
     reasons: imm dict[int, str],
     turn: threading.Lock,
-    phase: Atomic[int],
-    last: Atomic[int],
+    progress: Progress,
 ) {
     conn = socket.socket(fileno=descriptor);
     try {
@@ -184,14 +190,13 @@ impl answer_on(
         req.client = client;
         if reads_interim(request) {
             with turn {
-                last.store(int(time.monotonic() * 1000.0));
-                phase.store(CONTINUE);
+                note_phase(progress, CONTINUE);
             }
         }
         asked = preflight(req, origins);
         r = asked if asked is not None else respond(handle, req);
         with turn {
-            phase.store(NO_PING);
+            note_phase(progress, NO_PING);
         }
         events = r.events;
         headers = crossed(r.headers, req, origins);
@@ -212,18 +217,17 @@ impl answer_on(
                 }
                 conn.sendall(("\r\n".join(lines) + "\r\n\r\n").encode("latin-1"));
                 with turn {
-                    last.store(int(time.monotonic() * 1000.0));
-                    phase.store(EVENT);
+                    note_phase(progress, EVENT);
                 }
                 for event in events {
                     with turn {
                         conn.sendall(event);
-                        last.store(int(time.monotonic() * 1000.0));
+                        note_phase(progress, EVENT);
                     }
                 }
             } finally {
                 with turn {
-                    phase.store(NO_PING);
+                    note_phase(progress, NO_PING);
                 }
                 events.close();
             }
@@ -234,7 +238,7 @@ impl answer_on(
         print("request failed: " + str(e));
     } finally {
         with turn {
-            phase.store(NO_PING);
+            note_phase(progress, NO_PING);
             try {
                 conn.shutdown(socket.SHUT_WR);
             } except OSError {}
@@ -256,14 +260,14 @@ impl keep_alive(sending: dict[int, Sending], now: float) {
             }
             continue;
         }
-        if s.phase.load() == NO_PING or not s.turn.acquire(False) {
+        if not s.turn.acquire(False) {
             continue;
         }
         try {
-            phase = s.phase.load();
-            if phase == NO_PING
-                or now * 1000.0 - s.last.load() < KEEPALIVE_SECONDS * 1000.0
-            {
+            if not s.progress.empty() {
+                (s.phase, s.last) = s.progress.get();
+            }
+            if s.phase == NO_PING or now - s.last < KEEPALIVE_SECONDS {
                 continue;
             }
             with selectors.DefaultSelector() as writable {
@@ -273,13 +277,13 @@ impl keep_alive(sending: dict[int, Sending], now: float) {
             if len(ready) > 0 {
                 s.conn.sendall(
                     b"HTTP/1.1 100 Continue\r\n\r\n"
-                        if phase == CONTINUE
+                        if s.phase == CONTINUE
                         else b": still here\n\n",
                 );
-                s.last.store(int(now * 1000.0));
+                s.last = now;
             }
         } except OSError {
-            s.phase.store(NO_PING);
+            s.phase = NO_PING;
         } finally {
             s.turn.release();
         }
@@ -454,14 +458,16 @@ impl HttpTransport.listen(
     workers = cf.ThreadPoolExecutor(max_workers=MAX_CALLS);
     client_header = self.client_header.strip().lower();
     allowed = self.origins;
-    reasons: imm dict[int, str] = {k: v for (k, v) in http.client.responses.items()};
+    reasons: imm dict[int, str] = {
+        int(k): str(v)
+        for (k, v) in http.client.responses.items()
+    };
     def answer(
         descriptor: int,
         request: bytes,
         client: str,
         turn: threading.Lock,
-        phase: Atomic[int],
-        last: Atomic[int],
+        progress: Progress,
     ) {
         answer_on(
             descriptor,
@@ -471,8 +477,7 @@ impl HttpTransport.listen(
             handle,
             reasons,
             turn,
-            phase,
-            last,
+            progress,
         );
     }
     now = time.monotonic();
@@ -580,19 +585,18 @@ impl HttpTransport.listen(
                                 parsed.headers, clients[fd], client_header
                             );
                             turn = threading.Lock();
-                            phase = Atomic[int]();
-                            last = Atomic[int]();
+                            progress: Progress = queue.SimpleQueue();
                             writer: int = c.dup().detach();
                             try {
                                 result = workers.submit(
-                                    answer, writer, bufs[fd], client, turn, phase, last
+                                    answer, writer, bufs[fd], client, turn, progress
                                 );
                             } except Exception {
                                 socket.close(writer);
                                 raise;
                             }
                             sending[fd] = Sending(
-                                conn=c, turn=turn, phase=phase, last=last, result=result
+                                conn=c, turn=turn, progress=progress, result=result
                             );
                             drop(fd, taken=True);
                         }

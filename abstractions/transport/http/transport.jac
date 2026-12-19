@@ -2,10 +2,10 @@
 with streams and CORS."""
 
 import concurrent.futures as cf;
-import from atomics { Atomic }
 import http.client;
 import ipaddress;
 import os;
+import queue;
 import re;
 import selectors;
 import socket;
@@ -62,13 +62,18 @@ def crossed(
 ) -> dict[str, str];
 def preflight(req: Request, origins: list[str]) -> Response | None;
 
+type Progress = queue.SimpleQueue[tuple[int, float]];
+
 obj Sending {
     has conn: any,
         turn: threading.Lock,
-        phase: Atomic[int],
-        last: Atomic[int],
-        result: cf.Future[any];
+        progress: Progress,
+        result: cf.Future[any],
+        phase: int = NO_PING,
+        last: float = 0.0;
 }
+
+def note_phase(progress: Progress, phase: int);
 
 def answer_on(
     descriptor: int,
@@ -78,8 +83,7 @@ def answer_on(
     handle: imm Callable[[Request], Response],
     reasons: imm dict[int, str],
     turn: threading.Lock,
-    phase: Atomic[int],
-    last: Atomic[int],
+    progress: Progress,
 );
 def keep_alive(sending: dict[int, Sending], now: float);
 def finish(
