@@ -855,6 +855,11 @@ Windows, `duo::twice<long long>(k)` is `twice[c_longlong](int(k))` on Linux,
 `twice[i64](int(k))` on macOS and `twice[int](int(k))` on Windows, and `s.by<long long>(3)`
 of a member template is `s.by[c_longlong](3)` on Linux.
 
+An overloaded assignment evaluates its right operand before its destination. For
+`s.dest() = s.make()`, Jac holds the result of `s.make()` in a local before it calls
+`s.dest()`. A temporary stays alive through the assignment. A compound assignment
+such as `m.dest() += m.n` reads the scalar value before `dest()` can change it.
+
 A member that has both a form taking a class by `const T&` (or by value) and one taking it by
 `T&&` gives the second as `<name>_move`: `a = b` is `a.op_assign(b)` (or the copy's name among
 `operator=`'s overloads, such as `op_assign_std_string`), `a = std::move(b)` is
