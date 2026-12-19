@@ -294,6 +294,11 @@ of it is E1309. A callback keeps this guarantee in its type, as in
 `Callable[[], imm Buffer]`. A callback returning a mutable `Buffer`
 cannot fill that slot, and the reverse is also an error.
 
+A `do` expression can supply an immutable result when every path that
+produces a value gives an already frozen value or one that can be frozen.
+This includes the last expression and every named `break` carrying a
+value. A single path returning a writable alias prevents the freeze.
+
 A field declared `has value: imm Buffer;` follows the same rule. A writable
 holder can replace the field with a fresh or already frozen buffer. Reading
 the field keeps the buffer frozen, including after narrowing an optional
