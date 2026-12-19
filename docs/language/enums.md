@@ -465,8 +465,37 @@ with entry {
 Level.HIGH 10
 ```
 
-The block holds `def`s only. Any other statement in an enum's body is
-refused (E5090).
+The block also accepts typed `comptime` declarations. Like methods, they
+share the enum's namespace. A duplicate name is E0077. Other statements
+in the block are refused (E5090).
+
+### Compile-time members
+
+Use a compile-time member to name a default or a value that belongs to the
+type. `Self` names the declaring type in both the annotation and the
+initializer. This also works on an enum whose members hold fields.
+
+```jac
+enum Mode {
+    Slow,
+    Fast,
+
+    with entry {
+        comptime DEFAULT: Self = Self.Fast;
+    }
+}
+
+with entry {
+    print(Mode.DEFAULT.name, Mode.DEFAULT is Mode.Fast, len(Mode));
+}
+```
+
+```output
+Fast True 2
+```
+
+Only variants participate in iteration, name lookup and exhaustive matching.
+For example, `Mode["DEFAULT"]` raises `KeyError`.
 
 A `__str__` declared in the block is what `str`, `print` and an f-string give
 of a member, and a `__repr__` what `repr` gives, and so what a list, a dict or

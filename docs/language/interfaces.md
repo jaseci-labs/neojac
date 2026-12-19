@@ -1027,6 +1027,8 @@ with entry {
 A member of a struct, an enum or a collection is declared with its type and
 read as that value, through the class or through a bound; a struct's member
 may be of the struct's own type, its value made where the struct is laid out.
+In a struct's compile-time member, `Self` names the declaring struct in
+both the annotation and the initializer.
 A member whose value needs itself is E0108, as a compile-time global's is, and
 a member is no variable: `Version.ZERO = Version();` is E1030.
 
@@ -1035,7 +1037,7 @@ struct Version {
     has major: int = 0,
         minor: int = 0;
 
-    comptime ZERO: Version = Version();
+    comptime ZERO: Self = Self();
     comptime NEXT: Version = Version(minor=Version.ZERO.minor + 1);
 }
 
