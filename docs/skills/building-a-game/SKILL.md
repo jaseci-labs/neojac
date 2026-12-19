@@ -1,6 +1,6 @@
 ---
 name: building-a-game
-description: Use when making a game or anything that draws in a window of its own - a platformer, a shooter, a puzzle, a simulation, a visualiser - with raylib, as a neojac project that is one desktop program and one page in the browser from the same main.jac, laid out in layers, tested without a window, and run from neojac code's Apps card. Also covers connecting an inspectable browser game to Game Studio.
+description: Use when making a game or anything that draws in a window of its own - a platformer, a shooter, a puzzle, a simulation, a visualiser - with raylib, as a neojac project that is one desktop program and one page in the browser from the same main.jac, laid out in layers, tested without a window, and run from neojac code's Apps card. Also covers connecting a browser game or a native Vulkan frame graph to Game Studio.
 ---
 # Building a game
 
@@ -15,6 +15,14 @@ For a page of forms, lists and buttons use `pages-and-components` instead, and f
 `building-an-app`.
 
 ## For a Game Studio project
+
+For a native GPU game, start with `examples/perihelion` and
+[Connecting a native viewport](../../toolchain/code.md#connecting-a-native-viewport).
+Keep simulation buffers on the device across compute and draw passes. Inspect the
+bindings and per-pass timings in Studio. Advertise only commands the game can
+execute. Verify both standalone play and the desktop viewport, including pause,
+resize, selection and stopping. Test shader output against known data before
+measuring a release build on the target GPU.
 
 For live scene inspection in a browser space, follow
 [Connecting a game](../../toolchain/code.md#connecting-a-game) and the Greywake

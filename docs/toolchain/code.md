@@ -1,6 +1,6 @@
 ---
 description: neojac code, a project worked on in a browser, or in a window of its own and as the app Neojac on macOS, Linux and Windows - its architecture as a picture that follows the project as it is edited, a module's code read by the language server, sessions of work with coding agents, the project's history, its repository with the pull requests, issues and workflow runs its host holds, its apps run where they can be seen, and neojac's documentation beside them, dark or light; a directory with no archwire.jac, opened as it is; the page served by another program, for someone else's browser, to one who drives and any number who watch; and a project recorded as files a page reads with no server.
-keywords: code, Game Studio, gameview, Playtest, Greywake, workbench, viewer, desktop, neojac desktop, open projects, close a project, switch project, sidebar, welcome, --welcome, first start, no project, clone a repository, open a folder, install progress, adding an agent, docs reader, dark theme, light theme, neojac_theme, --window, Neojac.app, app.log, NEOJAC_CODE_FOR, WSL, Windows Subsystem for Linux, WSL project, Open in WSL, wsl.localhost, NEOJAC_WSL_NEOJAC, coding agent, agent session, history slider, running app, empty project, blank project, new project, make this a repository, git init, Repo view, repository view, changes, branches, pull request, review, issues, Actions, workflow run, GitHub, sign in to GitHub, device code, oauthClientId, single sign-on, SSO, publish to GitHub, hosted, token, secret, origin, CORS, watcher, driver, gateway, recording, where.json
+keywords: code, Game Studio, Perihelion, Vulkan, FrameGraph, gameview, Playtest, Greywake, workbench, viewer, desktop, neojac desktop, open projects, close a project, switch project, sidebar, welcome, --welcome, first start, no project, clone a repository, open a folder, install progress, adding an agent, docs reader, dark theme, light theme, neojac_theme, --window, Neojac.app, app.log, NEOJAC_CODE_FOR, WSL, Windows Subsystem for Linux, WSL project, Open in WSL, wsl.localhost, NEOJAC_WSL_NEOJAC, coding agent, agent session, history slider, running app, empty project, blank project, new project, make this a repository, git init, Repo view, repository view, changes, branches, pull request, review, issues, Actions, workflow run, GitHub, sign in to GitHub, device code, oauthClientId, single sign-on, SSO, publish to GitHub, hosted, token, secret, origin, CORS, watcher, driver, gateway, recording, where.json
 ---
 # code
 
@@ -632,6 +632,13 @@ To start here each time, choose **Studio** in **Open projects in**. Switching
 Game Studio off returns that choice to Code. Opening Studio leaves the decision to run
 a project to you.
 
+For a native scene, open `examples/perihelion` and choose **Studio → Run**.
+Select **Orbit** in the outliner to inspect the compute dispatch. **Accretion disk**
+reads the same storage binding to draw the particles. **World** shows the latest
+GPU time for each pass. **Builds** includes frame history and the driver number.
+Choose **Polar** to look down on the disk. In **Playtest**, pause and step once
+to advance the orbits by 1/60 second. This scene has no recorded timeline.
+
 Open `examples/greywake` from a checkout and choose **Studio → Run**. It needs WebGL 2 and WebAssembly.
 Wait for **North Reach** to appear. The player steers a launch through three buoys to
 the harbor. The same running app stays open across all six screens.
@@ -668,6 +675,27 @@ resolution. Drag the split across the two images. Choose **Request changes** to 
 proposal** to save the reproduced frame as a new local take when the game
 supports it. Keeping a take leaves files and branches unchanged.
 Use **Changes** to review the files. Removing a take only removes its local snapshot.
+
+### Connecting a native viewport
+
+`engine.studio.Inspector(width, height, title)` opens a Vulkan window. Its
+`gpu` field is the frame graph. Give `Inspector.poll` the elapsed seconds,
+a callback returning a scene snapshot and a callback handling an operation
+and its argument. Call it on the window thread, once per frame after
+`gpu.poll()`. Leave the loop if either returns false. Close the inspector
+and the graph when the loop ends.
+
+A Studio launch connects the game over the app's local window channel. The desktop
+can embed the surface on X11 and Win32. A browser uses a separate native window
+on the machine running the game. Vulkan draws directly into the game surface.
+The viewer asks for serializable state and sends commands through the channel.
+Keep snapshots compact. Use `Inspector.pipeline` to expose a pass and its
+reflected bindings. The inspector adds frame and pass statistics. The device
+allocation count covers memory allocated by the graph, including transfer
+buffers. Driver and swapchain allocations are outside that count.
+
+See [Perihelion](../../examples/perihelion/README.md) for the native controls
+and shader interface.
 
 ### Connecting a game
 
