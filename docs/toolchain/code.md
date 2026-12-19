@@ -958,7 +958,9 @@ default), **Light** or **System** to follow your device. Under **Palette**, choo
 for black and gray or **Blue tint** for cooler shades. Neutral is the default. Changing the
 theme keeps your palette.
 
-Both choices take effect immediately. The page saves them for a year in the cookies
+Both choices take effect immediately. The desktop stores settings, including Game Studio
+and the initial workspace, in `preferences.json` in its configuration directory.
+In a browser the page saves the theme and palette for a year in the cookies
 `neojac_theme` and `neojac_palette`. If the host names a `site` in
 [`where.json`](#the-page-apart-from-its-server), the choices apply across that domain.
 
