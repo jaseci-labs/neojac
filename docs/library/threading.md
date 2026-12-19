@@ -97,6 +97,10 @@ sequence of assignments excludes another thread.
 Choose how each value reaches a worker.
 
 - Pass a scalar, a string or another immutable value to share it safely.
+- For a list or object shared by readers, freeze its owner with `imm` and
+  declare the target parameter `imm`. Pass the snapshot positionally to
+  `Thread` or `ThreadPoolExecutor.submit`. The sender and workers keep the
+  same object, and none of them may modify it.
 - Give a worker an `own` argument when it should become the only owner. Keep no other
   reference to the mutable data. After the transfer the sender cannot use its old name.
 - Use a [scoped task loan](../language/async.md#tasks-flow-and-wait) to let a task
