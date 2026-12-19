@@ -48,7 +48,9 @@ To hold only some modules to the contract, stay on `managed` or `rc` and list th
    read, `&mut T` to change, `own T` to take, `imm T` for a value nothing changes. Scalars need
    none. A generic `own T` copies an inline struct and takes ownership of a class instance.
    Write a concrete struct parameter as `p: Point` without `own`. Return fresh references as
-   `own T`. Lend with `&x` or `&mut x` at the call.
+   `own T`. Lend with `&x` or `&mut x` at the call. When using a type alias, put
+   the ownership modifier on each binding, as in `rows: imm Rows`. A modifier
+   on the alias declaration itself triggers E1163.
 
 ```jac
 obj Item {
