@@ -596,6 +596,9 @@ when Clang shows that the two classes have separate storage. For nonempty classe
 without bases, port checks whether either class contains the other by value, including
 through private fields, nested records and arrays. Aliases retain class identity.
 Unions, byte buffers and incomplete layouts prevent this proof.
+A method such as `add(item)` can update `item->n` while reading `other->value`
+when the method body and the two layouts establish separate storage. A second
+pointer of the same type can still alias the argument and prevents that loan.
 A local const reference bound
 to an lvalue borrows it. A field bound to a constructor's matching const reference keeps
 that borrow. For example, a translated struct's `const Table &ids;` becomes
