@@ -346,7 +346,7 @@ Giving one a value in `jac.toml` is E1053.
 | `anthropic` | `llm`: a model behind Anthropic's Messages API | `model`, `address`, `timeout`, `retries`, `rates`, and the secret `key` ([Asking a model: `llm`](../language/llm.md#the-model-plugins)) |
 | `openai` | `llm`: a model behind an OpenAI-compatible Chat Completions API: OpenAI's, or another provider's or a local server's that speaks it | `model`, `address`, `timeout`, `retries`, `rates`, and the secret `key` ([Asking a model: `llm`](../language/llm.md#the-model-plugins)) |
 | `process_jobs` | `jobs`: each job in a copy of the program | `dir`, where a job's input and what it says are kept while it runs: `jobs` in the app's data directory |
-| `loop_schedule` | `schedule`: each scheduled function run by the thread that listens, when it is due | `tick`, how often its clock looks for one that is due, in seconds: `0.25` |
+| `loop_schedule` | Checks all scheduled functions on one timer in the listening loop | `tick`, a positive interval in seconds, defaults to `0.25` |
 | `memory_limits` | `limits`: uses counted in the program's memory | `sweep_at`, how many actors' uses are kept before those whose window has passed are let go: `1024` |
 | `local_files` | `files`: each file's bytes in a file of the app's data directory, and what is known of each in a SQLite file beside them, which the programs of one machine may keep together | `path`, the directory: `files` in the app's data directory ([Files](files.md#where-files-are-kept)) |
 | `smtp` | `mail`: each letter handed to an SMTP server. With no server, or no sender, the app sends no mail | `host`, `port`, `sender`, `user`, `starttls`, and the secret `password` ([Serving a space](server.md#the-mail-an-app-sends)) |
@@ -599,7 +599,7 @@ example of its interface:
 | `line_transport` | `transport` | A wire of its own, a line of JSON each way over TCP: it carries calls and serves no paths |
 | `chat_model` | `llm` | A model behind a chat-completions API: one dialect, and nothing of tool rounds or decoding |
 | `queue_jobs` | `jobs` | One worker, which runs the jobs queued in their order |
-| `timer_schedule` | `schedule` | A thread for each scheduled function, which sleeps until it is due |
+| `timer_schedule` | `schedule` | One independent timer for each scheduled function on the listening loop |
 | `file_limits` | `limits` | Uses counted in a SQLite file, so they outlast the program |
 | `spool_mail` | `mail` | Each letter a file of its own in a directory: nothing leaves the machine |
 | `flat_files` | `files` | Each file's bytes in one directory, and what is known of it in a JSON file beside it: no database. A piece of a file is five bytes |

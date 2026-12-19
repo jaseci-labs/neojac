@@ -255,7 +255,9 @@ impl answer_on(
 ) {
     told = False;
     try {
-        waiting = Sending(conn=conn, turn=threading.Lock(), last=time.time(), interim=True);
+        waiting = Sending(
+            conn=conn, turn=threading.Lock(), last=time.monotonic(), interim=True
+        );
         if interim {
             sending[id(waiting)] = waiting;
         }
@@ -285,13 +287,13 @@ impl answer_on(
                 lines.append(k + ": " + v);
             }
             conn.sendall(("\r\n".join(lines) + "\r\n\r\n").encode("latin-1"));
-            s = Sending(conn=conn, turn=threading.Lock(), last=time.time());
+            s = Sending(conn=conn, turn=threading.Lock(), last=time.monotonic());
             sending[id(s)] = s;
             try {
                 for event in events {
                     with s.turn {
                         conn.sendall(event);
-                        s.last = time.time();
+                        s.last = time.monotonic();
                     }
                 }
             } finally {
@@ -351,9 +353,9 @@ impl events_of(r: any) -> Iterator[bytes] {
 }
 
 impl finish(calls: Calls, sending: dict[int, Sending], work: list[Callable[[], None]], woken: any) {
-    deadline = time.time() + FINISH_SECONDS;
-    while calls.busy() and time.time() < deadline {
-        keep_alive(sending, time.time());
+    deadline = time.monotonic() + FINISH_SECONDS;
+    while calls.busy() and time.monotonic() < deadline {
+        keep_alive(sending, time.monotonic());
         calls.settle();
         run_work(work);
         (ready, _, _) = select.select([woken], [], [], 0.05);
@@ -492,7 +494,7 @@ impl HttpTransport.listen(
         origins=origins_of(self.origins),
     );
     answering.append(calls);
-    now = time.time();
+    now = time.monotonic();
     for t in ticks {
         t.next_at = now;
     }
@@ -517,7 +519,8 @@ impl HttpTransport.listen(
     try {
         listening("http://" + str(at[0]) + ":" + str(at[1]) + "/");
         while not self.ending.is_set() {
-            now = time.time();
+            now = time.monotonic();
+            next_at = now + 0.5;
             for t in ticks {
                 if t.next_at <= now {
                     t.next_at = now + t.every;
@@ -527,11 +530,15 @@ impl HttpTransport.listen(
                         print(t.name + " failed: " + str(e));
                     }
                 }
+                next_at = min(next_at, t.next_at);
             }
             keep_alive(sending, now);
             calls.settle();
             run_work(self.work);
-            (ready, _, _) = select.select([accepting, woken] + list(socks.keys()), [], [], 0.5);
+            left = max(0.0, next_at - time.monotonic());
+            (ready, _, _) = select.select(
+                [accepting, woken] + list(socks.keys()), [], [], left
+            );
             for fd in ready {
                 if fd == woken {
                     waker.recv(4096);
@@ -555,7 +562,7 @@ impl HttpTransport.listen(
                     }
                     socks[conn.fileno()] = conn;
                     bufs[conn.fileno()] = b"";
-                    born[conn.fileno()] = time.time();
+                    born[conn.fileno()] = time.monotonic();
                     clients[conn.fileno()] = str(peer[0]);
                     continue;
                 }
@@ -596,7 +603,7 @@ impl HttpTransport.listen(
                             ),
                         );
                         c.shutdown(socket.SHUT_WR);
-                        closing[fd] = time.time() + LINGER_SECONDS;
+                        closing[fd] = time.monotonic() + LINGER_SECONDS;
                     } except OSError as gone {
                         print("request refused, its client gone: " + str(gone));
                         done = True;
@@ -609,7 +616,7 @@ impl HttpTransport.listen(
                     drop(fd);
                 }
             }
-            now = time.time();
+            now = time.monotonic();
             for fd in list(socks.keys()) {
                 if now - born[fd] > REQUEST_SECONDS or (fd in closing and now > closing[fd]) {
                     drop(fd);
