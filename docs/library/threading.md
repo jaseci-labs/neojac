@@ -103,6 +103,9 @@ Choose how each value reaches a worker.
   parameter freezes it at the call.
 - Give a worker an `own` argument when it should become the only owner. Keep no other
   reference to the mutable data. After the transfer the sender cannot use its old name.
+- A `lin` parameter requires the call to run. A native `flow` can take it.
+  A thread that might never start or a queued executor call that might be
+  cancelled cannot promise to consume it.
 - Use a [scoped task loan](../language/async.md#tasks-flow-and-wait) to let a task
   borrow data until the caller joins it.
 - Use [Shared](#shared-values) to access several fields together or a

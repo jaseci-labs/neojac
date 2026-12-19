@@ -483,6 +483,13 @@ together: True
   the same immutable list. Assigning it to a local keeps it immutable, and
   passing the task as a `Task[list[int]]` would discard that guarantee, so
   the compiler rejects it.
+- A mutable result can move directly to another worker when the compiler
+  can prove it has a single owner. For example, if `build()` returns a
+  fresh `own list[int]`, then `job = flow build(); data = wait job;`
+  lets you pass `data` to `flow consume(data)` with an `own` parameter.
+  Keeping another reference to `job`, waiting twice or retaining an alias
+  of `data` prevents the move. Use `threading.Transfer` when several workers
+  can receive a handle and only one should claim the data.
 - A program must not rely on when a task's code runs relative to the code after its `flow`: only
   that `wait` delivers its outcome, and that the program does not end before the task has.
   Use [Shared or a concurrent collection](../library/threading.md#how-threads-share-data)
