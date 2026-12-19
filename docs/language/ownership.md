@@ -303,6 +303,12 @@ does not grant permission to write. Pass it to a shared reader with an
 it as a writable reference, is E1309. Replacing a local with a fresh
 object leaves the frozen object untouched and lets you edit the new one.
 
+A method called dynamically on an `any` receiver could change it.
+If the receiver came from a frozen value, Jac rejects the call with
+E1309. This includes items read from a generic field stored as
+`list[any]`. Use a typed read-only method on the containing object to
+access such items.
+
 An `imm` value may be read from a `flow for` body and sent to a `flow` task
 (see `neojac docs "flow for"`).
 
