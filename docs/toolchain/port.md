@@ -36,6 +36,11 @@ function translatable. Run `neojac port tools/read.js` and open
 `.jac/port/<source filename>/` in the directory of the intended Jac output.
 One source can produce several files, including target variants.
 
+When a standalone translation needs a module that only has a draft, port saves
+the translated consumer as a draft too. It can have no unresolved calls of its
+own. Follow the dependency named in the report and complete that module first.
+Check both modules together in their intended locations before using them.
+
 For a draft meant for a non-native host, port records the host alongside the Jac
 file, for example in `read.jac.host`. Keep both files in the draft directory while
 you edit. The editor and `neojac check tools/.jac/port/read.js/read.jac` use that
@@ -391,7 +396,7 @@ The option requires `--check` and Rust sources.
 | `status`, `summary` | The [outcome](#read-the-result) and counts of `complete`, `partial` and `refused` sources and `source_gaps` (unresolved source sites). |
 | `configuration` | Only with `--target`. Names the selected `target`, `skipped_checks` (currently `target-link`), `skipped_targets` and any `skipped_sources` outside the active modules in a crate directory. |
 | `ports` | Completed `source` and `out` pairs. When formatting produces implementation or notes files, `annexes` lists their paths. Test annexes have their own pairs and may combine several sources. |
-| `partial` | One record per draft source, with `source`, `outputs`, `preserved`, `unparseable` and `sites`. |
+| `partial` | One record per draft source, with `source`, `outputs`, `preserved`, `unparseable` and `sites`. If a required module has a draft, `blocked_by` names the source holding back an otherwise translated consumer. Its `sites` is empty. |
 | `refused`, `declarations` | Source paths without a translation or draft, and TypeScript declarations kept in place, respectively. |
 | `plan` | Each step's `modules`, `files`, dependencies (`after`), whether it `ports` and whether it can go `now`. |
 | `notices`, `explain` | Additional notices when present and reuse details when requested with `--explain`. |
