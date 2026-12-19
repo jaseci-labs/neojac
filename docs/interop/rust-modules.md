@@ -2922,10 +2922,9 @@ cannot be read or built at all are E5190.
 ## Tasks that wait in Rust
 
 A [task](../language/async.md#tasks-flow-and-wait) whose call is a crate's function or a method
-of a Rust value waits in Rust without the program's lock
-([How threads take turns](../library/threading.md#how-threads-take-turns)), so the program's
-other threads run meanwhile. Called any other way, Rust keeps the lock, and the call is one step
-to every other thread.
+of a Rust value can wait in Rust while other Jac threads run. Keep the arguments
+valid for the duration of the call and follow the
+[sharing rules](../library/threading.md#how-threads-share-data) for callbacks.
 
 <!-- example: not checked: needs a Rust crate with a function that waits and a Gate beside the program -->
 ```jac

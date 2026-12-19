@@ -91,13 +91,18 @@ every type that crosses it (`Row`, `Writing`, `StoreConflict`). A plugin imports
 above the plugin imports it, and it imports nothing of either
 ([What a plugin imports](#what-a-plugin-imports)).
 
-**Each interface has a version,** a number that goes up when the interface changes so that a
-plugin written for it would not survive. Every interface is at 1 in this neojac but
-`files`', which is at 2, `llm`'s and `transport`'s, which are at 3, and `auth`'s, which is at 4: since its version 4 an
-`auth` plugin's class derives from `AuthSettings`. A plugin says
-the version it was written for (`interface_ver`, [below](#writing-a-plugin)), and one written for
-another is refused before anything is asked of it (E2230): the message is that the interface
-moved on, and not that some method of the plugin's class is missing.
+**Each interface has a version.** A plugin declares the version it implements in
+[`interface_ver`](#writing-a-plugin). A mismatch is reported as E2230 before the
+compiler checks the methods. Most interfaces are at version 1. The exceptions are
+`files` and `schedule` at 2, `llm` at 3, and `auth` and `transport` at 4.
+
+- A `schedule` plugin implements `timers(work: list[Scheduled]) -> list[Scheduled]`.
+  The listener runs the returned timers, starting immediately. Use monotonic time
+  to track intervals. The default plugin groups the work under one timer.
+- A `transport` plugin receives an `imm Callable[[Request], Response]` in
+  `listen`. Workers can share that handler. Give each request one owner and
+  keep timers and work submitted through `on_loop` on the listener thread.
+- An `auth` plugin derives from `AuthSettings`.
 
 **Nine are picked as a program starts, and two as a space is built.** A plugin of the first nine
 is a class that runs with the program, so a program may hold several and start with one. `ui` and

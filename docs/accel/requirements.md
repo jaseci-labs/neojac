@@ -286,7 +286,7 @@ same results. The thread rule is with the `flow for` statement
 the loops that are launched as kernels, which are held to a kernel's place and
 are refused (`E1540`).
 
-A class conforming to `Shared` is held to what a loop's threads provide in every
+A class conforming to `Synchronized` is held to what a loop's threads provide in every
 method (`E1541`); see [What crosses into a place](crossing.md).
 
 ## Provided, but not built yet
@@ -317,5 +317,5 @@ main.jac:5:12: error[E5090]: neojac does not support a kernel applying '**' to f
 | Code | Reported when |
 |---|---|
 | `E1540` | a construct needs what its place does not provide. The message names the construct, the need, the place and the path of calls |
-| `E1541` | a method of a class conforming to `Shared` writes the object's fields, or needs what a parallel loop's threads lack |
+| `E1541` | a method of a class conforming to `Synchronized` writes the object's fields, or needs what a parallel loop's threads lack |
 | `E5090` | the place provides what the construct needs, but its backend does not lower the construct yet |

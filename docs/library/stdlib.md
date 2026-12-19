@@ -238,8 +238,9 @@ All on [threading, queue and concurrent.futures](threading.md) (`neojac docs thr
 | `queue` | `Queue`, `LifoQueue`, `PriorityQueue`, `SimpleQueue` | Complete |
 | `concurrent.futures` | `ThreadPoolExecutor`, `Future`, `wait`, `as_completed` | Complete but `ProcessPoolExecutor` and `InterpreterPoolExecutor` (left out) |
 
-Threads run Jac code one at a time, as CPython's run Python under its GIL, and give way while
-they wait. `flow for` runs a loop on several processors at once.
+Threads can overlap waits and run [independent computations](threading.md#running-in-parallel)
+on different processors. They can also read one object concurrently.
+`flow for` splits the iterations of a single loop across processors.
 
 ## Event loop
 
