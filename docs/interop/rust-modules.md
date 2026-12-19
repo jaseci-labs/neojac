@@ -743,8 +743,11 @@ each call goes through a shim it compiles.
   mutable slices and values that borrow other data.
 - **Ported traits keep their auto trait requirements.** For example,
   `trait Flag: Send + Sync` gives an interface with bases `Send` and `Sync`
-  imported from `rust`. The same checks apply to associated types and to
-  implementations added in another module. Jac checks scalars, immutable
+  imported from `rust`. The same storage requirements apply to associated types,
+  type parameters on functions and records, and conditional implementations.
+  For example, `def share[T: Send & Sync](value: T) -> T` accepts `u32` directly.
+  A record used as `T` must satisfy both bounds, including when its fields come
+  from another module. Jac checks scalars, immutable
   text and bytes, plain enums, tuples, fixed arrays and plain value structs
   recursively, including private fields. A conditional implementation can
   prove a field's requirements through its declared type parameter bounds.
