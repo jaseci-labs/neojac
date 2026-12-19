@@ -290,6 +290,10 @@ moves.
   is written by it only where the two containers' types can be one
   container's (the same type, or either `any`, a union that holds the
   other, or a type parameter).
+  A struct field declared `&T` passes on the original borrow. For
+  example, if `view.item` holds a shared reference to a `Link`, a local
+  `item: &Link = view.item;` can stay live across a callback. A borrow of
+  `item.next` still prevents a call that could replace `next`.
 - **Borrows split by field**: while `&p.name` is held, `p.score` may be
   written.
 - **A borrow may walk through managed values**: `cur = &cur.next` in a
