@@ -576,7 +576,10 @@ Link.link(p: Peer | None)`, which the interface then declares so to every caller
 ported caller gives it a handle (`l.link(addressof(p))`). For `peer_ = use_a ? a : b`,
 either parameter can survive the call. Passing the choice to a helper carries the
 same requirement if the helper keeps it. A write through the selected pointer requires
-mutable access to both possible targets. A directly called free function
+mutable access to both possible targets. A factory that passes a pointer to a
+constructor that stores it keeps the handle too, including through a base or
+delegating constructor. Copying just an integer from the object allows a borrow.
+A directly called free function
 that uses a class pointer only during the call borrows the object, whether the function
 has internal or external linkage. For example, `void set(Key *k) { k->put(21); }` takes
 `k: &mut Key` and can update a member through `set(row.second)`. A function that only reads the object
