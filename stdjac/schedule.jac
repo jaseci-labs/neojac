@@ -1,4 +1,4 @@
-"""The functions marked with @schedule and the timers the schedule plugin gives the loop."""
+"""The schedule plugin supplies loop timers for functions marked with @schedule."""
 
 import os;
 import from jaclang.comptime { apply, args_type, note, noted, params, restore }
