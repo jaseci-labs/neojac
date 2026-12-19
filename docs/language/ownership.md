@@ -275,7 +275,10 @@ The same check applies to mutable fields of a newly built object.
 A function can build a fresh local `list[str]` with `append` in a loop
 and return it as `imm list[str]`. Reserving space and appending immutable
 scalars leave the list unique. The list must have no aliases and freezing
-must be its last use through the mutable binding.
+must be its last use through the mutable binding. A direct call can supply
+a fresh list too when each return builds a list literal of immutable
+scalars. If even one return can give back an existing mutable list,
+the caller cannot freeze the result.
 
 When a function freezes an `own` or `lin` parameter, each caller must supply a
 unique value, even through another function that forwards the parameter.
