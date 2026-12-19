@@ -98,9 +98,9 @@ Choose how each value reaches a worker.
 
 - Pass a scalar, a string or another immutable value to share it safely.
 - For a list or object shared by readers, freeze its owner with `imm` and
-  declare the target parameter `imm`. Pass the snapshot positionally to
-  `Thread` or `ThreadPoolExecutor.submit`. The sender and workers keep the
-  same object, and none of them may modify it.
+  declare the target parameter `imm`. The sender and workers can then read
+  the same object. Passing a fresh list or its unique owner to an `imm`
+  parameter freezes it at the call.
 - Give a worker an `own` argument when it should become the only owner. Keep no other
   reference to the mutable data. After the transfer the sender cannot use its old name.
 - Use a [scoped task loan](../language/async.md#tasks-flow-and-wait) to let a task
@@ -272,6 +272,12 @@ The messages are CPython's: starting a thread twice raises
 `RuntimeError: release unlocked lock`, and waiting on a condition whose lock is not held
 `RuntimeError: cannot wait on un-acquired lock`.
 
+For a native `Thread`, pass an owned or frozen list in `args`, as in
+`Thread(target=read, args=(values,))`. The compiler matches each position to
+the target's parameters. The constructor copies the `kwargs` dictionary
+and checks that each value can be shared. Changing the dictionary later
+leaves the thread's arguments unchanged.
+
 A thread starts in an empty `contextvars.Context` unless `context=` gives it one, as in CPython.
 
 ## queue
@@ -302,6 +308,12 @@ runs calls on a pool of threads: `submit(fn, *args, **kwargs)` gives a `Future`,
 has `result(timeout=None)`, `exception`, `done`, `running`, `cancel`, `cancelled` and
 `add_done_callback`; `wait(fs, timeout=None, return_when=ALL_COMPLETED)` and
 `as_completed(fs, timeout=None)` wait for several. `result()` raises what the call raised.
+
+Native `submit` checks both positional arguments and explicit keywords
+against the target's parameters. If `read` declares `values: imm list[int]`,
+`pool.submit(read, values=data)` and `pool.submit(read, data)` obey the same
+ownership rules. A dynamic `**options` dictionary cannot establish which
+parameter receives each value.
 
 Native executors use the same work-stealing scheduler as `flow` tasks. Each
 executor has its own workers so that `max_workers`, thread names, initializers
