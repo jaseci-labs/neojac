@@ -404,9 +404,16 @@ A class is **scoped** when dropping one does something a program can see: a Jac 
 guard, a lock, a collection that frees its items), a C++ class whose destructor is not trivial
 (`std::string`, a class that frees what it holds;
 [C modules](../interop/c-modules.md#c-values-whose-destructor-runs-code)), a Jac class deriving
-one, and a class that owns (`has x: own T`) a field of a scoped class. An owner of a scoped class
-is dropped where its scope ends, as Rust and C++ drop it, not at its last use, whoever wrote the
-code its drop runs:
+one, and a class that owns a scoped value through a field such as `has x: own T`.
+
+A collection that owns scoped elements also follows this rule. For example, if `Tag` has
+a destructor, a local `list[own Tag]` keeps its remaining tags until the block ends.
+A field such as `has tags: own list[own Tag]` makes its enclosing class scoped too.
+The rule follows ownership of list and set elements and dictionary values, including
+through generic fields. In `own list[Tag]` the elements are managed and their lifetimes
+depend on their references.
+
+An owner of a scoped value drops it when its scope ends.
 
 - at the end of the smallest block that holds all its uses, and on each `break` and `continue`
   that leaves that block, owners of one block in the reverse order they were bound;
