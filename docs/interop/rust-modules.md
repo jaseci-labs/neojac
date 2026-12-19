@@ -1337,8 +1337,11 @@ each call goes through a shim it compiles.
 - **A raw pointer result** to a number crosses as `ptr[T]`. For example,
   `CStr.from_ptr(p).as_ptr()` returns the address `p`. Keep the original storage alive while
   using the pointer, and respect Rust's rules for reading or writing it. A raw pointer does
-  not keep its owner alive. The import refuses a pointer result when it would pass a receiver
-  by value or make a temporary copy of borrowed data, including a scalar, text or bytes.
+  not keep its owner alive. A native Rust `Copy` argument or receiver that holds no loans can
+  pass by value. For example, `p.as_ptr()` on `NonNull[u8]` leaves `p` usable, and
+  `alloc(layout, Unsafe.AssumeValid)` leaves the same `Layout` available for deallocation.
+  The import refuses pointer results from calls that consume an owner, pass a value carrying
+  loans by copy, or make a temporary copy of borrowed data such as a scalar, text or bytes.
 - **A direct call to a dependency’s `#[track_caller]` function** can retain its
   Rust source location. For example, port writes `home["src/lib.rs", "8", "5"]()`
   to preserve the file, line and display column that Rust reports, including
