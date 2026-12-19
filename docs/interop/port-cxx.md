@@ -489,6 +489,10 @@ member of a class type there is refused, saying what its initialiser does (value
 it, copies an object into it, gives it N arguments). A parameter that
 takes a library's class by reference is a borrow of it, as the interface declares it: `int
 Ag::Total(const std::vector<int> &v) const` is `impl Ag.Total(v: &std_vector[i32]) -> i32`. A
+direct call to a ported method can forward a shared borrow to a parameter that its Jac
+implementation only reads, even when C++ declared a pointer to a non-constant object.
+A call that can reach a native implementation or a virtual override still respects the
+C++ parameter's permission to write. A
 `const char *` parameter is `ptr[i8]`, the pointer C++ passed: `void Tag::relabel(const char
 *name)` is `impl Tag.relabel(name: ptr[i8])`. A header function returning `const char *`
 to ported code also gives `ptr[i8]`. The pointer can be null or point inside a buffer
