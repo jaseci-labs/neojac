@@ -317,8 +317,14 @@ an immutable value. A lookup returning `imm (Buffer | None)` can assign
 a frozen buffer on a hit and `None` on a miss. For example, after `row = rows[0]; value = row[1];`, returning
 `value` preserves the original item's identity. For a custom indexer,
 Jac checks that every return in the resolved implementation reads
-from the receiver. If a branch can supply a writable alias, Jac reports
-E1311.
+from the receiver.
+
+For a direct call to a function returning `&T`, Jac can also trace the
+result back to a shared parameter. Every return must select the same
+parameter or an item or field stored in it. For example, a helper that
+checks `held: &(T | None)`, raises on `None` and returns `held` preserves
+a frozen input. An ordinary writable input stays writable at its source,
+so returning that call as `imm` raises E1311.
 
 A method called dynamically on an `any` receiver could change it.
 If the receiver came from a frozen value, Jac rejects the call with
