@@ -281,6 +281,13 @@ the target's parameters. The constructor copies the `kwargs` dictionary
 and checks that each value can be shared. Changing the dictionary later
 leaves the thread's arguments unchanged.
 
+A native `Timer` takes its callback and arguments at construction. The same
+ownership rules apply as for `Thread`. A positional argument for an `own`
+parameter moves into the timer, even if you later cancel it. The timer keeps
+the invocation private. Cancellation before execution releases it, and a
+callback that has already started runs to completion. The `finished` event
+is set after cancellation or when the callback exits, including on error.
+
 A thread starts in an empty `contextvars.Context` unless `context=` gives it one, as in CPython.
 
 ## queue
