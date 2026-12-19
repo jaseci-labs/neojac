@@ -161,8 +161,28 @@ borrows an owner can force the caller to wait when that owner is written
 or dropped. Launch the task and wait for it before entering the block.
 The compiler also checks helpers called in the block. An indirect call whose target
 cannot be verified may suspend, so move it outside the block.
-Entering the same handle twice
-on one thread raises `RuntimeError`, even through another name.
+
+To update two counters together, request both handles in one block.
+
+```jac
+def transfer(source: Shared[Counter], destination: Shared[Counter]) {
+    with source as src, destination as dst {
+        src.n -= 1;
+        dst.n += 1;
+    }
+}
+```
+
+Jac evaluates adjacent, independent `Shared` handles from left to right. It
+acquires each distinct guard once in a consistent order, even if another
+worker lists the same handles in reverse. The aliases still bind in source
+order. If both names refer to the same counter, the transfer leaves its
+value unchanged. The guards release in reverse acquisition order.
+
+A separate context manager or a handle expression that uses an earlier
+alias starts a nested scope. A nested guard raises `RuntimeError` if the
+thread already holds that handle or if acquiring it would block. The
+outer guard stays held until its own block ends.
 
 ## Concurrent collections
 
