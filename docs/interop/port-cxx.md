@@ -983,7 +983,10 @@ function takes has one native slot. For `WritableFile *file; open(&file);`, the 
 the call stored there. A native reference to the pointer itself also uses that slot.
 Given `Spot *p`, both `Spot *&` and `Spot *const&` take `addressof(p)`. A write through
 the first is visible through the second during the call, including a change to or from
-null. The second cannot write the pointer. A local reference can choose a slot, as in
+null. System library calls taking a const reference to the pointer, such as
+`items.push_back(p)`, leave the slot unchanged. Jac checks visible user definitions
+for writes even through a cast that removes the qualification. A parameter of type
+`const Spot **` can still replace the pointer. A local reference can choose a slot, as in
 `const Spot *&kept = use_first() ? first : other;`. The condition runs once when
 the reference binds. A write through `kept` changes the selected pointer.
 The pointer read or set through its own
