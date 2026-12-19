@@ -588,7 +588,12 @@ guarantee.
   guards, `|` and `as` as class patterns have them, and `case Shape.Empty:`
   for a member with no fields (see [Pattern matching](pattern-matching.md#sums)).
   In such a case the subject, and a name `as` binds, is narrowed to that
-  member, and its fields are read through it (`s.r`). Outside such a case a
+  member, and its fields are read through it (`s.r`). A nested sum pattern
+  also narrows the matched field. In `case Pair.Both(Label.Mark(_), _):`,
+  the guard and body can read `pair.left.name` directly from the original
+  `pair`. The field must keep that member throughout the case. Assigning
+  to `pair` or `pair.left` prevents this narrowing, as does an alternative
+  that can match a different member. Outside such a case a
   member's field is not read (E1030). Over an `any` or a union, a value that
   is no instance of the sum matches none of its cases.
 - **A `match` whose subject is a sum covers every member, or ends with a case
