@@ -487,6 +487,10 @@ Two more are for a tool that runs `neojac dev` and shows the app itself, as
 | `JAC_DEV_FRAMED` | The tool that shows the program's windows, as `<port>:<token>`: every window the program opens, `show()`'s among them, is told to the tool in place of being opened on the desktop ([webwindow](../library/webwindow.md#shown-by-a-tool)) |
 | `NEOJAC_DEV_TO` | A file `neojac dev` appends what it does to, a JSON object a line: `{"at": "building"}`, `{"at": "built", "changed": <bool>}` or `{"at": "failed"}` for each build, `{"at": "serving", "space": ..., "page": ..., "browses": <bool>, "lacks": [...]}` when a dev server starts, `{"at": "started", "listen": ...}` when the program does and `{"at": "ended", "status": <int>}` when it ends. `browses` is whether a browser shows the dev server's page: a browser space's always, and a phone app's where its bundler serves it to a browser too and the space has the packages that takes, which `lacks` names when it has not |
 
+For a phone preview with missing packages, the `serving` event also names the npm `tree`
+when one is configured. Its optional `install` list gives the package specifications the
+App card can offer to install, including compatible versions supplied by the bundler.
+
 ## Deployment values
 
 What an app is, and where its parts are, is baked into its program when it is built, from the

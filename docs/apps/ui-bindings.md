@@ -507,7 +507,11 @@ too, with `web`: the npm packages that takes of the space's tree, none (`web = [
 takes none. `neojac dev` then says whether the space has them
 ([`NEOJAC_DEV_TO`](building.md#working-on-an-app)), and a tool that runs it shows the app as that
 page, as [`neojac code`](../toolchain/code.md#a-phone-app) does a phone app. Expo's is
-`web = ["react-dom", "react-native-web"]`.
+`web = ["react-dom", "react-native-web"]`. A bundler can name a JSON file of compatible
+versions relative to `node_modules`, as Expo does with
+`web_versions = "expo/bundledNativeModules.json"`. The Phone tab offers to install the
+missing packages at those versions. If the file or a required version is missing, the tab
+lists the packages for manual installation.
 
 ## What is rejected
 

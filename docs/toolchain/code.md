@@ -1292,7 +1292,10 @@ What a window of the desktop has and one drawn in the card has not:
 A phone app is drawn in the card as a page, in a frame of a phone's size, where its bundler's
 dev server serves it to a browser as well as to a phone. Expo's does, once the space's npm tree
 has `react-dom` and `react-native-web` ([UI bindings](../apps/ui-bindings.md#expo)); without
-them **Phone** names the packages it lacks. An edit shows there as Metro's fast refresh gives it.
+them **Phone** names the missing packages and their npm tree. Choose **Install and restart**
+to install them with `neojac install` and reopen the app with the same arguments. This can
+update `jac.toml` and `jac.lock`. **Output** shows installation progress and any errors.
+An edit shows in the preview as Metro's fast refresh gives it.
 
 - **The sizes above the frame** are a phone's, a small phone's and a tablet's, and the button
   beside them turns the frame on its side. The arrow loads the page again.
