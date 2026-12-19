@@ -51,6 +51,8 @@ To hold only some modules to the contract, stay on `managed` or `rc` and list th
    `own T`. Lend with `&x` or `&mut x` at the call. When using a type alias, put
    the ownership modifier on each binding, as in `rows: imm Rows`. A modifier
    on the alias declaration itself triggers E1163.
+   For an `imm (T | None)` result, check each branch that supplies a reference.
+   A branch that supplies `None` is safe. A writable alias can cause E1311.
 
 ```jac
 obj Item {

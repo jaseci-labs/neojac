@@ -312,8 +312,9 @@ it as a writable reference, is E1309. Replacing a local with a fresh
 object leaves the frozen object untouched and lets you edit the new one.
 
 You can return an item from a frozen table as `imm` through local
-bindings when every assignment reaching the return selects frozen
-storage. For example, after `row = rows[0]; value = row[1];`, returning
+bindings when every path to the return supplies a frozen reference or
+an immutable value. A lookup returning `imm (Buffer | None)` can assign
+a frozen buffer on a hit and `None` on a miss. For example, after `row = rows[0]; value = row[1];`, returning
 `value` preserves the original item's identity. For a custom indexer,
 Jac checks that every return in the resolved implementation reads
 from the receiver. If a branch can supply a writable alias, Jac reports
