@@ -755,15 +755,38 @@ or path. Type a few letters in order, use the arrow keys and press **Enter**.
 In the tree, the left and right arrows collapse and expand folders. Drag the divider to
 resize the tree. **Show ignored files** includes local build output and other ignored paths.
 
-The viewer is read-only. It follows changes on disk. **Ctrl+F** or **⌘F** searches the
-open source file. Use **Enter** and **Shift+Enter** to move between matching lines.
-Switch Markdown and SVG between **Preview** and **Source**. Image previews have zoom
-and fit controls. Files over 4 MiB (12 MiB for images) show their size instead of a
-preview. Binary files also show metadata.
+The viewer is read-only and follows changes on disk. Jac uses the same highlighting,
+outline and navigation as **Code**. Other supported languages and configuration
+formats, including TOML, YAML, JSON, Python, Rust, C, JavaScript and TypeScript,
+load their highlighting from the app. Unknown formats open as plain text.
 
-In a desktop window, **Open folder** opens the project in your system file manager.
-Choose **••• → Reveal in folder** to locate the current file. Opening a different
-project is still under **Projects → Open a folder…**.
+- **Find and copy**. Press **Ctrl+F** or **⌘F** to find text. Use **Enter** and
+  **Shift+Enter** to move between matching lines. Use the toolbar to wrap lines or
+  copy the file.
+- **Ask about some code**. Select text or click a line number and Shift-click
+  another to select a range. **Ask agent** adds a file and line reference to the
+  current draft. **Explain** also writes a question. You can remove the reference
+  or edit the question before you send it. Select **••• → Ask agent** for the whole
+  file when no lines are selected. Right-click a folder to reference the folder.
+- **Move between views**. Choose **••• → Show in architecture** for a Jac file with
+  a place in the diagram. The folder button in **Code** reveals the file in **Files**.
+  A file link in a conversation step opens the file at the line the step names.
+- **Explore a revision**. Choose **••• → File history** or right-click a folder and
+  choose **Folder history**. Select a commit, then **Browse files** for its tree or
+  **Open file** on a diff for that version. A reference from a snapshot includes the
+  commit. Choose **Working tree** to return. Browsing never checks out the commit.
+- **Open the file manager**. In a desktop window, **Open folder** opens the project
+  in your system file manager. Choose **••• → Reveal in folder** to locate a file,
+  including a binary you want to open in another app. To switch projects, use
+  **Projects → Open a folder…**.
+
+Switch Markdown and SVG between **Preview** and **Source**. Image previews have zoom
+and fit controls. Above 2,500 source rows the viewer draws a scrolling window of
+unwrapped lines and shows Markdown as source. Large non-Jac sources above 384,000
+characters use plain text. Files above 4 MiB (12 MiB for images) or 250,000 source
+rows show their size instead of a preview. Binary files also show metadata.
+**Files** is available to the person driving the project. People watching or viewing
+a recording can still read the code shown in the architecture.
 
 ### Signing in to the host
 
