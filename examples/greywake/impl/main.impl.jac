@@ -167,6 +167,7 @@ impl Helm.play(mode: str) {
     }
     if mode != "Paused" and self.mode == "Paused" {
         self.samples = [];
+        self.world.reset();
     }
     self.mode = mode;
     self.left = 0;

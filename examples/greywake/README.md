@@ -59,3 +59,15 @@ code and seat credentials stay out of it.
 
 For a standalone local build, run `neojac build greywake --release -o build/greywake`
 and start `build/greywake`. Open the displayed address to play.
+
+## Inspect animation and cost
+
+Choose **Sequence → Wingbeat**, then **Frame** and **Isolate**. Scrub between
+ticks 9 and 27 to compare the upstroke and downstroke. The inspector reports
+the four joint angles from the skinned mesh. **Assets** shows vertex and
+index storage, material types and surface properties for the selected model.
+
+**Builds** measures frame intervals and, where the WebGL timer extension is
+available, GPU render time. Each measurement retains up to 240 samples.
+Starting a run clears the timing history. GPU samples arrive asynchronously.
+The frame budget uses the 60 Hz simulation target.

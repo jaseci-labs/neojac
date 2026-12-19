@@ -110,6 +110,7 @@ impl Helm.snapshot -> any {
             {"name": "Dolly in", "id": "light", "start": 0, "end": 480},
             {"name": "Arc to dock", "id": "mark3", "start": 480, "end": 960},
             {"name": "Harbor bell", "id": "mark3", "start": 480, "end": 570},
+            {"name": "Wingbeat", "id": "gull", "start": 0, "end": 960},
             {"name": "Wind waves", "id": "sea", "start": 0, "end": 960},
         ],
         "cameras": ["Orbit", "Map", "Player", "Fly", "Dolly"],
@@ -154,6 +155,7 @@ impl Helm.snapshot -> any {
         "streaming": w.streaming(),
         "checkpoints": len(p.saves),
         "stats": {
+            "gpu": w.profile(),
             "triangles": r.render.triangles,
             "draws": r.render.calls,
             "geometry": r.memory.geometries,

@@ -1,6 +1,9 @@
 impl Harbor.open {
     t: any = self.api;
     self.renderer = new(t.WebGLRenderer, {"antialias": True, "alpha": False});
+    self.timer = self.renderer.getContext().getExtension(
+        "EXT_disjoint_timer_query_webgl2"
+    );
     self.renderer.setPixelRatio(Math.min(1.75, window.devicePixelRatio));
     self.renderer.outputColorSpace = t.SRGBColorSpace;
     self.scene = new(t.Scene);
@@ -20,6 +23,7 @@ impl Harbor.open {
     self.ocean();
     self.route();
     self.boat();
+    self.flight();
     self.collisions = new(
         t.LineSegments,
         new(t.BufferGeometry),

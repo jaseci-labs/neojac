@@ -4,6 +4,12 @@ import math;
 obj Harbor {
     has trip: Voyage,
         api: any,
+        gull: any = None,
+        wings: any = None,
+        motion: any = None,
+        timer: any = None,
+        samples: list[float] = [],
+        pending: list[any] = [],
         renderer: any = None,
         scene: any = None,
         camera: any = None,
@@ -63,6 +69,12 @@ obj Harbor {
     def frame_item;
     def home;
     def draw;
+    def flight;
+    def glide(seconds: float);
+    def render;
+    def flush;
+    def reset;
+    def profile -> any;
     def describe -> list[any];
     def layers;
     def pose -> any;

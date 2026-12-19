@@ -169,6 +169,7 @@ impl Helm.receive(room: Fleet, packet: Packet) {
         }
         self.mode = "Racing";
         self.samples = [];
+        self.world.reset();
     }
     room.lanes = packet.lanes;
     for (i, moves) in enumerate(packet.streams) {

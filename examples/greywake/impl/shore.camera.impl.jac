@@ -117,6 +117,7 @@ impl Harbor.draw {
     p = self.trip;
     seconds = self.ticks / 60;
     self.physics();
+    self.glide(seconds);
     self.beam.rotation.y = seconds * Math.PI / 8;
     self.water.material.uniforms.seconds.value = seconds;
     for i in range(len(p.route)) {
@@ -155,7 +156,7 @@ impl Harbor.draw {
     if self.outline.visible {
         self.outline.box.copy(self.bounds());
     }
-    self.renderer.render(self.scene, self.camera);
+    self.render();
 }
 
 impl Harbor.describe -> list[any] {
@@ -163,9 +164,23 @@ impl Harbor.describe -> list[any] {
     for item in Array.from(self.items.values()) {
         count = 0;
         mats: list[str] = [];
-        for part in item.children {
+        finishes: list[any] = [];
+        known: any = new(Set);
+        storage = 0;
+        pieces: list[any] = [];
+        item.traverse(lambda (mesh: any) { pieces.append(mesh); });
+        for part in pieces {
             if getattr(part, "geometry", None) {
                 geo: any = part.geometry;
+                if not known.has(geo) {
+                    known.add(geo);
+                    if geo.index {
+                        storage += geo.index.array.byteLength;
+                    }
+                    for attr in Object.values(geo.attributes) {
+                        storage += attr.array.byteLength;
+                    }
+                }
                 count += int(
                     (geo.index.count if geo.index else geo.attributes.position.count)
                         / 3,
@@ -177,6 +192,11 @@ impl Harbor.describe -> list[any] {
                     else part.material.type;
                 if label not in mats {
                     mats.append(label);
+                    finishes.append({
+                        "type": part.material.type,
+                        "roughness": getattr(part.material, "roughness", None),
+                        "metalness": getattr(part.material, "metalness", None),
+                    });
                 }
             }
         }
@@ -190,9 +210,24 @@ impl Harbor.describe -> list[any] {
             "position": item.position.toArray(),
             "triangles": count,
             "materials": mats,
-            "file": "impl/shore.sky.impl.jac"
-                if meta.id == "sea"
-                else "impl/shore.impl.jac",
+            "buffers": storage,
+            "finishes": finishes,
+            "rig": [
+                {
+                    "name": bone.name,
+                    "angle": Math.round(bone.rotation.z * 180 / Math.PI),
+                }
+                for bone in self.wings.skeleton.bones
+            ]
+                if item is self.gull
+                else [],
+            "file": "impl/shore.flight.impl.jac"
+                if item is self.gull
+                else "impl/shore.stream.impl.jac"
+                    if item is self.region
+                    else "impl/shore.sky.impl.jac"
+                        if meta.id == "sea"
+                        else "impl/shore.impl.jac",
         });
     }
     return result;
