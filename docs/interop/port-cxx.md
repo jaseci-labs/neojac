@@ -655,6 +655,9 @@ beside it, the member's or the function's name and `_at`: `v.op_index_at(i)[0] =
 `v.at_at(i)[0] += x`, `m.op_index_at(k)[0] += 1`, `slot_at(i)[0] = x`, and the address of
 what it gives (`&v[i]`) is that address, `v.op_index_at(i)`; a read stays the call
 that gives the value.
+The address of a standard container element borrows the container. For example,
+the key passed to `&entries[key]` can go out of scope while the slot is still in use.
+The slot must remain valid in `entries` for as long as its address is used.
 When a method declared in a C++ header returns a pointer into its receiver, its
 Jac implementation can establish the [borrow](c-modules.md#a-pointer-into-an-object).
 For example, if `values.data()` lends the storage of `values`, the pointer returned by
