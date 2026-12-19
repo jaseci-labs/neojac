@@ -291,6 +291,11 @@ holder can replace the field with a fresh or already frozen buffer. Reading
 the field keeps the buffer frozen, including after narrowing an optional
 field to its present value.
 
+When you build a new object directly into an `imm` binding, an ordinary
+field can hold a frozen value, even inside a list of pairs. This works
+when construction only stores the fields and the class has no destructor.
+Putting the same value in a writable object's ordinary field is E1309.
+
 A reference to a field or item of a frozen object stays read-only. Saving
 that reference in a local, taking it through a loop or passing it along
 does not grant permission to write. Pass it to a shared reader with an
