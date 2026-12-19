@@ -486,6 +486,11 @@ An `own T` field follows the same rule, even inside nested generic holders. When
 returns a number read from such a holder, its scoped field drops before the caller uses the
 number. Moving the holder transfers that responsibility to its new owner.
 
+An owned union keeps the scope guarantee if any alternative requires it. For example,
+a holder with `has item: own T | None = None` keeps a `Tag` until the holder's scope
+ends. Testing whether the field is present leaves the tag in place. Taking the tag
+out transfers cleanup to its new owner.
+
 If `T` is an inline struct, an `own T` parameter, local, field or result holds a copy of the
 value. Passing a struct to that parameter leaves the original available. The same generic
 declaration can take ownership of a reference when `T` is a class. In a declaration that
