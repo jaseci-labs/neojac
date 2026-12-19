@@ -413,7 +413,10 @@ The rule follows ownership of list and set elements and dictionary values, inclu
 through generic fields. In `own list[Tag]` the elements are managed and their lifetimes
 depend on their references.
 
-An owner of a scoped value drops it when its scope ends.
+An owner of a scoped value drops it when its scope ends. A parameter belongs to the
+function's scope, even when its last read is inside a nested block. A function that
+reads a field of an `own Tag` parameter and then prints a message runs `Tag.__del__`
+after the message and before the caller resumes.
 
 - at the end of the smallest block that holds all its uses, and on each `break` and `continue`
   that leaves that block, owners of one block in the reverse order they were bound;
