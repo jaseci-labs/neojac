@@ -621,7 +621,7 @@ shows now:
 |---|---|
 | **Code** | The picture with its code, and one session's conversation beside it. It is what the page opens on |
 | **Swarm** | [The swarm](#the-swarm): the sessions' conversations side by side, in place of both |
-| **Repo** | [The repository](#the-repository): its changes, history and branches, and its host's pull requests, issues and runs, in place of both |
+| **Repo** | [The repository](#the-repository): its changes, files, history and branches, and its host's pull requests, issues and runs, in place of both |
 | **Docs** | [The docs](#the-docs), in place of the picture |
 
 ## Project terminals
@@ -673,7 +673,7 @@ beside it. The pane that lists the sessions stays where it is. The address keeps
 
 ## The repository
 
-**Repo** opens on **Changes** alongside the conversation and terminal. Select **Settings →
+**Repo** opens on **Changes** alongside the conversation and terminal. Select **Files** to browse the project, even before you initialize Git. Select **Settings →
 Open projects in → Repo** to make it your starting view. Use **Project** for storage,
 **History** for past revisions and **Branches** for branches and stashes.
 
@@ -700,6 +700,7 @@ revert that stopped part way is said there, with **Go on** and **Abort**.
 | Tab | Shows, and does |
 |---|---|
 | **Changes** | The files staged, changed, not tracked and in conflict, each with the lines it adds and takes away, and the change of the one chosen. A file, a module, a layer or all listed files can be staged and unstaged, a change is discarded, the changes are stashed. **Commit** makes a commit of what is staged with what you wrote (Ctrl or Cmd with Enter does too), and **Amend** changes the last one |
+| **Files** | [Browse files](#browsing-files), preview images and Markdown, and read highlighted source alongside the conversation |
 | **Project** | [Save or share a repository](#saving-and-sharing-a-repository), see the current branch and manage storage. With a GitHub remote, review pull requests, assigned issues and runs on this branch |
 | **History** | The commits of every branch, or of this one, newest first, each with the branches and tags at it, narrowed by text in their messages. A commit chosen shows its message and what it changed, file by file |
 | **Branches** | The branches, each with what it follows and how far apart they are: one is switched to, made (**New**), merged into this one, and deleted, one whose commits are nowhere else only by **Delete unmerged**. Below them the stashes (**Apply**, **Drop**), the work trees, the remote branches and the tags |
@@ -741,11 +742,28 @@ to see the whole picture. **Open in Code** takes the selected revision and focus
 - **The view follows the repository.** What is changed here is read again every few seconds while
   the view is shown, and when the page is looked at again; a run that is going is followed until
   it ends.
-- **A project in no git repository** is said to be in none: **Make this a repository**, at the
-  foot of the pane of sessions ([What it opens](#what-it-opens)), makes it one.
-- **One who [watches](#one-who-drives-and-those-who-watch)** reads all of it, the host's part as
-  the one signed in on the server may read it, and is given nothing that changes anything.
+- **A project without Git** opens directly on **Files**. Use **Make this a repository** at the
+  foot of the sessions pane to enable version control.
+- File browsing requires a driving client. A [watcher](#one-who-drives-and-those-who-watch)
+  cannot request the project's file tree or arbitrary file contents through Repo.
 - **The welcome and a recording have no Repo.**
+
+### Browsing files
+
+Choose **Repo → Files** or press **Ctrl+P** (**⌘P** on macOS) to find a file by name
+or path. Type a few letters in order, use the arrow keys and press **Enter**.
+In the tree, the left and right arrows collapse and expand folders. Drag the divider to
+resize the tree. **Show ignored files** includes local build output and other ignored paths.
+
+The viewer is read-only. It follows changes on disk. **Ctrl+F** or **⌘F** searches the
+open source file. Use **Enter** and **Shift+Enter** to move between matching lines.
+Switch Markdown and SVG between **Preview** and **Source**. Image previews have zoom
+and fit controls. Files over 4 MiB (12 MiB for images) show their size instead of a
+preview. Binary files also show metadata.
+
+In a desktop window, **Open folder** opens the project in your system file manager.
+Choose **••• → Reveal in folder** to locate the current file. Opening a different
+project is still under **Projects → Open a folder…**.
 
 ### Signing in to the host
 
@@ -1428,9 +1446,9 @@ A caller with no key or token, or one that is refused what it asks, is answered 
 | `app_state(since)`, `app_calls()`, `app_openapi()`, `app_told(said)` | The running app: its state and output, what of it can be called, and what its card does |
 | `terminal_told(said)` | The local [project terminals](#project-terminals). A driver can list, start and stop shells, send input, resize a terminal and read its output by offset |
 | `signin_told(said)` | An agent's own sign-in, on a terminal |
-| `repo(said)`, `repo_told(said)` | [The repository](#the-repository): what `said` asks to read of it or of its host (`ask`), which one who watches may ask too; and what it is told to do (`do`): a change to the repository, a sign-in to its host or a sign-out, a repository published, an act on the host |
+| `repo(said)`, `repo_told(said)` | [The repository](#the-repository): what `said` asks to read of it or of its host (`ask`), which a watcher may ask except for `files`; and what it is told to do (`do`): a change to the repository, a sign-in to its host or a sign-out, a repository published, an act on the host |
 | `projects()`, `projects_told(said)` | The projects this machine has opened, each with whether it is `open`, whether a `neojac code` serves it and, of an open one that is served, what that one is doing (`busy`: how many sessions are `working`, how many `asks` wait for an answer, whether its `app` runs, how many `terminals` are running, and the `states` of the sessions that work or wait); with the repository that is being cloned and how far it is (`cloning`). And one opened (`open`, on a `session` where one is named), closed (`shut`), made (`create`) or cloned (`clone`, with the address it is cloned `from` and the directory it is cloned `in`). `leave` is what a server tells the one that serves a project that was closed: one started for a page ends, and any other goes on |
-| `window_told(said)` | What a page in [a window of the app's](#what-the-app-keeps) asks of its window, which the server asks the app: what it `shows` (its view, its theme, its project and whether it is in `front`; the answer `goes` where the window was told to go), that it `close`, that the app `restart`, from the welcome that the app `choose` a folder to open, and that it `pick` a directory for a field |
+| `window_told(said)` | What a page in [a window of the app's](#what-the-app-keeps) asks of its window, which the server asks the app: what it `shows` (its view, its theme, its project and whether it is in `front`; the answer `goes` where the window was told to go), that it `close`, that the app `restart`, from the welcome that the app `choose` a folder to open, that it `pick` a directory for a field, or that it `reveal` a path in this project in the file manager |
 
 A server that shows [the welcome](#the-welcome-no-project) answers `docs_nav`, `docs_page`,
 `docs_find`, `turns`, `signin_told`, `projects`, `projects_told` and `window_told`, and refuses
