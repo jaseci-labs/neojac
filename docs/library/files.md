@@ -4,11 +4,11 @@ keywords: files and directories, shutil, shutil.copy, shutil.copy2, shutil.copyf
 ---
 # Files and directories: shutil, tempfile, glob, filecmp, fileinput, stat, mmap
 
-These modules are CPython's, over [`os`](os.md): copying and removing trees, temporary files and
-directories, matching names with wildcards, comparing files and directories, reading many files
-as one stream of lines, the bits of a file's mode, and files mapped into memory. Each gives
-CPython's results, exceptions and messages. They are native (see [The library](index.md),
-`neojac docs library`).
+These native modules use [`os`](os.md) to copy and remove trees, manage
+temporary files and directories, match names with wildcards, compare files,
+read many files as one stream, inspect file modes and map files into memory.
+They follow CPython's interfaces with the [differences below](#what-is-left-out).
+See [The library](index.md) or run `neojac docs library`.
 
 ```jac
 import filecmp;
@@ -228,6 +228,8 @@ ReadError: True
 
 ## What is left out
 
+- Native `tempfile` has no writable `tempdir` attribute. Use
+  [`settempdir(path)`](#the-modules) to update the shared default.
 - **`filecmp.dircmp.methodmap`** (E5142): a native `dircmp` computes each attribute as a
   property, so there is no such map; read the attribute.
 - **`shutil.rmtree.avoids_symlink_attacks`** (E5142): a Jac function has no attributes.
