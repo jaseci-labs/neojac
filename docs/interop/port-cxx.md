@@ -595,7 +595,10 @@ A call can borrow objects through nested pointer fields of one owner. For exampl
 when Clang shows that the two classes have separate storage. For nonempty classes
 without bases, port checks whether either class contains the other by value, including
 through private fields, nested records and arrays. Aliases retain class identity.
-Unions, byte buffers and incomplete layouts prevent this proof.
+Unions, byte buffers and incomplete layouts prevent this containment check.
+For an embedded field, Clang also gives the size of one object or array element.
+When the pointer target needs more space even without its tail padding and cannot
+contain that field type, a method can read the field while updating the target.
 A method such as `add(item)` can update `item->n` while reading `other->value`
 when the method body and the two layouts establish separate storage. A second
 pointer of the same type can still alias the argument and prevents that loan.
