@@ -592,9 +592,10 @@ replaced, and the object it points to remains read-only. Calling a method throug
 the handle selects the const overload even when the original object was mutable.
 A call can borrow objects through nested pointer fields of one owner. For example,
 `rep->reader->read(rep->options.key)` can update the reader while reading the key
-when Clang shows that the pointed-to classes are distinct, nonempty, have no bases
-and have only scalar fields. Type aliases preserve class identity. An embedded
-object, even a private one, prevents this proof of separate storage.
+when Clang shows that the two classes have separate storage. For nonempty classes
+without bases, port checks whether either class contains the other by value, including
+through private fields, nested records and arrays. Aliases retain class identity.
+Unions, byte buffers and incomplete layouts prevent this proof.
 A local const reference bound
 to an lvalue borrows it. A field bound to a constructor's matching const reference keeps
 that borrow. For example, a translated struct's `const Table &ids;` becomes
