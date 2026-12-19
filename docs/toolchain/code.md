@@ -1,6 +1,6 @@
 ---
 description: neojac code, a project worked on in a browser, or in a window of its own and as the app Neojac on macOS, Linux and Windows - its architecture as a picture that follows the project as it is edited, a module's code read by the language server, sessions of work with coding agents, the project's history, its repository with the pull requests, issues and workflow runs its host holds, its apps run where they can be seen, and neojac's documentation beside them, dark or light; a directory with no archwire.jac, opened as it is; the page served by another program, for someone else's browser, to one who drives and any number who watch; and a project recorded as files a page reads with no server.
-keywords: code, workbench, viewer, desktop, neojac desktop, open projects, close a project, switch project, sidebar, welcome, --welcome, first start, no project, clone a repository, open a folder, install progress, adding an agent, docs reader, dark theme, light theme, neojac_theme, --window, Neojac.app, app.log, NEOJAC_CODE_FOR, WSL, Windows Subsystem for Linux, WSL project, Open in WSL, wsl.localhost, NEOJAC_WSL_NEOJAC, coding agent, agent session, history slider, running app, empty project, blank project, new project, make this a repository, git init, Repo view, repository view, changes, branches, pull request, review, issues, Actions, workflow run, GitHub, sign in to GitHub, device code, oauthClientId, single sign-on, SSO, publish to GitHub, hosted, token, secret, origin, CORS, watcher, driver, gateway, recording, where.json
+keywords: code, Game Studio, Perihelion, Vulkan, FrameGraph, gameview, Playtest, Greywake, workbench, viewer, desktop, neojac desktop, open projects, close a project, switch project, sidebar, welcome, --welcome, first start, no project, clone a repository, open a folder, install progress, adding an agent, docs reader, dark theme, light theme, neojac_theme, --window, Neojac.app, app.log, NEOJAC_CODE_FOR, WSL, Windows Subsystem for Linux, WSL project, Open in WSL, wsl.localhost, NEOJAC_WSL_NEOJAC, coding agent, agent session, history slider, running app, empty project, blank project, new project, make this a repository, git init, Repo view, repository view, changes, branches, pull request, review, issues, Actions, workflow run, GitHub, sign in to GitHub, device code, oauthClientId, single sign-on, SSO, publish to GitHub, hosted, token, secret, origin, CORS, watcher, driver, gateway, recording, where.json
 ---
 # code
 
@@ -147,7 +147,7 @@ neojac code --welcome --window       # in a window of the app's
   it is, as git does (`Receiving objects: 45% (450/1000)`). What git refuses is said in git's
   words, and nothing is asked for on a terminal: a repository that needs a password is one git
   cannot read here.
-- **Agents says which agents are added and which are ready.** The agent in use is checked when
+- **Agents lists installed agents and their sign-in status.** The agent in use is checked when
   the welcome opens. **Agents...** opens the same sheet a project's page has
   ([Working with an agent](#working-with-an-agent)): it adds an agent, Claude, Codex and
   Antigravity first and the registry's others below, signs one in, and sets its variables, with
@@ -286,7 +286,7 @@ in the page's theme, dark or light ([webwindow](../library/webwindow.md#a-bar-th
   buttons that minimize, maximize and close the window. The window is moved by the bar, and a
   double click on it maximizes the window or puts it back.
 - **In a narrow window the search box lies under the bar's row,** across the window, so the
-  menus, **Code**, **Swarm**, **Repo** and **Docs**, and the window's buttons stay where they are
+  menus, the workspace buttons, and the window's buttons stay where they are
   pressed.
 - **The menus are opened by a click, by Alt with a menu's first letter, and by F10;** on
   Windows by Alt alone too. The arrow keys go from one menu and one item to the next, Enter
@@ -517,13 +517,10 @@ opens [the welcome](#the-welcome-no-project) and no project.
 
 ## The picture and the code
 
-- **A click on a box chooses it, and a double click opens it.** A box that is chosen is outlined,
-  and the picture marks what it is wired to, as it does while the pointer rests on a box. A layer
-  that is chosen says what it is for in a card at the picture's upper left: its kind, its name,
-  its summary and the rest of its docstring, with **Open** for what a double click does and `×` to
-  choose nothing. A module that is chosen shows its code, as below, and has no
-  card. Escape, or a click on the picture's background, chooses nothing. The address keeps what is
-  chosen (`chosen=layer%3Acore`).
+- **Click a box to select it.** The diagram highlights its direct dependencies and the boxes
+  that depend on it. Select a layer to read its description or a module to see its source.
+  Click another box to switch selections. Click the background or press Escape to clear the
+  highlights and close the source. The URL records the selection (`chosen=layer%3Acore`).
   - **A double click on a layer or a module opens it:** the picture becomes the picture of what
     it holds. The line of crumbs at the top left of the picture, under its bar, says where it is,
     and each part of that line goes back.
@@ -549,11 +546,13 @@ opens [the welcome](#the-welcome-no-project) and no project.
   the box whose code is shown and of where an agent is. It lists only the marks the picture shown
   has, each drawn as the picture draws it, so it changes with the picture. The list starts folded to keep the diagram clear.
   Click **Legend** to open or close it. The page remembers your choice.
-- **Resting on an arrow says what it carries:** which box takes how many names from which, and
-  the edge rules that admit them. **A click lists the names**, in a card beside the line that
-  Escape or a click elsewhere puts away. The card says what each rule that admits the arrow is
-  there for: its summary, and the rest of its docstring. Where lines join into one, a branch answers for its own
-  arrow and the shared line for all of them.
+- **Hover over an arrow** to see which box imports names from the other, how many names
+  it imports and which rules allow the import. Thicker arrows carry more distinct names.
+  Click the arrow to list the names and read the rules. A shared line lists imports for
+  all its branches. Press Escape or click elsewhere to dismiss the list.
+  - **Click an imported name** to open its declaration in the source panel without
+    leaving the diagram. If the project has no declaration for the name, as with an
+    external package, the panel opens the line that imports it.
 - **Find** looks up a layer, a module or a wired name as it is typed (`/` goes to it). A layer or
   a module is opened; a name opens the module that provides it, with its code at the name's
   declaration.
@@ -564,7 +563,6 @@ opens [the welcome](#the-welcome-no-project) and no project.
 - **A layer opened says what it is for**: where it has a docstring, a card holds its name, its
   summary and the rest of the docstring as Markdown, which **Less** folds and **More** opens
   again. A layer that is chosen takes the card's place until nothing is chosen.
-- Thicker arrows carry more distinct names. Select a wire to inspect them.
 - **Changes** always carries the lines added and removed since the revision it compares with,
   whatever is shown. Pressed, it marks [what has changed](arch.md#what-has-changed---diff) on the
   picture. Hover over **Changes** to see the comparison point and file count. The code pane
@@ -582,21 +580,18 @@ opens [the welcome](#the-welcome-no-project) and no project.
     or changed shows its wire in `archwire.jac`.
 
   `neojac code --diff` opens the page with it on.
-- **A module chosen or opened shows its code on the picture.**
-  The file opens in the lower right. Drag its left edge to resize it. For longer lines,
-  use the diagonal arrows beside `×` to expand the file across the picture. Click them again
-  to restore the same file beside the diagram. The conversation stays in place. A layer and
-  the spaces show no code. The `×` at the right puts the code away, and it
-  stays away while the picture shows the same place; a double click on the module's box, or a
-  click on another module's, shows code again. In a narrow window the card lies across the foot
-  of the picture. The browser's Back returns to what was shown before.
+- **Select or open a module to read its source.** Drag the left edge of the source panel to
+  resize it. Use the diagonal arrows beside `×` to expand the file across the diagram.
+  Click them again to restore the same file beside the diagram. The conversation stays in place.
+  On narrow screens the panel opens below the diagram. Click `×` to close it and
+  clear the selection. The panel stays closed when the diagram refreshes. Select a module
+  to reopen it. The browser’s Back button returns to the previous view.
 - **A name in the code is what the language server says of it.** Resting on a name shows what it
   is. A click marks its other uses in the file; a click with Ctrl or Cmd held, or a double click, goes to its
   definition, and from there to its declaration: on a function whose body is in an impl annex, it
   goes back and forth between the declaration and the impl. The list at the right of the file's
   name is its outline: what the file declares. Names are colored by what they are, and a diagnostic is underlined where it is. The code's text is selected by a drag and copied as any text is, without
-  its line numbers, and the click that ends a drag marks nothing. When the code is of another module than the picture's,
-  **Show ... in the picture** opens that module.
+  its line numbers, and the click that ends a drag marks nothing.
 - **The page follows the project.** It asks the server each second whether a file it read has
   changed, and the server reads the project again when one has.
 - **A wiring error is drawn where it is.** `neojac code` does not refuse a project with errors: it
@@ -608,21 +603,120 @@ opens [the welcome](#the-welcome-no-project) and no project.
 The code view is a client of [the language server](lsp.md): `neojac code` starts a `neojac lsp` of
 its own the first time code is shown, and relays between it and the page. So what a name is said
 to be is what an editor is told, and the first answer about a file waits for its program to be
-checked, which the code view says while it lasts (`checking main.jac...`). The server also indexes
-the project's other programs in the background, as it does for an editor. A file that is not Jac
-is shown as it is, with no answers. Only files of the project and of neojac's runtime are shown.
+checked, which the code view says while it lasts (`checking main.jac...`). Opening a file
+starts document analysis. The first **Find references** request starts indexing the
+project's other programs. Other languages have syntax highlighting without Jac language
+services. Only files of the project and of neojac's runtime are shown.
 
-## Code, Swarm, Repo and Docs
+## Workspaces
 
-Four buttons at the right of the top bar say what the page shows, and the one pressed is what it
-shows now:
+The pressed button on the right of the top bar shows which workspace is open.
 
 | Button | Shows |
 |---|---|
 | **Code** | The picture with its code, and one session's conversation beside it. It is what the page opens on |
+| **Studio** | [Game Studio](#game-studio), when turned on in Settings |
 | **Swarm** | [The swarm](#the-swarm): the sessions' conversations side by side, in place of both |
-| **Repo** | [The repository](#the-repository): its changes, history and branches, and its host's pull requests, issues and runs, in place of both |
+| **Repo** | [The repository](#the-repository): its changes, files, history and branches, and its host's pull requests, issues and runs, in place of both |
 | **Docs** | [The docs](#the-docs), in place of the picture |
+
+## Game Studio
+
+Choose **Settings → Workspaces → Game Studio**. **Studio** appears beside **Code**.
+To start here each time, choose **Studio** in **Open projects in**. Switching
+Game Studio off returns that choice to Code. Opening Studio leaves the decision to run
+a project to you.
+
+For a native scene, open `examples/perihelion` and choose **Studio → Run**.
+Select **Orbit** in the outliner to inspect the compute dispatch. **Accretion disk**
+reads the same storage binding to draw the particles. **World** shows the latest
+GPU time for each pass. **Builds** includes frame history and the driver number.
+Choose **Polar** to look down on the disk. In **Playtest**, pause and step once
+to advance the orbits by 1/60 second. This scene has no recorded timeline.
+
+Open `examples/greywake` from a checkout and choose **Studio → Run**. It needs WebGL 2 and WebAssembly.
+Wait for **North Reach** to appear. The player steers a launch through three buoys to
+the harbor. The same running app stays open across all six screens.
+
+| Screen | What to try |
+|---|---|
+| World | Drag to orbit, scroll to zoom and click to pick. Choose a camera, show bounds or wireframe, save a view, or use **Frame** and **Isolate** on the selection. **Lock** keeps its details visible while you pick another object. |
+| Assets | Check mesh triangle counts, buffer sizes, surface properties and shared colors. Search project files and preview an image, audio clip or video the browser supports, up to 12 MiB. **Open file** takes you to Repo. |
+| Gameplay | Select a checkpoint, see the next objective, or click a crossing time to rewind. **Open rules** shows the source. |
+| Sequence | Play the camera move, scrub to a tick or step one frame. Select a track to inspect its subject. Choose Wingbeat to watch joint angles change. |
+| Playtest | Use **Play** and steer with WASD or the arrow keys. **Harbor approach** runs the pilot from the start. Replay a run or step through its inputs. Playing manually after rewinding replaces the rest of that run. |
+| Builds | Read local build status, draw counts and sampled frame intervals. The 95th percentile and the graph use elapsed time between animation frames, including browser scheduling. The budget comes from the game's tick rate. Games with GPU timing support also report the 95th percentile of GPU render times. Open **CI runs** for the repository's workflow results. |
+
+In Greywake, use **Physics** to see the collision shapes or **Streaming** to
+inspect terrain resolution as the camera moves. **Builds** lists the active
+bodies, terrain cells and replay checkpoints. Hold **W** from the start to hit
+the cargo. Click the contact time in Playtest to inspect the collision.
+Choose **Multiplayer** to host or join a local race. While the server controls
+the clock, you can inspect and capture. Leave the race to replay the take
+with the other boats.
+
+**Capture** keeps a take in this project page. Select it and click the image to mark a
+point. **Ask agent** or **Report moment** prepares an editable session draft with the
+frame, its selection, source, camera, events and measurements. A playtest report includes
+input changes through that tick. **New session** starts a separate conversation. Check
+the draft and send it when ready. Use **Swarm** to follow several sessions. Moving the
+camera yourself or choosing a control pauses automatic guidance for the current turn.
+
+Studio keeps the last eight takes in memory. Export a take before closing the page.
+Its JSON includes the image, scene data and recorded inputs. For an isolated change,
+use **Worktree** in a Git project, run the same game there and **Import take**. Choose
+**Compare with current** to replay the saved inputs at the original tick, camera and
+resolution. Drag the split across the two images. Choose **Request changes** to draft a message with both images, or **Keep
+proposal** to save the reproduced frame as a new local take when the game
+supports it. Keeping a take leaves files and branches unchanged.
+Use **Changes** to review the files. Removing a take only removes its local snapshot.
+
+### Connecting a native viewport
+
+`engine.studio.Inspector(width, height, title)` opens a Vulkan window. Its
+`gpu` field is the frame graph. Give `Inspector.poll` the elapsed seconds,
+a callback returning a scene snapshot and a callback handling an operation
+and its argument. Call it on the window thread, once per frame after
+`gpu.poll()`. Leave the loop if either returns false. Close the inspector
+and the graph when the loop ends.
+
+A Studio launch connects the game over the app's local window channel. The desktop
+can embed the surface on X11 and Win32. A browser uses a separate native window
+on the machine running the game. Vulkan draws directly into the game surface.
+The viewer asks for serializable state and sends commands through the channel.
+Keep snapshots compact. Use `Inspector.pipeline` to expose a pass and its
+reflected bindings. The inspector adds frame and pass statistics. The device
+allocation count covers memory allocated by the graph, including transfer
+buffers. Driver and swapchain allocations are outside that count.
+
+See [Perihelion](../../examples/perihelion/README.md) for the native controls
+and shader interface.
+
+### Connecting a game
+
+The app card runs ordinary apps too. Inspection needs a browser game that publishes
+its scene. The `gameview` library in `libraries/gameview` connects a game to the page
+that launched it. Add the library as a [path package](packages.md#jac-packages).
+See `examples/greywake/main.jac` and its implementation for the complete connection.
+
+1. Import `GameView` from `gameview`, construct it with `browser=window`, the
+   parent's `origin` from the referrer (empty when unavailable) and `describe`
+   and `command` callbacks. Retain the instance and call `listen()` once. Call `publish()` after
+   local selection changes. The viewer also polls while visible.
+2. Return plain, serializable values from `describe`. Include the game and world names,
+   items with stable ids, the selection, cameras, layers, supported commands, simulation
+   tick and rate, sequence length and tracks, events, objectives and frame statistics.
+   Keep asset paths relative to the project. Expose only data intended for inspection.
+3. Handle the advertised operations in `command`. Validate the arguments in the game.
+   Capture a JPEG and the input log only on request. For comparison, render from the
+   supplied take and restore the live state. The host checks the source window,
+   origin, channel and message order. It matches a capture to the request that asked for it.
+
+An agent can use the viewer's `discover` and `observe` operations to read the available
+controls and `studio.snapshot`. With Follow enabled, `studio.screen` changes screens,
+`studio.inspect` selects or frames an object, changes camera or runs a scenario, and
+`studio.seek` positions the simulation or sequence. The raw image and input log stay
+out of the observation.
 
 ## Project terminals
 
@@ -673,7 +767,7 @@ beside it. The pane that lists the sessions stays where it is. The address keeps
 
 ## The repository
 
-**Repo** opens on **Changes** alongside the conversation and terminal. Select **Settings →
+**Repo** opens on **Changes** alongside the conversation and terminal. Select **Files** to browse the project, even before you initialize Git. Select **Settings →
 Open projects in → Repo** to make it your starting view. Use **Project** for storage,
 **History** for past revisions and **Branches** for branches and stashes.
 
@@ -700,6 +794,7 @@ revert that stopped part way is said there, with **Go on** and **Abort**.
 | Tab | Shows, and does |
 |---|---|
 | **Changes** | The files staged, changed, not tracked and in conflict, each with the lines it adds and takes away, and the change of the one chosen. A file, a module, a layer or all listed files can be staged and unstaged, a change is discarded, the changes are stashed. **Commit** makes a commit of what is staged with what you wrote (Ctrl or Cmd with Enter does too), and **Amend** changes the last one |
+| **Files** | [Browse files](#browsing-files), preview images and Markdown, and read highlighted source alongside the conversation |
 | **Project** | [Save or share a repository](#saving-and-sharing-a-repository), see the current branch and manage storage. With a GitHub remote, review pull requests, assigned issues and runs on this branch |
 | **History** | The commits of every branch, or of this one, newest first, each with the branches and tags at it, narrowed by text in their messages. A commit chosen shows its message and what it changed, file by file |
 | **Branches** | The branches, each with what it follows and how far apart they are: one is switched to, made (**New**), merged into this one, and deleted, one whose commits are nowhere else only by **Delete unmerged**. Below them the stashes (**Apply**, **Drop**), the work trees, the remote branches and the tags |
@@ -741,11 +836,62 @@ to see the whole picture. **Open in Code** takes the selected revision and focus
 - **The view follows the repository.** What is changed here is read again every few seconds while
   the view is shown, and when the page is looked at again; a run that is going is followed until
   it ends.
-- **A project in no git repository** is said to be in none: **Make this a repository**, at the
-  foot of the pane of sessions ([What it opens](#what-it-opens)), makes it one.
-- **One who [watches](#one-who-drives-and-those-who-watch)** reads all of it, the host's part as
-  the one signed in on the server may read it, and is given nothing that changes anything.
+- **A project without Git** opens directly on **Files**. Use **Make this a repository** at the
+  foot of the sessions pane to enable version control.
+- File browsing requires a driving client. A [watcher](#one-who-drives-and-those-who-watch)
+  cannot request the project's file tree or arbitrary file contents through Repo.
 - **The welcome and a recording have no Repo.**
+
+### Browsing files
+
+Choose **Repo → Files** or press **Ctrl+P** (**⌘P** on macOS) to find a file by name
+or path. Type a few letters in order, use the arrow keys and press **Enter**.
+In the tree, the left and right arrows collapse and expand folders. Drag the divider to
+resize the tree. **Show ignored files** includes local build output and other ignored paths.
+
+The viewer is read-only and follows changes on disk. Jac uses the same highlighting,
+outline and navigation as **Code**. Other supported languages and configuration
+formats, including TOML, YAML, JSON, Python, Rust, C, JavaScript and TypeScript,
+load their highlighting from the app. Unknown formats open as plain text.
+
+- **Find and copy**. Press **Ctrl+F** or **⌘F** to find text. Use **Enter** and
+  **Shift+Enter** to move between matching lines. Use the toolbar to wrap lines or
+  copy the file.
+- **Ask about some code**. Select text or click a line number and Shift-click
+  another to select a range. **Ask agent** adds a file and line reference to the
+  current draft. **Explain** also writes a question. You can remove the reference
+  or edit the question before you send it. Select **••• → Ask agent** for the whole
+  file when no lines are selected. Right-click a folder to reference the folder.
+- **Follow a Jac name**. Ctrl-click (⌘-click on macOS) or double-click a name in a
+  working file. Its definition, declaration or implementation opens in **Files** at the
+  matching line and column. Use the **Back** and **Forward** arrows above the file
+  or **Alt+Left** and **Alt+Right** to retrace your steps. A definition in the
+  runtime outside the project opens in **Code**.
+- **Find references**. Click a Jac name, then choose **Find references** below the
+  source or press **Shift+F12**. You can also right-click the name and choose
+  **Find references**. The first search waits for the project index. Results include
+  declarations and are grouped by file. Select a line and column to read that use.
+  The list stays open as you move between files. Press **Escape** or click **×** to
+  close it. Commit snapshots and files above 2,500 rows have no live language services.
+- **Move between views**. Choose **••• → Show in architecture** for a Jac file with
+  a place in the diagram. The folder button in **Code** reveals the file in **Files**.
+  A file link in a conversation step opens the file at the line the step names.
+- **Explore a revision**. Choose **••• → File history** or right-click a folder and
+  choose **Folder history**. Select a commit, then **Browse files** for its tree or
+  **Open file** on a diff for that version. A reference from a snapshot includes the
+  commit. Choose **Working tree** to return. Browsing never checks out the commit.
+- **Open the file manager**. In a desktop window, **Open folder** opens the project
+  in your system file manager. Choose **••• → Reveal in folder** to locate a file,
+  including a binary you want to open in another app. To switch projects, use
+  **Projects → Open a folder…**.
+
+Switch Markdown and SVG between **Preview** and **Source**. Image previews have zoom
+and fit controls. Above 2,500 source rows the viewer draws a scrolling window of
+unwrapped lines and shows Markdown as source. Large non-Jac sources above 384,000
+characters use plain text. Files above 4 MiB (12 MiB for images) or 250,000 source
+rows show their size instead of a preview. Binary files also show metadata.
+**Files** is available to the person driving the project. People watching or viewing
+a recording can still read the code shown in the architecture.
 
 ### Signing in to the host
 
@@ -835,7 +981,9 @@ default), **Light** or **System** to follow your device. Under **Palette**, choo
 for black and gray or **Blue tint** for cooler shades. Neutral is the default. Changing the
 theme keeps your palette.
 
-Both choices take effect immediately. The page saves them for a year in the cookies
+Both choices take effect immediately. The desktop stores settings, including Game Studio
+and the initial workspace, in `preferences.json` in its configuration directory.
+In a browser the page saves the theme and palette for a year in the cookies
 `neojac_theme` and `neojac_palette`. If the host names a `site` in
 [`where.json`](#the-page-apart-from-its-server), the choices apply across that domain.
 
@@ -887,39 +1035,37 @@ neojac agent signin codex-acp chatgpt                  # sign it in by one of th
   `agents.json` in neojac's configuration directory, which only you can read (on Windows, by
   its access control list), never in the project. **Agents** in the page does the same: it lists the registry, adds from it, and sets
   or forgets a variable, whose value the page is never sent.
-- **Agents, at the foot of the sessions, also says whether each agent is ready, and signs it in.**
+- **Open Agents at the foot of the project list to check or change an account.**
+  Opening the sheet checks the selected agent. Adding or selecting an agent also checks it.
+  The same status appears on the welcome screen, in the sidebar and above an idle conversation.
 
-  | An agent is | When |
+  | Status | What it means |
   |---|---|
-  | **Ready** | It starts, speaks the protocol and opens a session |
-  | **Not ready** | It cannot be started, stopped as it started, did not begin, speaks another version, or is not signed in; the card says which, with what the agent printed or answered |
-  | **Not checked** | Nothing has asked yet. The round arrow checks it; the agent in use is checked when Agents opens, and one just added once it is fetched |
+  | **Signed in** | The agent confirmed an account. The card shows its label and the active email or name when provided. |
+  | **Sign in required** | The agent says you need to sign in, sometimes only after you send the first message. Choose a sign-in method on its card. |
+  | **No sign-in needed** | The agent explicitly says it needs no account. |
+  | **Key configured** | A key is saved locally and the agent hasn't verified it. Replace or forget it on the card. |
+  | **Account unknown** | The agent hasn't confirmed whether you're signed in. You can check again. |
+  | **Ready** | An agent without account reporting or sign-in methods opened a session. This only confirms the connection. |
+  | **Connection failed** | The card explains what failed. Fix the issue and select **Retry**. |
+  | **Not checked** | Select **Check connection** to ask the agent. |
 
-  A check starts the agent, asks it, and stops it again: a few seconds. An agent that offers a
-  way to sign in has a button for each (**Sign in: Claude Subscription**), whatever kind the way
-  is:
+  **Sign in** may launch the agent's own terminal or open your browser. Follow the instructions
+  there. If the agent accepts a key directly, **Use API key** sends it to the agent without
+  saving it in neojac. If a sign-in method needs environment variables, the form tells you
+  which ones neojac saves locally. The card checks again after sign-in.
 
-  | A way that is | Is taken by |
-  |---|---|
-  | The agent's own sign-in command | Running it on a terminal in Agents, which you see and type into |
-  | The agent's to carry out, when asked | Asking it, with what it says meanwhile shown on that terminal: the address it opens in your browser, a code to enter there. It is given a quarter of an hour |
-  | A key in a variable of its environment | A field for each variable the way names, with where the key comes from. The key is kept with the agent's variables, as `--env` keeps it, and is never sent back to the page |
+  A signed-in agent that supports logout offers **Sign out**. **Switch account** signs out
+  first, then lets you choose a sign-in method. Both ask for confirmation because the same
+  account may be in use by the agent's CLI or an active session. For agents that manage
+  sign-out themselves, use their own app or CLI, then choose **Check connection** under **•••**.
 
-  The agent is checked again when the way is done. neojac passes nothing of a sign-in on and
-  keeps nothing of it but a key you give it: the credentials are the agent's, where the agent
-  keeps them. A turn that fails because its agent is not signed in says so, with **Sign in**
-  beside it.
+  **•••** also contains **Variables** and **Remove agent**. Removing an agent from neojac
+  leaves its account signed in.
 
-  `neojac agent signin <name>` lists the same ways, each with its id and the variables it
-  takes, and `neojac agent signin <name> <way>` takes one on the terminal it is run on. A way
-  that takes a key says which variable to give the agent, with the `neojac agent add` that
-  gives it.
-
-  Some agents open a session without being signed in and refuse only what is asked of them. A
-  check finds such an agent ready; its first turn fails as above, and from then its card says
-  **Not ready**, not signed in, until a sign-in is begun from the card, it is given a variable,
-  or a turn of it is answered. Where the conversation begins, the page says the agent in use is
-  ready, or, once a check or a turn has found otherwise, that it is not, and why.
+  `neojac agent signin <name>` lists methods and their IDs. Use
+  `neojac agent signin <name> <way>` to start a terminal or browser flow. For a method that
+  takes environment variables, the command tells you which ones to set with `neojac agent add`.
 
 The conversation sits beside the picture. Drag the line between them to resize it.
 The two buttons beside the logo show and hide the project list and the conversation
@@ -1430,9 +1576,9 @@ A caller with no key or token, or one that is refused what it asks, is answered 
 | `app_state(since)`, `app_calls()`, `app_openapi()`, `app_told(said)` | The running app: its state and output, what of it can be called, and what its card does |
 | `terminal_told(said)` | The local [project terminals](#project-terminals). A driver can list, start and stop shells, send input, resize a terminal and read its output by offset |
 | `signin_told(said)` | An agent's own sign-in, on a terminal |
-| `repo(said)`, `repo_told(said)` | [The repository](#the-repository): what `said` asks to read of it or of its host (`ask`), which one who watches may ask too; and what it is told to do (`do`): a change to the repository, a sign-in to its host or a sign-out, a repository published, an act on the host |
+| `repo(said)`, `repo_told(said)` | [The repository](#the-repository): what `said` asks to read of it or of its host (`ask`), which a watcher may ask except for `files`; and what it is told to do (`do`): a change to the repository, a sign-in to its host or a sign-out, a repository published, an act on the host |
 | `projects()`, `projects_told(said)` | The projects this machine has opened, each with whether it is `open`, whether a `neojac code` serves it and, of an open one that is served, what that one is doing (`busy`: how many sessions are `working`, how many `asks` wait for an answer, whether its `app` runs, how many `terminals` are running, and the `states` of the sessions that work or wait); with the repository that is being cloned and how far it is (`cloning`). And one opened (`open`, on a `session` where one is named), closed (`shut`), made (`create`) or cloned (`clone`, with the address it is cloned `from` and the directory it is cloned `in`). `leave` is what a server tells the one that serves a project that was closed: one started for a page ends, and any other goes on |
-| `window_told(said)` | What a page in [a window of the app's](#what-the-app-keeps) asks of its window, which the server asks the app: what it `shows` (its view, its theme, its project and whether it is in `front`; the answer `goes` where the window was told to go), that it `close`, that the app `restart`, from the welcome that the app `choose` a folder to open, and that it `pick` a directory for a field |
+| `window_told(said)` | What a page in [a window of the app's](#what-the-app-keeps) asks of its window, which the server asks the app: what it `shows` (its view, its theme, its project and whether it is in `front`; the answer `goes` where the window was told to go), that it `close`, that the app `restart`, from the welcome that the app `choose` a folder to open, that it `pick` a directory for a field, or that it `reveal` a path in this project in the file manager |
 
 A server that shows [the welcome](#the-welcome-no-project) answers `docs_nav`, `docs_page`,
 `docs_find`, `turns`, `signin_told`, `projects`, `projects_told` and `window_told`, and refuses
