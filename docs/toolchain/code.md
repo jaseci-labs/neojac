@@ -1,6 +1,6 @@
 ---
 description: neojac code, a project worked on in a browser, or in a window of its own and as the app Neojac on macOS, Linux and Windows - its architecture as a picture that follows the project as it is edited, a module's code read by the language server, sessions of work with coding agents, the project's history, its repository with the pull requests, issues and workflow runs its host holds, its apps run where they can be seen, and neojac's documentation beside them, dark or light; a directory with no archwire.jac, opened as it is; the page served by another program, for someone else's browser, to one who drives and any number who watch; and a project recorded as files a page reads with no server.
-keywords: code, workbench, viewer, desktop, neojac desktop, open projects, close a project, switch project, sidebar, welcome, --welcome, first start, no project, clone a repository, open a folder, install progress, adding an agent, docs reader, dark theme, light theme, neojac_theme, --window, Neojac.app, app.log, NEOJAC_CODE_FOR, WSL, Windows Subsystem for Linux, WSL project, Open in WSL, wsl.localhost, NEOJAC_WSL_NEOJAC, coding agent, agent session, history slider, running app, empty project, blank project, new project, make this a repository, git init, Repo view, repository view, changes, branches, pull request, review, issues, Actions, workflow run, GitHub, sign in to GitHub, device code, oauthClientId, single sign-on, SSO, publish to GitHub, hosted, token, secret, origin, CORS, watcher, driver, gateway, recording, where.json
+keywords: code, Game Studio, gameview, Playtest, Greywake, workbench, viewer, desktop, neojac desktop, open projects, close a project, switch project, sidebar, welcome, --welcome, first start, no project, clone a repository, open a folder, install progress, adding an agent, docs reader, dark theme, light theme, neojac_theme, --window, Neojac.app, app.log, NEOJAC_CODE_FOR, WSL, Windows Subsystem for Linux, WSL project, Open in WSL, wsl.localhost, NEOJAC_WSL_NEOJAC, coding agent, agent session, history slider, running app, empty project, blank project, new project, make this a repository, git init, Repo view, repository view, changes, branches, pull request, review, issues, Actions, workflow run, GitHub, sign in to GitHub, device code, oauthClientId, single sign-on, SSO, publish to GitHub, hosted, token, secret, origin, CORS, watcher, driver, gateway, recording, where.json
 ---
 # code
 
@@ -286,7 +286,7 @@ in the page's theme, dark or light ([webwindow](../library/webwindow.md#a-bar-th
   buttons that minimize, maximize and close the window. The window is moved by the bar, and a
   double click on it maximizes the window or puts it back.
 - **In a narrow window the search box lies under the bar's row,** across the window, so the
-  menus, **Code**, **Swarm**, **Repo** and **Docs**, and the window's buttons stay where they are
+  menus, the workspace buttons, and the window's buttons stay where they are
   pressed.
 - **The menus are opened by a click, by Alt with a menu's first letter, and by F10;** on
   Windows by Alt alone too. The arrow keys go from one menu and one item to the next, Enter
@@ -613,17 +613,77 @@ starts document analysis. The first **Find references** request starts indexing 
 project's other programs. Other languages have syntax highlighting without Jac language
 services. Only files of the project and of neojac's runtime are shown.
 
-## Code, Swarm, Repo and Docs
+## Workspaces
 
-Four buttons at the right of the top bar say what the page shows, and the one pressed is what it
-shows now:
+The pressed button on the right of the top bar shows which workspace is open.
 
 | Button | Shows |
 |---|---|
 | **Code** | The picture with its code, and one session's conversation beside it. It is what the page opens on |
+| **Studio** | [Game Studio](#game-studio), when turned on in Settings |
 | **Swarm** | [The swarm](#the-swarm): the sessions' conversations side by side, in place of both |
 | **Repo** | [The repository](#the-repository): its changes, files, history and branches, and its host's pull requests, issues and runs, in place of both |
 | **Docs** | [The docs](#the-docs), in place of the picture |
+
+## Game Studio
+
+Choose **Settings → Workspaces → Game Studio**. **Studio** appears beside **Code**.
+To start here each time, choose **Studio** in **Open projects in**. Switching
+Game Studio off returns that choice to Code. Opening Studio leaves the decision to run
+a project to you.
+
+Open `examples/greywake` from a checkout and choose **Studio → Run**. It needs WebGL 2.
+Wait for **North Reach** to appear. The player steers a launch through three buoys to
+the harbor. The same running app stays open across all six screens.
+
+| Screen | What to try |
+|---|---|
+| World | Drag to orbit, scroll to zoom and click to pick. Choose a camera, show bounds or wireframe, save a view, or use **Frame** and **Isolate** on the selection. **Lock** keeps its details visible while you pick another object. |
+| Assets | Check mesh triangle counts and shared material colors. Search project files and preview an image, audio clip or video the browser supports, up to 12 MiB. **Open file** takes you to Repo. |
+| Gameplay | Select a checkpoint, see the next objective, or click a crossing time to rewind. **Open rules** shows the source. |
+| Sequence | Play the camera move, scrub to a tick or step one frame. Select a track to inspect its subject. |
+| Playtest | Use **Play** and steer with WASD or the arrow keys. **Harbor approach** runs the pilot from the start. Replay a run or step through its inputs. Playing manually after rewinding replaces the rest of that run. |
+| Builds | Read local build status, draw counts and sampled frame intervals. The 95th percentile and the graph use elapsed time between animation frames, including browser scheduling. The budget comes from the game's tick rate. Open **CI runs** for the repository's workflow results. |
+
+**Capture** keeps a take in this project page. Select it and click the image to mark a
+point. **Ask agent** or **Report moment** prepares an editable session draft with the
+frame, its selection, source, camera, events and measurements. A playtest report includes
+input changes through that tick. **New session** starts a separate conversation. Check
+the draft and send it when ready. Use **Swarm** to follow several sessions. Moving the
+camera yourself or choosing a control pauses automatic guidance for the current turn.
+
+Studio keeps the last eight takes in memory. Export a take before closing the page.
+Its JSON includes the image, scene data and recorded inputs. For an isolated change,
+use **Worktree** in a Git project, run the same game there and **Import take**. Choose
+**Compare with current** to replay the saved inputs at the original tick, camera and
+resolution. Drag the split across the two images. A draft made here includes both.
+Use **Changes** to review the files. Removing a take only removes its local snapshot.
+
+### Connecting a game
+
+The app card runs ordinary apps too. Inspection needs a browser game that publishes
+its scene. The `gameview` library in `libraries/gameview` connects a game to the page
+that launched it. Add the library as a [path package](packages.md#jac-packages).
+See `examples/greywake/main.jac` and its implementation for the complete connection.
+
+1. Import `GameView` from `gameview`, construct it with `browser=window`, the
+   parent's `origin` from the referrer (empty when unavailable) and `describe`
+   and `command` callbacks. Retain the instance and call `listen()` once. Call `publish()` after
+   local selection changes. The viewer also polls while visible.
+2. Return plain, serializable values from `describe`. Include the game and world names,
+   items with stable ids, the selection, cameras, layers, supported commands, simulation
+   tick and rate, sequence length and tracks, events, objectives and frame statistics.
+   Keep asset paths relative to the project. Expose only data intended for inspection.
+3. Handle the advertised operations in `command`. Validate the arguments in the game.
+   Capture a JPEG and the input log only on request. For comparison, render from the
+   supplied take and restore the live state. The host checks the source window,
+   origin, channel and message order. It matches a capture to the request that asked for it.
+
+An agent can use the viewer's `discover` and `observe` operations to read the available
+controls and `studio.snapshot`. With Follow enabled, `studio.screen` changes screens,
+`studio.inspect` selects or frames an object, changes camera or runs a scenario, and
+`studio.seek` positions the simulation or sequence. The raw image and input log stay
+out of the observation.
 
 ## Project terminals
 

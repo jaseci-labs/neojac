@@ -1,6 +1,6 @@
 ---
 name: building-a-game
-description: Use when making a game or anything that draws in a window of its own - a platformer, a shooter, a puzzle, a simulation, a visualiser - with raylib, as a neojac project that is one desktop program and one page in the browser from the same main.jac, laid out in layers, tested without a window, and run from neojac code's Apps card.
+description: Use when making a game or anything that draws in a window of its own - a platformer, a shooter, a puzzle, a simulation, a visualiser - with raylib, as a neojac project that is one desktop program and one page in the browser from the same main.jac, laid out in layers, tested without a window, and run from neojac code's Apps card. Also covers connecting an inspectable browser game to Game Studio.
 ---
 # Building a game
 
@@ -13,6 +13,19 @@ animation", "a simulation I can see", "a level editor". The game is a neojac pro
 
 For a page of forms, lists and buttons use `pages-and-components` instead, and for a server use
 `building-an-app`.
+
+## For a Game Studio project
+
+For live scene inspection in a browser space, follow
+[Connecting a game](../../toolchain/code.md#connecting-a-game) and the Greywake
+example in `examples/greywake`. Add the `libraries/gameview` path package to the
+project. Derive object ids, positions, events and tracks from the simulation.
+Keep the simulation on a fixed tick, record input per tick and replay from a
+known starting state. Keep renderer measurements separate from simulation time.
+Use the viewer's discovered Studio controls when Follow is on. Verify an actual
+run, rewind to a known tick and compare a saved take after making a change.
+
+The following steps cover a shared raylib desktop and browser game.
 
 ## Before you start
 
