@@ -79,7 +79,7 @@ go False
 
 - **`E.NAME`** is the member. `m.name` is its name as a `str`, and `m.value`
   the value it was declared with. Both are available at compile time,
-  as in `comptime assert Level.MID.value == 6;`. For an open enum with
+  as in `comptime assert Level.MID.value == 6;`. For an enum with
   a sized integer type, `.value` keeps that type's width and signedness.
 - **A member with no value gets one more than the last int value before
   it**, and 1 when there is none: `FIRST` is 1, and `MID` after `LOW = 5`
@@ -312,8 +312,32 @@ member, and `json.dumps` writes it as its value. Where a `str` is declared
 Members of two str-typed enums with one value are equal, as the strs they
 are, and are never the same member.
 
-`int` and `str` are the value types. A base list (`enum B(IntEnum)`) is
-refused (E5090), so there are no flag enums.
+A base list (`enum B(IntEnum)`) is refused (E5090), so there are no flag enums.
+
+## Sized integer values
+
+A sized integer type through 64 bits fixes the width and signedness of
+`.value`. The enum stays closed. Looking up a number that no member has
+raises `ValueError`, even when the number fits the declared width.
+
+```jac
+enum Code: u64 {
+    First = 9223372036854775808,
+    Next,
+}
+
+with entry {
+    print(Code(Code.Next.value).name, Code.First.value, Code.Next.value);
+}
+```
+
+```output
+Next 9223372036854775808 9223372036854775809
+```
+
+Like a plain enum, `Code` keeps its own identity. Use `Code.Next.value`
+for arithmetic. Both explicit and automatic values must fit the declared
+type. Add `@open_enum` when unnamed values are valid too.
 
 ## Open enums
 
@@ -673,9 +697,9 @@ E5090 rules out a compile-time value parameter on a sum, a `Callable` or
 | E1030 | `Color.PINK`, a member the enum does not have; assigning a member or its `value` |
 | E1001 | A value that is not a member where the enum is wanted: `c: Color = 1`, and `s: Severity = "low"` for a str-typed one; a member of a str-typed enum whose value is not a str literal, or that has none |
 | E1110 | A member of a plain enum compared or computed with an int, or ordered with `<` where the enum does not conform to `Ordered` |
-| E5090 | A value that is not an int or str literal (`X = 1 + 1`, `X = 1.5`); a value type other than `int` and `str`, but a sized integer type of an open enum; a base list; a statement other than a `def` in the body; of a sum, what [Sums](#sums-members-that-hold-fields) lists as not built |
+| E5090 | A value that is not an int or str literal (`X = 1 + 1`, `X = 1.5`); a value type outside `int`, `str` and sized integers through 64 bits; a base list; a statement other than a `def` in the body; of a sum, what [Sums](#sums-members-that-hold-fields) lists as not built |
 | E1492 | `@open_enum` of what is no enum whose value type is an integer type: a str-typed enum, a sum, a class |
-| E1126 | An open enum's member whose value its type cannot hold (`X = 300` of a `u8`) |
+| E1126 | An enum member whose value its type cannot hold (`X = 300` of a `u8`) |
 | W3005 | Empty parentheses after a member: `Empty(),` is `Empty,` |
 | E2107 | A sum gives a member a value (`A(x: int) = 1`) or has a value type (`enum S: int`) |
 | E1501 | A member's field holds the sum itself in place, directly or through a struct |
