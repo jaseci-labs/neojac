@@ -346,11 +346,17 @@ with entry {
 ```
 
 The compiler checks abilities on the walker, nodes and edges, including
-inherited abilities. A node-side ability may update its own starting node in
-parallel when the iteration borrows it exclusively from a `list[own T]` with
-`&mut` and the walk stays at that node. A `visit` can reach a neighbor shared
-by several starting nodes. The compiler preserves iteration order when such
-a walk can write there. Connections and disconnections also run in order.
+inherited abilities. A node or edge ability may accumulate results in its
+private `visitor` while other walks read the same graph.
+
+A walker may change `here` in parallel when each iteration borrows a separate
+starting node from a `list[own T]` with `&mut` and the walk stays at that node.
+A node ability may update `self` under the same conditions. A `visit` can
+reach a neighbor or edge shared by several starting nodes. If the walk may
+change it, iterations run in order. Connections and disconnections also run
+in order, so a later iteration sees earlier changes to the graph.
+
+To share a read-only graph between tasks, [freeze its owner](ownership.md#immutable-graphs).
 
 ## When it runs in order
 
