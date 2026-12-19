@@ -272,6 +272,11 @@ still refer to that buffer. Both `imm b` and `d: imm Buffer = b` are E1311.
 Assigning a fresh `Buffer()` to `b` on every path before freezing it is safe.
 The same check applies to mutable fields of a newly built object.
 
+A function can build a fresh local `list[str]` with `append` in a loop
+and return it as `imm list[str]`. Reserving space and appending immutable
+scalars leave the list unique. The list must have no aliases and freezing
+must be its last use through the mutable binding.
+
 When a function freezes an `own` or `lin` parameter, each caller must supply a
 unique value, even through another function that forwards the parameter.
 This requirement works for direct calls to free functions. A function
