@@ -478,6 +478,11 @@ together: True
   none): a field, a container's items, a parameter and a result may be one. `type(t)` is the one
   type of every task, named `Task`, whatever its value's type. A task does not cross between
   spaces (E1308).
+- A call returning `imm list[int]` produces a `Task[imm list[int]]` when
+  launched with `flow`. Workers may wait on the same task. Every wait gives
+  the same immutable list. Assigning it to a local keeps it immutable, and
+  passing the task as a `Task[list[int]]` would discard that guarantee, so
+  the compiler rejects it.
 - A program must not rely on when a task's code runs relative to the code after its `flow`: only
   that `wait` delivers its outcome, and that the program does not end before the task has.
   Use [Shared or a concurrent collection](../library/threading.md#how-threads-share-data)
