@@ -144,6 +144,9 @@ moves.
   an `if` whose branches each bind `r`, `r` borrows both owners, and a
   binding late in a loop's body is what a use earlier in the next turn
   holds.
+- **A consuming method requires ownership.** Calling a method declared
+  with `self: own Self` or `self: lin Self` through a shared or mutable
+  borrow is E1306. Call it on the owner after the last use of the borrow.
 - **A borrow of a local is not returned** (E1306), an `own` value's, a
   struct's (`return &mut p;` of a struct local `p`) or a parameter's taken by
   value (`p: own Buffer`, a struct `p: Spot`). A function may return a borrow
