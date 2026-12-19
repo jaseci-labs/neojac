@@ -1941,7 +1941,9 @@ panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `h
   slice of a number or of another crate's type borrows what it is a slice of, so it is a
   value that borrows (below): a parameter or a local, and its `Vec` is not changed while it
   is used (E1302). A slice of what Jac holds shares its list as any Jac object does, and
-  sees a change made to the list while it lives. `Slice[u8]` names `&[u8]` as a type
+  sees a change made to the list while it lives. You can call `sub`, `sub_from` and `to_vec`
+  through a shared borrow of that slice. A subview of an `imm` slice stays read-only.
+  `Slice[u8]` names `&[u8]` as a type
   argument; a parameter of type `&[u8]` takes a Jac `bytes`, and `bytes(s)` of a `Slice[u8]`
   copies its bytes out into a Jac `bytes`.
 
