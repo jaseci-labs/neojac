@@ -329,8 +329,14 @@ each call goes through a shim it compiles.
   Rust's own error for an out-of-range value. An iterator such as `rust_str.chars(text)`
   keeps its UTF-8 buffer alive. A raw pointer to that temporary storage would outlive it,
   so `rust_str.as_ptr(text)` is refused. Mutable methods cannot change Jac text.
-  Importing Rust's `str` under its own name or asking `std.primitive` for Jac's numeric
-  and boolean types is E5138.
+- **Import Rust's numeric and boolean primitives with an alias** to call their
+  inherent functions while keeping Jac's types available. For example,
+  `import from std.primitive { u32 as rust_u32 }` lets you call
+  `rust_u32.from_str_radix("ff", u32(16)).unwrap()` to get `255`. For a method that
+  reads a value, pass the receiver first. With `import from std.primitive { u8 as byte }`,
+  `byte.is_ascii_digit(u8(49))` returns `True`. The receiver crosses by value, so
+  methods requiring a mutable reference are refused. Importing any of these types
+  or Rust's `str` under its own name reports E5138.
 - **Rust's `u128` and `i128` cross as Jac's `u128` and `i128`** on every supported target.
   Functions and methods can take and return either type. On `windows-x86_64`, the
   [C calling convention](c-libraries.md) passes a value through a pointer to a copy and
