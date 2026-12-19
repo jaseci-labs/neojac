@@ -608,9 +608,10 @@ opens [the welcome](#the-welcome-no-project) and no project.
 The code view is a client of [the language server](lsp.md): `neojac code` starts a `neojac lsp` of
 its own the first time code is shown, and relays between it and the page. So what a name is said
 to be is what an editor is told, and the first answer about a file waits for its program to be
-checked, which the code view says while it lasts (`checking main.jac...`). The server also indexes
-the project's other programs in the background, as it does for an editor. A file that is not Jac
-is shown as it is, with no answers. Only files of the project and of neojac's runtime are shown.
+checked, which the code view says while it lasts (`checking main.jac...`). Opening a file
+starts document analysis. The first **Find references** request starts indexing the
+project's other programs. Other languages have syntax highlighting without Jac language
+services. Only files of the project and of neojac's runtime are shown.
 
 ## Code, Swarm, Repo and Docs
 
@@ -768,6 +769,17 @@ load their highlighting from the app. Unknown formats open as plain text.
   current draft. **Explain** also writes a question. You can remove the reference
   or edit the question before you send it. Select **••• → Ask agent** for the whole
   file when no lines are selected. Right-click a folder to reference the folder.
+- **Follow a Jac name**. Ctrl-click (⌘-click on macOS) or double-click a name in a
+  working file. Its definition, declaration or implementation opens in **Files** at the
+  matching line and column. Use the **Back** and **Forward** arrows above the file
+  or **Alt+Left** and **Alt+Right** to retrace your steps. A definition in the
+  runtime outside the project opens in **Code**.
+- **Find references**. Click a Jac name, then choose **Find references** below the
+  source or press **Shift+F12**. You can also right-click the name and choose
+  **Find references**. The first search waits for the project index. Results include
+  declarations and are grouped by file. Select a line and column to read that use.
+  The list stays open as you move between files. Press **Escape** or click **×** to
+  close it. Commit snapshots and files above 2,500 rows have no live language services.
 - **Move between views**. Choose **••• → Show in architecture** for a Jac file with
   a place in the diagram. The folder button in **Code** reveals the file in **Files**.
   A file link in a conversation step opens the file at the line the step names.
