@@ -91,8 +91,10 @@ In **Playtest**, pause and step to advance the waves by 1/60 second.
 This flight has no replay timeline.
 
 In **World**, inspect **Swell** to see the Jac compute pass that updates
-148,225 water vertices. **Sun shadows** and **Geometry** read the same
-positions. **Lighting** reads four surface textures and writes linear HDR.
+148,225 water vertices. **Camera visibility** and **Sun visibility** test
+bounds for batches of up to 64 triangles, including the full travel of each
+wave. **Sun shadows** and **Geometry** read the same positions. Inspect
+**Indirect batches** for the number tested. The visible count stays on the GPU. **Lighting** reads four surface textures and writes linear HDR.
 **Tone mapping** prepares the final image for the display. **Builds**
 reports the GPU time for each pass when timestamps are available.
 

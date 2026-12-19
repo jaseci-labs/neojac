@@ -703,6 +703,12 @@ Call `deferred(gpu, mesh)` once and pass `camera.parameters(gpu, sun)` to
 positive Y up. Angles are in radians. Geometry outside the sun's orthographic
 volume receives direct light without shadows.
 
+To animate vertices before drawing, pass a list of `(name, count, shader,
+max_displacement)` tuples as `modifiers`. Use a conservative world-space
+bound on the distance each vertex can move from the uploaded mesh. The GPU
+tests batches independently against the camera and the light. A bound that
+is too small can clip the motion or its shadow at the edge of the image.
+
 ### Connecting a game
 
 The app card runs ordinary apps too. Inspection needs a browser game that publishes

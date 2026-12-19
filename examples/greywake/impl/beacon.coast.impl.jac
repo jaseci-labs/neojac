@@ -199,5 +199,5 @@ impl landscape(gpu: FrameGraph) {
             Port("phase", "uniform", 1),
         ],
     );
-    deferred(gpu, mesh, modifiers=[("Swell", rows, waves)]);
+    deferred(gpu, mesh, modifiers=[("Swell", rows, waves, 0.232)]);
 }

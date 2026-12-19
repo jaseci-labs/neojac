@@ -27,8 +27,9 @@ measuring a release build on the target GPU.
 For an indexed 3D scene, use the native **beacon** app in
 [`examples/greywake`](../../../examples/greywake/README.md#beacon-sound).
 Build a mesh with linear colors and normals. Schedule deformation kernels in
-`deferred` before the shadow and surface passes. Inspect each attachment in
-World. Check saved views from more than one camera position and capture the
+`deferred` before the shadow and surface passes. Include each deformation’s
+maximum displacement so culling covers the animated geometry. Inspect the
+attachment formats in World. Check saved views from more than one camera position and capture the
 same poses on each device with the built program's `--capture` option.
 
 For live scene inspection in a browser space, follow
