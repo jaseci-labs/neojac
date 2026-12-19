@@ -751,6 +751,11 @@ each call goes through a shim it compiles.
   text and bytes, plain enums, tuples, fixed arrays and plain value structs
   recursively, including private fields. A conditional implementation can
   prove a field's requirements through its declared type parameter bounds.
+  A conditional marker implementation controls when that marker applies. For
+  example, `impl Envelope[T: Send & Sync](Send) {}` requires both guarantees
+  from `T` even when `Envelope[T]` is a field of another value. Jac checks
+  those conditions after decorators have established which fields permit
+  interior mutation.
   For shared tuples, both `Send` and `Sync` are required for either thread
   guarantee and `RefUnwindSafe` for either unwind guarantee.
   A field with interior mutation can satisfy `Send` and `UnwindSafe` but
