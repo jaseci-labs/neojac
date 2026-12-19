@@ -6,9 +6,9 @@ keywords: flow for, parallel loop, reduction, chunks
 
 `flow for` is the parallel loop. Its iterations are split into chunks that run
 at once on a pool of threads, joined at the loop's closing brace. The compiler
-checks that the body touches nothing another iteration touches, so the loop
-leaves what a sequential run leaves, with one exception: a float sum or product
-is added up chunk by chunk.
+checks which values each iteration may change. Reductions combine partial
+results in chunk order, so a floating-point sum or product can round
+differently from one computed sequentially.
 
 A `flow for` over a range whose body writes a tensor's items is a kernel, with
 rules of its own: see [Parallel loops over tensors](../accel/parallel-loops.md)
@@ -116,9 +116,9 @@ A loop of `n` iterations at width `w` runs as chunks of `ceil(n / min(w, n))`
 iterations each, in index order, the last chunk what remains; a loop of no
 iterations is one empty chunk. There is no smallest chunk: 10 iterations at
 width 4 are chunks of 3, 3, 3 and 1, and 10007 at width 16 are chunks of 626.
-Each chunk runs on a thread of its own, the first on the thread that runs the
-loop. The chunking depends only on `n` and `w`, never on how the threads are
-scheduled.
+The caller runs the first chunk and submits the rest to the same work-stealing
+pool as `flow` tasks. A worker can run more than one chunk. Chunk boundaries
+depend only on `n` and `w`, regardless of which worker runs each chunk.
 
 ## Reductions
 
@@ -305,6 +305,52 @@ with entry {
 A body may `print`. The lines come in no fixed order, and as with Python's
 threads, the text of one `print` and its line end are written apart, so lines
 of different iterations can run together.
+
+## Parallel walks
+
+Give each iteration its own walker. In this example both walks read the same
+two stations. Each walker accumulates its own count, and the loop adds the two
+counts together. Within a walk, `visit` and the entry and exit abilities keep
+their usual order.
+
+```jac
+node Station {
+    has people: int;
+}
+
+walker Count {
+    has total: int = 0;
+
+    can add with Station entry {
+        self.total += here.people;
+        visit [here -->];
+    }
+}
+
+with entry {
+    start = Station(3);
+    start ++> Station(7);
+    origins = [start, start];
+    total = 0;
+    flow for origin in &origins {
+        count = Count();
+        origin spawn count;
+        total += count.total;
+    }
+    print(total);
+}
+```
+
+```output
+20
+```
+
+The compiler checks abilities on the walker, nodes and edges, including
+inherited abilities. A node-side ability may update its own starting node in
+parallel when the iteration borrows it exclusively from a `list[own T]` with
+`&mut` and the walk stays at that node. A `visit` can reach a neighbor shared
+by several starting nodes. The compiler preserves iteration order when such
+a walk can write there. Connections and disconnections also run in order.
 
 ## When it runs in order
 
