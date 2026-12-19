@@ -311,6 +311,14 @@ does not grant permission to write. Pass it to a shared reader with an
 it as a writable reference, is E1309. Replacing a local with a fresh
 object leaves the frozen object untouched and lets you edit the new one.
 
+You can return an item from a frozen table as `imm` through local
+bindings when every assignment reaching the return selects frozen
+storage. For example, after `row = rows[0]; value = row[1];`, returning
+`value` preserves the original item's identity. For a custom indexer,
+Jac checks that every return in the resolved implementation reads
+from the receiver. If a branch can supply a writable alias, Jac reports
+E1311.
+
 A method called dynamically on an `any` receiver could change it.
 If the receiver came from a frozen value, Jac rejects the call with
 E1309. This includes items read from a generic field stored as
