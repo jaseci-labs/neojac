@@ -1,6 +1,6 @@
 ---
 description: The native threading, queue, concurrent.futures, contextvars, sched and _thread modules - threads of the program's own, the locks and queues they share, thread pools and futures, context variables and a scheduler - how threads share objects and run code in parallel.
-keywords: threading, threading.Shared, threading.ConcurrentList, threading.ConcurrentDict, threading.Thread, threading.Lock, threading.RLock, threading.Condition, threading.Semaphore, threading.Event, threading.Barrier, threading.Timer, threading.local, threads, multithreading, queue, queue.Queue, queue.SimpleQueue, queue.LifoQueue, queue.PriorityQueue, queue.Empty, queue.Full, queue.ShutDown, concurrent, concurrent.futures, ThreadPoolExecutor, concurrent.futures.Future, as_completed, contextvars, contextvars.ContextVar, contextvars.Context, copy_context, sched, sched.scheduler, _thread
+keywords: threading, threading.Shared, threading.Transfer, threading.ConcurrentList, threading.ConcurrentDict, threading.Thread, threading.Lock, threading.RLock, threading.Condition, threading.Semaphore, threading.Event, threading.Barrier, threading.Timer, threading.local, threads, multithreading, queue, queue.Queue, queue.SimpleQueue, queue.LifoQueue, queue.PriorityQueue, queue.Empty, queue.Full, queue.ShutDown, concurrent, concurrent.futures, ThreadPoolExecutor, concurrent.futures.Future, as_completed, contextvars, contextvars.ContextVar, contextvars.Context, copy_context, sched, sched.scheduler, _thread
 ---
 # threading, queue and concurrent.futures
 
@@ -9,7 +9,7 @@ CPython 3.15's module of the same name (see [The library](index.md), `neojac doc
 
 | Module | What it has |
 |---|---|
-| `threading` | `Shared`, `ConcurrentList`, `ConcurrentDict`, `Thread`, `Timer`, `Lock`, `RLock`, `Condition`, `Semaphore`, `BoundedSemaphore`, `Event`, `Barrier`, `local`, and the functions that name the threads running |
+| `threading` | `Shared`, `Transfer`, `ConcurrentList`, `ConcurrentDict`, `Thread`, `Timer`, `Lock`, `RLock`, `Condition`, `Semaphore`, `BoundedSemaphore`, `Event`, `Barrier`, `local`, and the functions that name the threads running |
 | `queue` | `Queue`, `LifoQueue`, `PriorityQueue` and `SimpleQueue`, which hand items from thread to thread |
 | `concurrent.futures` | `ThreadPoolExecutor`, `Future`, `wait`, `as_completed` |
 | `contextvars` | `ContextVar`, `Context`, `Token`, `copy_context` |
@@ -183,6 +183,38 @@ A separate context manager or a handle expression that uses an earlier
 alias starts a nested scope. A nested guard raises `RuntimeError` if the
 thread already holds that handle or if acquiring it would block. The
 outer guard stays held until its own block ends.
+
+## Handing a mutable value to one worker
+
+A `Transfer[T]` moves ownership into a handle that can travel through a
+queue. Constructing the handle consumes the original mutable value. Jac
+rejects an existing alias or a later use of that value by the sender.
+The first call to `take()` claims the value without copying it. Any other
+claim raises `RuntimeError`, even if two workers try at the same time.
+
+```jac
+import from queue { SimpleQueue }
+import from threading { Thread, Transfer }
+
+def receive_batch(inbox: SimpleQueue[Transfer[list[int]]]) {
+    batch = inbox.get().take();
+    batch.append(3);
+    print(batch);
+}
+
+with entry {
+    inbox = SimpleQueue[Transfer[list[int]]]();
+    worker = Thread(target=receive_batch, args=(inbox,));
+    worker.start();
+    data = [1, 2];
+    inbox.put(Transfer[list[int]](data));
+    worker.join();
+}
+```
+
+```output
+[1, 2, 3]
+```
 
 ## Concurrent collections
 
