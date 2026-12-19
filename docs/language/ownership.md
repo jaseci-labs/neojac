@@ -311,6 +311,10 @@ does not grant permission to write. Pass it to a shared reader with an
 it as a writable reference, is E1309. Replacing a local with a fresh
 object leaves the frozen object untouched and lets you edit the new one.
 
+Fieldless enum members pass by value. You can store one in an `imm`
+binding and pass it on as an ordinary value. An enum variant with a
+payload can hold shared objects, so the usual ownership checks apply.
+
 A method with `self: imm Self` can return `self` as `imm Self` or a field
 as `imm T`. Both retain the original object's identity. A method with
 an ordinary receiver cannot freeze it or its writable fields this way.
