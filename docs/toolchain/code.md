@@ -817,7 +817,12 @@ For custom rendering, `gpu.patch(binding, first_row, values)` queues
 complete rows. `gpu.replace(section, indices, sizes, bounds)` replaces
 the indices and visibility batches in all draws with that named section.
 Use global vertex indices and supply each bounds field by shader port name.
-Replacements must fit the section. Transfers run before the next frame's
+Replacements must fit the section. To draw a recycled page in a stable
+order, pass `source` with the section that holds its indices. Supply
+`indices=None` to reuse that page's existing index data with the same
+total count. The destination determines the draw order. Both sections
+must belong to the same visibility passes.
+Transfers run before the next frame's
 passes. `gpu.uploads()` returns bytes and GPU milliseconds for the last
 completed frame. A negative time means no measurement is available.
 
