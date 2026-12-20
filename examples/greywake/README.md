@@ -141,6 +141,14 @@ choose **Compare with current**. Drag the wipe to compare the saved PNG
 against a fresh render of the same tick. This leaves the live flight alone.
 **Replay inputs** starts the recorded run. Export a take before closing Studio.
 
+Live flight combines successive subpixel samples. **Capture** and exported
+images start fresh and combine four samples at a fixed time. This keeps
+comparisons repeatable after a camera cut or a replay. In **World**, see
+**Previous positions** for the vertex data retained before animation.
+**Geometry** measures motion from both camera and object movement.
+**Diffuse bounce** uses those vectors to find last frame’s light and
+rejects history where new surfaces appear.
+
 In **World**, inspect **Swell** to see the Jac compute pass that updates
 201,601 water vertices. **Camera visibility** and **Sun visibility** test
 bounds for batches of up to 64 triangles, including the full travel of each

@@ -3,6 +3,7 @@ import from engine.deferred {
     Mesh,
     Material,
     Camera,
+    Temporal,
     Sun,
     deferred,
     rigid,
@@ -230,6 +231,7 @@ def preset(name: str) -> Camera;
 
 obj Flight {
     has camera: Camera = preset("Approach"),
+        history: Temporal = Temporal(),
         sun: Sun = Sun(
             azimuth=0.42,
             elevation=0.195,

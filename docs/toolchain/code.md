@@ -786,6 +786,30 @@ Call `deferred(gpu, mesh)` once and pass `camera.parameters(gpu, sun)` to
 positive Y up. Angles are in radians. Geometry outside the sun's orthographic
 volume receives direct light without shadows.
 
+For temporal reconstruction, create one `Temporal()` from `engine.deferred`
+per view. Pass it as the third argument to `camera.parameters` once per
+submitted frame. Each call advances the subpixel sample and stores the
+camera pose and lens. Reset it on a cut or a seek.
+
+```jac
+if cut {
+    history.reset();
+}
+values = camera.parameters(gpu, sun, history);
+gpu.frame(values, reset_history=cut);
+```
+
+With `deferred(gpu, mesh, render_scale=0.75)`, geometry and direct light
+use 75 percent of the display width and height. The scale is fixed when
+building the plan and defaults to 1.0. **Previous positions** runs before
+position modifiers. **Geometry** projects the current and previous vertices
+into their respective views. Slot 8 carries motion in UV units, previous
+view depth and shadow visibility. **Diffuse bounce** reads previous HDR
+color and depth in slot 19 and reconstructs slot 9 at display resolution.
+It checks visibility against nearby depths and clips old colors to the
+current neighborhood. Calling `camera.parameters` without a history gives
+a single unjittered view.
+
 **Sun shadows** covers the light volume. **Near shadows** follows the
 camera at four times the linear texel density. The center moves in whole
 light texels. Each pass culls its own casters, including objects off camera.
@@ -818,7 +842,8 @@ tests batches independently against the camera and the light. A bound that
 is too small can clip the motion or its shadow at the edge of the image.
 
 In the deferred renderer, bindings 0, 1 and 2 contain the positions,
-normals and colors. Binding 3 is free for a modifier's own data.
+normals and colors. If a modifier writes position coordinates, the second
+half of binding 0 stores the prior positions. Binding 3 is free for a modifier's own data.
 Use a storage port's `first` argument to update a section of the mesh.
 In Greywake, **Signal bands** uses a compact array of band attributes to
 update emission and color just for the checkpoint vertices.

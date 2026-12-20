@@ -43,8 +43,10 @@ all four components of its color.
 To bind a region of a larger buffer, use a zero-based start row such as
 `Port("dust", "storage", 0, first=128)`. Kernel row zero then refers to
 buffer row 128. The full invocation range must fit every binding.
-Read-only ports of equal width can share a binding with different offsets.
-A writable port needs exclusive access to its binding within a stage.
+Ports that share a storage binding must have the same row width. If either
+port writes, their row ranges must be disjoint. A dispatch of 128 rows
+can read the first 128 and write the next 128 with `first=128` on the
+destination port. The frame plan rejects overlapping writes.
 Set a uniform port’s `key` to use a different name in the frame values,
 for example when two parts use the same shader with independent poses.
 For a full-screen triangle, `Port("triangle", "fullscreen")` supplies the
@@ -64,6 +66,12 @@ Use `offset=(-1, 0)` on a texture port to sample one texel to the left.
 Bind several ports to the same texture and UV input with different offsets
 for spatial filters. Components range from −8 to 7. Use offsets with
 regular texture samples. Gathers and virtual pages have their own addressing.
+
+To move the sample by a different amount at each pixel, bind a texture
+such as `Port("motion", "texture", 8, uv="uv")` first. Then use
+`Port("history", "texture", 19, uv="uv", displacement="motion")`.
+The regular sample adds the first two components of motion to its UV
+coordinates. A displacement of 0.5 moves half a texture width or height.
 
 To read one component across the four nearest texels, pass `gather=0`
 for red, 1 for green, 2 for blue or 3 for alpha on a texture port. The

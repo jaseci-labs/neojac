@@ -51,6 +51,11 @@ impl Flight.command(op: str, value: any) {
     {
         return;
     }
+    if op in ["home", "camera", "pose", "frame", "seek", "time", "recording", "leave"]
+        or (op == "play" and value in ["Replay", "Pilot", "Sequence"])
+    {
+        self.history.reset();
+    }
     duel = self.duel;
     if op == "leave" and duel is not None {
         duel.close();
@@ -356,7 +361,7 @@ impl Flight.omitted(height: int) -> set[str] {
 impl Flight.draw(gpu: FrameGraph, present: bool = True) {
     elapsed = self.moment() / self.race.clock.hz;
     self.sun.azimuth = 0.42 + 0.26 * math.sin(elapsed * 0.07);
-    values = self.camera.parameters(gpu, self.sun);
+    values: dict[str, float] = {};
     values["phase"] = elapsed;
     values["cleared"] = float(len(self.race.hits));
     values.update(self.patrol.pose(elapsed).parameters("Windward"));
@@ -374,7 +379,18 @@ impl Flight.draw(gpu: FrameGraph, present: bool = True) {
         }
         values.update(rival.parameters("Rival"));
     }
-    gpu.frame(values, present=present, hidden=hidden);
+    if not present {
+        self.history.reset();
+    }
+    for sample in range(1 if present else 4) {
+        values.update(self.camera.parameters(gpu, self.sun, self.history));
+        gpu.frame(
+            values,
+            present=present,
+            hidden=hidden,
+            reset_history=self.history.sample == 1,
+        );
+    }
 }
 
 impl Flight.state(view: Inspector) -> dict[str, any] {
@@ -397,10 +413,12 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         "Near shadows": "A texel-aligned cascade follows the view and blends into the "
             "wider sun map.",
         "Sun shadows": "Depth from the moving sun over the headland.",
-        "Geometry": "Base color, metal, world position, normals, roughness and "
-            "visibility.",
-        "Diffuse bounce": "Gather diffuse light from nearby visible surfaces using "
-            "their world positions, normals and projected areas.",
+        "Previous positions": "Save vertex positions before waves, light bands and "
+            "boats move.",
+        "Geometry": "Project each surface in both camera poses to find motion and "
+            "previous depth.",
+        "Diffuse bounce": "Gather light from nearby surfaces. Reproject previous HDR "
+            "color along the motion vectors and reject hidden surfaces.",
         "Lighting": "Directional light, reflected sky and coastal haze in linear HDR.",
         "Tone mapping": "Mix light scattered by the lens before filmic exposure and "
             "display encoding.",
@@ -492,6 +510,7 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         other.tour.tick = int(request["time"]);
         other.command("pose", request["camera"]);
         other.draw(view.gpu, present=False);
+        self.history.reset();
         packet["matched"] = {
             "capture": view.image(),
             "triangles": view.stats()["triangles"],

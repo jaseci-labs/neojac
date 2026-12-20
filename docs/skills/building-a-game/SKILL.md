@@ -52,6 +52,10 @@ same poses on each device with the built program's `--capture` option.
 Use `engine.play.Clock` to advance simulation independently of rendering
 and `Tape` to replay inputs. Verify the final state after rewinding through
 a checkpoint. Render comparisons offscreen with `present=False`.
+For temporal rendering, give each camera its own `Temporal()` and advance
+it once per submission. Reset the history on both the camera and the GPU
+at a cut. Compare fixed sample counts at the same simulation tick. Move
+a foreground object away and check the exposed background for trails.
 For [cooked meshes](../../toolchain/code.md#cooking-and-loading-meshes),
 capture matching frames from generated and packed assets. Compare them on
 each target. Inspect mesh sizes and swatches in Assets, and budget for the
