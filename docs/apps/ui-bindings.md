@@ -281,6 +281,22 @@ string, so `A &amp; B` becomes `A & B`. Evaluating the expression constructs the
 The library decides when to mount it and when to invoke its handler. This binding adds no
 component state or effects.
 
+The factory signature determines which props are required and which child types fit.
+
+| JSX | Argument passed to the factory |
+|---|---|
+| `<box />` | No `children` argument. An ordinary parameter default can apply. |
+| `<box>{value}</box>` | `children=value`, with its Jac type |
+| `<box><button onClick={save}>Save</button></box>` | `children` receives the button factory's result |
+| `<row><A /><B /></row>` | `children=[A(), B()]`, in source order |
+
+A capitalized tag such as `<A />` calls the name in the application's scope. A lowercase
+tag resolves in the factory module, even if the application has a local with the same
+name. Text and expression children follow the same grouping rule. For a container that
+takes a list even when it contains just one element, pass a list explicitly, as in
+`<row>{[<A />]}</row>`. Dynamic tags, fragments and statement blocks are outside this
+binding. A space without this selection keeps [HTML markup](components.md#jsx-in-a-native-space-markup).
+
 ## A project's own `ui` plugin
 
 A `ui` plugin is a package ([Plugins](plugins.md#writing-a-plugin)): a directory with a `jac.toml`
