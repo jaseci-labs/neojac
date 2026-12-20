@@ -6,13 +6,39 @@ impl coast_height(x: float, z: float) -> float {
     far = 0.24 * (z - 46.0) + 5.0 * math.cos(x * 0.12 + 1.0) - 5.0;
     cape = 0.44 * (x - 25.0) - 0.009 * (z - 23.0) * (z - 23.0);
     rock = max(max(ridge, bank), max(far, cape));
-    return min(4.15, ridge)
+    height = min(4.15, ridge)
         if ridge > 3.6
         else rock
             + 0.68 * math.sin(1.7 * x + 0.3 * z)
             + 0.52 * math.sin(1.18 * z - 0.72 * x)
             + 0.21 * math.cos(3.4 * x + z)
             + 0.91 * math.sin(0.54 * x - 0.22 * z);
+    outer = max(0.0, abs(x) - 54.0, abs(z - 23.0) - 54.0);
+    if outer <= 0.0 {
+        return height;
+    }
+    height = max(-8.0, height - 0.031 * outer * outer);
+    if z > 65.0 {
+        for row in range(3) {
+            center = 100.0 + row * 60.0 + 6.0 * math.cos(x * 0.14);
+            summit = (10.0 + row * 7.0)
+                * (
+                    1.0
+                    + 0.45 * math.sin(0.058 * x + row)
+                    + 0.3 * math.cos(0.135 * x - 0.65 * row)
+                    + 0.15 * math.sin(0.6 * x + 4.0 * row)
+                );
+            ridge = summit - abs(z - center) * 0.8 - 0.5 * max(0.0, abs(x) - 190.0);
+            height = max(height, ridge);
+        }
+    }
+    return height;
+}
+
+impl grid_coordinate(index: int, core: int, step: float, growth: float) -> float {
+    extra = max(0, abs(index) - core);
+    curve = growth * extra * extra * extra;
+    return index * step + (curve if index > 0 else -curve);
 }
 
 impl terrain(mesh: Mesh) {
@@ -20,11 +46,11 @@ impl terrain(mesh: Mesh) {
     gravel = Material(0.34, 0.195, 0.105);
     granite = Material(0.13, 0.102, 0.093);
     cliff = Material(0.058, 0.055, 0.064);
-    size = 216;
+    size = 344;
     for j in range(size + 1) {
-        z = -31.0 + j * 0.5;
+        z = 23.0 + grid_coordinate(j - size // 2, 108, 0.5, 0.001);
         for i in range(size + 1) {
-            x = -54.0 + i * 0.5;
+            x = grid_coordinate(i - size // 2, 108, 0.5, 0.001);
             y = coast_height(x, z);
             nx = coast_height(x - 0.25, z) - coast_height(x + 0.25, z);
             nz = coast_height(x, z - 0.25) - coast_height(x, z + 0.25);
@@ -35,30 +61,20 @@ impl terrain(mesh: Mesh) {
                         if nx * nx + nz * nz > 0.8
                         else (moss if y > 1.7 else gravel)
                 );
+            if z > 82.0 {
+                mat = Material(0.11, 0.145, 0.183);
+            }
             n = mesh.vertex(x, y, z, nx, 0.5, nz, mat);
-            if i and j and y > -4.0 {
+            if i
+                and j
+                and max([
+                    mesh.points[k * 4 + 1]
+                    for k in [n - size - 2, n - size - 1, n - 1, n]
+                ])
+                    >= f32(-0.5)
+            {
                 mesh.triangle(n - size - 2, n - 1, n);
                 mesh.triangle(n - size - 2, n, n - size - 1);
-            }
-        }
-    }
-    for row in range(3) {
-        stone = Material(0.11, 0.145, 0.183);
-        for i in range(350) {
-            x = (i - 175) * 4.0;
-            z = 100.0 + row * 60.0 + 6 * math.cos(x * 0.14);
-            y = (10.0 + row * 7.0)
-                * (
-                    1.0
-                    + 0.45 * math.sin(0.058 * x + row)
-                    + 0.3 * math.cos(0.135 * x - 0.65 * row)
-                    + 0.15 * math.sin(0.6 * x + 4.0 * row)
-                );
-            a = mesh.vertex(x, -3.0, z - 29.0, -0.1, 0.6, -0.8, stone);
-            mesh.vertex(x, y, z, 0.1, 0.7, -0.8, stone);
-            if i {
-                mesh.triangle(a - 2, a - 1, a);
-                mesh.triangle(a, a - 1, a + 1);
             }
         }
     }
@@ -66,11 +82,11 @@ impl terrain(mesh: Mesh) {
 
 impl ocean(mesh: Mesh) {
     water = Material(0.012, 0.138, 0.169, 0.205, 0.12);
-    size = 384;
+    size = 448;
     for j in range(size + 1) {
-        z = -37.0 + j * 0.3125;
+        z = 23.0 + grid_coordinate(j - size // 2, 192, 0.3125, 0.05);
         for i in range(size + 1) {
-            x = -60.0 + i * 0.3125;
+            x = grid_coordinate(i - size // 2, 192, 0.3125, 0.05);
             n = mesh.vertex(x, 0.0, z, 0.0, 1.0, 0.0, water);
             if i and j {
                 mesh.triangle(n - size - 2, n - 1, n);
@@ -158,7 +174,11 @@ impl swell(
         - f32(0.08944) * math.cos(b)
         - f32(0.07424) * math.cos(c)
         - f32(0.1251) * math.cos(d);
-    froth = saturate((h - f32(0.183)) * f32(16));
+    span = max(abs(x), abs(z - f32(23)));
+    attenuation = saturate((f32(170) - span) / f32(110));
+    normals[i, 0] = normals[i, 0] * attenuation;
+    normals[i, 2] = normals[i, 2] * attenuation;
+    froth = saturate((h - f32(0.183)) * f32(16)) * attenuation;
     colors[i, 0] = f32(0.006) + froth * f32(0.41);
     colors[i, 1] = f32(0.093) + h * f32(0.25) + froth * f32(0.53);
     colors[i, 2] = f32(0.114) + h * f32(0.18) + froth * f32(0.49);

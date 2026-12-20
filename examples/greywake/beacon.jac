@@ -22,6 +22,7 @@ import sys;
 comptime BELL: bytes = embed("sound/harbor.wav");
 
 def coast_height(x: float, z: float) -> float;
+def grid_coordinate(index: int, core: int, step: float, growth: float) -> float;
 def terrain(mesh: Mesh);
 def ocean(mesh: Mesh);
 def tower(mesh: Mesh);

@@ -316,3 +316,25 @@ test "Race results report cleared gates on timeout instead of the next target" {
     race = Trial(hits=[135]);
     assert race.result([135, 239, 342, 451]) == "Time up · 1/4 gates";
 }
+
+test "The outer coast descends below the sea before the terrain mesh ends" {
+    headland = model("Headland");
+    extent = max([
+        abs(float(headland.points[i]))
+        for i in range(0, len(headland.points), 4)
+    ]);
+    for i in range(0, len(headland.points), 4) {
+        if abs(float(headland.points[i])) == extent {
+            assert headland.points[i + 1] < f32(-1);
+        }
+    }
+}
+
+test "The outer coast has water to the far plane from every inspection position" {
+    sea = model("Ocean");
+    extent = Camera(0.0, 0.0, 0.0).far;
+    assert float(sea.points[0]) <= -extent - 48.0;
+    assert float(sea.points[2]) <= -extent - 33.0;
+    assert float(sea.points[-4]) >= extent + 48.0;
+    assert float(sea.points[-2]) >= extent + 71.0;
+}
