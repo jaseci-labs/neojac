@@ -73,6 +73,7 @@ obj:pub WebGPU {
         texture_bytes: int = 0,
         max_plan_bytes: int = 536870912;
     def stats -> dict[str, any];
+    def reset_timings;
     def measure(labels: list[str]);
 
     def allocate_buffer(options: any) -> any;

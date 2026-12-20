@@ -108,6 +108,22 @@ saved camera position again with a fresh lighting history. **Return to live**
 takes you back to the 2-second mark. Use **Builds** for GPU timings when
 the adapter supports timestamp queries.
 
+For a repeatable comparison, build the native flight as described below
+and export both views with `build/beacon --sequence shot 120 420 300`. Compare
+`shot0120.png` and `shot0420.png` with browser captures at those ticks.
+Native stills accumulate four samples. Browser captures reset history
+and use the recorded tick's sample. The 720p reference targets at least
+0.93 mean structural similarity across 8 × 8 luma blocks and at most six
+levels of mean absolute RGB error per channel on the 0–255 scale.
+A browser replay of a saved take on the same device should match exactly.
+
+The tour targets 256 MiB or less in requested buffers and textures. On
+the reference RTX 5090, aim for 16.67 ms or less at p95 for both frame
+completion and measured GPU passes. Replay from the start and read
+**Builds** at seven seconds. Each window holds up to 240 measurements.
+Use at least 120 samples for each reading. Frame intervals include
+browser scheduling. Check those separately for uneven playback.
+
 Run `neojac dev passage` for standalone playback. **Space** toggles play,
 **Left** and **Right** step one tick, and **Home** returns to the start.
 Drag the scrubber to jump anywhere. At the end, choose **Replay**.

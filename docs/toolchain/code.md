@@ -669,7 +669,7 @@ the harbor. The same running app stays open across all six screens.
 | Gameplay | Select a checkpoint, see the next objective, or click a crossing time to rewind. **Open rules** shows the source. |
 | Sequence | Play the camera move, scrub to a tick or step one frame. Select a track to inspect its subject. Choose Wingbeat to watch joint angles change. |
 | Playtest | Use **Play** and steer with WASD or the arrow keys. **Harbor approach** runs the pilot from the start. Replay a run or step through its inputs. Playing manually after rewinding replaces the rest of that run. |
-| Builds | Read local build status, draw counts and sampled frame intervals. The 95th percentile and the graph use elapsed time between animation frames, including browser scheduling. The budget comes from the game's tick rate. Games with GPU timing support also report the 95th percentile of GPU render times. Open **CI runs** for the repository's workflow results. |
+| Builds | Read local build status, draw counts and sampled frame intervals. The **Frame interval p95** and the graph use time between frames, including browser scheduling. **Completion p95**, when supplied, measures the time from starting work on a frame through notification that the GPU queue has finished it. The budget comes from the game's tick rate. Games with GPU timing support also report the 95th percentile of GPU render times. Open **CI runs** for the repository's workflow results. |
 
 In Greywake, use **Physics** to see the collision shapes or **Streaming** to
 inspect terrain resolution as the camera moves. **Builds** lists the active
@@ -812,6 +812,15 @@ every mip level, array layer, depth attachment and history image. Views
 and reused buffers count once. This is the requested payload size.
 It excludes the browser canvas, driver overhead, alignment, shader code
 and other costs the browser manages. Actual device residency can differ.
+
+On the **passage** tour, compare the frame interval, completion and GPU
+readings. If only the interval is high, check the display refresh rate and
+browser scheduling. Completion includes preparation, earlier work still
+in the queue and the browser’s callback delay. Display and compositor
+latency fall outside this measurement. GPU time adds the durations
+of measured passes. **Replay** starts a fresh sample window.
+Use `player.reset_timings()` to start a new GPU timing window in your
+own player. Late results from the previous window are discarded.
 
 The **WebGPU limits** table in **Builds** compares the active **Device**
 with the **Adapter** ceiling reported by the browser. Check the texture

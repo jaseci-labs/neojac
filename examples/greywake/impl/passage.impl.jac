@@ -98,6 +98,9 @@ impl Screening.play(mode: str) {
             or (mode != "Paused" and self.tick == self.player.length - 1)
         {
             self.tick = 0;
+            self.completions = [];
+            self.history = [];
+            self.player.reset_timings();
         }
         self.mode = mode;
         self.last = 0.0;
@@ -111,7 +114,9 @@ impl Screening.seek(tick: int) {
     self.tick = min(self.player.length - 1, max(0, tick));
 }
 
-impl Screening.draw(tick: int, cut: bool) {
+impl Screening.draw(tick: int, cut: bool, measure: bool = False) {
+    start: float = window.performance.now();
+    series = self.completions;
     (values, hidden) = self.player.sample(tick);
     if cut {
         values["retention"] = 0.0;
@@ -119,7 +124,16 @@ impl Screening.draw(tick: int, cut: bool) {
     self.player.frame(values, hidden, reset_history=cut);
     self.previous = tick;
     self.pending += 1;
-    self.player.device.queue.onSubmittedWorkDone().then(lambda { self.pending -= 1; });
+    def complete {
+        self.pending -= 1;
+        if measure and series is self.completions {
+            series.append(window.performance.now() - start);
+            if len(series) > 240 {
+                series.pop(0);
+            }
+        }
+    }
+    self.player.device.queue.onSubmittedWorkDone().then(complete);
 }
 
 impl Screening.frame(now: float) {
@@ -145,6 +159,7 @@ impl Screening.frame(now: float) {
                 self.previous < 0
                     or self.tick != self.previous + 1
                     or self.mode == "Paused",
+                measure=self.mode != "Paused",
             );
             if self.submitted and self.mode != "Paused" {
                 self.history.append(now - self.submitted);
@@ -228,6 +243,11 @@ impl Screening.snapshot -> any {
     }
     stats = self.player.stats();
     times = sorted(self.history);
+    finished = sorted(self.completions);
+    stats["completion"] = {
+        "samples": len(finished),
+        "p95": finished[(len(finished) * 95 - 1) // 100] if finished else 0.0,
+    };
     stats["history"] = self.history;
     stats["samples"] = len(times);
     stats["p95"] = times[(len(times) * 95 - 1) // 100] if times else 0.0;

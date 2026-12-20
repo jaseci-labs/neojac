@@ -1,9 +1,18 @@
+impl WebGPU.reset_timings {
+    self.durations = [];
+    self.timings = [];
+}
+
 impl WebGPU.measure(labels: list[str]) {
+    series = self.durations;
     self.busy = True;
     mapped: any = self.reader.mapAsync(window.GPUMapMode.READ);
     mapped.then(
         lambda {
             try {
+                if series is not self.durations {
+                    return;
+                }
                 data: any = new(window.Uint32Array, self.reader.getMappedRange());
                 total = 0.0;
                 times: list[any] = [];

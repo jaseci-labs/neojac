@@ -13,6 +13,7 @@ obj Screening {
         previous: int = -1,
         last: float = 0.0,
         submitted: float = 0.0,
+        completions: list[float] = [],
         matched: any = None,
         elapsed: float = 0.0,
         history: list[float] = [],
@@ -23,7 +24,7 @@ obj Screening {
     def controls;
     def key(event: any);
     def frame(now: float);
-    def draw(tick: int, cut: bool);
+    def draw(tick: int, cut: bool, measure: bool = False);
     def play(mode: str);
     def seek(tick: int);
     def command(msg: any);
