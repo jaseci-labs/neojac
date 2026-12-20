@@ -66,7 +66,11 @@ impl Lane.input(packet: bytes, now: float) {
     }
 }
 
-impl Lane.step {
+impl Lane.step(now: float) {
+    if now - self.heard > 0.5 {
+        self.pending.clear();
+        self.held = 13;
+    }
     if self.trial.can_advance() {
         tick = self.trial.tape.tick;
         if tick in self.pending {
@@ -132,10 +136,7 @@ impl serve_race(listener: Listener) {
                     tick += 1;
                     if tick > 0 {
                         for lane in lanes {
-                            if seconds - lane.heard > 0.5 {
-                                lane.held = 13;
-                            }
-                            lane.step();
+                            lane.step(seconds);
                         }
                     }
                 }

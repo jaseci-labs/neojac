@@ -151,7 +151,7 @@ obj Lane {
         held: int = 13,
         pending: dict[int, int] = {};
     def input(packet: bytes, now: float);
-    def step;
+    def step(now: float);
     def publish(number: int, tick: int, other: Lane);
 }
 

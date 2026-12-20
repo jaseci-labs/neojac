@@ -268,3 +268,20 @@ test "A lost server cannot add predicted inputs to the flight recording" {
     flight.command("leave", None);
     assert race.tape.tick == 0 and race.tape.frames == [];
 }
+
+test "A silent pilot loses queued thrust as well as the held control" {
+    listener = Listener();
+    client = connect("127.0.0.1", listener.port);
+    try {
+        lane = Lane(client);
+        lane.input(INPUT.pack(b"GWC1", 1, 0) + bytes([22, 22, 22]), 0.0);
+        lane.step(0.1);
+        lane.step(0.51);
+        lane.input(INPUT.pack(b"GWC1", 2, 2), 0.52);
+        lane.step(0.53);
+        assert lane.trial.tape.frames == [22, 13, 13];
+    } finally {
+        client.close();
+        listener.close();
+    }
+}
