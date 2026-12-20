@@ -1319,6 +1319,21 @@ directly. Optionally ignore one body by key. The result is the nearest hit
 with its body key, travel fraction, world position and surface normal, or
 `None`.
 
+For a tether, call
+`joint = scene.distance(key, point, target, maximum)`. The attachment points
+start in world space. By default the second point stays fixed. Set
+`other=another_key` to attach it to a second body. Use equal `minimum` and
+`maximum` for a fixed length or supply `frequency` in Hz and a `damping`
+ratio for a spring. Remove a joint with `detach(joint)`. Removing either
+body releases its joints.
+
+Call `scene.buoyancy(key, surface, normal, dt)` before each tick to apply
+an impulse based on the submerged volume below a local water plane.
+Supply a point on the surface, an upward normal and the tick interval.
+Set `ratio` to fluid density divided by body density, `linear` and
+`angular` for drag and `fluid_velocity` for the current. The method
+returns whether the solver applied a fluid impulse.
+
 #### Moving a mesh along a route
 
 Use `engine.navigation.NavMesh(points, indices)` for a planar navigation
