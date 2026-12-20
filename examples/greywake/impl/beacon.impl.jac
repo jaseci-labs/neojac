@@ -370,26 +370,70 @@ impl Flight.pose -> dict[str, any] {
     };
 }
 
-impl export_frames {
+impl options(args: list[str]) -> Options {
+    parser = argparse.ArgumentParser(
+        prog="beacon", description="Fly or render Beacon Sound", allow_abbrev=False
+    );
+    action = parser.add_mutually_exclusive_group();
+    action.add_argument(
+        "--cook", metavar="PACK", help="cook the coastal meshes without rendering"
+    );
+    action.add_argument(
+        "--capture", metavar="PREFIX", help="export the three starting views"
+    );
+    action.add_argument(
+        "--sequence",
+        nargs=4,
+        metavar=("PREFIX", "FIRST", "LAST", "STEP"),
+        help="export an inclusive range of tour frames",
+    );
+    parser.add_argument("--assets", metavar="PACK", help="load the cooked meshes");
+    parser.add_argument(
+        "--mute", action="store_true", help="run without an audio device"
+    );
+    flags: any = parser.parse_args(args);
+    if flags.cook is not None and flags.assets is not None {
+        parser.error("--cook and --assets cannot be combined");
+    }
+    if flags.assets == "" or flags.capture == "" or flags.cook == "" {
+        parser.error("expected a nonempty path");
+    }
+    result = Options(
+        assets=str(flags.assets or ""),
+        mute=bool(flags.mute),
+        cook_path=str(flags.cook or ""),
+        capture=str(flags.capture or ""),
+    );
+    if flags.sequence is not None {
+        result.sequence = str(flags.sequence[0]);
+        try {
+            result.first = int(flags.sequence[1]);
+            result.last_tick = int(flags.sequence[2]);
+            result.stride = int(flags.sequence[3]);
+        } except (ValueError, OverflowError) {
+            parser.error("expected integer ticks and a step");
+        }
+        end = Tour().end();
+        if not result.sequence
+            or not 0 <= result.first <= result.last_tick <= end
+            or result.stride < 1
+        {
+            parser.error(
+                f"expected a prefix, ticks from 0 through {end} and a positive step"
+            );
+        }
+    }
+    return result;
+}
+
+impl export_frames(flags: Options) {
     gpu = FrameGraph(1280, 720);
     try {
         flight = Flight();
-        flight.landscape(gpu);
-        if "--sequence" in sys.argv {
-            idx = sys.argv.index("--sequence");
-            if len(sys.argv) != idx + 5 {
-                raise ValueError("use --sequence PREFIX FIRST LAST STEP");
-            }
-            prefix = sys.argv[idx + 1];
-            first = int(sys.argv[idx + 2]);
-            last_tick = int(sys.argv[idx + 3]);
-            stride = int(sys.argv[idx + 4]);
-            if not 0 <= first <= last_tick <= flight.tour.end() or stride < 1 {
-                raise ValueError(
-                    "expected an inclusive sequence range and a positive step"
-                );
-            }
-            for tick in range(first, last_tick + 1, stride) {
+        flight.landscape(gpu, flags.assets);
+        if flags.sequence {
+            prefix = flags.sequence;
+            for tick in range(flags.first, flags.last_tick + 1, flags.stride) {
                 flight.cue(tick, False);
                 flight.draw(gpu, present=False);
                 with open(prefix + str(tick).zfill(4) + ".png", "wb") as frame {
@@ -398,8 +442,8 @@ impl export_frames {
             }
             return;
         }
-        if "--capture" in sys.argv {
-            path = sys.argv[sys.argv.index("--capture") + 1];
+        if flags.capture {
+            path = flags.capture;
             for name in ["Approach", "Beacon", "Channel"] {
                 flight.command("camera", name);
                 flight.draw(gpu, present=False);
@@ -416,15 +460,13 @@ impl export_frames {
 }
 
 impl run {
-    if "--cook" in sys.argv {
-        if len(sys.argv) != 3 or sys.argv[1] != "--cook" {
-            raise ValueError("use --cook PACK");
-        }
-        cook(sys.argv[2], {name: model(name) for name in PARTS});
+    flags = options(sys.argv[1:]);
+    if flags.cook_path {
+        cook(flags.cook_path, {name: model(name) for name in PARTS});
         return;
     }
-    if "--capture" in sys.argv or "--sequence" in sys.argv {
-        export_frames();
+    if flags.capture or flags.sequence {
+        export_frames(flags);
         return;
     }
     view = Inspector(
@@ -436,14 +478,14 @@ impl run {
     gpu = view.gpu;
     flight = Flight();
     try {
-        flight.landscape(gpu);
+        flight.landscape(gpu, flags.assets);
         def state -> dict[str, any] {
             return flight.state(view);
         }
         def command(op: str, value: any) {
             flight.command(op, value);
         }
-        if "--mute" not in sys.argv {
+        if not flags.mute {
             flight.bell = flight.audio.wave(BELL);
             if not flight.audio.listen() {
                 print(

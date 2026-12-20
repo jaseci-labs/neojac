@@ -175,3 +175,28 @@ test "A checkpoint describes its signal pass without presenting a shader name as
     item = Trial().course[0].item();
     assert item["materials"] == [] and "Signal bands" in item["behavior"];
 }
+
+test "The flight options reject a missing capture prefix before opening a device" {
+    try {
+        options(["--capture"]);
+        assert False;
+    } except SystemExit as e {
+        assert e.code == 2;
+    }
+}
+
+test "The flight options accept a mesh pack after the sequence range" {
+    flags = options(["--sequence", "film", "0", "720", "60", "--assets", "coast.zip"]);
+    assert flags.sequence == "film"
+        and flags.assets == "coast.zip"
+        and flags.stride == 60;
+}
+
+test "The flight options reject simultaneous capture and cooking" {
+    try {
+        options(["--cook", "coast.zip", "--capture", "film"]);
+        assert False;
+    } except SystemExit as e {
+        assert e.code == 2;
+    }
+}

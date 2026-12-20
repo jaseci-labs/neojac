@@ -241,15 +241,8 @@ impl model(name: str) -> Mesh {
     return mesh;
 }
 
-impl Flight.landscape(gpu: FrameGraph) {
-    pack: MeshPack | None = None;
-    if "--assets" in sys.argv {
-        i = sys.argv.index("--assets");
-        if i + 1 >= len(sys.argv) {
-            raise ValueError("use --assets PACK");
-        }
-        pack = MeshPack(sys.argv[i + 1]);
-    }
+impl Flight.landscape(gpu: FrameGraph, assets: str) {
+    pack = MeshPack(assets) if assets else None;
     def part(name: str) -> Mesh {
         source = "impl/beacon.boat.impl.jac"
             if name == "Sailboat"

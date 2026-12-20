@@ -11,6 +11,7 @@ import from engine.navigation { NavMesh, Point }
 import from engine.physics { Body }
 import from jaclang.comptime { embed }
 import from engine.audio { Mixer, Sound }
+import argparse;
 import math;
 import time;
 import sys;
@@ -134,7 +135,7 @@ obj Flight {
         audio: Mixer = Mixer(voices=4),
         bell: int = -1,
         comparison: any = None;
-    def landscape(gpu: FrameGraph);
+    def landscape(gpu: FrameGraph, assets: str);
     def valid(frames: any) -> bool;
     def load(frames: any, tick: int);
     def commands -> list[str];
@@ -150,7 +151,19 @@ obj Flight {
     def update(gpu: FrameGraph, ns: int);
 }
 
-def export_frames;
+obj Options {
+    has assets: str = "",
+        mute: bool = False,
+        cook_path: str = "",
+        capture: str = "",
+        sequence: str = "",
+        first: int = 0,
+        last_tick: int = 0,
+        stride: int = 1;
+}
+
+def options(args: list[str]) -> Options;
+def export_frames(flags: Options);
 
 def run;
 
