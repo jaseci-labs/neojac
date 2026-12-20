@@ -682,6 +682,30 @@ proposal** to save the reproduced frame as a new local take when the game
 supports it. Keeping a take leaves files and branches unchanged.
 Use **Changes** to review the files. Removing a take only removes its local snapshot.
 
+### Sharing Jac shaders between Vulkan and WebGPU
+
+Use `shader(stage, kernel(f).code("portable"), ports)` from `engine.shader`
+to analyze the stage once. In a native build or asset cooker, call
+`program.wgsl()` for WGSL source or `program.binary()` for a SPIR-V module.
+Both have a `main` entry point. The shader interface in
+[Perihelion](https://github.com/jaseci-labs/neojac/blob/main/examples/perihelion/README.md)
+describes each port.
+
+All WebGPU resources use bind group zero. Use the same buffer contents and
+parameter keys across backends. The generated vertex stage converts the
+vertical clip coordinate so the same scene stays upright on both devices.
+
+| Binding | WebGPU resource |
+|---|---|
+| 0–3 | Storage buffers of tightly packed rows. A compute stage can write a buffer and a later vertex stage can read it directly. |
+| 4–11 | Textures. A virtual texture uses a 2D array and the following slot for the page table. |
+| 12 | A 128-byte uniform buffer. Word zero is the unsigned row count. Each scalar port occupies its numbered word as a 32-bit float. |
+| 17–24 | Sampler for texture binding plus 13. |
+
+Dispatch enough workgroups to cover the rows, rounding up. The compute stage
+checks the last group against the count. A visibility kernel writes the instance
+count in the five-word indexed indirect draw record for each row.
+
 ### Connecting a native viewport
 
 `engine.studio.Inspector(width, height, title)` opens a Vulkan window. Its
