@@ -213,7 +213,9 @@ include the meshlet boundaries and the compressed index sequences.
 
 In Assets, **Detail mesh** reports **Proxy only**, **Loading** or
 **Resident**. **All levels** counts the full uncompressed mesh data.
-Open **Builds** to check the 1.86 MiB geometry pool, pending data and
+The game sizes the pool for overlapping requests using the packed
+vertex and batch counts. Open **Builds** to check the 2.36 MiB
+geometry pool, pending data and
 loaded and freed grove counts. The static coast, distant trees, visibility
 buffers and transfer memory are separate. For a quick check, frame
 **Pines-7-7**, return Home and watch the resident count change.

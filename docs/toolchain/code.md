@@ -813,8 +813,14 @@ of four reads. `collect(name)` returns
 startup loads and call `close()` on exit to join the worker.
 
 For a deferred scene, create an `engine.world.Landscape` with the stream,
-switch distance, prefetch distance beyond the switch, vertex and index
-page counts and a unique prefix. Each vertex page holds 256 vertices.
+switch distance, prefetch distance beyond the switch and a unique prefix.
+For example, `Landscape(stream, 48.0, 3.0, "Forest")` sizes the pool at
+reservation. It projects each mesh's 51-metre prefetch radius onto the
+horizontal plane, rounds out to grid cells and counts overlapping page
+requests. This conservatively covers every camera position. The pool stays
+fixed during play. To impose a hard budget, pass `pages=(vertex_pages,
+index_pages)`. If the budget fills, farther meshes keep their proxies.
+Each vertex page holds 256 vertices.
 Each index page holds two batches, up to 384 indices per view.
 Reserve `(stream.batches[name] + 1) // 2` index pages per nearby mesh.
 For an inspection item with only the proxy loaded, pass

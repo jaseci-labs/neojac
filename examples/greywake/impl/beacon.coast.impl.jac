@@ -348,7 +348,7 @@ impl Flight.landscape(gpu: FrameGraph, assets: str) {
         mesh.extend(part("Headland"));
         mesh.extend(part("Lighthouse"));
         cutter = part("Sailboat");
-        trees = Landscape(pack, TREE_RANGE, 3.0, 120, 156, "Forest")
+        trees = Landscape(pack, TREE_RANGE, 3.0, "Forest")
             if pack is not None
             else None;
         self.trees = trees;
