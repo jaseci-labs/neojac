@@ -41,6 +41,11 @@ largest decoded entry and any caller-held references.
 For [multiple levels of detail](../../toolchain/code.md#selecting-detail-on-the-gpu),
 check the geometry and shadow at the exact transition and from both sides.
 Verify that the combined buffer cost fits the device budget.
+For a [streamed landscape](../../toolchain/code.md#streaming-a-landscape),
+inspect the queue and both page counts in Builds while crossing cells.
+Check the proxy before a load, after eviction and when the pool fills.
+Wait for residency before offline captures and compare them to the fully
+loaded scene. Include staging memory in the device measurement.
 For a [moving mesh](../../toolchain/code.md#moving-a-mesh-along-a-route),
 verify the route against the actual terrain, include hull clearance, and
 check cinematic camera clearance throughout the shot.

@@ -136,7 +136,7 @@ against a fresh render of the same tick. This leaves the live flight alone.
 **Replay inputs** starts the recorded run. Export a take before closing Studio.
 
 In **World**, inspect **Swell** to see the Jac compute pass that updates
-148,225 water vertices. **Camera visibility** and **Sun visibility** test
+201,601 water vertices. **Camera visibility** and **Sun visibility** test
 bounds for batches of up to 64 triangles, including the full travel of each
 wave. **Sun shadows** and **Geometry** read the same positions. Inspect
 **Indirect batches** for the number tested. The visible count stays on the GPU. **Lighting** reads four surface textures and writes linear HDR.
@@ -198,5 +198,18 @@ Search for **Pines** in **Assets**. Each grove combines trees in one
 12-metre cell. Frame a grove and fly away from it to see the change in
 detail. At 48 metres from its center, the camera and shadow passes both
 switch to the simpler trees. The triangle counts for each level are shown
-separately. The buffer size includes both levels, which stay resident
-throughout the flight. Expand a color to see which other groves use it.
+separately. Expand a color to see which other groves use it.
+
+The generated scene keeps both levels in memory. With `--assets`, the
+simpler trees stay loaded and the game requests detail within 51 metres.
+The extra three metres give the worker time to read each mesh before the
+switch. A camera jump may briefly show the simpler trees. Capture and
+offline rendering wait for detail. Rebuild older packs with `--cook` to
+include the mesh dimensions in the directory.
+
+In Assets, **Detail mesh** reports **Proxy only**, **Loading** or
+**Resident**. **All levels** counts the full uncompressed mesh data.
+Open **Builds** to check the 1.86 MiB geometry pool, pending data and
+loaded and freed grove counts. The static coast, distant trees, visibility
+buffers and transfer memory are separate. For a quick check, frame
+**Pines-7-7**, return Home and watch the resident count change.

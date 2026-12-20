@@ -736,7 +736,10 @@ Each independently compressed entry stores little-endian float32 position,
 normal and material data with 32-bit triangle indices. Cooking sorts names,
 uses fixed timestamps and replaces the previous pack only after a successful
 write. Build packs on a little-endian machine and load them on little-endian
-targets.
+targets. The ZIP directory includes each entry’s mesh header. Rebuild
+older packs before opening them. `pack.shapes[name]` gives the vertex and
+index counts without decoding a mesh. The loader checks the header again
+when it reads the entry.
 
 Open a `MeshPack(path, budget=67108864)` in a loading phase. Call
 `pack.load(name)` for a shared mesh. Loading a new entry reads it
@@ -778,6 +781,45 @@ appending its triangles. Then add `mesh.section(first, "Rival")` to the
 detail ranges. Pass `hidden={"Rival"}` to `FrameGraph.frame` whenever
 the part should be absent. This skips its draws in both the camera and
 shadow passes. Its buffers stay allocated and compute passes still run.
+
+#### Streaming a landscape
+
+Use `engine.assets.MeshStream(path, limit)` for background reads. Its
+worker owns the archive. `limit` counts uncompressed bytes, including
+completed jobs until collection. `request(name)` queues a mesh once and
+returns false if the queue budget is full. `collect(name)` returns
+`None` while the read is pending. Use `load(name)` for synchronous
+startup loads and call `close()` on exit to join the worker.
+
+For a deferred scene, create an `engine.world.Landscape` with the stream,
+switch distance, prefetch distance beyond the switch, vertex and index
+page counts and a unique prefix. Each vertex page holds 256 vertices.
+Each index page holds 384 indices in each of the two draws. Size the
+pool for nearby objects and include the partially filled last pages.
+
+1. For each fine mesh in the pack, append the range returned by
+   `land.proxy(scene, name, center, distant_mesh)` to the detail list.
+2. Extend the list with `land.reserve(scene)` before calling `deferred`.
+3. Before each frame, call `hidden = land.update(gpu, camera)` and pass
+   `hidden=hidden` to `gpu.frame`. For a still image, use `settle=True`
+   on the update. Close the landscape in a `finally` block.
+
+A spatial grid finds nearby meshes. The nearest meshes that fit receive
+pages first. Both views keep drawing the distant mesh until the fine
+mesh is available. The GPU then selects detail by distance. When the
+camera moves away the pages become available for reuse. Send
+`land.stats()` as `pages` in the inspection state to show the pool in
+**Builds**. The pool size covers vertex attributes and both index ranges.
+**Device allocations** also includes render targets, staging memory and
+other resources.
+
+For custom rendering, `gpu.patch(binding, first_row, values)` queues
+complete rows. `gpu.replace(section, indices, sizes, bounds)` replaces
+the indices and visibility batches in all draws with that named section.
+Use global vertex indices and supply each bounds field by shader port name.
+Replacements must fit the section. Transfers run before the next frame's
+passes. `gpu.uploads()` returns bytes and GPU milliseconds for the last
+completed frame. A negative time means no measurement is available.
 
 #### Hosting a native race
 
