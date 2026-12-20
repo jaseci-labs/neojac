@@ -1779,8 +1779,8 @@ host too:
 
 ```text
 default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline';
-img-src 'self' data: blob: https://avatars.githubusercontent.com;
-connect-src 'self' http://127.0.0.1:*/__neojac/desktop/switch;
+img-src 'self' data: blob: https://avatars.githubusercontent.com; media-src 'self' data:;
+connect-src 'self' http://127.0.0.1:*/__neojac/desktop/switch http://127.0.0.1:*/__jac/app/ready http://localhost:*/__jac/app/ready;
 frame-src http://127.0.0.1:* http://localhost:*; object-src 'none'; base-uri 'none';
 frame-ancestors 'self' http://127.0.0.1:*
 ```
@@ -1788,6 +1788,11 @@ frame-ancestors 'self' http://127.0.0.1:*
 `img-src` names where github.com keeps the pictures of its accounts, which
 [the repository](#the-repository) shows beside their names; an account of another host is shown by
 its name alone.
+
+The page checks that the browser can reach a local app before loading its preview.
+It sends a credential-free `HEAD` to `/__jac/app/ready` on the app's port, which
+answers with an empty 204. This matters when the browser and the app run on
+opposite sides of a port forward.
 
 `frame-src` is where the app the page runs is (`--app-address`'s origin, where one is given). A host
 adds its server's origin to `connect-src`, so that the page may ask it, and the app's origin to
