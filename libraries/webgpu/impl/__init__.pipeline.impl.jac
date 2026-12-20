@@ -1,5 +1,5 @@
 impl WebGPU.compile {
-    start: float = window.performance.now();
+    start: float = self.browser.performance.now();
     modules: list[any] = [];
     checks: list[any] = [];
     for program in self.plan.programs {
@@ -7,7 +7,7 @@ impl WebGPU.compile {
         modules.append(module);
         checks.append(module.getCompilationInfo());
     }
-    reports: any = await Promise.allSettled(checks);
+    reports: any = await self.browser["Promise"].allSettled(checks);
     for (n, diagnostics) in enumerate(reports) {
         label: str = self.plan.programs[n].label;
         if diagnostics.status == "rejected" {
@@ -29,7 +29,7 @@ impl WebGPU.compile {
         entries: dict[int, any] = {};
         layout = self.layout(task, k, modules, entries);
         resources.append(entries);
-        key: str = window.JSON.stringify([
+        key: str = self.browser.JSON.stringify([
             [stage.program for stage in task.stages],
             layout.get("primitive"),
             layout.get("depthStencil"),
@@ -48,7 +48,7 @@ impl WebGPU.compile {
     if self.indirect {
         requests.append(self.visibility_shader());
     }
-    results: any = await Promise.allSettled(requests);
+    results: any = await self.browser["Promise"].allSettled(requests);
     if self.indirect {
         last: any = results[len(requests) - 1];
         if last.status == "rejected" {
@@ -69,7 +69,7 @@ impl WebGPU.compile {
         }
     }
     self.preparation = {
-        "ms": window.performance.now() - start,
+        "ms": self.browser.performance.now() - start,
         "modules": len(modules) + (1 if self.indirect else 0),
         "pipelines": len(requests),
         "passes": len(slots),
@@ -86,17 +86,20 @@ impl WebGPU.layout(
     if compute or task.uniforms.length {
         uniforms = self.allocate_buffer({
             "size": 128,
-            "usage": window.GPUBufferUsage.UNIFORM | window.GPUBufferUsage.COPY_DST,
+            "usage": self.browser.GPUBufferUsage.UNIFORM
+                | self.browser.GPUBufferUsage.COPY_DST,
         });
-        params = new(window.Float32Array, 32);
-        count: any = new(window.Uint32Array, params.buffer);
+        params = self.browser.Reflect.construct(self.browser["Float32Array"], [32]);
+        count: any = self.browser.Reflect.construct(
+            self.browser["Uint32Array"], [params.buffer]
+        );
         count[0] = task.count;
         entries[self.plan.parameters] = {"buffer": uniforms};
     }
     self.uniform.append(uniforms);
     self.params.append(params);
     for stage in task.stages {
-        if not window.Number.isSafeInteger(stage.program)
+        if not self.browser["Number"].isSafeInteger(stage.program)
             or stage.program < 0
             or stage.program >= len(modules)
         {
@@ -113,14 +116,15 @@ impl WebGPU.layout(
             } elif b.role == "bounds" {
                 if task.bounds not in self.bounds {
                     self.bounds[task.bounds] = self.buffer(
-                        task.bounds, window.GPUBufferUsage.STORAGE
+                        task.bounds, self.browser.GPUBufferUsage.STORAGE
                     );
                 }
                 entries[n] = {"buffer": self.bounds[task.bounds]};
             } elif b.role == "visibility" {
                 self.indirect[index] = self.buffer(
                     task.draws,
-                    window.GPUBufferUsage.STORAGE | window.GPUBufferUsage.COPY_SRC,
+                    self.browser.GPUBufferUsage.STORAGE
+                        | self.browser.GPUBufferUsage.COPY_SRC,
                 );
                 entries[n] = {"buffer": self.indirect[index]};
             } elif b.role == "texture" {
@@ -280,7 +284,7 @@ impl WebGPU.frame(
         for port in task.uniforms {
             before: any = params[port.slot];
             params[port.slot] = values[port.name];
-            if not window.Object.is(before, params[port.slot]) {
+            if not self.browser["Object"].is(before, params[port.slot]) {
                 changed = True;
             }
         }

@@ -13,7 +13,7 @@ impl start {
     root_el: any = document.getElementById("root");
     root_el.textContent = "Preparing 1,000,003 particles…";
     canvas: any = document.createElement("canvas");
-    gpu = WebGPU(canvas);
+    gpu = WebGPU(window, canvas);
     try {
         file = await starlight();
         response: any = await fetch(file.url());

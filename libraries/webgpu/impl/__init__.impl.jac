@@ -8,9 +8,9 @@ impl ViewHistory.advance(values: dict[str, float]) {
         key: values[key]
         for key in ["eye_x", "eye_y", "eye_z", "fx", "fy"]
     };
-    pose["yaw"] = window.Math.atan2(values["sy"], values["cy"]);
-    pose["pitch"] = window.Math.atan2(values["sp"], values["cp"]);
-    old = self.previous if self.previous else pose;
+    pose["yaw"] = self.browser.Math.atan2(values["sy"], values["cy"]);
+    pose["pitch"] = self.browser.Math.atan2(values["sp"], values["cp"]);
+    old = self.previous or pose;
     for (name, value) in old.items() {
         values["old_" + name] = value;
     }
@@ -67,7 +67,9 @@ impl WebGPU.seek_tiles(tick: int) {
 }
 
 impl WebGPU.sample(position: float) -> tuple[dict[str, float], set[str]] {
-    if not window.Number.isFinite(position) or not 0.0 <= position <= self.length - 1 {
+    if not self.browser["Number"].isFinite(position)
+        or not 0.0 <= position <= self.length - 1
+    {
         raise ValueError(f"Keyframe {position} is outside the sequence");
     }
     clip: any = self.plan.sequence;
@@ -145,7 +147,7 @@ impl WebGPU.requirements -> dict[str, int] {
 }
 
 impl WebGPU.unpack(data: any) -> any {
-    reader: any = new(window.DataView, data);
+    reader: any = self.browser.Reflect.construct(self.browser["DataView"], [data]);
     if reader.byteLength < 12 or reader.getUint32(0) != 0x4e4a5742 {
         raise ValueError("Expected an NJWB frame plan");
     }
@@ -154,21 +156,26 @@ impl WebGPU.unpack(data: any) -> any {
     if not length or length > total or length % 4 or total % 4 {
         raise ValueError("Invalid frame plan length");
     }
-    if not window.Number.isSafeInteger(self.max_plan_bytes)
+    if not self.browser["Number"].isSafeInteger(self.max_plan_bytes)
         or total > self.max_plan_bytes
     {
         raise ValueError(
             f"Frame plan needs {total} decoded bytes, limit is {self.max_plan_bytes}"
         );
     }
-    if not getattr(window, "DecompressionStream", None) {
+    if not getattr(self.browser, "DecompressionStream", None) {
         self.unsupported = True;
         raise RuntimeError("Update your browser to read compressed WebGPU scenes.");
     }
-    source: any = new(window.Response, new(window.Uint8Array, data, 12));
-    inflater: any = new(window.DecompressionStream, "deflate");
+    source: any = self.browser.Reflect.construct(
+        self.browser["Response"],
+        [self.browser.Reflect.construct(self.browser["Uint8Array"], [data, 12])],
+    );
+    inflater: any = self.browser.Reflect.construct(
+        self.browser["DecompressionStream"], ["deflate"]
+    );
     stream: any = source.body.pipeThrough(inflater).getReader();
-    raw: any = new(window.Uint8Array, total);
+    raw: any = self.browser.Reflect.construct(self.browser["Uint8Array"], [total]);
     cursor = 0;
     try {
         while True {
@@ -189,13 +196,15 @@ impl WebGPU.unpack(data: any) -> any {
     if cursor != total {
         raise ValueError("Truncated frame plan");
     }
-    decoder: any = new(window.TextDecoder, "utf-8", {"fatal": True});
-    self.plan = window.JSON.parse(decoder.decode(raw.subarray(0, length)));
+    decoder: any = self.browser.Reflect.construct(
+        self.browser["TextDecoder"], ["utf-8", {"fatal": True}]
+    );
+    self.plan = self.browser.JSON.parse(decoder.decode(raw.subarray(0, length)));
     return raw.subarray(length);
 }
 
 impl WebGPU.prepare(data: any) {
-    api: any = getattr(window.navigator, "gpu", None);
+    api: any = getattr(self.browser.navigator, "gpu", None);
     if not api {
         self.unsupported = True;
         raise RuntimeError(
@@ -212,7 +221,7 @@ impl WebGPU.prepare(data: any) {
     payload: any = await self.unpack(data);
     offset = 0;
     for size in self.plan.sizes {
-        if not window.Number.isSafeInteger(size)
+        if not self.browser["Number"].isSafeInteger(size)
             or size < 0
             or size % 4
             or offset + size > payload.byteLength
@@ -233,7 +242,7 @@ impl WebGPU.prepare(data: any) {
     }
     scratch = 0;
     for span in clip.spans {
-        if not window.Number.isSafeInteger(span.count) or span.count <= 0 {
+        if not self.browser["Number"].isSafeInteger(span.count) or span.count <= 0 {
             raise ValueError("Invalid keyframe storage length");
         }
         self.stride += span.count;
@@ -245,8 +254,12 @@ impl WebGPU.prepare(data: any) {
     if data_chunk.byteLength != self.length * self.stride * 4 {
         raise ValueError("Keyframes do not match the sequence dimensions");
     }
-    self.samples = new(window.Float32Array, data_chunk.slice().buffer);
-    self.blended = new(window.Float32Array, scratch);
+    self.samples = self.browser.Reflect.construct(
+        self.browser["Float32Array"], [data_chunk.slice().buffer]
+    );
+    self.blended = self.browser.Reflect.construct(
+        self.browser["Float32Array"], [scratch]
+    );
     timed: bool = self.adapter.features.has("timestamp-query");
     self.device = await self.adapter.requestDevice({
         "requiredLimits": self.requirements(),
@@ -269,19 +282,20 @@ impl WebGPU.prepare(data: any) {
         self.context.configure({
             "device": self.device,
             "format": "rgba8unorm",
-            "usage": window.GPUTextureUsage.RENDER_ATTACHMENT
-                | window.GPUTextureUsage.COPY_SRC,
+            "usage": self.browser.GPUTextureUsage.RENDER_ATTACHMENT
+                | self.browser.GPUTextureUsage.COPY_SRC,
         });
         for stream in self.plan.buffers {
             self.resources[stream.slot] = self.buffer(
                 stream.data,
-                window.GPUBufferUsage.STORAGE | window.GPUBufferUsage.COPY_SRC,
+                self.browser.GPUBufferUsage.STORAGE
+                    | self.browser.GPUBufferUsage.COPY_SRC,
             );
         }
         if self.plan.sizes[self.plan.indices] {
-            usage: int = window.GPUBufferUsage.INDEX;
+            usage: int = self.browser.GPUBufferUsage.INDEX;
             if any([task.indirect >= 0 for task in self.plan.passes]) {
-                usage = usage | window.GPUBufferUsage.STORAGE;
+                usage = usage | self.browser.GPUBufferUsage.STORAGE;
             }
             self.index = self.buffer(self.plan.indices, usage);
         }
@@ -303,13 +317,13 @@ impl WebGPU.prepare(data: any) {
             }
             self.resolve = self.allocate_buffer({
                 "size": count * 8,
-                "usage": window.GPUBufferUsage.QUERY_RESOLVE
-                    | window.GPUBufferUsage.COPY_SRC,
+                "usage": self.browser.GPUBufferUsage.QUERY_RESOLVE
+                    | self.browser.GPUBufferUsage.COPY_SRC,
             });
             self.reader = self.allocate_buffer({
                 "size": count * 8,
-                "usage": window.GPUBufferUsage.MAP_READ
-                    | window.GPUBufferUsage.COPY_DST,
+                "usage": self.browser.GPUBufferUsage.MAP_READ
+                    | self.browser.GPUBufferUsage.COPY_DST,
             });
         }
     } finally {

@@ -29,7 +29,7 @@ impl WebGPU.buffer(chunk: int, usage: int) -> any {
     bytes_in: any = self.chunks[chunk];
     buf: any = self.allocate_buffer({
         "size": bytes_in.byteLength,
-        "usage": usage | window.GPUBufferUsage.COPY_DST,
+        "usage": usage | self.browser.GPUBufferUsage.COPY_DST,
     });
     self.device.queue.writeBuffer(buf, 0, bytes_in);
     return buf;
@@ -38,7 +38,7 @@ impl WebGPU.buffer(chunk: int, usage: int) -> any {
 impl WebGPU.patch(index: int, first: int, data: any) {
     if not self.device
         or not self.plan
-        or not window.Number.isSafeInteger(index)
+        or not self.browser["Number"].isSafeInteger(index)
         or index not in self.resources
     {
         raise ValueError("expected an allocated storage binding");
@@ -47,13 +47,15 @@ impl WebGPU.patch(index: int, first: int, data: any) {
         if stream.slot == index {
             dest: any = self.resources[index];
             stride = 4 * stream.width;
-            if not window.Number.isSafeInteger(first) or first < 0 {
+            if not self.browser["Number"].isSafeInteger(first) or first < 0 {
                 raise ValueError(f"expected a nonnegative storage row, found {first}");
             }
-            if not isinstance(data, window.Float32Array) or not data.length {
+            if not self.browser["Float32Array"].prototype.isPrototypeOf(data)
+                or not data.length
+            {
                 raise ValueError(
                     f"expected a nonempty Float32Array for binding {index}, found "
-                    f"{window.Object.prototype.toString.call(data)}",
+                    f"{self.browser["Object"].prototype.toString.call(data)}",
                 );
             }
             if data.byteLength % stride
@@ -91,8 +93,8 @@ impl WebGPU.target(spec: any, depths: dict[str, any]) {
             options: any = {
                 "size": extent,
                 "format": TARGETS[fmt],
-                "usage": window.GPUTextureUsage.RENDER_ATTACHMENT
-                    | window.GPUTextureUsage.TEXTURE_BINDING,
+                "usage": self.browser.GPUTextureUsage.RENDER_ATTACHMENT
+                    | self.browser.GPUTextureUsage.TEXTURE_BINDING,
             };
             slot = spec.first + k;
             if not spec.layer {
@@ -141,7 +143,7 @@ impl WebGPU.target(spec: any, depths: dict[str, any]) {
             depths[key] = self.allocate_texture({
                 "size": extent,
                 "format": "depth32float",
-                "usage": window.GPUTextureUsage.RENDER_ATTACHMENT,
+                "usage": self.browser.GPUTextureUsage.RENDER_ATTACHMENT,
             }).createView();
         }
         desc["depthStencilAttachment"] = {
@@ -233,10 +235,10 @@ impl WebGPU.images {
         n: int = tex.slot;
         pixels: any = self.chunks[tex.pixels];
         fmt = "rgba8unorm-srgb" if tex.srgb else "rgba8unorm";
-        usage: int = window.GPUTextureUsage.TEXTURE_BINDING
-            | window.GPUTextureUsage.COPY_DST;
+        usage: int = self.browser.GPUTextureUsage.TEXTURE_BINDING
+            | self.browser.GPUTextureUsage.COPY_DST;
         if pixels.byteLength and tex.levels > 1 {
-            usage |= window.GPUTextureUsage.RENDER_ATTACHMENT;
+            usage |= self.browser.GPUTextureUsage.RENDER_ATTACHMENT;
         }
         image: any = self.allocate_texture({
             "size": [tex.width, tex.height, max(1, tex.planes)],
@@ -279,7 +281,7 @@ impl WebGPU.images {
             raise ValueError("Expected the first texture key at tick zero");
         }
         for key in page.keys {
-            if not window.Number.isSafeInteger(key[0])
+            if not self.browser["Number"].isSafeInteger(key[0])
                 or not previous < key[0] < self.length
             {
                 raise ValueError(

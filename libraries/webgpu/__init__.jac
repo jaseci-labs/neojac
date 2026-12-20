@@ -1,10 +1,10 @@
 """Play a cooked Jac frame plan on a browser WebGPU device."""
-glob QUERY_LIMIT: int = 4096;
-glob TARGETS: dict[str, str] = {
-    "rgba8": "rgba8unorm",
-    "rgba16f": "rgba16float",
-    "r16f": "r16float",
-};
+glob QUERY_LIMIT: int = 4096,
+     TARGETS: dict[str, str] = {
+         "rgba8": "rgba8unorm",
+         "rgba16f": "rgba16float",
+         "r16f": "r16float",
+     };
 
 def renderer_info(adapter: any, device: any) -> dict[str, any];
 
@@ -27,7 +27,8 @@ obj Compacted {
 }
 
 obj:pub ViewHistory {
-    has pattern: any,
+    has browser: any,
+        pattern: any,
         previous: dict[str, float] = {},
         sample: int = 0;
     def reset;
@@ -35,7 +36,8 @@ obj:pub ViewHistory {
 }
 
 obj:pub WebGPU {
-    has canvas: any,
+    has browser: any,
+        canvas: any,
         device: any = None,
         context: any = None,
         adapter: any = None,

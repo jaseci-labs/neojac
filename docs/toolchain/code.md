@@ -932,7 +932,7 @@ that only a global holds. Keep personalized scenes out of a shared cache.
 Pass a JSON-serializable dictionary to `pack(metadata=...)` for scene
 information such as track labels. Read it from `player.plan.metadata`
 after opening the plan.
-Construct `player = WebGPU(canvas)` and call `await player.open(data)`
+Construct `player = WebGPU(window, canvas)` and call `await player.open(data)`
 with the downloaded ArrayBuffer. The player sets the canvas resolution
 from the display target. Use CSS to fit the canvas to its container.
 Call `player.frame(values)` in the animation callback. Pass a set of

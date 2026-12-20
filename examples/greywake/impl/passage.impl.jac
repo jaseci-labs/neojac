@@ -12,7 +12,7 @@ impl start {
     );
     stage: any = document.getElementById("root");
     canvas: any = document.createElement("canvas");
-    gpu = WebGPU(canvas);
+    gpu = WebGPU(window, canvas);
     try {
         stage.textContent = "Preparing the Beacon Sound tour…";
         file = await crossing();
@@ -23,7 +23,7 @@ impl start {
         data: any = await response.arrayBuffer();
         stage.textContent = "Preparing WebGPU pipelines…";
         await gpu.open(data);
-        show = Screening(gpu, link, ViewHistory(gpu.plan.metadata.pattern));
+        show = Screening(gpu, link, ViewHistory(window, gpu.plan.metadata.pattern));
         stage.replaceChildren(canvas);
         show.launch();
     } except Exception as error {

@@ -7,7 +7,7 @@ impl WebGPU.batch_counts(view: str) -> list[int] {
             continue;
         }
         source: any = self.indirect[k];
-        usage: any = window.GPUBufferUsage;
+        usage: any = self.browser.GPUBufferUsage;
         buffer: any = self.device.createBuffer({
             "size": source.size,
             "usage": usage.COPY_DST | usage.MAP_READ,
@@ -16,8 +16,10 @@ impl WebGPU.batch_counts(view: str) -> list[int] {
             encoder: any = self.device.createCommandEncoder();
             encoder.copyBufferToBuffer(source, 0, buffer, 0, source.size);
             self.device.queue.submit([encoder.finish()]);
-            await buffer.mapAsync(window.GPUMapMode.READ);
-            words: any = new(window.Uint32Array, buffer.getMappedRange());
+            await buffer.mapAsync(self.browser.GPUMapMode.READ);
+            words: any = self.browser.Reflect.construct(
+                self.browser["Uint32Array"], [buffer.getMappedRange()]
+            );
             return [
                 int(words[i]) * int(words[i + 1])
                 for i in range(0, words.length, 5)
@@ -48,14 +50,16 @@ impl WebGPU.stamp(labels: list[str], name: str) -> dict[str, any] {
 impl WebGPU.measure(labels: list[str]) {
     series = self.durations;
     self.busy = True;
-    mapped: any = self.reader.mapAsync(window.GPUMapMode.READ);
+    mapped: any = self.reader.mapAsync(self.browser.GPUMapMode.READ);
     mapped.then(
         lambda {
             try {
                 if series is not self.durations {
                     return;
                 }
-                data: any = new(window.Uint32Array, self.reader.getMappedRange());
+                data: any = self.browser.Reflect.construct(
+                    self.browser["Uint32Array"], [self.reader.getMappedRange()]
+                );
                 total = 0.0;
                 times: list[any] = [];
                 for (i, name) in enumerate(labels) {

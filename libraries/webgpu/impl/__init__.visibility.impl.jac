@@ -95,7 +95,7 @@ impl WebGPU.plan_visibility {
         scratch.targets.update(targets);
         self.compact[view] = self.prepare_visibility(first[view], scratch);
     }
-    usage: any = window.GPUBufferUsage;
+    usage: any = self.browser.GPUBufferUsage;
     for bank in slots {
         bank.indices = self.allocate_buffer({
             "size": 4 * bank.elements,
@@ -153,12 +153,14 @@ impl WebGPU.prepare_visibility(task: any, scratch: Scratch) -> Compacted {
     }
     scratch.elements = max(scratch.elements, task.indices);
     scratch.commands = max(scratch.commands, count);
-    usage: any = window.GPUBufferUsage;
+    usage: any = self.browser.GPUBufferUsage;
     table: any = self.allocate_buffer({
         "size": 8 * count,
         "usage": usage.STORAGE | usage.COPY_DST,
     });
-    self.device.queue.writeBuffer(table, 0, new(window.Uint32Array, blocks));
+    self.device.queue.writeBuffer(
+        table, 0, self.browser.Reflect.construct(self.browser["Uint32Array"], [blocks])
+    );
     x = min(count, self.device.limits.maxComputeWorkgroupsPerDimension);
     return Compacted(scratch, runs, table, x, (count + x - 1) // x);
 }
