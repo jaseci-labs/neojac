@@ -204,8 +204,8 @@ test "The flight options reject simultaneous capture and cooking" {
 test "Every grove can be framed inside the free camera limits" {
     for (name, cell) in forest().items() {
         c = cell.frame();
-        assert -48.0 <= c.x <= 48.0
-            and -33.0 <= c.z <= 71.0
+        assert -96.0 <= c.x <= 96.0
+            and -60.0 <= c.z <= 115.0
             and coast_height(c.x, c.z) + 1.25 <= c.y <= 56.0, name;
     }
 }
@@ -333,8 +333,26 @@ test "The outer coast descends below the sea before the terrain mesh ends" {
 test "The outer coast has water to the far plane from every inspection position" {
     sea = model("Ocean");
     extent = Camera(0.0, 0.0, 0.0).far;
-    assert float(sea.points[0]) <= -extent - 48.0;
-    assert float(sea.points[2]) <= -extent - 33.0;
-    assert float(sea.points[-4]) >= extent + 48.0;
-    assert float(sea.points[-2]) >= extent + 71.0;
+    assert float(sea.points[0]) <= -extent - 96.0;
+    assert float(sea.points[2]) <= -extent - 60.0;
+    assert float(sea.points[-4]) >= extent + 96.0;
+    assert float(sea.points[-2]) >= extent + 115.0;
+}
+
+test "Framing a grove keeps all its vertices inside the viewport" {
+    for (name, cell) in forest().items() {
+        c = cell.frame();
+        point = cell.model(False).points;
+        for i in range(0, len(point), 4) {
+            x = float(point[i]) - c.x;
+            y = float(point[i + 1]) - c.y;
+            z = float(point[i + 2]) - c.z;
+            ahead = x * math.sin(c.yaw) + z * math.cos(c.yaw);
+            depth = ahead * math.cos(c.pitch) + y * math.sin(c.pitch);
+            half = depth * math.tan(0.5 * c.fov);
+            assert abs(x * math.cos(c.yaw) - z * math.sin(c.yaw))
+                < half * 16.0 / 9.0, name;
+            assert abs(ahead * math.sin(c.pitch) - y * math.cos(c.pitch)) < half, name;
+        }
+    }
 }

@@ -84,9 +84,9 @@ impl ocean(mesh: Mesh) {
     water = Material(0.012, 0.138, 0.169, 0.205, 0.12);
     size = 448;
     for j in range(size + 1) {
-        z = 23.0 + grid_coordinate(j - size // 2, 192, 0.3125, 0.05);
+        z = 23.0 + grid_coordinate(j - size // 2, 192, 0.3125, 0.053);
         for i in range(size + 1) {
-            x = grid_coordinate(i - size // 2, 192, 0.3125, 0.05);
+            x = grid_coordinate(i - size // 2, 192, 0.3125, 0.053);
             n = mesh.vertex(x, 0.0, z, 0.0, 1.0, 0.0, water);
             if i and j {
                 mesh.triangle(n - size - 2, n - 1, n);
@@ -253,12 +253,20 @@ impl Grove.center -> tuple[float, float, float] {
 
 impl Grove.frame -> Camera {
     (x, y, z) = self.center();
-    cx = min(48.0, max(-48.0, x));
-    cz = min(71.0, z - 12.0);
-    cy = max(y + 11.0, coast_height(cx, cz) + 6.0);
-    yaw = math.atan2(x - cx, z - cz);
-    distance = math.sqrt((cx - x) ** 2 + (cz - z) ** 2);
-    return Camera(cx, cy, cz, yaw=yaw, pitch=math.atan2(y - cy, distance));
+    radius = 0.0;
+    for tree in self.trees {
+        side = math.hypot(tree.x - x, tree.z - z) + 0.23 * tree.height;
+        height = max(abs(tree.y - 0.55 - y), abs(tree.y + 1.13 * tree.height - y));
+        radius = max(radius, math.hypot(side, height));
+    }
+    yaw = math.atan2(-x, 20.0 - z);
+    fov = 0.92;
+    distance = max(10.0, 1.08 * radius / math.sin(fov * 0.5));
+    ahead = distance * math.cos(0.64);
+    cx = x - ahead * math.sin(yaw);
+    cz = z - ahead * math.cos(yaw);
+    cy = max(y + distance * math.sin(0.64), coast_height(cx, cz) + 4.0);
+    return Camera(cx, cy, cz, yaw=yaw, pitch=math.atan2(y - cy, ahead), fov=fov);
 }
 
 impl Grove.model(far: bool) -> Mesh {

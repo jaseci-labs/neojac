@@ -253,8 +253,8 @@ impl Flight.update(gpu: FrameGraph, ns: int) {
     c.x += ahead * math.sin(c.yaw) + side * math.cos(c.yaw);
     c.z += ahead * math.cos(c.yaw) - side * math.sin(c.yaw);
     c.y += speed * (int(gpu.key(69)) - int(gpu.key(81)));
-    c.x = max(-48.0, min(48.0, c.x));
-    c.z = max(-33.0, min(71.0, c.z));
+    c.x = max(-96.0, min(96.0, c.x));
+    c.z = max(-60.0, min(115.0, c.z));
     c.y = max(0.6, max(coast_height(c.x, c.z) + 1.25, min(56.0, c.y)));
     if steps > 0 and self.audio.online {
         self.chime(previous);
