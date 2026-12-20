@@ -456,6 +456,10 @@ impl Flight.directions -> dict[str, str] {
             "the direction from the door.",
         "Atmosphere": "Integrate molecular and aerosol scattering by view elevation "
             "and angle from the sun. Water reflects the same sky.",
+        "Fog scattering": "Sunlight and sky enter a layer of mist over the water. The "
+            "sun map shadows the mist behind cliffs and the lighthouse.",
+        "Volumetric fog": "Follow each view ray to the visible surface or 105 m. "
+            "Compare the mist at water level with the view from the lantern.",
         "Lighting": "Directional light, reflected sky and coastal haze in linear HDR.",
         "Tone mapping": "Mix light scattered by the lens before filmic exposure and "
             "display encoding.",
@@ -481,6 +485,10 @@ impl Flight.directions -> dict[str, str] {
             notes[f"Depth {span}x"] = f"Farthest surface in each {span} × {span} "
                 f"region. Uncovered pixels keep the region open.";
         }
+    }
+    for span in [4, 16, 64] {
+        notes[f"Fog integration {span}"] = f"Accumulate scattered light and opacity "
+            f"from front to back over {span} depth slices.";
     }
     for level in range(4) {
         divisor = 2 << level;

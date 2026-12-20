@@ -1060,8 +1060,8 @@ Fresnel response depends on the view direction and the surface normal.
 The sun direction determines which part of the sky is bright.
 `Sun.aerosol_depth` controls the vertical optical depth of airborne
 particles from 0 to 2. The default is 0.035. Increase it to spread
-more light around the sun. `Sun.haze` controls local fog per unit of
-distance. The sky uses single scattering for a ground-level observer.
+more light around the sun. `Sun.haze` mixes surfaces with sky color as
+distance increases. The sky uses single scattering for a ground-level observer.
 The light color and power remain art controls. For a metallic mirror
 test, start with low roughness, zero bloom and no local fog.
 
@@ -1153,6 +1153,31 @@ darker of this result and the directional shadow maps for direct sunlight.
 Use a short distance for fine details. Offscreen and hidden blockers are
 absent from this pass and long rays can miss thin objects.
 
+To light mist between the camera and the scene, import `Fog` from
+`engine.deferred` and pass `fog=Fog(distance=105.0, density=0.0038,
+scale_height=5.5)` to `deferred`. The distance caps integration along each
+view ray in world units. Density is extinction per world unit up to
+`base_y` (zero by default). Above that height, density falls by a factor
+of e for every `scale_height` units. `albedo` sets the fraction scattered
+from 0 to 1. Positive `anisotropy` concentrates light toward the sun.
+Use 0 for isotropic scattering. The accepted range is −0.95 to 0.95.
+`Sun.haze` still mixes distant surfaces with the sky. Reduce it when
+adding mist or set it to zero to examine the volume alone.
+
+In **World**, inspect **Fog scattering** for sunlight filtered by the
+wide shadow map and ambient light estimated from the zenith. This is
+single scattering. Local lamps and multiple scattering are outside this
+pass. The camera grid has 64 depth slices spaced more closely near the
+eye. **Fog integration 4**, **16** and **64** combine scattered light
+and opacity front to back. **Volumetric fog** samples the result at the
+visible surface or the end of the volume for the sky, before bloom and
+tone mapping. Thin shafts can be smaller than a grid cell.
+
+Budget five passes and texture slots 75–79. At 1280 × 720, the four
+80 × 45 × 64 grids and the full-size result use about 14.1 MiB together.
+Cells span 16 surface pixels per axis, coarsened as needed to keep the
+slice stack at most 8192 rows tall.
+
 **Surface** stores linear base color and metallic weight in a half-float
 attachment. This keeps dark colors through the lighting pass, including
 emissive materials with color values below one 8-bit step. Budget 32 bytes
@@ -1161,7 +1186,8 @@ per surface pixel for the four color attachments, plus depth.
 **Lighting** writes the directly shaded view plus the diffuse and emitted
 radiance and projected pixel area in slots 17 and 18. **Diffuse bounce**
 gathers light from eight surrounding patches using their surface normals
-and world positions. Its output in slot 9 feeds the lens. This local
+and world positions. Its output in slot 9 feeds the optional fog pass
+or goes directly to the lens. This local
 screen-space effect misses offscreen sources and cannot resolve occluders
 between the sampled surfaces. Disable camera bloom to examine the light
 transferred between surfaces separately from the lens effect.

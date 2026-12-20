@@ -578,6 +578,13 @@ impl Flight.landscape(gpu: FramePlan, assets: str) {
         shadow_page=1024,
         contact_length=0.6,
         reflection_length=90.0,
+        fog=Fog(
+            distance=105.0,
+            density=0.0038,
+            scale_height=5.5,
+            albedo=0.82,
+            anisotropy=0.48,
+        ),
         occlusion=DEPTH_CULLING,
         lights=[
             PointLight(-12.0, 14.73, -3.0, 6.0, 14.0, 6.72, 1.568, radius=1.1),

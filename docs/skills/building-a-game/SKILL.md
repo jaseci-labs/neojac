@@ -76,6 +76,12 @@ a fixed light to catch shimmer. With `shadow_page` enabled, inspect
 **Shadow page 1** and the other eight layers in Builds. Move the camera
 across a grid line under a fixed sun. Check for seams and measure the
 additional passes with the actual animated scene.
+For sunlit mist use `fog=Fog(distance=105.0, density=0.0038)` in
+`deferred`. Check the air in a shadow, then hide the caster without
+moving the camera. Compare distant silhouettes and nearby objects. Read
+the five fog timings under **Builds**. Decrease `Sun.haze` if the
+combined extinction washes out distant landmarks.
+
 For dense opaque scenes, try `occlusion=True` in `deferred`. Inspect
 `batch_counts` for **Frustum visibility** and **Camera visibility** on
 the same frame. Hide a blocker, move the camera past an edge and compare
