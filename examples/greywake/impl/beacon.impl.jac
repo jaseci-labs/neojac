@@ -445,6 +445,8 @@ impl Flight.directions -> dict[str, str] {
             "boats move.",
         "Geometry": "Project each surface in both camera poses to find motion and "
             "previous depth.",
+        "Screen reflections": "Trace up to 90 m against visible surfaces. Check the "
+            "water below the lighthouse and cutter. Misses retain the sky.",
         "Diffuse bounce": "Gather light from nearby surfaces. Reproject previous HDR "
             "color along the motion vectors and reject hidden surfaces.",
         "Point lights": "Warm light spills out onto the lantern gallery.",

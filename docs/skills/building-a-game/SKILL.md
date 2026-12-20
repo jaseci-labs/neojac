@@ -75,7 +75,11 @@ the sun moves the shadow and that hiding the object clears it. Use `Camera.bloom
 whether a material change stays within a particular surface. Restore the
 lens settings for the final capture. To verify diffuse bounce, place an
 emissive panel beside a neutral floor. Hide the panel and check that
-the color cast disappears. A source outside the viewport cannot contribute
+the color cast disappears. To check **Screen reflections**, set
+`reflection_length` to the desired reach in world units. Use a smooth
+metallic plane, then a rougher one. Check that a hidden object leaves
+the original sky reflection and that a visible reflected edge softens
+with roughness. A source outside the viewport cannot contribute
 to this screen-space pass. To test **World bounce**, enable
 `reflective_size` and put a colored wall in sunlight just beyond the
 camera frame. Check **Reflected sunlight** in World, then hide the wall

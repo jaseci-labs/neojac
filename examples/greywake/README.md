@@ -202,6 +202,10 @@ cockpit and nearby trees eight times the shadow detail per metre. Inspect
 **Indirect batches** for the number tested. The visible count stays on the GPU. **Lighting** reads four surface textures and writes linear HDR.
 In **World**, select **Atmosphere** to inspect the 192 × 108 sky table.
 Switch to **Channel** to see the low sun reflected across the waves.
+Select **Screen reflections** and inspect the water below the shoreline in
+**Channel**. The native flight and the WebGPU tour trace up to 90 m.
+Reflections of objects fade at the screen edges. **Diffuse bounce** softens
+reflected details on the water while preserving the sharp shore.
 The scene uses `aerosol_depth=0.018` to keep distant gates readable.
 Select **Point lights** for the lantern gallery and **Lamp 1** for
 the keeper’s door. **Lamp 1 visibility** finds nearby shadow casters.

@@ -1082,6 +1082,22 @@ screen-space effect misses offscreen sources and cannot resolve occluders
 between the sampled surfaces. Disable camera bloom to examine the light
 transferred between surfaces separately from the lens effect.
 
+For reflections of visible objects, set `reflection_length` on `deferred`
+to a positive distance in world units. Zero leaves sky reflections alone.
+**Screen reflections** projects the reflected ray into the current view.
+It checks twelve positions along the ray and refines the first crossing
+five times. Hits replace the reflected sky contribution with light from
+the surface. Misses retain the sky. Thin objects may fall between samples.
+Hidden objects, offscreen geometry and reflections of reflections are
+outside the scope of this pass.
+
+Slot 66 holds the signed reflection adjustment and receiver depth in
+`rgba16f` at the surface resolution. At 1280 × 720 this costs about 7 MiB.
+**Diffuse bounce** filters the adjustment across nearby depths according
+to material roughness before temporal reconstruction. Use a smooth metallic
+plane with bloom off to check placement. Increase roughness to soften the
+reflected edge. Screen reflections fade out by roughness 0.52.
+
 To include nearby sunlit surfaces outside the camera view, set
 `reflective_size=256` in `deferred` (zero disables it). **Reflected
 sunlight** shares the wide shadow pass's visible batches. It records
