@@ -286,8 +286,9 @@ impl WebGPU.prepare(data: any) {
             self.index = self.buffer(self.plan.indices, usage);
         }
         self.images();
+        depths: dict[str, any] = {};
         for spec in self.plan.targets {
-            self.target(spec);
+            self.target(spec, depths);
         }
         await self.compile();
         if timed {

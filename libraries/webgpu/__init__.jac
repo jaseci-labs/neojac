@@ -106,7 +106,7 @@ obj:pub WebGPU {
         plane: int = 0,
     );
     def patch(index: int, first: int, data: any);
-    def target(spec: any);
+    def target(spec: any, depths: dict[str, any]);
     async def compile;
     def layout(
         task: any, index: int, modules: list[any], entries: dict[int, any]

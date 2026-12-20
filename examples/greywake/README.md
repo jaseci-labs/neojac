@@ -123,7 +123,9 @@ across 8 × 8 luma blocks and at most one level of mean absolute RGB
 error per channel on the 0–255 scale.
 A browser replay of a saved take on the same device should match exactly.
 
-The tour targets 256 MiB or less in requested buffers and textures. On
+The tour targets 256 MiB or less in requested buffers and textures.
+In **Builds**, the texture total counts the depth buffer once for each
+resolution, even when several shadow pages use it. On
 the reference RTX 5090, aim for 16.67 ms or less at p95 for both frame
 completion and measured GPU passes. Replay from the start and read
 **Builds** at seven seconds. Each window holds up to 240 measurements.

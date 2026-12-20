@@ -865,8 +865,11 @@ covers each compute dispatch or group of draws to a single render target.
 **Requested GPU memory** totals the buffers and textures allocated by
 the frame plan. In **Builds**, check **Buffer bytes** for geometry,
 uniforms, culling scratch and timing readback. **Texture bytes** includes
-every mip level, array layer, depth attachment and history image. Views
-and reused buffers count once. This is the requested payload size.
+every mip level, array layer, depth attachment and history image.
+Vulkan and WebGPU share one depth attachment across passes of the same
+width and height. Each pass clears it, and its contents expire at the end
+of that pass. To sample depth later, write it to a color attachment.
+Shared attachments and buffers count once. This is the requested payload size.
 It excludes the browser canvas, driver overhead, alignment, shader code
 and other costs the browser manages. Actual device residency can differ.
 
@@ -1101,7 +1104,8 @@ must cast shadows in every direction, set `shadow_size=256` on the
 to 4096 pixels. Set zero to disable shadows. Each shadowed lamp uses
 one visibility pass, six depth passes and one lighting draw. The frame
 graph grows as you add passes. Check the GPU time and texture memory
-cost of shadowed lamps in **Builds**. Casters within the first 0.1% of
+cost of shadowed lamps in **Builds**. Each face keeps its own sampled map.
+Faces of the same size reuse depth-test storage. Casters within the first 0.1% of
 the light’s reach along a face axis are clipped. The maps store raw face
 depth. To avoid self-shadowing, surfaces offset the lookup along their
 normal according to slope and texel size. Mist uses the cell diagonal

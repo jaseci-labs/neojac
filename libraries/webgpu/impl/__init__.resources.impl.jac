@@ -76,7 +76,7 @@ impl WebGPU.patch(index: int, first: int, data: any) {
     raise ValueError("missing storage metadata");
 }
 
-impl WebGPU.target(spec: any) {
+impl WebGPU.target(spec: any, depths: dict[str, any]) {
     display = spec.first < 0;
     colors: list[any] = [];
     alternate: list[any] = [];
@@ -136,16 +136,19 @@ impl WebGPU.target(spec: any) {
     }
     desc: dict[str, any] = {"colorAttachments": colors};
     if spec.depth {
-        depth: any = self.allocate_texture({
-            "size": extent,
-            "format": "depth32float",
-            "usage": window.GPUTextureUsage.RENDER_ATTACHMENT,
-        });
+        key = f"{spec.width}x{spec.height}";
+        if key not in depths {
+            depths[key] = self.allocate_texture({
+                "size": extent,
+                "format": "depth32float",
+                "usage": window.GPUTextureUsage.RENDER_ATTACHMENT,
+            }).createView();
+        }
         desc["depthStencilAttachment"] = {
-            "view": depth.createView(),
+            "view": depths[key],
             "depthLoadOp": "clear",
             "depthClearValue": 1.0,
-            "depthStoreOp": "store",
+            "depthStoreOp": "discard",
         };
     }
     self.targets[spec.name] = desc;
