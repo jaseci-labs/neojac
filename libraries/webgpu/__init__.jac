@@ -22,6 +22,7 @@ obj:pub WebGPU {
         filters: dict[int, any] = {},
         atlases: dict[int, any] = {},
         targets: dict[str, dict[str, any]] = {},
+        preparation: any = None,
         pipelines: list[any] = [],
         groups: list[list[any]] = [],
         uniform: list[any] = [],
@@ -57,7 +58,11 @@ obj:pub WebGPU {
     );
     def patch(index: int, first: int, data: any);
     def target(spec: any);
-    async def pipeline(task: any, index: int);
+    async def compile;
+    def layout(
+        task: any, index: int, modules: list[any], entries: dict[int, any]
+    ) -> dict[str, any];
+    def bind(pipeline: any, entries: dict[int, any]);
     def frame(
         values: dict[str, float],
         hidden: set[str] | None = None,

@@ -70,8 +70,8 @@ impl WebGPU.prepare(data: any) {
         );
     }
     reader: any = new(window.DataView, data);
-    if reader.byteLength < 8 or reader.getUint32(0) != 0x4e4a5734 {
-        raise ValueError("Expected an NJW4 frame plan");
+    if reader.byteLength < 8 or reader.getUint32(0) != 0x4e4a5735 {
+        raise ValueError("Expected an NJW5 frame plan");
     }
     length: int = reader.getUint32(4, True);
     offset = 8 + length;
@@ -150,9 +150,7 @@ impl WebGPU.prepare(data: any) {
         for spec in self.plan.targets {
             self.target(spec);
         }
-        for (k, task) in enumerate(self.plan.passes) {
-            await self.pipeline(task, k);
-        }
+        await self.compile();
     } finally {
         error = await self.device.popErrorScope();
     }

@@ -1,32 +1,94 @@
-impl WebGPU.pipeline(task: any, index: int) {
-    device: any = self.device;
-    compute = task.groups > 0;
-    layout: dict[str, any] = {"label": task.name, "layout": "auto"};
-    entries: dict[int, any] = {};
-    uniforms: any = device.createBuffer({
-        "size": 128,
-        "usage": window.GPUBufferUsage.UNIFORM | window.GPUBufferUsage.COPY_DST,
-    });
-    self.uniform.append(uniforms);
-    params: any = new(window.Float32Array, 32);
-    count: any = new(window.Uint32Array, params.buffer);
-    count[0] = task.count;
-    self.params.append(params);
-    if compute or task.uniforms.length {
-        entries[self.plan.parameters] = {"buffer": uniforms};
+impl WebGPU.compile {
+    start: float = window.performance.now();
+    modules: list[any] = [];
+    checks: list[any] = [];
+    for program in self.plan.programs {
+        module: any = self.device.createShaderModule(program);
+        modules.append(module);
+        checks.append(module.getCompilationInfo());
     }
-    for stage in task.stages {
-        label = f"{task.name} ({stage.kind})";
-        module: any = device.createShaderModule({"label": label, "code": stage.code});
-        compiled: any = await module.getCompilationInfo();
-        for issue in compiled.messages {
+    reports: any = await Promise.allSettled(checks);
+    for (n, diagnostics) in enumerate(reports) {
+        label: str = self.plan.programs[n].label;
+        if diagnostics.status == "rejected" {
+            raise RuntimeError(f"{label} {diagnostics.reason}");
+        }
+        for issue in diagnostics.value.messages {
             if issue.type == "error" {
                 raise ValueError(
                     f"{label} {issue.lineNum}:{issue.linePos} {issue.message}"
                 );
             }
         }
-        layout[stage.kind] = {"module": module, "entryPoint": "main"};
+    }
+    requests: list[any] = [];
+    cache: dict[str, int] = {};
+    slots: list[int] = [];
+    resources: list[dict[int, any]] = [];
+    for (k, task) in enumerate(self.plan.passes) {
+        entries: dict[int, any] = {};
+        layout = self.layout(task, k, modules, entries);
+        resources.append(entries);
+        key: str = window.JSON.stringify([
+            [stage.program for stage in task.stages],
+            layout.get("primitive"),
+            layout.get("depthStencil"),
+            layout["fragment"]["targets"] if not task.groups else None,
+        ]);
+        if key not in cache {
+            cache[key] = len(requests);
+            requests.append(
+                self.device.createComputePipelineAsync(layout)
+                    if task.groups
+                    else self.device.createRenderPipelineAsync(layout),
+            );
+        }
+        slots.append(cache[key]);
+    }
+    results: any = await Promise.allSettled(requests);
+    for (index, slot) in enumerate(slots) {
+        result: any = results[slot];
+        if result.status == "rejected" {
+            raise ValueError(f"{self.plan.passes[index].name} {result.reason}");
+        }
+        self.bind(result.value, resources[index]);
+    }
+    self.preparation = {
+        "ms": window.performance.now() - start,
+        "modules": len(modules),
+        "pipelines": len(requests),
+        "passes": len(slots),
+    };
+}
+
+impl WebGPU.layout(
+    task: any, index: int, modules: list[any], entries: dict[int, any]
+) -> dict[str, any] {
+    device: any = self.device;
+    compute = task.groups > 0;
+    layout: dict[str, any] = {"label": task.name, "layout": "auto"};
+    uniforms: any = None;
+    params: any = None;
+    if compute or task.uniforms.length {
+        uniforms = device.createBuffer({
+            "size": 128,
+            "usage": window.GPUBufferUsage.UNIFORM | window.GPUBufferUsage.COPY_DST,
+        });
+        params = new(window.Float32Array, 32);
+        count: any = new(window.Uint32Array, params.buffer);
+        count[0] = task.count;
+        entries[self.plan.parameters] = {"buffer": uniforms};
+    }
+    self.uniform.append(uniforms);
+    self.params.append(params);
+    for stage in task.stages {
+        if not window.Number.isSafeInteger(stage.program)
+            or stage.program < 0
+            or stage.program >= len(modules)
+        {
+            raise ValueError(f"{task.name} references an unknown shader");
+        }
+        layout[stage.kind] = {"module": modules[stage.program], "entryPoint": "main"};
         for b in stage.bindings {
             n: int = b.slot;
             if n in entries {
@@ -52,10 +114,7 @@ impl WebGPU.pipeline(task: any, index: int) {
             }
         }
     }
-    pipeline: any = None;
-    if compute {
-        pipeline = await device.createComputePipelineAsync(layout);
-    } else {
+    if not compute {
         targets: list[any] = [];
         for target in self.plan.targets {
             if target.name != task.target {
@@ -98,11 +157,15 @@ impl WebGPU.pipeline(task: any, index: int) {
                 if task.topology == "triangles"
                 else "point-list",
         };
-        pipeline = await device.createRenderPipelineAsync(layout);
         if task.topology == "triangles" {
             self.triangles += (task.indices or task.count) // 3 * task.instances;
         }
     }
+    return layout;
+}
+
+impl WebGPU.bind(pipeline: any, entries: dict[int, any]) {
+    device: any = self.device;
     self.pipelines.append(pipeline);
     pair: list[any] = [];
     for parity in range(2) {

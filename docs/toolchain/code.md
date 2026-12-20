@@ -771,6 +771,13 @@ storage binding limit applies to one bound range. The buffer size limit
 applies to the whole allocation. The table shows exact bytes for limits
 that fall between whole MiB. Groups per axis limits a compute dispatch.
 
+**Pipeline setup** measures the time to prepare shader modules, pipelines
+and bindings when opening a frame plan. The module count covers distinct
+WGSL sources. Two passes can share a pipeline if they use the same shaders
+and render state, even with different targets or uniform values. The
+browser prepares independent pipelines concurrently before the first
+frame. Rebuild saved plans with `WebGraph.pack()` for the NJW5 format.
+
 To embed the player in a browser space, declare the `webgpu` package
 and import `WebGPU` from it. Serve `WebGraph.pack()` as a binary file.
 Construct `player = WebGPU(canvas)` and call `await player.open(data)`

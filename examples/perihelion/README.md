@@ -13,6 +13,9 @@ Both players use the same Jac simulation, shaders, camera and frame plan.
 Observatory downloads a 16 MB scene once. The browser runs the simulation
 on its GPU. In **Builds**, look for **Orbit** and **display**. Both draw
 steps share one display pass. Timing requires GPU timestamp support.
+**Pipeline setup** shows how long the WebGPU player spent preparing
+the frame plan before it could draw. The pass count here includes
+each draw separately, even when they share a timing measurement.
 
 Drag to orbit or use **WASD**. **Q/E** roll the camera, **↑/↓** zoom,
 **Space** pauses and **R** resets the view. Scroll to zoom in the browser.

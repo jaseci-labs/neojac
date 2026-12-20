@@ -63,6 +63,7 @@ impl renderer_info(adapter: any, device: any) -> dict[str, any] {
 impl WebGPU.stats -> dict[str, any] {
     renderer = renderer_info(self.adapter, self.device);
     renderer["passes"] = self.timings;
+    renderer["preparation"] = self.preparation;
     times = sorted(self.durations);
     return {
         "triangles": self.triangles,
