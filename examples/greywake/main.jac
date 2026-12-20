@@ -1,5 +1,5 @@
 """Greywake, a time trial with input recording and scene inspection."""
-import from gameview { GameView }
+import from gameview { GameView, ActionMap }
 import from js { js_import }
 import "./harbor.css";
 
@@ -24,7 +24,7 @@ obj Fleet {
 obj Helm {
     has world: Harbor,
         link: GameView,
-        keys: any = None,
+        controls: ActionMap,
         mode: str = "Paused",
         fleet: Fleet | None = None,
         rivals: list[Rival] = [],
@@ -42,6 +42,7 @@ obj Helm {
         matched: any = None;
 
     def setup;
+    def action(name: str);
     def controller -> int;
     def races;
     def show_race(message: str);

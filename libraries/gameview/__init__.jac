@@ -1,5 +1,13 @@
 """Connect a running browser game to its parent's Game Studio inspector."""
 
+obj ActionMap {
+    has bindings: dict[str, str],
+        active: dict[str, str] = {};
+    def key(e: any) -> str;
+    def axis(negative: str, positive: str) -> int;
+    def clear;
+}
+
 obj GameView {
     has browser: any,
         origin: str,

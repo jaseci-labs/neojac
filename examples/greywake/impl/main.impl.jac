@@ -17,7 +17,20 @@ impl start {
         basin.open();
         trip = Voyage(basin=basin);
         trip.record();
-        helm = Helm(world=Harbor(trip=trip, api=t), link=link);
+        controls = ActionMap({
+            "KeyW": "ahead",
+            "ArrowUp": "ahead",
+            "KeyS": "astern",
+            "ArrowDown": "astern",
+            "KeyA": "left",
+            "ArrowLeft": "left",
+            "KeyD": "right",
+            "ArrowRight": "right",
+            "KeyR": "reset",
+            "KeyF": "frame",
+            "Space": "pause",
+        });
+        helm = Helm(world=Harbor(trip=trip, api=t), link=link, controls=controls);
         await helm.world.open(lambda (message: str) { link.fail(message); });
         helm.setup();
     } except Exception as e {
@@ -33,7 +46,6 @@ impl start {
 }
 
 impl Helm.setup {
-    self.keys = new(Set);
     self.races();
     self.bell = document.createElement("audio");
     self.bell.src = new(
@@ -72,57 +84,40 @@ impl Helm.resize {
     }
 }
 
+impl Helm.action(name: str) {
+    if name == "frame" {
+        self.world.frame_item();
+    } elif not self.fleet {
+        if name == "pause" {
+            self.play("Live" if self.mode == "Paused" else "Paused");
+        } elif name == "reset" {
+            self.seek(0);
+        } elif self.world.view != "Fly" and self.mode != "Live" {
+            self.play("Live");
+        }
+    }
+    self.dirty = True;
+    self.link.publish();
+}
+
 impl Helm.event(e: any) {
     w = self.world;
     if e.type == "blur" {
-        self.keys.clear();
+        self.controls.clear();
         self.drag = None;
         return;
     }
-    if e.target is not window
-        and self.panel.contains(e.target)
-        and (e.type not in ["keydown", "keyup"] or e.target.tagName == "INPUT")
-    {
+    if e.type in ["keydown", "keyup"] {
+        name = self.controls.key(e);
+        if name {
+            self.action(name);
+        }
         return;
     }
-    if e.type in ["keydown", "keyup"] {
-        if e.type == "keyup" {
-            self.keys.delete(e.code);
-            return;
-        }
-        if e.repeat {
-            return;
-        }
-        if self.fleet and e.code in ["Space", "KeyR"] {
-            return;
-        }
-        if e.code == "Space" {
-            self.play("Live" if self.mode == "Paused" else "Paused");
-        } elif e.code == "KeyR" {
-            self.seek(0);
-        } elif e.code == "KeyF" {
-            w.frame_item();
-        } elif e.code in [
-            "KeyW",
-            "KeyS",
-            "KeyA",
-            "KeyD",
-            "ArrowLeft",
-            "ArrowRight",
-            "ArrowUp",
-            "ArrowDown",
-        ]
-        {
-            if self.fleet or w.view == "Fly" {
-                self.keys.add(e.code);
-                return;
-            }
-            if self.mode != "Live" {
-                self.play("Live");
-            }
-            self.keys.add(e.code);
-        }
-    } elif e.type == "wheel" {
+    if e.target is not window and self.panel.contains(e.target) {
+        return;
+    }
+    if e.type == "wheel" {
         w.view = "Orbit";
         w.radius = Math.min(156, Math.max(2, w.radius * Math.exp(e.deltaY * 0.0013)));
     } elif e.type == "pointerdown" {
@@ -163,8 +158,8 @@ impl Helm.event(e: any) {
 }
 
 impl Helm.play(mode: str) {
-    if mode != "Live" or self.mode != "Live" {
-        self.keys.clear();
+    if mode != "Live" {
+        self.controls.clear();
     }
     if mode != "Paused" and self.mode == "Paused" {
         self.samples = [];
@@ -211,10 +206,8 @@ impl Helm.chime {
 }
 
 impl Helm.controller -> int {
-    steer = int(self.keys.has("KeyD") or self.keys.has("ArrowRight"))
-        - int(self.keys.has("KeyA") or self.keys.has("ArrowLeft"));
-    motor = int(self.keys.has("KeyW") or self.keys.has("ArrowUp"))
-        - int(self.keys.has("KeyS") or self.keys.has("ArrowDown"));
+    steer = self.controls.axis("left", "right");
+    motor = self.controls.axis("astern", "ahead");
     return steer + 3 * motor;
 }
 
@@ -279,10 +272,10 @@ impl Helm.frame(now: float) {
     }
     elapsed = now - self.last if self.last > 0 else 0.0;
     self.last = now;
-    if not self.fleet and self.world.view == "Fly" and self.keys.size > 0 {
+    if not self.fleet and self.world.view == "Fly" and self.controls.active {
         speed = Math.min(elapsed, 75) * 0.016;
-        ahead = int(self.keys.has("KeyW")) - int(self.keys.has("KeyS"));
-        side = int(self.keys.has("KeyD")) - int(self.keys.has("KeyA"));
+        ahead = self.controls.axis("astern", "ahead");
+        side = self.controls.axis("left", "right");
         direction: any = self.world.camera.getWorldDirection(
             new(self.world.api.Vector3)
         );

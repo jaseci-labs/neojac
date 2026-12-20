@@ -1397,6 +1397,14 @@ See `examples/greywake/main.jac` and its implementation for the complete connect
    supplied take and restore the live state. The host checks the source window,
    origin, channel and message order. It matches a capture to the request that asked for it.
 
+For browser input, import `ActionMap` from `gameview`. Create a map such as
+`actions = ActionMap({"KeyW": "ahead", "ArrowUp": "ahead", "KeyS": "astern"})`.
+Pass both keydown and keyup events to `actions.key(event)` on the window.
+It returns the action name once per press, or an empty string. Keys
+released inside a text field still stop the action. Read
+`actions.axis("astern", "ahead")` at each simulation step for −1, 0 or 1.
+Call `actions.clear()` when the window loses focus.
+
 If loading fails or the device is lost, call `link.fail(message)` with
 the diagnostic you want users to see. It works even before `listen`.
 Studio shows **Game error**, stops sending scene commands and includes
