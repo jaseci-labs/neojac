@@ -12,6 +12,19 @@ impl Flight.load(frames: any, tick: int) {
     self.follow();
 }
 
+impl preset(name: str) -> Camera {
+    if name == "Beacon" {
+        return Camera(-4.0, 12.0, -6.0, yaw=-0.72, pitch=0.065);
+    }
+    if name == "Channel" {
+        return Camera(-0.5, 1.15, -12.0, yaw=0.14, pitch=0.05);
+    }
+    if name == "Approach" {
+        return Camera(0.0, 8.4, -30.0, pitch=-0.095);
+    }
+    raise ValueError("unknown camera preset");
+}
+
 impl Flight.commands -> list[str] {
     if self.duel is not None {
         return ["select", "camera", "pose", "home", "frame", "leave"];
@@ -90,6 +103,19 @@ impl Flight.command(op: str, value: any) {
     } elif op == "camera" and value == "Dolly" {
         self.cue(max(0, self.tour.tick), False);
     } elif op == "home" or op == "camera" or op == "frame" {
+        if op == "camera"
+            and value not in [
+                "Free",
+                "Approach",
+                "Beacon",
+                "Channel",
+                "Cockpit",
+                "Cutter",
+            ]
+        {
+            return;
+        }
+        self.dragging = False;
         if self.race.mode == "Sequence" {
             self.race.begin("Paused");
         }
@@ -108,13 +134,13 @@ impl Flight.command(op: str, value: any) {
             );
         if op == "frame" {
             if self.selected in self.groves {
-                self.mode = "Approach";
+                self.mode = "Free";
                 self.camera = self.groves[self.selected].frame();
                 return;
             }
             for gate in self.race.course {
                 if self.selected == gate.name {
-                    self.mode = "Approach";
+                    self.mode = "Free";
                     self.camera = Camera(gate.x, gate.y, gate.z - 7.0);
                     return;
                 }
@@ -122,16 +148,13 @@ impl Flight.command(op: str, value: any) {
         }
         if self.mode in ["Cockpit", "Cutter"] {
             self.follow();
-        } elif self.mode == "Beacon" {
-            self.camera = Camera(-4.0, 12.0, -6.0, yaw=-0.72, pitch=0.065);
-        } elif self.mode == "Channel" {
-            self.camera = Camera(-0.5, 1.15, -12.0, yaw=0.14, pitch=0.05);
-        } else {
-            self.camera = Camera(0.0, 8.4, -30.0, pitch=-0.095);
+        } elif self.mode != "Free" {
+            self.camera = preset(self.mode);
         }
     } elif op == "pose"
         and isinstance(value, dict)
         and value.get("mode") in [
+            "Free",
             "Approach",
             "Beacon",
             "Channel",
@@ -148,7 +171,8 @@ impl Flight.command(op: str, value: any) {
         if self.race.mode == "Sequence" {
             self.race.begin("Paused");
         }
-        self.mode = "Approach"
+        self.dragging = False;
+        self.mode = "Free"
             if value["mode"] in ["Cockpit", "Dolly", "Cutter"]
             else str(value["mode"]);
         self.camera.x = float(value["x"]);
@@ -368,7 +392,15 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
             + self.assets,
         "commands": self.commands(),
         "camera": self.pose(),
-        "cameras": ["Approach", "Beacon", "Channel", "Cockpit", "Dolly", "Cutter"],
+        "cameras": [
+            "Free",
+            "Approach",
+            "Beacon",
+            "Channel",
+            "Cockpit",
+            "Dolly",
+            "Cutter",
+        ],
         "layer": "Lit",
         "layers": ["Lit"],
         "tracks": self.tour.tracks(),
@@ -390,7 +422,14 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
     if duel is not None {
         packet["network"] = duel.info();
         packet["tracks"] = [];
-        packet["cameras"] = ["Approach", "Beacon", "Channel", "Cockpit", "Cutter"];
+        packet["cameras"] = [
+            "Free",
+            "Approach",
+            "Beacon",
+            "Channel",
+            "Cockpit",
+            "Cutter",
+        ];
         packet["scenario"] = "";
         packet["target"] = duel.target(self.race);
     }
@@ -434,8 +473,22 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
 }
 
 impl Flight.pose -> dict[str, any] {
+    label = self.mode;
+    if label in ["Approach", "Beacon", "Channel"] {
+        original = preset(label);
+        c = self.camera;
+        if c.x != original.x
+            or c.y != original.y
+            or c.z != original.z
+            or c.yaw != original.yaw
+            or c.pitch != original.pitch
+            or c.fov != original.fov
+        {
+            label = "Free";
+        }
+    }
     return {
-        "mode": self.mode,
+        "mode": label,
         "x": self.camera.x,
         "y": self.camera.y,
         "z": self.camera.z,

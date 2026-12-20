@@ -356,3 +356,32 @@ test "Framing a grove keeps all its vertices inside the viewport" {
         }
     }
 }
+
+test "Framing a grove leaves the approach available as a camera preset" {
+    flight = Flight();
+    flight.groves = forest();
+    start = flight.pose();
+    flight.command("select", list(flight.groves.keys())[0]);
+    flight.command("frame", None);
+    assert flight.pose()["mode"] == "Free";
+    flight.command("camera", "Approach");
+    assert flight.pose() == start;
+}
+
+test "A free camera detaches from a moving subject at its current pose" {
+    flight = Flight();
+    flight.command("camera", "Cockpit");
+    eye = flight.pose();
+    eye["mode"] = "Free";
+    flight.command("camera", "Free");
+    flight.race.ship.x += 1.0;
+    flight.follow();
+    assert flight.pose() == eye;
+}
+
+test "Moving the camera frees its preset in the selector" {
+    flight = Flight();
+    flight.command("camera", "Channel");
+    flight.camera.x += 0.5;
+    assert flight.pose()["mode"] == "Free";
+}

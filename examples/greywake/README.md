@@ -87,6 +87,9 @@ sun and waves. **R** returns to the approach. **Esc** closes the window.
 
 Choose **Channel** for the waterline or **Beacon** for the lantern. Save a
 view, move and recall it to restore your position, direction and lens.
+Moving off a preset or framing a grove or gate switches the selector
+to **Free**. Choose the preset again to return to it. Select **Free**
+while following a moving subject to detach the camera in place.
 In **Playtest**, pause and step to advance the waves by 1/60 second.
 Press **Enter** for a timed run from the cockpit. Use **W/S** for forward
 or reverse thrust, **A/D** for lateral thrust and **Q/E** for altitude.

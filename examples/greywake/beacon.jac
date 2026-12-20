@@ -185,8 +185,10 @@ def host(address: str, port: int);
 def serve_race(listener: Listener);
 def glider -> Mesh;
 
+def preset(name: str) -> Camera;
+
 obj Flight {
-    has camera: Camera = Camera(0.0, 8.4, -30.0, pitch=-0.095),
+    has camera: Camera = preset("Approach"),
         sun: Sun = Sun(
             azimuth=0.42,
             elevation=0.195,
