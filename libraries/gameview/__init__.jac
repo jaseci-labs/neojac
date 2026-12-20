@@ -1,5 +1,11 @@
 """Connect a running browser game to its parent's Game Studio inspector."""
 
+obj SequenceClock {
+    has first: int = 0,
+        origin: float = -1.0;
+    def sample(now: float, hz: int) -> int;
+}
+
 obj ActionMap {
     has bindings: dict[str, str],
         buttons: list[tuple[int, str]] = [],

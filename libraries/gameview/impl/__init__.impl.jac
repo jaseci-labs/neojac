@@ -1,3 +1,10 @@
+impl SequenceClock.sample(now: float, hz: int) -> int {
+    if self.origin < 0.0 {
+        self.origin = now;
+    }
+    return self.first + int((now - self.origin) * hz / 1000.0 + 0.5);
+}
+
 impl GameView.listen(describe: any, command: any) {
     if self.listening {
         raise RuntimeError("GameView already connected");

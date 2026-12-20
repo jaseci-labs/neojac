@@ -1,6 +1,6 @@
 """Play and scrub the Beacon Sound camera sequence on WebGPU."""
 import from webgpu { WebGPU }
-import from gameview { GameView }
+import from gameview { GameView, SequenceClock }
 import "./passage.css";
 
 obj Screening {
@@ -11,11 +11,10 @@ obj Screening {
         selection: str = "Atmosphere",
         items: list[any] = [],
         previous: int = -1,
-        last: float = 0.0,
+        clock: SequenceClock = SequenceClock(),
         submitted: float = 0.0,
         completions: list[float] = [],
         matched: any = None,
-        elapsed: float = 0.0,
         history: list[float] = [],
         still: str = "",
         pending: int = 0,

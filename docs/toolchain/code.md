@@ -867,6 +867,13 @@ of measured passes. **Replay** starts a fresh sample window.
 Use `player.reset_timings()` to start a new GPU timing window in your
 own player. Late results from the previous window are discarded.
 
+For a prerecorded sequence, create a `gameview.SequenceClock` with the
+starting tick. Pass the animation frame timestamp in milliseconds and
+the recording rate to `clock.sample(now, fps)`. The first call sets the
+time origin. Later calls select the nearest recorded tick. Clamp it to
+the final tick and start a new clock when resuming or seeking. Use this
+for playback only. Simulation still advances in fixed steps.
+
 The **WebGPU limits** table in **Builds** compares the active **Device**
 with the **Adapter** ceiling reported by the browser. Check the texture
 edge and array layer limits before increasing atlas dimensions. The

@@ -103,9 +103,8 @@ impl Screening.play(mode: str) {
             self.player.reset_timings();
         }
         self.mode = mode;
-        self.last = 0.0;
+        self.clock = SequenceClock(self.tick);
         self.submitted = 0.0;
-        self.elapsed = 0.0;
     }
 }
 
@@ -156,13 +155,8 @@ impl Screening.frame(now: float) {
             raise RuntimeError(self.player.error);
         }
         hz: int = self.player.plan.metadata.fps;
-        dt = now - self.last if self.last else 0.0;
-        self.last = now;
-        if self.mode != "Paused" and dt {
-            self.elapsed += dt * hz / 1000.0;
-            steps = int(self.elapsed);
-            self.elapsed -= steps;
-            self.tick = min(self.player.length - 1, self.tick + steps);
+        if self.mode != "Paused" {
+            self.tick = min(self.player.length - 1, self.clock.sample(now, hz));
             if self.tick == self.player.length - 1 {
                 self.play("Paused");
             }
