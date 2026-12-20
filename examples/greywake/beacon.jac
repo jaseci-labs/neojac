@@ -16,7 +16,7 @@ import from engine.deferred {
 import from engine.studio { Inspector, mesh_item, joint_state }
 import from engine.assets { MeshStream, cook, partition, import_gltf }
 import from engine.world { Hierarchy, Landscape, Clipmap }
-import from engine.render { FrameGraph, VirtualTexture }
+import from engine.render { FrameGraph, FramePlan, WebGraph, VirtualTexture }
 import from accel { kernel, tensor }
 import from engine.shader { shader, Port, saturate, PageGrid }
 import from engine.play { Clock, Tape }
@@ -285,7 +285,7 @@ obj Flight {
         audio: Mixer = Mixer(voices=4),
         bell: int = -1,
         comparison: any = None;
-    def landscape(gpu: FrameGraph, assets: str);
+    def landscape(gpu: FramePlan, assets: str);
     def focus_rock(settle: bool);
     def valid(frames: any) -> bool;
     def load(frames: any, tick: int);
@@ -298,6 +298,9 @@ obj Flight {
     def follow;
     def chime(previous: int);
     def omitted(height: int) -> set[str];
+    def animate(gpu: FramePlan) -> dict[str, float];
+    def directions -> dict[str, str];
+    def source(name: str) -> str;
     def draw(gpu: FrameGraph, present: bool = True);
     def state(view: Inspector) -> dict[str, any];
     def update(gpu: FrameGraph, ns: int);
@@ -322,7 +325,4 @@ def options(args: list[str]) -> Options;
 def export_frames(flags: Options);
 
 def run;
-
-with entry:__main__ {
-    run();
-}
+def record_tour -> bytes;

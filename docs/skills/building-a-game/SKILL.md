@@ -27,6 +27,12 @@ and **perihelion** runs the same frame plan on Vulkan. Check the bindings
 in World, then verify pause, step, camera changes and capture in Playtest.
 If the adapter lacks timestamp queries, keep frame timing visible.
 
+For a WebGPU camera sequence, follow the [Beacon Sound tour](../../../examples/greywake/README.md#beacon-sound-tour).
+Reuse the native scene builder with a `WebGraph`. Update the texture
+clipmap and skeletal pose before recording each keyframe. Seek away from
+a saved frame and render it again with history reset. Check that the
+images match and that comparison preserves the current playhead.
+
 For a native GPU game, start with `examples/perihelion` and
 [Connecting a native viewport](../../toolchain/code.md#connecting-a-native-viewport).
 On macOS verify the Vulkan loader and MoltenVK are installed before testing.

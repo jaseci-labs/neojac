@@ -358,7 +358,7 @@ impl Flight.omitted(height: int) -> set[str] {
     );
 }
 
-impl Flight.draw(gpu: FrameGraph, present: bool = True) {
+impl Flight.animate(gpu: FramePlan) -> dict[str, float] {
     elapsed = self.moment() / self.race.clock.hz;
     self.sun.azimuth = 0.42 + 0.26 * math.sin(elapsed * 0.07);
     values: dict[str, float] = {};
@@ -369,6 +369,11 @@ impl Flight.draw(gpu: FrameGraph, present: bool = True) {
         raise RuntimeError("expected a rigged cutter before drawing");
     }
     sails.pose(gpu, self.patrol.palette(elapsed));
+    return values;
+}
+
+impl Flight.draw(gpu: FrameGraph, present: bool = True) {
+    values = self.animate(gpu);
     duel = self.duel;
     trees = self.trees;
     hidden: set[str] = trees.update(gpu, self.camera, not present or not gpu.frames)
@@ -397,7 +402,7 @@ impl Flight.draw(gpu: FrameGraph, present: bool = True) {
     }
 }
 
-impl Flight.state(view: Inspector) -> dict[str, any] {
+impl Flight.directions -> dict[str, str] {
     notes = {
         "Rival": "An interpolated opponent from the authoritative server flight.",
         "Swell": "Twelve waves break along the shore and filter to the local mesh "
@@ -450,21 +455,25 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         notes[f"Bloom {divisor}x"] = f"Filter linear HDR radiance at 1/{divisor} "
             f"resolution for lens bloom.";
     }
+    return notes;
+}
+
+impl Flight.source(name: str) -> str {
+    if name == "Windward" {
+        return "impl/beacon.boat.impl.jac";
+    }
+    return "impl/beacon.duel.impl.jac"
+        if name == "Rival"
+        else "impl/beacon.coast.impl.jac";
+}
+
+impl Flight.state(view: Inspector) -> dict[str, any] {
+    notes = self.directions();
     packet: dict[str, any] = {
         "name": "Greywake",
         "world": "Beacon Sound",
         "items": [
-            view.gpu.pipeline(
-                task,
-                "impl/beacon.boat.impl.jac"
-                    if task.name == "Windward"
-                    else (
-                        "impl/beacon.duel.impl.jac"
-                            if task.name == "Rival"
-                            else "impl/beacon.coast.impl.jac"
-                    ),
-                notes[task.name],
-            )
+            view.gpu.pipeline(task, self.source(task.name), notes[task.name])
             for task in view.gpu.passes
         ]
             + [gate.item() for gate in self.race.course]

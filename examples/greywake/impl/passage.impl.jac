@@ -1,0 +1,259 @@
+impl stop(link: GameView, error: any) {
+    link.fail(str(error));
+    document.getElementById(
+        "root"
+    ).textContent = f"Beacon Sound could not play. {error}";
+    console.error(error);
+}
+
+impl start {
+    link = GameView(
+        window, new(URL, document.referrer).origin if document.referrer else ""
+    );
+    stage: any = document.getElementById("root");
+    canvas: any = document.createElement("canvas");
+    gpu = WebGPU(canvas);
+    try {
+        stage.textContent = "Preparing the Beacon Sound tour…";
+        file = await crossing();
+        response: any = await fetch(file.url());
+        if not response.ok {
+            raise RuntimeError(f"Scene download failed ({response.status})");
+        }
+        data: any = await response.arrayBuffer();
+        stage.textContent = "Preparing WebGPU pipelines…";
+        await gpu.open(data);
+        show = Screening(gpu, link);
+        stage.replaceChildren(canvas);
+        show.launch();
+    } except Exception as error {
+        gpu.close();
+        stop(link, error);
+    }
+}
+
+impl Screening.launch {
+    meta: any = self.player.plan.metadata;
+    for task in self.player.plan.passes {
+        item: any = task.inspection;
+        item.behavior = meta.notes[task.name];
+        item.file = meta.sources[task.name];
+        self.items.append(item);
+    }
+    for asset in meta.assets {
+        self.items.append(asset);
+    }
+    self.link.listen(
+        describe=lambda -> any { return self.snapshot(); },
+        command=lambda (msg: any) { self.command(msg); },
+    );
+    window.addEventListener("keydown", lambda (e: any) { self.key(e); });
+    if window.parent is window {
+        self.controls();
+    }
+    window.requestAnimationFrame(lambda (now: float) { self.frame(now); });
+}
+
+impl Screening.controls {
+    panel: any = document.createElement("div");
+    panel.id = "transport";
+    button: any = document.createElement("button");
+    button.onclick = lambda {
+        self.play("Live" if self.mode == "Paused" else "Paused");
+    };
+    title: any = document.createElement("strong");
+    title.textContent = "Beacon Sound";
+    slider: any = document.createElement("input");
+    slider.type = "range";
+    slider.min = "0";
+    slider.max = str(self.player.length - 1);
+    slider.setAttribute("aria-label", "Tour frame");
+    slider.oninput = lambda { self.seek(int(slider.value)); };
+    panel.append(button, title, slider, document.createElement("span"));
+    document.getElementById("root").append(panel);
+    self.panel = panel;
+}
+
+impl Screening.key(event: any) {
+    if event.target.tagName in ["INPUT", "BUTTON"] {
+        return;
+    }
+    if event.code == "Space" {
+        if not event.repeat {
+            self.play("Live" if self.mode == "Paused" else "Paused");
+        }
+    } elif event.code in ["ArrowLeft", "ArrowRight"] {
+        self.seek(self.tick + (1 if event.code == "ArrowRight" else -1));
+    } elif event.code == "Home" {
+        self.seek(0);
+    } else {
+        return;
+    }
+    event.preventDefault();
+}
+
+impl Screening.play(mode: str) {
+    if mode in ["Paused", "Live", "Sequence", "Replay"] {
+        if mode == "Replay"
+            or (mode != "Paused" and self.tick == self.player.length - 1)
+        {
+            self.tick = 0;
+        }
+        self.mode = mode;
+        self.last = 0.0;
+        self.submitted = 0.0;
+        self.elapsed = 0.0;
+    }
+}
+
+impl Screening.seek(tick: int) {
+    self.play("Paused");
+    self.tick = min(self.player.length - 1, max(0, tick));
+}
+
+impl Screening.draw(tick: int, cut: bool) {
+    (values, hidden) = self.player.sample(tick);
+    if cut {
+        values["retention"] = 0.0;
+    }
+    self.player.frame(values, hidden, reset_history=cut);
+    self.previous = tick;
+    self.pending += 1;
+    self.player.device.queue.onSubmittedWorkDone().then(lambda { self.pending -= 1; });
+}
+
+impl Screening.frame(now: float) {
+    try {
+        if self.player.error {
+            raise RuntimeError(self.player.error);
+        }
+        hz: int = self.player.plan.metadata.fps;
+        dt = now - self.last if self.last else 0.0;
+        self.last = now;
+        if self.mode != "Paused" and dt {
+            self.elapsed += dt * hz / 1000.0;
+            steps = int(self.elapsed);
+            self.elapsed -= steps;
+            self.tick = min(self.player.length - 1, self.tick + steps);
+            if self.tick == self.player.length - 1 {
+                self.play("Paused");
+            }
+        }
+        if self.previous != self.tick and self.pending < 2 {
+            self.draw(
+                self.tick,
+                self.previous < 0
+                    or self.tick != self.previous + 1
+                    or self.mode == "Paused",
+            );
+            if self.submitted and self.mode != "Paused" {
+                self.history.append(now - self.submitted);
+                if len(self.history) > 240 {
+                    self.history.pop(0);
+                }
+            }
+            self.submitted = now;
+        }
+        if self.panel {
+            self.panel.children[0].textContent = (
+                "Replay" if self.tick == self.player.length - 1 else "Play"
+            )
+                if self.mode == "Paused"
+                else "Pause";
+            self.panel.children[2].value = str(self.tick);
+            self.panel.children[3].textContent = f"{round(self.tick / hz, 1)} / "
+                f"{(self.player.length - 1) // hz} s";
+        }
+        window.requestAnimationFrame(lambda (stamp: float) { self.frame(stamp); });
+    } except Exception as error {
+        self.player.close();
+        stop(self.link, error);
+    }
+}
+
+impl Screening.command(msg: any) {
+    value: any = getattr(msg, "value", None);
+    if msg.op == "select" and any([it.id == value for it in self.items]) {
+        self.selection = str(value);
+    } elif msg.op == "play" {
+        self.play(str(value));
+    } elif msg.op in ["time", "seek"] {
+        self.seek(int(value));
+    } elif msg.op == "home" {
+        self.seek(0);
+    } elif msg.op == "pose" and value and window.Number.isSafeInteger(value.tick) {
+        self.seek(int(value.tick));
+    } elif msg.op == "capture" {
+        self.draw(self.tick, True);
+        self.still = self.player.canvas.toDataURL("image/png");
+    } elif msg.op == "compare" and value {
+        canvas: any = self.player.canvas;
+        if window.Number.isSafeInteger(value.tick)
+            and 0 <= value.tick < self.player.length
+            and value.time == value.tick
+            and value.camera
+            and value.camera.mode == "Dolly"
+            and value.camera.tick == value.tick
+            and value.layer == "Lit"
+            and not getattr(value, "isolated", False)
+            and window.Array.isArray(value.size)
+            and value.size[0] == canvas.width
+            and value.size[1] == canvas.height
+        {
+            self.draw(int(value.tick), True);
+            self.matched = {
+                "capture": canvas.toDataURL("image/png"),
+                "triangles": self.player.triangles,
+                "target": "Beacon Sound",
+            };
+            if self.tick != value.tick {
+                self.draw(self.tick, True);
+            }
+        }
+    }
+}
+
+impl Screening.snapshot -> any {
+    meta: any = self.player.plan.metadata;
+    stats = self.player.stats();
+    times = sorted(self.history);
+    stats["history"] = self.history;
+    stats["samples"] = len(times);
+    stats["p95"] = times[(len(times) * 95 - 1) // 100] if times else 0.0;
+    result: dict[str, any] = {
+        "name": "Greywake",
+        "world": "Beacon Sound tour",
+        "items": self.items,
+        "commands": [
+            "select",
+            "play",
+            "compare",
+            "time",
+            "seek",
+            "pose",
+            "home",
+            "capture",
+        ],
+        "selection": self.selection,
+        "mode": self.mode,
+        "layers": ["Lit"],
+        "layer": "Lit",
+        "cameras": ["Dolly"],
+        "camera": {"mode": "Dolly", "tick": self.tick},
+        "tracks": meta.tracks,
+        "tick": self.tick,
+        "recorded": self.player.length - 1,
+        "time": self.tick,
+        "length": self.player.length - 1,
+        "fps": meta.fps,
+        "events": [],
+        "stats": stats,
+        "capture": self.still,
+        "matched": self.matched,
+        "rules": "impl/beacon.tour.impl.jac",
+        "target": "Beacon Sound",
+    };
+    self.still = "";
+    self.matched = None;
+    return result;
+}

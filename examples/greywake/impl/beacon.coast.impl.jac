@@ -365,7 +365,7 @@ impl model(name: str) -> Mesh {
     return mesh;
 }
 
-impl Flight.landscape(gpu: FrameGraph, assets: str) {
+impl Flight.landscape(gpu: FramePlan, assets: str) {
     self.groves = forest();
     self.woodland = stands(self.groves);
     details: list[Detail] = [];

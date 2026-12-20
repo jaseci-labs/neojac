@@ -60,3 +60,24 @@ impl Flight.leave_tour {
         }
     }
 }
+
+impl record_tour -> bytes {
+    gpu = WebGraph(1280, 720);
+    flight = Flight();
+    flight.landscape(gpu, "");
+    for tick in range(flight.tour.end() + 1) {
+        eye = flight.tour.sample(tick);
+        flight.camera = eye;
+        flight.focus_rock(True);
+        values = flight.animate(gpu);
+        values.update(eye.parameters(gpu, flight.sun, flight.history));
+        gpu.keyframe(values, flight.omitted(gpu.height));
+    }
+    return gpu.pack({
+        "fps": flight.race.clock.hz,
+        "tracks": flight.tour.tracks(),
+        "notes": flight.directions(),
+        "sources": {task.name: flight.source(task.name) for task in gpu.passes},
+        "assets": flight.assets,
+    });
+}

@@ -1,6 +1,7 @@
 # Greywake
 
-Choose **greywake** for the browser race or **beacon** for the [native flight](#beacon-sound).
+Choose **greywake** for the browser race, **passage** for the
+[WebGPU tour](#beacon-sound-tour) or **beacon** for the [native flight](#beacon-sound).
 
 ## Harbor time trial
 
@@ -81,6 +82,28 @@ Compare **Device** and **Adapter** under **WebGPU limits** to see which
 texture and buffer sizes the browser granted this run.
 Starting a run clears the timing history. GPU samples arrive asynchronously.
 The frame budget uses the 60 Hz simulation target.
+
+## Beacon Sound tour
+
+Choose **Studio → passage → Run** in a WebGPU browser. The tour follows the
+native flight's dolly through the channel, up to the lantern and out over
+the bay. The browser renders the scene at 1280 × 720 from the same geometry,
+light and animation inputs as the native flight. It downloads about 52 MB
+at startup. Playback and seeking run locally.
+
+In **Sequence**, drag to 7 seconds (tick 420) and select **Windward** to
+inspect the sail animation. Choose **Capture**, move to 2 seconds, then
+select the take and choose **Compare with current**. The game renders the
+saved camera position again with a fresh lighting history. **Return to live**
+takes you back to the 2-second mark. Use **Builds** for GPU timings when
+the adapter supports timestamp queries.
+
+Run `neojac dev passage` for standalone playback. **Space** toggles play,
+**Left** and **Right** step one tick, and **Home** returns to the start.
+Drag the scrubber to jump anywhere. At the end, choose **Replay**.
+To build a local server with the tour and its browser player, run
+`neojac build passage --program --release -o build/passage`. Start
+`build/passage` and open the printed address.
 
 ## Beacon Sound
 

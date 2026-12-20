@@ -645,6 +645,13 @@ to rewind the flight. Capture a take, change the camera and choose
 **Compare with current** to reproduce the recorded view offscreen. In **World**,
 select **Lighting** to follow its sampled textures back to **Surface**.
 
+For the [Beacon Sound tour](https://github.com/jaseci-labs/neojac/blob/main/examples/greywake/README.md#beacon-sound-tour),
+choose **Studio → passage → Run**. The browser uses WebGPU to render
+the same coast and camera path. In **Sequence**, scrub to tick 420,
+inspect **Windward** and save a take. Move to the waterline at tick 120
+and compare the saved view. Choose **Return to live** to resume inspection
+at the waterline.
+
 For the time trial, choose **Studio → greywake → Run**. It needs WebGPU and WebAssembly
 on localhost or HTTPS. If the desktop webview lacks WebGPU, open the address from
 `neojac code` in a WebGPU browser. **Builds** identifies the adapter and tells you when
