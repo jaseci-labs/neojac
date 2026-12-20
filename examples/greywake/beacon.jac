@@ -11,6 +11,8 @@ import from engine.navigation { NavMesh, Point }
 import from engine.physics { Body }
 import from jaclang.comptime { embed }
 import from engine.audio { Mixer, Sound }
+import from engine.network { Channel, Listener, connect, Prediction, Snapshots }
+import struct;
 import argparse;
 import math;
 import time;
@@ -128,6 +130,54 @@ obj Tour {
     def tracks -> list[dict[str, any]];
 }
 
+glob INPUT: struct.Struct = struct.Struct("!4sqI"),
+     REPLY: struct.Struct = struct.Struct("!4sBiq"),
+     PILOT: struct.Struct = struct.Struct("!I6d4I");
+
+obj Flyer {
+    has tick: int,
+        body: Body,
+        hits: list[int];
+    def encode -> bytes;
+    static def decode(data: bytes, offset: int) -> Flyer;
+}
+
+obj Lane {
+    has wire: Channel,
+        trial: Trial = Trial(),
+        heard: float = 0.0,
+        stamp: int = 0,
+        sent: int = 0,
+        held: int = 13,
+        pending: dict[int, int] = {};
+    def input(packet: bytes, now: float);
+    def step;
+    def publish(number: int, tick: int, other: Lane);
+}
+
+obj Duel {
+    has prediction: Prediction,
+        pilot: bool,
+        wire: Channel | None = None,
+        lane: int = 0,
+        tick: int = -181,
+        phase: str = "Lobby",
+        latency: int = 0,
+        heard: int = 0,
+        last_send: int = 0,
+        clock: Clock = Clock(),
+        samples: Snapshots = Snapshots(),
+        rival: Flyer = Flyer(0, Body(0.0, 6.0, -30.0, 1.0, 0.32), []);
+    def apply(race: Trial, packet: bytes, now: int);
+    def update(race: Trial, controls: int, ns: int);
+    def pose -> Transform;
+    def info -> dict[str, any];
+    def close;
+}
+
+def host(address: str, port: int);
+def glider -> Mesh;
+
 obj Flight {
     has camera: Camera = Camera(0.0, 8.4, -30.0, pitch=-0.095),
         sun: Sun = Sun(
@@ -141,6 +191,7 @@ obj Flight {
         ),
         assets: list[dict[str, any]] = [],
         groves: dict[str, Grove] = {},
+        duel: Duel | None = None,
         selected: str = "Lighting",
         mode: str = "Approach",
         dragging: bool = False,
@@ -175,6 +226,10 @@ obj Flight {
 obj Options {
     has assets: str = "",
         mute: bool = False,
+        address: str = "",
+        port: int = 0,
+        server: bool = False,
+        pilot: bool = False,
         cook_path: str = "",
         capture: str = "",
         sequence: str = "",

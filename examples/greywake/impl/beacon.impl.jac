@@ -13,6 +13,9 @@ impl Flight.load(frames: any, tick: int) {
 }
 
 impl Flight.commands -> list[str] {
+    if self.duel is not None {
+        return ["select", "camera", "pose", "home", "frame"];
+    }
     return [
         "select",
         "play",
@@ -30,6 +33,11 @@ impl Flight.commands -> list[str] {
 }
 
 impl Flight.command(op: str, value: any) {
+    if self.duel is not None
+        and (op not in self.commands() or (op == "camera" and value == "Dolly"))
+    {
+        return;
+    }
     if op == "capture" {
         self.take = True;
     } elif op == "recording" and self.valid(value) {
@@ -149,7 +157,7 @@ impl Flight.command(op: str, value: any) {
 impl Flight.update(gpu: FrameGraph, ns: int) {
     dt = min(0.1, ns / 1000000000);
     race = self.race;
-    if gpu.key(257) and not self.enter {
+    if self.duel is None and gpu.key(257) and not self.enter {
         self.audio.reset();
         self.leave_tour();
         race.tape.clear();
@@ -168,20 +176,25 @@ impl Flight.update(gpu: FrameGraph, ns: int) {
     self.space = gpu.key(32);
     previous = len(race.hits);
     steps = 0;
-    if race.mode == "Sequence" {
+    duel = self.duel;
+    controls = 13;
+    if self.mode == "Cockpit" {
+        controls += int(gpu.key(68))
+            - int(gpu.key(65))
+            + 3 * (int(gpu.key(69)) - int(gpu.key(81)))
+            + 9 * (int(gpu.key(87)) - int(gpu.key(83)));
+    }
+    if duel is not None {
+        before = race.tape.tick;
+        duel.update(race, controls, ns);
+        steps = race.tape.tick - before;
+    } elif race.mode == "Sequence" {
         tick = min(self.tour.end(), self.tour.tick + self.tour.clock.advance(ns));
         self.camera = self.tour.sample(tick);
         if tick == self.tour.end() {
             race.begin("Paused");
         }
     } elif race.mode != "Paused" {
-        controls = 13;
-        if self.mode == "Cockpit" {
-            controls += int(gpu.key(68))
-                - int(gpu.key(65))
-                + 3 * (int(gpu.key(69)) - int(gpu.key(81)))
-                + 9 * (int(gpu.key(87)) - int(gpu.key(83)));
-        }
         steps = race.clock.advance(ns);
         for i in range(steps) {
             race.advance(controls);
@@ -192,6 +205,14 @@ impl Flight.update(gpu: FrameGraph, ns: int) {
     }
     title = f"Greywake   •   {race.mode}   •   {race.objective()}   •   Enter New "
         f"run    WASD Fly    Q E Height    Space Pause";
+    if duel is not None {
+        title = f"Greywake   •   P{duel.lane}   •   {duel.phase}   •   "
+            f"{race.objective()}   •   Rival {len(duel.rival.hits)}/4   •   "
+            f"{duel.latency} ms";
+        if duel.phase == "Countdown" {
+            title += f"   •   Start in {(-duel.tick + 59) // 60}";
+        }
+    }
     if title != self.last_title {
         gpu.title(title);
         self.last_title = title;
@@ -283,11 +304,16 @@ impl Flight.draw(gpu: FrameGraph, present: bool = True) {
     values["phase"] = elapsed;
     values["cleared"] = float(len(self.race.hits));
     values.update(self.patrol.pose(elapsed).parameters("Windward"));
+    duel = self.duel;
+    if duel is not None {
+        values.update(duel.pose().parameters("Rival"));
+    }
     gpu.frame(values, present=present);
 }
 
 impl Flight.state(view: Inspector) -> dict[str, any] {
     notes = {
+        "Rival": "An interpolated opponent from the authoritative server flight.",
         "Swell": "Four directional waves update the ocean surface and its normals on "
             "the GPU.",
         "Signal bands": "Cyan light sweeps around the next hoop. Amber lies ahead and "
@@ -339,6 +365,16 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         "rules": "impl/beacon.impl.jac",
         "selection": self.selected,
     };
+    duel = self.duel;
+    if duel is not None {
+        packet["network"] = duel.info();
+        packet["tracks"] = [];
+        packet["cameras"] = ["Approach", "Beacon", "Channel", "Cockpit", "Cutter"];
+        packet["scenario"] = "";
+        if duel.phase == "Countdown" {
+            packet["target"] = f"Start in {(-duel.tick + 59) // 60}";
+        }
+    }
     if self.take {
         self.take = False;
         self.draw(view.gpu, present=False);
@@ -392,6 +428,18 @@ impl options(args: list[str]) -> Options {
         metavar=("PREFIX", "FIRST", "LAST", "STEP"),
         help="export an inclusive range of tour frames",
     );
+    action.add_argument(
+        "--host",
+        nargs=2,
+        metavar=("ADDRESS", "PORT"),
+        help="host a two-player race without a window",
+    );
+    action.add_argument(
+        "--join", nargs=2, metavar=("ADDRESS", "PORT"), help="join a two-player race"
+    );
+    parser.add_argument(
+        "--pilot", action="store_true", help="fly the joined course automatically"
+    );
     parser.add_argument("--assets", metavar="PACK", help="load the cooked meshes");
     parser.add_argument(
         "--mute", action="store_true", help="run without an audio device"
@@ -409,6 +457,28 @@ impl options(args: list[str]) -> Options {
         cook_path=str(flags.cook or ""),
         capture=str(flags.capture or ""),
     );
+    if flags.pilot and flags.join is None {
+        parser.error("--pilot requires --join");
+    }
+    if flags.host is not None or flags.join is not None {
+        result.server = flags.host is not None;
+        result.pilot = bool(flags.pilot);
+        endpoint: any = flags.host if result.server else flags.join;
+        result.address = str(endpoint[0]);
+        try {
+            result.port = int(endpoint[1]);
+        } except (OverflowError, ValueError) {
+            parser.error("expected an integer port");
+        }
+        if not result.address
+            or not (0 if result.server else 1) <= result.port <= 65535
+        {
+            parser.error("expected an address and a valid port");
+        }
+        if result.server and result.assets {
+            parser.error("the race server does not load meshes");
+        }
+    }
     if flags.sequence is not None {
         result.sequence = str(flags.sequence[0]);
         try {
@@ -466,6 +536,10 @@ impl export_frames(flags: Options) {
 
 impl run {
     flags = options(sys.argv[1:]);
+    if flags.server {
+        host(flags.address, flags.port);
+        return;
+    }
     if flags.cook_path {
         bake(flags.cook_path);
         return;
@@ -483,6 +557,12 @@ impl run {
     gpu = view.gpu;
     flight = Flight();
     try {
+        if flags.address {
+            flight.duel = Duel(Prediction(flight.race.tape), flags.pilot);
+            flight.mode = "Cockpit";
+            flight.race.mode = "Lobby";
+            flight.follow();
+        }
         flight.landscape(gpu, flags.assets);
         def state -> dict[str, any] {
             return flight.state(view);
@@ -499,6 +579,11 @@ impl run {
                 );
             }
         }
+        duel = flight.duel;
+        if duel is not None {
+            duel.wire = connect(flags.address, flags.port);
+            duel.heard = time.monotonic_ns();
+        }
         last = time.perf_counter_ns();
         while gpu.poll() and not gpu.key(256) {
             now = time.perf_counter_ns();
@@ -511,6 +596,9 @@ impl run {
         }
         gpu.finish();
     } finally {
+        if flight.duel is not None {
+            flight.duel.close();
+        }
         flight.audio.close();
         view.close();
         gpu.close();

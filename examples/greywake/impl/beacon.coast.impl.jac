@@ -362,6 +362,9 @@ impl Flight.landscape(gpu: FrameGraph, assets: str) {
     hoops = len(bands) // 3;
     self.patrol.chart();
     boat = rigid("Windward", mesh, cutter, bands, self.patrol.extent);
+    if self.duel is not None {
+        opponent = rigid("Rival", mesh, glider(), bands, 68.0);
+    }
     gpu.upload(3, 3, bands);
     lights = shader(
         "compute",
@@ -384,14 +387,13 @@ impl Flight.landscape(gpu: FrameGraph, assets: str) {
             Port("phase", "uniform", 1),
         ],
     );
-    deferred(
-        gpu,
-        mesh,
-        details=details,
-        modifiers=[
-            ("Swell", rows, waves, 0.232),
-            ("Signal bands", hoops, lights, 0.0),
-            boat,
-        ],
-    );
+    modifiers = [
+        ("Swell", rows, waves, 0.232),
+        ("Signal bands", hoops, lights, 0.0),
+        boat,
+    ];
+    if self.duel is not None {
+        modifiers.append(opponent);
+    }
+    deferred(gpu, mesh, details=details, modifiers=modifiers);
 }
