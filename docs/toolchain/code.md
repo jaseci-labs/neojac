@@ -636,7 +636,10 @@ to advance the orbits by 1/60 second. This scene has no recorded timeline.
 
 In `examples/greywake`, choose **Studio → beacon → Run** for the native
 [Beacon Sound flight](../../examples/greywake/README.md#beacon-sound).
-Pick **Channel** and pause in **Playtest** to inspect a wave. In **World**,
+Pick **Channel** and pause in **Playtest** to inspect a wave. Choose
+**Fly the channel** to run the pilot, then click a split in **Gameplay**
+to rewind the flight. Capture a take, change the camera and choose
+**Compare with current** to reproduce the recorded view offscreen. In **World**,
 select **Lighting** to follow its sampled textures back to **Surface**.
 
 For the time trial, choose **Studio → greywake → Run**. It needs WebGL 2 and WebAssembly.
@@ -694,6 +697,12 @@ reflected bindings. The inspector adds frame and pass statistics. The device
 allocation count covers memory allocated by the graph, including transfer
 buffers. Driver and swapchain allocations are outside that count.
 
+For a native take, submit the desired view with `gpu.frame(values, present=False)`
+and return `Inspector.image()` as the snapshot's `capture` field. This reads
+a PNG from the GPU without swapping the live display. Include the recorded
+inputs only on request. For comparison, replay them in an independent game
+state and render its camera at the requested tick.
+
 See [Perihelion](../../examples/perihelion/README.md) for the native controls
 and shader interface. For a lit mesh, see `engine.deferred` in Greywake's
 `beacon.jac` and `impl/beacon.coast.impl.jac`. Supply positions, normals and
@@ -725,7 +734,7 @@ See `examples/greywake/main.jac` and its implementation for the complete connect
    tick and rate, sequence length and tracks, events, objectives and frame statistics.
    Keep asset paths relative to the project. Expose only data intended for inspection.
 3. Handle the advertised operations in `command`. Validate the arguments in the game.
-   Capture a JPEG and the input log only on request. For comparison, render from the
+   Capture a JPEG or PNG and the input log only on request. For comparison, render from the
    supplied take and restore the live state. The host checks the source window,
    origin, channel and message order. It matches a capture to the request that asked for it.
 

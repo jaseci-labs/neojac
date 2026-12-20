@@ -1,5 +1,29 @@
+impl Flight.valid(frames: any) -> bool {
+    return isinstance(frames, list)
+        and len(frames) <= self.race.tape.capacity
+        and all([isinstance(v, int) and 0 <= v < 27 for v in frames]);
+}
+
+impl Flight.load(frames: any, tick: int) {
+    self.race.tape.frames = [int(v) for v in frames];
+    self.race.seek(tick);
+    self.follow();
+}
+
 impl Flight.command(op: str, value: any) {
-    if op == "select" {
+    if op == "capture" {
+        self.take = True;
+    } elif op == "recording" and self.valid(value) {
+        self.load(value, 0);
+    } elif op == "compare"
+        and isinstance(value, dict)
+        and self.valid(value.get("inputs"))
+        and isinstance(value.get("tick"), int)
+        and 0 <= int(value["tick"]) <= len(value["inputs"])
+        and isinstance(value.get("camera"), dict)
+    {
+        self.comparison = value;
+    } elif op == "select" {
         self.selected = str(value);
     } elif op == "play" and value in ["Live", "Paused", "Pilot", "Replay"] {
         self.race.begin(str(value));
@@ -132,12 +156,12 @@ impl Flight.follow {
     }
 }
 
-impl Flight.draw(gpu: FrameGraph) {
+impl Flight.draw(gpu: FrameGraph, present: bool = True) {
     elapsed = self.race.tape.tick / self.race.clock.hz;
     self.sun.azimuth = 0.42 + 0.26 * math.sin(elapsed * 0.07);
     values = self.camera.parameters(gpu, self.sun);
     values["phase"] = elapsed;
-    gpu.frame(values);
+    gpu.frame(values, present=present);
 }
 
 impl Flight.state(view: Inspector) -> dict[str, any] {
@@ -154,7 +178,7 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         "Lighting": "Directional light, reflected sky and coastal haze in linear HDR.",
         "Tone mapping": "Filmic exposure and display encoding.",
     };
-    return {
+    packet: dict[str, any] = {
         "name": "Greywake",
         "world": "Beacon Sound",
         "items": [
@@ -164,6 +188,9 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         "commands": [
             "select",
             "play",
+            "capture",
+            "recording",
+            "compare",
             "seek",
             "step",
             "home",
@@ -189,6 +216,26 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         "rules": "impl/beacon.impl.jac",
         "selection": self.selected,
     };
+    if self.take {
+        self.take = False;
+        self.draw(view.gpu, present=False);
+        packet["capture"] = view.image();
+        packet["inputs"] = self.race.tape.frames;
+    }
+    if self.comparison is not None {
+        request: any = self.comparison;
+        self.comparison = None;
+        other = Flight();
+        other.load(request["inputs"], int(request["tick"]));
+        other.command("pose", request["camera"]);
+        other.draw(view.gpu, present=False);
+        packet["matched"] = {
+            "capture": view.image(),
+            "triangles": view.stats()["triangles"],
+            "target": other.race.objective(),
+        };
+    }
+    return packet;
 }
 
 impl Flight.pose -> dict[str, any] {

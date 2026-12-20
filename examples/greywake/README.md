@@ -98,6 +98,11 @@ in **Gameplay** to rewind, then replay or resume flying. The flight records
 up to ten minutes of input. Live input after rewinding replaces the future.
 **Step** follows recorded input while it is available.
 
+**Capture** keeps the camera, inputs and frame. Click the thumbnail and
+choose **Compare with current**. Drag the wipe to compare the saved PNG
+against a fresh render of the same tick. This leaves the live flight alone.
+**Replay inputs** starts the recorded run. Export a take before closing Studio.
+
 In **World**, inspect **Swell** to see the Jac compute pass that updates
 148,225 water vertices. **Camera visibility** and **Sun visibility** test
 bounds for batches of up to 64 triangles, including the full travel of each

@@ -73,11 +73,15 @@ obj Flight {
         race: Trial = Trial(),
         space: bool = False,
         enter: bool = False,
-        last_title: str = "";
+        last_title: str = "",
+        take: bool = False,
+        comparison: any = None;
+    def valid(frames: any) -> bool;
+    def load(frames: any, tick: int);
     def command(op: str, value: any);
     def pose -> dict[str, any];
     def follow;
-    def draw(gpu: FrameGraph);
+    def draw(gpu: FrameGraph, present: bool = True);
     def state(view: Inspector) -> dict[str, any];
     def update(gpu: FrameGraph, ns: int);
 }

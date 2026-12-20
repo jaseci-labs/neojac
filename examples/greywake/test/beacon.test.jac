@@ -38,3 +38,10 @@ test "Replay reconstructs checkpoint times and the final flight position" {
     assert race.mode == "Paused";
     assert (race.ship.x, race.ship.y, race.ship.z, race.hits) == before;
 }
+
+test "Loading a take rejects invalid flight controls without losing the run" {
+    flight = Flight();
+    flight.race.advance(13);
+    flight.command("recording", [27]);
+    assert flight.race.tape.frames == [13] and flight.race.tape.tick == 1;
+}

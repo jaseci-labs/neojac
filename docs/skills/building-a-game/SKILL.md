@@ -31,6 +31,9 @@ Build a mesh with linear colors and normals. Schedule deformation kernels in
 maximum displacement so culling covers the animated geometry. Inspect the
 attachment formats in World. Check saved views from more than one camera position and capture the
 same poses on each device with the built program's `--capture` option.
+Use `engine.play.Clock` to advance simulation independently of rendering
+and `Tape` to replay inputs. Verify the final state after rewinding through
+a checkpoint. Render comparisons offscreen with `present=False`.
 
 For live scene inspection in a browser space, follow
 [Connecting a game](../../toolchain/code.md#connecting-a-game) and the Greywake
