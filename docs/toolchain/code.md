@@ -718,6 +718,12 @@ bound on the distance each vertex can move from the uploaded mesh. The GPU
 tests batches independently against the camera and the light. A bound that
 is too small can clip the motion or its shadow at the edge of the image.
 
+In the deferred renderer, bindings 0, 1 and 2 contain the positions,
+normals and colors. Binding 3 is free for a modifier's own data.
+Use a storage port's `first` argument to update a section of the mesh.
+In Greywake, **Signal bands** uses a compact array of band attributes to
+update emission and color just for the checkpoint vertices.
+
 #### Playing spatial audio
 
 Import `Mixer` and `Sound` from `engine.audio`. Before opening the device,

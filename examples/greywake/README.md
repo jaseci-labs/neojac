@@ -91,6 +91,9 @@ In **Playtest**, pause and step to advance the waves by 1/60 second.
 Press **Enter** for a timed run from the cockpit. Use **W/S** for forward
 or reverse thrust, **A/D** for lateral thrust and **Q/E** for altitude.
 Cross Jetty, Lantern, Narrows and North pass in order, heading north.
+Aim for the moving cyan lights. Amber gates lie ahead and green ones
+are complete. Inspect **Signal bands** in World to see the compute
+dispatch and the exact rows it changes.
 The harbor bell climbs in pitch at each crossing. Its position follows
 the hoop as you fly away. Rewinding clears the sound. Use `--mute` on the
 built program to play without opening an audio device.

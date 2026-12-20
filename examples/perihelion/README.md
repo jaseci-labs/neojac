@@ -31,6 +31,13 @@ floats. The vertex stage writes a four-component clip position. Outputs and
 fragment inputs must agree on location and width. The fragment stage writes
 all four components of its color.
 
+To bind a region of a larger buffer, use a zero-based start row such as
+`Port("dust", "storage", 0, first=128)`. Kernel row zero then refers to
+buffer row 128. The full invocation range must fit every binding.
+For a full-screen triangle, `Port("triangle", "fullscreen")` supplies the
+three two-component corners without an uploaded vertex buffer. Draw
+three vertices with triangle topology.
+
 For a textured material, call `gpu.texture(4, width, height, rgba)` with
 packed RGBA8 bytes. Use `srgb=False` for linear data. Give the fragment
 stage a two-component input named `uv` and a four-component parameter

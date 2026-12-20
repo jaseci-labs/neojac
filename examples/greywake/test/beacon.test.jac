@@ -76,3 +76,20 @@ test "Rewinding the flight clears ringing checkpoints and reflections" {
     flight.command("seek", 0);
     assert flight.audio.render(4096) == [f32(0)] * 8192;
 }
+
+test "The checkpoint signal follows the next gate when rewinding" {
+    points = tensor[f32, _, 4](shape=(3, 4));
+    colors = tensor[f32, _, 4](shape=(3, 4));
+    bands = tensor[f32, _, 3](shape=(3, 3));
+    for i in range(3) {
+        bands[i, 0] = f32(i);
+        bands[i, 1] = f32(0);
+        bands[i, 2] = f32(0);
+    }
+    kernel(signal).run(3, points, colors, bands, f32(0), f32(1));
+    assert colors[0, 1] > colors[0, 2] and colors[0, 1] > colors[0, 0];
+    assert colors[1, 2] > colors[1, 0] and points[1, 3] > points[2, 3];
+    assert colors[2, 0] > colors[2, 2];
+    kernel(signal).run(3, points, colors, bands, f32(0), f32(0));
+    assert colors[0, 2] > colors[0, 0] and colors[1, 0] > colors[1, 2];
+}

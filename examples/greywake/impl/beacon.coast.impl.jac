@@ -183,15 +183,62 @@ impl swell(
     colors[i, 2] = f32(0.114) + h * f32(0.18) + froth * f32(0.49);
 }
 
+impl signal(
+    i: int,
+    points: tensor[f32, _, 4],
+    colors: tensor[f32, _, 4],
+    bands: tensor[f32, _, 3],
+    phase: f32,
+    cleared: f32,
+) {
+    delta = bands[i, 0] - cleared;
+    active = saturate(f32(1) - abs(delta));
+    past = saturate(-delta);
+    stripe = bands[i, 2];
+    wave = f32(0.5) + f32(0.5) * math.cos(f32(2) * bands[i, 1] - f32(3.8) * phase);
+    pulse = active * wave * wave * wave;
+    future = f32(1) - active - past;
+    colors[i, 0] = f32(0.018)
+        + future * f32(0.93)
+        + stripe * f32(0.44)
+        + pulse * f32(0.27);
+    colors[i, 1] = f32(0.26)
+        + active * f32(0.49)
+        + stripe * f32(0.43)
+        + past * f32(0.47);
+    colors[i, 2] = f32(0.01)
+        + active * f32(0.98)
+        + stripe * f32(0.31)
+        + past * f32(0.18);
+    points[i, 3] = f32(0.32)
+        + stripe * f32(0.68)
+        + active * f32(1.6)
+        + pulse * f32(4.6);
+}
+
 impl landscape(gpu: FrameGraph, course: list[Hoop]) {
     mesh = Mesh();
     ocean(mesh);
     rows = len(mesh.points) // 4;
     terrain(mesh);
     tower(mesh);
-    for gate in course {
-        gate.build(mesh);
+    first = len(mesh.points) // 4;
+    bands: list[f32] = [];
+    for (ordinal, gate) in enumerate(course) {
+        gate.build(mesh, ordinal, bands);
     }
+    gpu.upload(3, 3, bands);
+    lights = shader(
+        "compute",
+        kernel(signal).code("portable"),
+        [
+            Port("points", "storage", 0, first=first),
+            Port("colors", "storage", 2, first=first),
+            Port("bands", "storage", 3),
+            Port("phase", "uniform", 1),
+            Port("cleared", "uniform", 2),
+        ],
+    );
     waves = shader(
         "compute",
         kernel(swell).code("portable"),
@@ -202,5 +249,12 @@ impl landscape(gpu: FrameGraph, course: list[Hoop]) {
             Port("phase", "uniform", 1),
         ],
     );
-    deferred(gpu, mesh, modifiers=[("Swell", rows, waves, 0.232)]);
+    deferred(
+        gpu,
+        mesh,
+        modifiers=[
+            ("Swell", rows, waves, 0.232),
+            ("Signal bands", len(bands) // 3, lights, 0.0),
+        ],
+    );
 }

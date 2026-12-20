@@ -203,6 +203,7 @@ impl Flight.draw(gpu: FrameGraph, present: bool = True) {
     self.sun.azimuth = 0.42 + 0.26 * math.sin(elapsed * 0.07);
     values = self.camera.parameters(gpu, self.sun);
     values["phase"] = elapsed;
+    values["cleared"] = float(len(self.race.hits));
     gpu.frame(values, present=present);
 }
 
@@ -210,6 +211,8 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
     notes = {
         "Swell": "Four directional waves update the ocean surface and its normals on "
             "the GPU.",
+        "Signal bands": "Cyan light sweeps around the next hoop. Amber lies ahead and "
+            "green marks completed gates.",
         "Camera visibility": "The view frustum selects batches of up to 64 triangles "
             "for Geometry.",
         "Sun visibility": "The shadow volume selects casters independently of the "

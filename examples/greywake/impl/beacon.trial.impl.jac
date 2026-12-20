@@ -1,12 +1,11 @@
-impl Hoop.build(mesh: Mesh) {
-    amber = Material(1.0, 0.18, 0.023, 0.23, 0.2, 2.8);
-    ivory = Material(1.0, 0.86, 0.58, 0.24, 0.1, 1.1);
+impl Hoop.build(mesh: Mesh, ordinal: int, bands: list[f32]) {
+    trim = Material(0.12, 0.12, 0.12, 0.23, 0.35);
     start = len(mesh.points) // 4;
     for k in range(48) {
         a = k * math.pi / 24;
         u = math.cos(a);
         v = math.sin(a);
-        paint = ivory if k % 12 < 2 else amber;
+        stripe = f32(1 if k % 12 < 2 else 0);
         for j in range(8) {
             b = j * math.pi / 4;
             r = self.radius + 0.095 * (1 + math.cos(b));
@@ -17,8 +16,9 @@ impl Hoop.build(mesh: Mesh) {
                 math.cos(b) * u,
                 math.cos(b) * v,
                 math.sin(b),
-                paint,
+                trim,
             );
+            bands.extend([f32(ordinal), f32(a), stripe]);
             n = start + 8 * k;
             m = start + 8 * ((k + 1) % 48);
             after = (j + 1) % 8;
@@ -35,9 +35,9 @@ impl Hoop.item -> dict[str, any] {
         "kind": "Checkpoint",
         "region": "Air course",
         "position": [self.x, self.y, self.z],
-        "materials": ["Amber", "Ivory"],
+        "materials": ["Signal bands"],
         "triangles": 768,
-        "behavior": "Pass through the lit hoop facing north. W/S controls forward "
+        "behavior": "Fly north through the pulsing cyan hoop. W/S controls forward "
             "thrust, A/D lateral thrust and Q/E altitude.",
         "file": "impl/beacon.trial.impl.jac",
     };

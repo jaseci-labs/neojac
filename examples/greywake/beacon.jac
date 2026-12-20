@@ -19,6 +19,14 @@ def terrain(mesh: Mesh);
 def ocean(mesh: Mesh);
 def tower(mesh: Mesh);
 def landscape(gpu: FrameGraph, course: list[Hoop]);
+def signal(
+    i: int,
+    points: tensor[f32, _, 4],
+    colors: tensor[f32, _, 4],
+    bands: tensor[f32, _, 3],
+    phase: f32,
+    cleared: f32,
+);
 def swell(
     i: int,
     points: tensor[f32, _, 4],
@@ -33,7 +41,7 @@ obj Hoop {
         y: float,
         z: float,
         radius: float = 2.1;
-    def build(mesh: Mesh);
+    def build(mesh: Mesh, ordinal: int, bands: list[f32]);
     def item -> dict[str, any];
 }
 
