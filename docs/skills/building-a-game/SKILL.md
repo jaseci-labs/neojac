@@ -75,7 +75,12 @@ as a caster crosses the inner map boundary. Test small camera moves with
 a fixed light to catch shimmer. With `shadow_page` enabled, inspect
 **Shadow page 1** and the other eight layers in Builds. Move the camera
 across a grid line under a fixed sun. Check for seams and measure the
-additional passes with the actual animated scene. For **Contact shadows**, check that a
+additional passes with the actual animated scene.
+For dense opaque scenes, try `occlusion=True` in `deferred`. Inspect
+`batch_counts` for **Frustum visibility** and **Camera visibility** on
+the same frame. Hide a blocker, move the camera past an edge and compare
+each capture with culling disabled. Include all depth passes when deciding
+if the saved shading work justifies the cost. For **Contact shadows**, check that a
 small raised object darkens the floor opposite the sun, that turning
 the sun moves the shadow and that hiding the object clears it. Use `Camera.bloom = 0.0` when testing
 whether a material change stays within a particular surface. Restore the

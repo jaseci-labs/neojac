@@ -807,6 +807,31 @@ and draw compaction. Read them when inspecting a frame. Reading back GPU
 commands every frame can stall playback. The requested memory counters
 cover the frame plan and exclude this temporary inspection readback.
 
+### Culling hidden geometry
+
+Set `occlusion=True` in `deferred` to test opaque batches against a
+hierarchical depth buffer. **Frustum visibility** selects candidates
+by distance, view and mesh detail. **Occluder depth** draws those candidates
+at the current pose, with the current jitter and hidden sections.
+**Depth 2x** through **Depth 128x** repeatedly take the farthest depth in
+each 2 × 2 region. Odd edges retain the final row and column. An empty
+pixel contributes the far plane.
+
+**Camera visibility** tests the projected bounding sphere against four
+neighboring cells at each of three scales. A batch is rejected if the
+cells cover its entire projected extent and even the farthest sample
+lies in front of the nearest point on the sphere, allowing for depth
+precision. Near-plane crossings, oversized bounds and uncertain coverage
+stay visible. Give moving geometry bounds that include its full travel.
+Shadow casters use independent views.
+
+This option reserves texture slots 67–74 and adds nine passes. Compare
+the two visibility counts and the combined GPU times for depth, culling
+and **Geometry** with the option off and on. For an open landscape the
+extra draw can cost more than the work it removes.
+
+### Dispatching a visibility kernel
+
 Dispatch enough workgroups to cover the rows, rounding up. The compute stage
 checks the last group against the count. A visibility kernel writes the instance
 count in the five-word indexed indirect draw record for each row.

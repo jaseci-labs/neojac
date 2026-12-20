@@ -217,6 +217,17 @@ near the camera. **Sun shadows**, the nine **Shadow page** draws and
 **Geometry** share the same positions and indices. The pages give the
 cockpit and nearby trees eight times the shadow detail per metre. Inspect
 **Indirect batches** for the number tested. The visible count stays on the GPU. **Lighting** reads four surface textures and writes linear HDR.
+For a depth culling comparison, set `GREYWAKE_OCCLUSION=1` before
+starting **beacon**, the **passage** server or Studio. Restart the
+running game or server after changing the setting. In **World**, compare
+**Frustum visibility** with **Camera visibility**. The **Occluder depth**
+pass and seven depth reductions let the GPU skip fully hidden meshlets.
+With the setting enabled, `build/beacon --capture coast-` prints batch
+and triangle counts before and after the depth test for each view.
+These counts precede section masking. Compare **Channel** with
+**Approach**. The open harbor defaults to off because the extra passes
+can cost more than the saved shading.
+
 In **World**, select **Atmosphere** to inspect the 192 × 108 sky table.
 Switch to **Channel** to see the low sun reflected across the waves.
 Select **Screen reflections** and inspect the water below the shoreline in

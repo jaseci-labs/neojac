@@ -32,6 +32,7 @@ import argparse;
 import math;
 import time;
 import sys;
+import os;
 
 comptime BELL: bytes = embed("sound/harbor.wav"),
          LIGHTHOUSE: bytes = embed("models/lighthouse.glb");
@@ -42,7 +43,8 @@ def stone_hash(x: int, y: int, mask: int) -> int;
 def stone_tile(level: int, x: int, y: int) -> bytes;
 def terrain(mesh: Mesh);
 def ocean(mesh: Mesh);
-glob STILL_SAMPLES: int = 4,
+glob DEPTH_CULLING: bool = os.environ.get("GREYWAKE_OCCLUSION", "") == "1",
+     STILL_SAMPLES: int = 4,
      ROCK_GRID: PageGrid = PageGrid(128, 64, 101),
      ROCK_SPAN: float = 256.0,
      SEA_CELLS: int = 448,

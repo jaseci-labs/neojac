@@ -470,6 +470,18 @@ impl Flight.directions -> dict[str, str] {
         notes[f"Lamp 1 shadow {axis}"] = f"Record the depth of surfaces seen from the "
             f"porch light facing {axis}.";
     }
+    if DEPTH_CULLING {
+        notes["Frustum visibility"] = notes["Camera visibility"];
+        notes["Occluder depth"] = "Draw opaque surfaces at the current pose before "
+            "shading them.";
+        notes["Camera visibility"] = "Skip a meshlet when its entire projected sphere "
+            "is behind opaque surfaces. Inspect Frustum visibility for the candidates.";
+        for level in range(1, 8) {
+            span = 1 << level;
+            notes[f"Depth {span}x"] = f"Farthest surface in each {span} × {span} "
+                f"region. Uncovered pixels keep the region open.";
+        }
+    }
     for level in range(4) {
         divisor = 2 << level;
         notes[f"Bloom {divisor}x"] = f"Filter linear HDR radiance at 1/{divisor} "
@@ -760,6 +772,16 @@ impl export_frames(flags: Options) {
             for name in ["Approach", "Beacon", "Channel"] {
                 flight.command("camera", name);
                 flight.draw(gpu, present=False);
+                if DEPTH_CULLING {
+                    candidates = gpu.batch_counts("Frustum visibility");
+                    accepted = gpu.batch_counts("Camera visibility");
+                    before = sum([1 for n in candidates if n]);
+                    after = sum([1 for n in accepted if n]);
+                    print(
+                        f"{name} batches {before} to {after}, triangles "
+                        f"{sum(candidates) // 3} to {sum(accepted) // 3}",
+                    );
+                }
                 with open(path + name + ".png", "wb") as out {
                     out.write(gpu.png());
                 }
