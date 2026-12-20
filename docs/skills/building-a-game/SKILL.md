@@ -28,7 +28,7 @@ and **perihelion** runs the same frame plan on Vulkan. Check the bindings
 in World, then verify pause, step, camera changes and capture in Playtest.
 If the adapter lacks timestamp queries, keep frame timing visible.
 
-For a WebGPU camera sequence, follow the [Beacon Sound tour](../../../examples/greywake/README.md#beacon-sound-tour).
+For a WebGPU camera sequence, follow the [Beacon Sound tour](https://github.com/jaseci-labs/neojac/blob/main/examples/greywake/README.md#beacon-sound-tour).
 Reuse the native scene builder with a `WebGraph`. For a fixed scene,
 follow the `WebScene` service in `film.jac` and check that two clients
 receive the same file. Use `SequenceClock.position` to sample between ticks.
@@ -46,7 +46,7 @@ Compare native and browser stills at the same resolution, with matching
 camera history and subpixel sample positions. In Builds,
 record requested buffer and texture bytes, frame interval p95, completion
 p95 and GPU p95 separately. Restart the tour for a fresh timing window.
-The [Greywake example](../../../examples/greywake/README.md#beacon-sound-tour)
+The [Greywake example](https://github.com/jaseci-labs/neojac/blob/main/examples/greywake/README.md#beacon-sound-tour)
 gives the 720p reference shots and budgets.
 
 For a native GPU game, start with `examples/perihelion` and
@@ -59,7 +59,7 @@ resize, selection and stopping. Test shader output against known data before
 measuring a release build on the target GPU.
 
 For an indexed 3D scene, use the native **beacon** app in
-[`examples/greywake`](../../../examples/greywake/README.md#beacon-sound).
+[`examples/greywake`](https://github.com/jaseci-labs/neojac/blob/main/examples/greywake/README.md#beacon-sound).
 Build a mesh with linear colors and normals. Decode PNG or JPEG textures
 with `engine.image.decode` and specify a decoded byte budget. Bind color
 textures as sRGB and data textures with `srgb=False`. For a painted model
