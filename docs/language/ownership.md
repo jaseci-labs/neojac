@@ -304,6 +304,26 @@ holder can replace the field with a fresh or already frozen buffer. Reading
 the field keeps the buffer frozen, including after narrowing an optional
 field to its present value.
 
+Constructors and property setters check that an immutable argument can
+be frozen. You can keep using an already frozen reference after storing
+it. A getter returning `imm Buffer` preserves that guarantee, as does
+a local bound by `with manager as value` when the manager's `__enter__`
+returns `imm Buffer`.
+
+In a generic object with `has value: T;`, the type `Box[imm Buffer]`
+makes the stored buffer immutable. You can replace `box.value` with a
+fresh buffer, but writing `box.value.n = 3;` is E1309.
+`imm Box[Buffer]` freezes the box itself, so replacing its field is
+also forbidden. The type argument follows `T` into method parameters,
+results and locals. A function expecting `Box[Buffer]` cannot take
+`Box[imm Buffer]` because it could write through the field.
+
+On native and WebAssembly targets, an `any` receiver gives no static
+guarantee that a field or property will be used immutably. Dynamic
+access to an immutable member that holds a protected reference raises
+`TypeError`. Narrow the receiver to its actual type before accessing
+the member. This check also applies to `getattr` and `setattr`.
+
 When you build a new object directly into an `imm` binding, an ordinary
 field can hold a frozen value, even inside a list of pairs. This works
 when construction only stores the fields and the class has no destructor.
