@@ -831,6 +831,12 @@ storage buffers and candidate triangles across all passes. The triangle
 count includes every detail level and shadow caster before GPU culling.
 It does not measure the triangles that reach the rasterizer.
 
+**Pipeline setup** on Vulkan sums time spent generating SPIR-V and
+preparing native pipelines. **Shader modules** counts distinct SPIR-V
+programs. Compatible passes can reuse one pipeline across different
+resolutions. Each pass keeps its own resources and GPU time. Read these
+counts with `gpu.preparation()` after building the graph.
+
 For a native take, submit the desired view with `gpu.frame(values, present=False)`
 and return `Inspector.image()` as the snapshot's `capture` field. This reads
 a PNG from the GPU without swapping the live display. Include the recorded
