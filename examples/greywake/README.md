@@ -1,5 +1,12 @@
 # Greywake
 
+This example uses **Engine 0.5 Preview**. To try a release build outside
+Studio, run the build commands below from this directory, then move the
+resulting executable to an empty directory. Run the browser programs on
+localhost and open their printed URL in a WebGPU browser. The native flight
+requires Vulkan. On macOS, install the Vulkan loader and MoltenVK.
+If you use `--assets`, distribute the cooked archive with the native game.
+
 Choose **greywake** for the browser race, **passage** for the
 [WebGPU tour](#beacon-sound-tour) or **beacon** for the [native flight](#beacon-sound).
 

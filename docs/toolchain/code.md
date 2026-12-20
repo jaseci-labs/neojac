@@ -622,6 +622,11 @@ The pressed button on the right of the top bar shows which workspace is open.
 
 ## Game Studio
 
+**Engine 0.5 Preview** supports native Vulkan games and WebGPU browser games.
+To try the same scene in both, open `examples/greywake` and switch between
+**beacon** for interactive flight and **passage** for the camera tour.
+The time trial runs as **greywake**. Each program runs only when you choose **Run**.
+
 Choose **Settings → Workspaces → Game Studio**. **Studio** appears beside **Code**.
 To start here each time, choose **Studio** in **Open projects in**. Switching
 Game Studio off returns that choice to Code. Opening Studio leaves the decision to run
