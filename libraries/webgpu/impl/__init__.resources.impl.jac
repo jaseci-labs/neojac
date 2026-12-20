@@ -1,0 +1,212 @@
+impl WebGPU.buffer(chunk: int, usage: int) -> any {
+    bytes_in: any = self.chunks[chunk];
+    buf: any = self.device.createBuffer({
+        "size": bytes_in.byteLength,
+        "usage": usage | window.GPUBufferUsage.COPY_DST,
+    });
+    self.device.queue.writeBuffer(buf, 0, bytes_in);
+    return buf;
+}
+
+impl WebGPU.target(spec: any) {
+    display = spec.first < 0;
+    colors: list[any] = [];
+    extent = [spec.width, spec.height];
+    if display {
+        self.canvas.width = spec.width;
+        self.canvas.height = spec.height;
+    }
+    for (k, fmt) in enumerate(spec.formats) {
+        color: any = {"clearValue": spec.clear, "loadOp": "clear", "storeOp": "store"};
+        if not display {
+            image: any = self.device.createTexture({
+                "size": extent,
+                "format": "rgba16float" if fmt == "rgba16f" else "rgba8unorm",
+                "usage": window.GPUTextureUsage.RENDER_ATTACHMENT
+                    | window.GPUTextureUsage.TEXTURE_BINDING,
+            });
+            slot = spec.first + k;
+            self.views[slot] = image.createView();
+            self.filters[slot] = self.device.createSampler();
+            color["view"] = self.views[slot];
+        }
+        colors.append(color);
+    }
+    desc: dict[str, any] = {"colorAttachments": colors};
+    if spec.depth {
+        depth: any = self.device.createTexture({
+            "size": extent,
+            "format": "depth32float",
+            "usage": window.GPUTextureUsage.RENDER_ATTACHMENT,
+        });
+        desc["depthStencilAttachment"] = {
+            "view": depth.createView(),
+            "depthLoadOp": "clear",
+            "depthClearValue": 1.0,
+            "depthStoreOp": "store",
+        };
+    }
+    self.targets[spec.name] = desc;
+}
+
+impl WebGPU.minifier(fmt: str) -> any {
+    module: any = self.device.createShaderModule({
+        "label": "Linear light mip generation",
+        "code": """
+struct Quad {
+    @builtin(position) clip: vec4f,
+    @location(0) uv: vec2f,
+}
+@vertex fn screen(@builtin(vertex_index) i: u32) -> Quad {
+    let uv = vec2f(f32((i << 1u) & 2u), f32(i & 2u));
+    return Quad(vec4f(uv * vec2f(2,-2) + vec2f(-1,1),0,1), uv);
+}
+@group(0) @binding(0) var source: texture_2d<f32>;
+@group(0) @binding(1) var bilinear: sampler;
+@fragment fn sampleLevel(p: Quad) -> @location(0) vec4f {
+    return textureSampleLevel(source, bilinear, p.uv, 0);
+}
+""",
+    });
+    return self.device.createRenderPipeline({
+        "layout": "auto",
+        "vertex": {"module": module, "entryPoint": "screen"},
+        "fragment": {
+            "module": module,
+            "entryPoint": "sampleLevel",
+            "targets": [{"format": fmt}],
+        },
+    });
+}
+
+impl WebGPU.downsample(image: any, sampler: any, pipeline: any) {
+    encoder: any = self.device.createCommandEncoder();
+    source: any = image.createView({"mipLevelCount": 1});
+    for k in range(1, image.mipLevelCount) {
+        target: any = image.createView({"baseMipLevel": k, "mipLevelCount": 1});
+        draw: any = encoder.beginRenderPass({
+            "colorAttachments": [
+                {"view": target, "loadOp": "clear", "storeOp": "store"},
+            ],
+        });
+        draw.setPipeline(pipeline);
+        draw.setBindGroup(
+            0,
+            self.device.createBindGroup({
+                "layout": pipeline.getBindGroupLayout(0),
+                "entries": [
+                    {"binding": 0, "resource": source},
+                    {"binding": 1, "resource": sampler},
+                ],
+            }),
+        );
+        draw.draw(3);
+        draw.end();
+        source = target;
+    }
+    self.device.queue.submit([encoder.finish()]);
+}
+
+impl WebGPU.images {
+    pipelines: dict[str, any] = {};
+    for tex in self.plan.textures {
+        n: int = tex.slot;
+        pixels: any = self.chunks[tex.pixels];
+        fmt = "rgba8unorm-srgb" if tex.srgb else "rgba8unorm";
+        usage: int = window.GPUTextureUsage.TEXTURE_BINDING
+            | window.GPUTextureUsage.COPY_DST;
+        if pixels.byteLength and tex.levels > 1 {
+            usage |= window.GPUTextureUsage.RENDER_ATTACHMENT;
+        }
+        image: any = self.device.createTexture({
+            "size": [tex.width, tex.height, max(1, tex.planes)],
+            "mipLevelCount": tex.levels,
+            "format": fmt,
+            "usage": usage,
+        });
+        if not pixels.byteLength {
+            self.atlases[n] = image;
+        }
+        self.views[n] = image.createView({
+            "dimension": "2d-array" if tex.planes else "2d",
+        });
+        mode = "nearest" if tex.nearest else "linear";
+        self.filters[n] = self.device.createSampler({
+            "addressModeU": "repeat",
+            "addressModeV": "repeat",
+            "minFilter": mode,
+            "magFilter": mode,
+            "mipmapFilter": mode,
+        });
+        if pixels.byteLength {
+            self.device.queue.writeTexture(
+                {"texture": image},
+                pixels,
+                {"bytesPerRow": tex.width * 4},
+                [tex.width, tex.height],
+            );
+            if tex.levels > 1 {
+                if fmt not in pipelines {
+                    pipelines[fmt] = self.minifier(fmt);
+                }
+                self.downsample(image, self.filters[n], pipelines[fmt]);
+            }
+        }
+    }
+    for tile in self.plan.tiles {
+        self.tile(
+            tile.slot,
+            tile.x,
+            tile.y,
+            tile.width,
+            tile.height,
+            self.chunks[tile.pixels],
+            tile.level,
+            tile.plane,
+        );
+    }
+}
+
+impl WebGPU.tile(
+    index: int,
+    x: int,
+    y: int,
+    width: int,
+    height: int,
+    rgba: any,
+    level: int = 0,
+    plane: int = 0,
+) {
+    image: any = self.atlases.get(index);
+    if not image
+        or not 0 <= level < image.mipLevelCount
+        or not 0 <= plane < image.depthOrArrayLayers
+    {
+        raise ValueError("Expected a writable atlas level");
+    }
+    if x < 0
+        or y < 0
+        or width < 1
+        or height < 1
+        or x + width > (image.width >> level)
+        or y + height > (image.height >> level)
+        or rgba.byteLength != width * height * 4
+    {
+        raise ValueError("Expected a complete RGBA8 tile inside the atlas");
+    }
+    self.device.queue.writeTexture(
+        {"texture": image, "mipLevel": level, "origin": [x, y, plane]},
+        rgba,
+        {"bytesPerRow": width * 4},
+        [width, height],
+    );
+}
+
+impl WebGPU.close {
+    if self.context {
+        self.context.unconfigure();
+    }
+    if self.device {
+        self.device.destroy();
+    }
+}

@@ -1,13 +1,22 @@
 # Perihelion
 
-Orbit a black hole surrounded by 1,000,003 particles. The program needs a
-Vulkan 1.1 driver and a desktop display. A software Vulkan device works for
-inspection but can be slow. Run `neojac dev perihelion` in this directory
-or open it with `neojac desktop .`, enable **Settings → Workspaces → Game
-Studio**, then choose **Studio → Run**.
+Orbit a black hole surrounded by 1,000,003 particles. Open this project
+with `neojac desktop .`, enable **Settings → Workspaces → Game Studio**,
+then choose an app in **Studio** and press **Run**.
+
+| App | Standalone command | Requirements |
+|---|---|---|
+| **observatory** | `neojac dev observatory` | A WebGPU browser on localhost or HTTPS. Open the printed URL. |
+| **perihelion** | `neojac dev perihelion` | A desktop display and Vulkan 1.1. A software device works for inspection but can be slow. |
+
+Both players use the same Jac simulation, shaders, camera and frame plan.
+Observatory downloads a 16 MB scene once. The browser runs the simulation
+on its GPU. In **Builds**, look for **Orbit** and **display**. Both draw
+steps share one display pass. Timing requires GPU timestamp support.
 
 Drag to orbit or use **WASD**. **Q/E** roll the camera, **↑/↓** zoom,
-**Space** pauses, **R** resets the view and **Esc** closes the game.
+**Space** pauses and **R** resets the view. Scroll to zoom in the browser.
+**Esc** closes the native window.
 Use the Studio camera menu to switch to a polar or edge-on view. Choose
 **Photon ring → Frame** for a close look at the corona. **Source** opens
 the shader code.
@@ -69,6 +78,6 @@ fragment parameter of the same width and location with the role `fwidth`.
 For division, use a denominator the compiler can prove stays nonzero on
 the GPU, such as `max(f32(0.00001), distance)` for a positive distance.
 
-Pass the camera and simulation parameters to `gpu.frame`. Use
+Pass the camera and simulation parameters to `gpu.frame`. On Vulkan, use
 `gpu.download`, `gpu.capture` and `gpu.png` only for explicit inspection. They wait
 for earlier GPU work and transfer data back to the CPU.

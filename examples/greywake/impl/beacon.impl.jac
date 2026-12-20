@@ -402,7 +402,7 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         "name": "Greywake",
         "world": "Beacon Sound",
         "items": [
-            view.pipeline(
+            view.gpu.pipeline(
                 task,
                 "impl/beacon.boat.impl.jac"
                     if task.name == "Windward"

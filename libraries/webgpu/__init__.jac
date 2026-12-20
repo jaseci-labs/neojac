@@ -1,0 +1,52 @@
+"""Play a cooked Jac frame plan on a browser WebGPU device."""
+obj:pub WebGPU {
+    has canvas: any,
+        device: any = None,
+        context: any = None,
+        adapter: any = None,
+        plan: any = None,
+        chunks: list[any] = [],
+        resources: dict[int, any] = {},
+        views: dict[int, any] = {},
+        filters: dict[int, any] = {},
+        atlases: dict[int, any] = {},
+        targets: dict[str, dict[str, any]] = {},
+        pipelines: list[any] = [],
+        groups: list[any] = [],
+        uniform: list[any] = [],
+        params: list[any] = [],
+        indirect: dict[int, any] = {},
+        index: any = None,
+        error: str = "",
+        triangles: int = 0,
+        draws: int = 0,
+        timestamps: any = None,
+        resolve: any = None,
+        reader: any = None,
+        busy: bool = False,
+        durations: list[float] = [],
+        timings: list[any] = [];
+    def stats -> dict[str, any];
+    def measure(labels: list[str]);
+
+    def buffer(chunk: int, usage: int) -> any;
+    def minifier(fmt: str) -> any;
+    def downsample(image: any, sampler: any, pipeline: any);
+    def images;
+    def tile(
+        index: int,
+        x: int,
+        y: int,
+        width: int,
+        height: int,
+        rgba: any,
+        level: int = 0,
+        plane: int = 0,
+    );
+    def target(spec: any);
+    async def pipeline(task: any, index: int);
+    def frame(values: dict[str, float], hidden: set[str] | None = None);
+    def close;
+    async def prepare(data: any);
+    async def open(data: any);
+}

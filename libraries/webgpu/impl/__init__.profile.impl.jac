@@ -1,0 +1,64 @@
+impl WebGPU.measure(labels: list[str]) {
+    self.busy = True;
+    mapped: any = self.reader.mapAsync(window.GPUMapMode.READ);
+    mapped.then(
+        lambda {
+            try {
+                data: any = new(window.Uint32Array, self.reader.getMappedRange());
+                total = 0.0;
+                times: list[any] = [];
+                for (i, name) in enumerate(labels) {
+                    n = 4 * i;
+                    ms = (
+                        (data[n + 3] - data[n + 1]) * 4294967296.0
+                        + data[n + 2]
+                        - data[n]
+                    )
+                        / 1000000;
+                    if ms < 0 {
+                        return;
+                    }
+                    total += ms;
+                    times.append({"name": name, "ms": ms});
+                }
+                self.timings = times;
+                self.durations.append(total);
+                if len(self.durations) > 240 {
+                    self.durations.pop(0);
+                }
+            } finally {
+                self.reader.unmap();
+                self.busy = False;
+            }
+        },
+        lambda (err: any) {
+            self.error = str(err);
+            self.busy = False;
+        },
+    );
+}
+
+impl WebGPU.stats -> dict[str, any] {
+    info: any = self.adapter.info;
+    times = sorted(self.durations);
+    return {
+        "triangles": self.triangles,
+        "geometry": len(self.resources),
+        "draws": self.draws,
+        "resolution": [self.canvas.width, self.canvas.height],
+        "gpu": {
+            "samples": len(times),
+            "p95": times[(len(times) * 95 - 1) // 100] if times else 0.0,
+        }
+            if self.timestamps
+            else None,
+        "renderer": {
+            "api": "WebGPU",
+            "adapter": info.description
+                or " ".join([info.vendor, info.architecture]).strip()
+                or "Browser adapter",
+            "fallback": getattr(info, "isFallbackAdapter", None),
+            "passes": self.timings,
+        },
+    };
+}

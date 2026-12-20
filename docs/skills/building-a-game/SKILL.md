@@ -21,7 +21,11 @@ adapter diagnostics, input, captures and replay in Studio. Verify on HTTPS or
 localhost. Report unsupported devices and software adapters separately. Use
 the [same portable Jac shader](../../toolchain/code.md#sharing-jac-shaders-between-vulkan-and-webgpu)
 for WGSL and SPIR-V when targeting both. Compare buffer results and captures
-at a fixed tick with the same starting data and viewport.
+at a fixed tick with the same starting data and viewport. In Perihelion,
+**observatory** runs the [WebGPU player](../../toolchain/code.md#playing-a-frame-plan-with-webgpu)
+and **perihelion** runs the same frame plan on Vulkan. Check the bindings
+in World, then verify pause, step, camera changes and capture in Playtest.
+If the adapter lacks timestamp queries, keep frame timing visible.
 
 For a native GPU game, start with `examples/perihelion` and
 [Connecting a native viewport](../../toolchain/code.md#connecting-a-native-viewport).

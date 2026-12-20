@@ -714,6 +714,32 @@ Dispatch enough workgroups to cover the rows, rounding up. The compute stage
 checks the last group against the count. A visibility kernel writes the instance
 count in the five-word indexed indirect draw record for each row.
 
+### Playing a frame plan with WebGPU
+
+Run `neojac dev observatory` in Perihelion and open the local URL in a
+WebGPU browser. For Studio, run **observatory** and inspect the passes
+in **World**. In **Playtest**, pause, step one frame and try **Polar**.
+Open **Builds** to see the adapter, submitted draw calls, candidate
+triangles, buffers and frame time. GPU timing is optional. One measurement
+covers each compute dispatch or group of draws to a single render target.
+
+To embed the player in a browser space, declare the `webgpu` package
+and import `WebGPU` from it. Serve `WebGraph.pack()` as a binary file.
+Construct `player = WebGPU(canvas)` and call `await player.open(data)`
+with the downloaded ArrayBuffer. The player sets the canvas resolution
+from the display target. Use CSS to fit the canvas to its container.
+Call `player.frame(values)` in the animation callback. Pass a set of
+section names as `hidden` to omit their indirect draws. Use
+`player.tile(index, x, y, width, height, rgba, level, plane)` with an
+RGBA8 typed array to update a writable atlas before the next frame.
+Ordinary textures generate their mip chain at load time.
+
+Use `player.stats()` for the rendering fields of a GameView snapshot.
+Supply frame history and frame time from your animation loop. Handle
+errors from opening the scene and check `player.error` for device loss
+even while paused. Call `player.close()` when leaving a scene. Create
+a fresh player to reopen a scene. WebGPU requires HTTPS or localhost.
+
 ### Connecting a native viewport
 
 `engine.studio.Inspector(width, height, title)` opens a Vulkan window. Its
@@ -727,7 +753,7 @@ A Studio launch connects the game over the app's local window channel. The deskt
 can embed the surface on X11 and Win32. A browser uses a separate native window
 on the machine running the game. Vulkan draws directly into the game surface.
 The viewer asks for serializable state and sends commands through the channel.
-Keep snapshots compact. Use `Inspector.pipeline` to expose a pass and its
+Keep snapshots compact. Use `gpu.pipeline(task, file, behavior)` to expose a pass and its
 reflected bindings. The inspector adds frame and pass statistics. The device
 allocation count covers memory allocated by the graph, including transfer
 buffers. Driver and swapchain allocations are outside that count.
