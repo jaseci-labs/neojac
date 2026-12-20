@@ -1275,6 +1275,50 @@ Studio shows the `network` clocks and peers in Playtest. Advertise the
 `leave` command to enable **Leave race**. On leave, close the channel
 and trim the recording to confirmed inputs before enabling Replay.
 
+#### Simulating rigid bodies
+
+Import `World` and `Shape` from `engine.dynamics` in the native simulation
+or the server that drives a WebGPU scene. Each world owns a Jolt physics
+system. Call it from one thread. Set `workers` to run solver jobs in parallel.
+Use metres, seconds, kilograms and radians. The default gravity points down
+along Y. Contact slop defaults to 0.002 metres.
+
+```jac
+import from engine.animation { Transform }
+import from engine.dynamics { Shape, World }
+
+with entry {
+    scene = World();
+    scene.add(Shape.box((4.0, 0.25, 4.0)), Transform(y=-0.25));
+    ball = scene.add(Shape.sphere(0.5), Transform(y=2.0), mass=2.0);
+    scene.impulse(ball, (2.0, 0.0, 0.0));
+    scene.tick(1.0 / 60, steps=2);
+    print(scene.state(ball).pose.y);
+    scene.close();
+}
+```
+
+A box takes half extents. A capsule takes its radius and the half height of
+the cylinder along Y. Positive mass creates a dynamic body. Set
+`continuous=True` on fast projectiles to sweep through the tick. Zero mass
+creates a fixed collider. For moving platforms use `kinematic=True` with
+zero mass and call `move(key, pose, dt)` before each tick. Set linear and
+angular velocity together with `velocity(key, linear, spin)`. Apply a force
+for one tick or an instantaneous impulse. The optional third argument to
+`force` and `impulse` is a world point. Omit it to act at the centre of mass.
+
+Run one `tick(dt)` per fixed clock step. Use `state(key)` to read the pose,
+velocity, spin and awake flag. Merge `pose.parameters(name)` into the
+frame for a rigid mesh. `remove(key)` retires that key for the rest of
+the world's lifetime. Size `capacity` for the peak concurrent body count.
+
+Each body has a 15-bit group and mask. A pair collides when each mask
+includes a group bit from the other body. `ray(origin, delta, mask, ignore)`
+casts the segment from origin to origin + delta. Its mask selects groups
+directly. Optionally ignore one body by key. The result is the nearest hit
+with its body key, travel fraction, world position and surface normal, or
+`None`.
+
 #### Moving a mesh along a route
 
 Use `engine.navigation.NavMesh(points, indices)` for a planar navigation

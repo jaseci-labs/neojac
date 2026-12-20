@@ -81,6 +81,10 @@ same poses on each device with the built program's `--capture` option.
 Use `engine.play.Clock` to advance simulation independently of rendering
 and `Tape` to replay inputs. Verify the final state after rewinding through
 a checkpoint. Render comparisons offscreen with `present=False`.
+For [rigid bodies](../../toolchain/code.md#simulating-rigid-bodies), use
+`engine.dynamics.World` in the native game or simulation service. Advance
+it once per fixed tick, drive rigid mesh transforms from body poses and
+check a fast impact against thin geometry with continuous collision.
 For temporal rendering, give each camera its own `Temporal()` and advance
 it once per submission. Reset the history on both the camera and the GPU
 at a cut. Compare fixed sample counts at the same simulation tick. Move
