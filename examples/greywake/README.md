@@ -149,6 +149,9 @@ wave. **Near visibility** tests the tighter region around the camera.
 and indices. The near map gives the cockpit and nearby trees four times
 the shadow detail per metre. Inspect
 **Indirect batches** for the number tested. The visible count stays on the GPU. **Lighting** reads four surface textures and writes linear HDR.
+**Diffuse bounce** transfers light from nearby visible surfaces before
+the lens filter. It can pick up color from the lighthouse or the gates
+where they face another surface on screen.
 Inspect **Bloom 2x** through **Bloom 16x** for the filtered light around
 the lantern and the bright reflections in the channel. **Tone mapping**
 combines the four scales and prepares the image for the display. **Builds**

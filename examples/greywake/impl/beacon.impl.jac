@@ -399,6 +399,8 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         "Sun shadows": "Depth from the moving sun over the headland.",
         "Geometry": "Base color, metal, world position, normals, roughness and "
             "visibility.",
+        "Diffuse bounce": "Gather diffuse light from nearby visible surfaces using "
+            "their world positions, normals and projected areas.",
         "Lighting": "Directional light, reflected sky and coastal haze in linear HDR.",
         "Tone mapping": "Mix light scattered by the lens before filmic exposure and "
             "display encoding.",

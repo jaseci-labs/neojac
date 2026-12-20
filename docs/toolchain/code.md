@@ -787,6 +787,14 @@ inner map. Set `Sun.radius` to cover the scene and `shadow_size` in
 `span = gpu.index(vertex_count, mesh.indices)` once per mesh and use
 `indices=span` on all draws in that frame plan.
 
+**Lighting** writes the directly shaded view plus the diffuse and emitted
+radiance and projected pixel area in slots 17 and 18. **Diffuse bounce**
+gathers light from eight surrounding patches using their surface normals
+and world positions. Its output in slot 9 feeds the lens. This local
+screen-space effect misses offscreen sources and cannot resolve occluders
+between the sampled surfaces. Disable camera bloom to examine the light
+transferred between surfaces separately from the lens effect.
+
 The deferred renderer filters linear HDR light at half, quarter, eighth
 and sixteenth resolution. `Camera.bloom` is the fraction of light spread
 by this filter before tone mapping. The default is 0.06. Set it to zero
