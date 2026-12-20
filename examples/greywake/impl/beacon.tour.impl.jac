@@ -66,33 +66,37 @@ impl record_tour -> bytes {
     gpu = WebGraph(1280, 720);
     flight = Flight();
     flight.landscape(gpu, "");
-    stills: list[list[list[tuple[str, float]]]] = [];
+    gpu.linear_channels = {
+        "eye_x",
+        "eye_y",
+        "eye_z",
+        "fx",
+        "fy",
+        "cy",
+        "sy",
+        "cp",
+        "sp",
+        "sa",
+        "ca",
+        "phase",
+        "pixel_size",
+        "pixel_area",
+    };
+    gpu.linear_channels.update({f"Mooring.m{k}" for k in range(12)});
+    gpu.linear_slots = {3};
     for tick in range(flight.tour.end() + 1) {
         eye = flight.tour.sample(tick);
         flight.camera = eye;
         flight.focus_rock(True);
         values = flight.animate(gpu);
-        moving = eye.parameters(gpu, flight.sun, flight.history);
-        values.update(moving);
-        history = Temporal();
-        changes: list[list[tuple[str, float]]] = [];
-        previous = moving;
-        for sample in range(STILL_SAMPLES) {
-            pose = eye.parameters(gpu, flight.sun, history);
-            changes.append([
-                (name, value)
-                for (name, value) in pose.items()
-                if value != previous[name]
-            ]);
-            previous = pose;
-        }
-        stills.append(changes);
+        values.update(eye.parameters(gpu, flight.sun));
         gpu.keyframe(values, flight.omitted(gpu.height));
     }
     return gpu.pack({
         "fps": flight.race.clock.hz,
         "tracks": flight.tour.tracks(),
-        "stills": stills,
+        "pattern": flight.history.pattern(gpu),
+        "still_samples": STILL_SAMPLES,
         "notes": flight.directions(),
         "sources": {task.name: flight.source(task.name) for task in gpu.passes},
         "assets": flight.assets,

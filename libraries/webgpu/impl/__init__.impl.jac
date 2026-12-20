@@ -1,3 +1,27 @@
+impl ViewHistory.reset {
+    self.sample = 0;
+    self.previous.clear();
+}
+
+impl ViewHistory.advance(values: dict[str, float]) {
+    pose: dict[str, float] = {
+        key: values[key]
+        for key in ["eye_x", "eye_y", "eye_z", "fx", "fy"]
+    };
+    pose["yaw"] = window.Math.atan2(values["sy"], values["cy"]);
+    pose["pitch"] = window.Math.atan2(values["sp"], values["cp"]);
+    old = self.previous if self.previous else pose;
+    for (name, value) in old.items() {
+        values["old_" + name] = value;
+    }
+    point: any = self.pattern[self.sample % self.pattern.length];
+    values["jitter_x"] = point[0];
+    values["jitter_y"] = point[1];
+    values["retention"] = self.pattern[min(self.sample, self.pattern.length - 1)][2];
+    self.previous = pose;
+    self.sample += 1;
+}
+
 impl WebGPU.open(data: any) {
     if self.plan is not None {
         raise RuntimeError("Create a new player for each frame plan");
@@ -42,22 +66,35 @@ impl WebGPU.seek_tiles(tick: int) {
     }
 }
 
-impl WebGPU.sample(tick: int) -> tuple[dict[str, float], set[str]] {
-    if not window.Number.isSafeInteger(tick) or not 0 <= tick < self.length {
-        raise ValueError(f"Keyframe {tick} is outside the sequence");
+impl WebGPU.sample(position: float) -> tuple[dict[str, float], set[str]] {
+    if not window.Number.isFinite(position) or not 0.0 <= position <= self.length - 1 {
+        raise ValueError(f"Keyframe {position} is outside the sequence");
     }
     clip: any = self.plan.sequence;
+    tick = int(position + 0.5);
     self.seek_tiles(tick);
     offset = tick * self.stride;
+    weight = abs(position - tick);
+    next_row = self.stride if position > tick else -self.stride;
     values: dict[str, float] = {};
-    for channel in clip.channels {
-        values[channel] = self.samples[offset];
+    for (k, channel) in enumerate(clip.channels) {
+        v: float = self.samples[offset];
+        if weight and clip.linear[k] {
+            v += (self.samples[offset + next_row] - v) * weight;
+        }
+        values[channel] = v;
         offset += 1;
     }
     for span in clip.spans {
-        self.patch(
-            span.slot, span.first, self.samples.subarray(offset, offset + span.count)
-        );
+        data: any = self.samples.subarray(offset, offset + span.count);
+        if weight and span.linear {
+            for j in range(span.count) {
+                self.blended[j] = data[j]
+                    + (self.samples[offset + next_row + j] - data[j]) * weight;
+            }
+            data = self.blended.subarray(0, span.count);
+        }
+        self.patch(span.slot, span.first, data);
         offset += span.count;
     }
     return (values, {str(label) for label in clip.hidden[tick]});
@@ -109,8 +146,8 @@ impl WebGPU.requirements -> dict[str, int] {
 
 impl WebGPU.unpack(data: any) -> any {
     reader: any = new(window.DataView, data);
-    if reader.byteLength < 12 or reader.getUint32(0) != 0x4e4a5741 {
-        raise ValueError("Expected an NJWA frame plan");
+    if reader.byteLength < 12 or reader.getUint32(0) != 0x4e4a5742 {
+        raise ValueError("Expected an NJWB frame plan");
     }
     length: int = reader.getUint32(4, True);
     total: int = reader.getUint32(8, True);
@@ -191,17 +228,25 @@ impl WebGPU.prepare(data: any) {
     clip: any = self.plan.sequence;
     self.length = clip.hidden.length;
     self.stride = clip.channels.length;
+    if clip.linear.length != self.stride {
+        raise ValueError("Keyframe interpolation does not match the channels");
+    }
+    scratch = 0;
     for span in clip.spans {
         if not window.Number.isSafeInteger(span.count) or span.count <= 0 {
             raise ValueError("Invalid keyframe storage length");
         }
         self.stride += span.count;
+        if span.linear {
+            scratch = max(scratch, span.count);
+        }
     }
     data_chunk: any = self.chunks[clip.data];
     if data_chunk.byteLength != self.length * self.stride * 4 {
         raise ValueError("Keyframes do not match the sequence dimensions");
     }
     self.samples = new(window.Float32Array, data_chunk.slice().buffer);
+    self.blended = new(window.Float32Array, scratch);
     timed: bool = self.adapter.features.has("timestamp-query");
     self.device = await self.adapter.requestDevice({
         "requiredLimits": self.requirements(),

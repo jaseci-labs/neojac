@@ -3,7 +3,7 @@
 obj SequenceClock {
     has first: int = 0,
         origin: float = -1.0;
-    def sample(now: float, hz: int) -> int;
+    def position(now: float, hz: int) -> float;
 }
 
 obj ActionMap {

@@ -31,7 +31,12 @@ If the adapter lacks timestamp queries, keep frame timing visible.
 For a WebGPU camera sequence, follow the [Beacon Sound tour](../../../examples/greywake/README.md#beacon-sound-tour).
 Reuse the native scene builder with a `WebGraph`. For a fixed scene,
 follow the `WebScene` service in `film.jac` and check that two clients
-receive the same file. Update the texture
+receive the same file. Use `SequenceClock.position` to sample between ticks.
+Set `WebGraph.linear_channels` and `linear_slots` for continuous inputs.
+Keep visibility and page addresses discrete. For a deferred camera,
+pack the native `Temporal.pattern` and advance `webgpu.ViewHistory`
+once per submitted frame. Check a high-refresh display for repeated
+poses and compare stills at exact ticks. Update the texture
 clipmap and skeletal pose before recording each keyframe. Check the
 compressed file size and decoded size separately. Set `max_plan_bytes`
 before opening the plan when targeting a smaller device. Seek away from

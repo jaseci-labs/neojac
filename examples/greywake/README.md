@@ -113,9 +113,11 @@ and export both views with `build/beacon --sequence shot 120 420 300`. Compare
 `shot0120.png` and `shot0420.png` with browser captures at those ticks.
 Both renderers reset history and accumulate the same four subpixel
 samples for a still. Playback and scrubbing use one sample per frame.
-Playback selects the closest recorded tick to the elapsed time since
-starting or resuming. This keeps adjacent frames in order when browser
-timestamps jitter slightly around the 60 Hz boundary.
+On fast displays the browser draws between the 60 Hz keyframes.
+Camera motion, sunlight, waves, the buoy and the cutter interpolate at
+each refresh. The timeline reports the closest tick. Seeks and stills
+use exact ticks. Subpixel sampling advances once per submitted frame
+and resets on a cut.
 The 720p reference targets at least 0.99 mean structural similarity
 across 8 × 8 luma blocks and at most one level of mean absolute RGB
 error per channel on the 0–255 scale.

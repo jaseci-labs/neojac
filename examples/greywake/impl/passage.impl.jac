@@ -23,7 +23,7 @@ impl start {
         data: any = await response.arrayBuffer();
         stage.textContent = "Preparing WebGPU pipelines…";
         await gpu.open(data);
-        show = Screening(gpu, link);
+        show = Screening(gpu, link, ViewHistory(gpu.plan.metadata.pattern));
         stage.replaceChildren(canvas);
         show.launch();
     } except Exception as error {
@@ -104,6 +104,7 @@ impl Screening.play(mode: str) {
         }
         self.mode = mode;
         self.clock = SequenceClock(self.tick);
+        self.temporal.reset();
         self.submitted = 0.0;
     }
 }
@@ -115,27 +116,31 @@ impl Screening.seek(tick: int) {
 
 impl Screening.capture(tick: int) -> str {
     (values, hidden) = self.player.sample(tick);
-    first = True;
-    for changes in self.player.plan.metadata.stills[tick] {
-        for change in changes {
-            values[change[0]] = change[1];
-        }
-        self.player.frame(values, hidden, reset_history=first);
-        first = False;
+    self.temporal.reset();
+    for j in range(self.player.plan.metadata.still_samples) {
+        self.temporal.advance(values);
+        self.player.frame(values, hidden, reset_history=j == 0);
     }
-    self.previous = tick;
+    self.position = float(tick);
+    self.temporal.reset();
     return self.player.canvas.toDataURL("image/png");
 }
 
-impl Screening.draw(tick: int, cut: bool, measure: bool = False) {
+impl Screening.draw(position: float, measure: bool = False) {
     start: float = window.performance.now();
     series = self.completions;
-    (values, hidden) = self.player.sample(tick);
-    if cut {
-        values["retention"] = 0.0;
+    (values, hidden) = self.player.sample(position);
+    if not measure or position <= self.position {
+        self.temporal.reset();
     }
-    self.player.frame(values, hidden, reset_history=cut);
-    self.previous = tick;
+    for (sine, cosine) in [("sy", "cy"), ("sp", "cp"), ("sa", "ca")] {
+        length = window.Math.hypot(values[sine], values[cosine]);
+        values[sine] /= length;
+        values[cosine] /= length;
+    }
+    self.temporal.advance(values);
+    self.player.frame(values, hidden, reset_history=self.temporal.sample == 1);
+    self.position = position;
     self.pending += 1;
     def complete {
         self.pending -= 1;
@@ -155,27 +160,25 @@ impl Screening.frame(now: float) {
             raise RuntimeError(self.player.error);
         }
         hz: int = self.player.plan.metadata.fps;
-        if self.mode != "Paused" {
-            self.tick = min(self.player.length - 1, self.clock.sample(now, hz));
-            if self.tick == self.player.length - 1 {
+        playing = self.mode != "Paused";
+        if self.pending < 2 {
+            position = min(float(self.player.length - 1), self.clock.position(now, hz))
+                if playing
+                else float(self.tick);
+            if position != self.position {
+                self.draw(position, measure=playing);
+                self.tick = int(position + 0.5);
+                if self.submitted and playing {
+                    self.history.append(now - self.submitted);
+                    if len(self.history) > 240 {
+                        self.history.pop(0);
+                    }
+                }
+                self.submitted = now;
+            }
+            if playing and position >= self.player.length - 1 {
                 self.play("Paused");
             }
-        }
-        if self.previous != self.tick and self.pending < 2 {
-            self.draw(
-                self.tick,
-                self.previous < 0
-                    or self.tick != self.previous + 1
-                    or self.mode == "Paused",
-                measure=self.mode != "Paused",
-            );
-            if self.submitted and self.mode != "Paused" {
-                self.history.append(now - self.submitted);
-                if len(self.history) > 240 {
-                    self.history.pop(0);
-                }
-            }
-            self.submitted = now;
         }
         if self.panel {
             self.panel.children[0].textContent = (
@@ -234,7 +237,7 @@ impl Screening.command(msg: any) {
                 "target": "Beacon Sound",
             };
             if self.tick != value.tick {
-                self.draw(self.tick, True);
+                self.draw(float(self.tick));
             }
         }
     }
@@ -244,7 +247,7 @@ impl Screening.snapshot -> any {
     meta: any = self.player.plan.metadata;
     for item in self.items {
         if item.id in ["Mooring", "Buoy"] {
-            item.motion = meta.mooring[max(0, self.previous)];
+            item.motion = meta.mooring[max(0, int(self.position + 0.5))];
         }
     }
     stats = self.player.stats();

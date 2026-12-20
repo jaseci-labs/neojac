@@ -883,10 +883,11 @@ own player. Late results from the previous window are discarded.
 
 For a prerecorded sequence, create a `gameview.SequenceClock` with the
 starting tick. Pass the animation frame timestamp in milliseconds and
-the recording rate to `clock.sample(now, fps)`. The first call sets the
-time origin. Later calls select the nearest recorded tick. Clamp it to
-the final tick and start a new clock when resuming or seeking. Use this
-for playback only. Simulation still advances in fixed steps.
+the recording rate to `clock.position(now, fps)`. The first call sets the
+time origin. Later calls return a fractional position in ticks. Clamp
+it to the final tick. Start a new clock when resuming or seeking. Pass
+the fraction through to the renderer even when the timeline shows the
+same tick twice. Simulation still advances in fixed steps.
 
 The **WebGPU limits** table in **Builds** compares the active **Device**
 with the **Adapter** ceiling reported by the browser. Check the texture
@@ -900,7 +901,7 @@ and bindings when opening a frame plan. The module count covers distinct
 WGSL sources. Two passes can share a pipeline if they use the same shaders
 and render state, even with different targets or uniform values. The
 browser prepares independent pipelines concurrently before the first
-frame. Rebuild saved plans with `WebGraph.pack()` for the NJWA format.
+frame. Rebuild saved plans with `WebGraph.pack()` for the NJWB format.
 The packer stores identical binary chunks once and compresses the plan
 with DEFLATE. The browser needs `DecompressionStream`. The player checks
 the advertised size before allocating the output and verifies the length
@@ -949,6 +950,14 @@ include a moving skeleton, call `skin.pose(plan, palette)` before
 each keyframe. Record the same storage ranges in the same order at
 every tick so the player can seek directly to any pose.
 
+Set `plan.linear_channels = {"eye_x", "eye_y", "eye_z"}` to interpolate
+the camera position. Set `plan.linear_slots = {3}` to blend the recorded
+storage updates to slot 3 component by component. Pick channels and
+slots that represent continuous values. Keep indices, flags and page
+addresses discrete. Packing rejects names and slots with no recorded
+values. Visibility, atlas pages and other discrete inputs use the
+nearest keyframe. Exact ticks always use the recorded data.
+
 For animated texture atlases, issue `plan.tile(...)` or update the
 virtual texture before the keyframe. Each keyframe records changes to
 the atlas and page table. The player stores complete versions of changed
@@ -963,6 +972,14 @@ and get that tick’s parameters and hidden sections. Then call
 `player.frame(values, hidden, reset_history=cut)`. Set `cut` on a seek.
 A keyframe records the inputs you supplied. A simulation that advances
 its own GPU state still needs to replay from a known state.
+
+For a deferred camera, include `history.pattern(plan)` in the metadata
+when packing, where `history` is a native `Temporal`. In the browser
+construct a `webgpu.ViewHistory` with this pattern. Call
+`history.advance(values)` before each submitted draw to set the prior
+camera pose, jitter and retention. On a seek or cut call `history.reset()`
+before advancing and pass `reset_history=True` to the first frame.
+The previous view is the last one you drew, even between keyframes.
 
 Before allocating resources the player checks texture dimensions and
 array layers, buffer sizes, storage bindings and compute dispatch counts

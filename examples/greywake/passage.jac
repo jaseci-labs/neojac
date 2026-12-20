@@ -1,16 +1,17 @@
 """Play and scrub the Beacon Sound camera sequence on WebGPU."""
-import from webgpu { WebGPU }
+import from webgpu { WebGPU, ViewHistory }
 import from gameview { GameView, SequenceClock }
 import "./passage.css";
 
 obj Screening {
     has player: WebGPU,
         link: GameView,
+        temporal: ViewHistory,
         tick: int = 0,
         mode: str = "Sequence",
         selection: str = "Atmosphere",
         items: list[any] = [],
-        previous: int = -1,
+        position: float = -1.0,
         clock: SequenceClock = SequenceClock(),
         submitted: float = 0.0,
         completions: list[float] = [],
@@ -24,7 +25,7 @@ obj Screening {
     def key(event: any);
     def frame(now: float);
     def capture(tick: int) -> str;
-    def draw(tick: int, cut: bool, measure: bool = False);
+    def draw(position: float, measure: bool = False);
     def play(mode: str);
     def seek(tick: int);
     def command(msg: any);

@@ -26,6 +26,14 @@ obj Compacted {
         group: any = None;
 }
 
+obj:pub ViewHistory {
+    has pattern: any,
+        previous: dict[str, float] = {},
+        sample: int = 0;
+    def reset;
+    def advance(values: dict[str, float]);
+}
+
 obj:pub WebGPU {
     has canvas: any,
         device: any = None,
@@ -34,6 +42,7 @@ obj:pub WebGPU {
         plan: any = None,
         chunks: list[any] = [],
         samples: any = None,
+        blended: any = None,
         pages: list[any] = [],
         length: int = 0,
         stride: int = 0,
@@ -109,7 +118,7 @@ obj:pub WebGPU {
     def pack_visible(encoder: any, target: str, timed: bool, labels: list[str]);
     def record(index: int, task: any);
     def seek_tiles(tick: int);
-    def sample(tick: int) -> tuple[dict[str, float], set[str]];
+    def sample(position: float) -> tuple[dict[str, float], set[str]];
     def frame(
         values: dict[str, float],
         hidden: set[str] | None = None,

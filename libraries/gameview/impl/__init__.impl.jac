@@ -1,8 +1,8 @@
-impl SequenceClock.sample(now: float, hz: int) -> int {
+impl SequenceClock.position(now: float, hz: int) -> float {
     if self.origin < 0.0 {
         self.origin = now;
     }
-    return self.first + int((now - self.origin) * hz / 1000.0 + 0.5);
+    return self.first + (now - self.origin) * hz / 1000.0;
 }
 
 impl GameView.listen(describe: any, command: any) {
