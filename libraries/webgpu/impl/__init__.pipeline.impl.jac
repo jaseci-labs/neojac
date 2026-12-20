@@ -102,24 +102,53 @@ impl WebGPU.pipeline(task: any, index: int) {
         }
     }
     self.pipelines.append(pipeline);
-    self.groups.append(
-        device.createBindGroup({
-            "layout": pipeline.getBindGroupLayout(0),
-            "entries": [
-                {"binding": slot, "resource": resource}
-                for (slot, resource) in entries.items()
-            ],
-        })
-            if entries
-            else None,
-    );
+    pair: list[any] = [];
+    for parity in range(2) {
+        if parity and not any([slot in self.flipped for slot in entries]) {
+            pair.append(pair[0]);
+            break;
+        }
+        pair.append(
+            device.createBindGroup({
+                "layout": pipeline.getBindGroupLayout(0),
+                "entries": [
+                    {
+                        "binding": slot,
+                        "resource": self.flipped.get(slot, resource)
+                            if parity
+                            else resource,
+                    }
+                    for (slot, resource) in entries.items()
+                ],
+            })
+                if entries
+                else None,
+        );
+    }
+    self.groups.append(pair);
 }
 
-impl WebGPU.frame(values: dict[str, float], hidden: set[str] | None = None) {
+impl WebGPU.frame(
+    values: dict[str, float],
+    hidden: set[str] | None = None,
+    reset_history: bool = False,
+) {
     if self.error {
         raise RuntimeError(self.error);
     }
     encoder: any = self.device.createCommandEncoder();
+    if reset_history {
+        for name in self.alternates {
+            previous = self.targets[name] if self.parity else self.alternates[name];
+            clear: any = encoder.beginRenderPass({
+                "colorAttachments": [
+                    {"view": item["view"], "loadOp": "clear", "storeOp": "store"}
+                    for item in previous["colorAttachments"]
+                ],
+            });
+            clear.end();
+        }
+    }
     render: any = None;
     current = "";
     self.draws = 0;
@@ -146,7 +175,7 @@ impl WebGPU.frame(values: dict[str, float], hidden: set[str] | None = None) {
             }
             work: any = encoder.beginComputePass(compute);
             work.setPipeline(self.pipelines[k]);
-            work.setBindGroup(0, self.groups[k]);
+            work.setBindGroup(0, self.groups[k][self.parity]);
             work.dispatchWorkgroups(task.groups);
             work.end();
         } else {
@@ -155,7 +184,11 @@ impl WebGPU.frame(values: dict[str, float], hidden: set[str] | None = None) {
                     render.end();
                 }
                 current = task.target;
-                desc: dict[str, any] = self.targets[current].copy();
+                desc: dict[str, any] = (
+                    self.alternates[current]
+                        if self.parity and current in self.alternates
+                        else self.targets[current]
+                ).copy();
                 if timed {
                     pos = len(labels) * 2;
                     labels.append(current);
@@ -171,8 +204,8 @@ impl WebGPU.frame(values: dict[str, float], hidden: set[str] | None = None) {
                 render = encoder.beginRenderPass(desc);
             }
             render.setPipeline(self.pipelines[k]);
-            if self.groups[k] {
-                render.setBindGroup(0, self.groups[k]);
+            if self.groups[k][self.parity] {
+                render.setBindGroup(0, self.groups[k][self.parity]);
             }
             if task.indices {
                 render.setIndexBuffer(self.index, "uint32");
@@ -211,6 +244,7 @@ impl WebGPU.frame(values: dict[str, float], hidden: set[str] | None = None) {
         encoder.copyBufferToBuffer(self.resolve, 0, self.reader, 0, 16 * len(labels));
     }
     self.device.queue.submit([encoder.finish()]);
+    self.parity = 1 - self.parity;
     if timed {
         self.measure(labels);
     }

@@ -11,6 +11,7 @@ impl WebGPU.buffer(chunk: int, usage: int) -> any {
 impl WebGPU.target(spec: any) {
     display = spec.first < 0;
     colors: list[any] = [];
+    alternate: list[any] = [];
     extent = [spec.width, spec.height];
     if display {
         self.canvas.width = spec.width;
@@ -19,20 +20,33 @@ impl WebGPU.target(spec: any) {
     for (k, fmt) in enumerate(spec.formats) {
         color: any = {"clearValue": spec.clear, "loadOp": "clear", "storeOp": "store"};
         if not display {
-            image: any = self.device.createTexture({
+            options: any = {
                 "size": extent,
                 "format": TARGETS[fmt],
                 "usage": window.GPUTextureUsage.RENDER_ATTACHMENT
                     | window.GPUTextureUsage.TEXTURE_BINDING,
-            });
+            };
             slot = spec.first + k;
-            self.views[slot] = image.createView();
+            self.views[slot] = self.device.createTexture(options).createView();
             filtering = "linear" if spec.linear else "nearest";
             self.filters[slot] = self.device.createSampler({
                 "magFilter": filtering,
                 "minFilter": filtering,
             });
             color["view"] = self.views[slot];
+            if spec.previous >= 0 {
+                other = spec.previous + k;
+                self.views[other] = self.device.createTexture(options).createView();
+                self.filters[other] = self.filters[slot];
+                self.flipped[other] = self.views[slot];
+                self.flipped[slot] = self.views[other];
+                alternate.append({
+                    "view": self.views[other],
+                    "clearValue": spec.clear,
+                    "loadOp": "clear",
+                    "storeOp": "store",
+                });
+            }
         }
         colors.append(color);
     }
@@ -51,6 +65,11 @@ impl WebGPU.target(spec: any) {
         };
     }
     self.targets[spec.name] = desc;
+    if alternate {
+        other_desc = desc.copy();
+        other_desc["colorAttachments"] = alternate;
+        self.alternates[spec.name] = other_desc;
+    }
 }
 
 impl WebGPU.minifier(fmt: str) -> any {

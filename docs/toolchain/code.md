@@ -699,6 +699,15 @@ of the initial buffers, textures, page uploads, targets, indices, indirect
 draw records, programs and pass order. Per-frame uniform values are supplied
 by the player. Rebuild the pack after changing shaders or geometry.
 
+To read the last frame in a shader, give a render target a separate
+range of texture slots. For example,
+`plan.target("Trail", 4, ["rgba16f"], width, height, previous=5)`
+lets the Trail pass sample slot 5 and later passes sample its new output
+at slot 4. Both backends swap images on the GPU after each submission.
+Each color attachment uses one slot in each range. Previous colors start
+at zero. Call `frame(values, reset_history=True)` on a camera cut or a
+replay restart to clear previous colors before drawing the next frame.
+
 All WebGPU resources use bind group zero. Use the same buffer contents and
 parameter keys across backends. The generated vertex stage converts the
 vertical clip coordinate so the same scene stays upright on both devices.

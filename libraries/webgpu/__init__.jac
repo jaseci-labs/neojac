@@ -14,11 +14,14 @@ obj:pub WebGPU {
         chunks: list[any] = [],
         resources: dict[int, any] = {},
         views: dict[int, any] = {},
+        flipped: dict[int, any] = {},
+        alternates: dict[str, dict[str, any]] = {},
+        parity: int = 0,
         filters: dict[int, any] = {},
         atlases: dict[int, any] = {},
         targets: dict[str, dict[str, any]] = {},
         pipelines: list[any] = [],
-        groups: list[any] = [],
+        groups: list[list[any]] = [],
         uniform: list[any] = [],
         params: list[any] = [],
         indirect: dict[int, any] = {},
@@ -51,7 +54,11 @@ obj:pub WebGPU {
     );
     def target(spec: any);
     async def pipeline(task: any, index: int);
-    def frame(values: dict[str, float], hidden: set[str] | None = None);
+    def frame(
+        values: dict[str, float],
+        hidden: set[str] | None = None,
+        reset_history: bool = False,
+    );
     def close;
     async def prepare(data: any);
     async def open(data: any);
