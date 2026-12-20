@@ -43,8 +43,10 @@ illumination and inspect **Point lights** in World to check the instance
 count. Verify light reach and color transfer with bloom disabled first.
 Schedule deformation kernels in
 `deferred` before the shadow and surface passes. Include each deformation’s
-maximum displacement so culling covers the animated geometry. Inspect the
-attachment formats in World. Check **Near shadows** against **Sun shadows**
+maximum displacement so culling covers the animated geometry. For a rigged
+mesh, follow the [skeletal animation guide](../../toolchain/code.md#skeletal-animation).
+Check the bind pose, joints, weights and a saved frame after seeking.
+Inspect the attachment formats in World. Check **Near shadows** against **Sun shadows**
 as a caster crosses the inner map boundary. Test small camera moves with
 a fixed light to catch shimmer. Use `Camera.bloom = 0.0` when testing
 whether a material change stays within a particular surface. Restore the

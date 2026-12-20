@@ -364,7 +364,11 @@ impl Flight.draw(gpu: FrameGraph, present: bool = True) {
     values: dict[str, float] = {};
     values["phase"] = elapsed;
     values["cleared"] = float(len(self.race.hits));
-    values.update(self.patrol.pose(elapsed).parameters("Windward"));
+    sails = self.patrol.sails;
+    if sails is None {
+        raise RuntimeError("expected a rigged cutter before drawing");
+    }
+    sails.pose(gpu, self.patrol.palette(elapsed));
     duel = self.duel;
     trees = self.trees;
     hidden: set[str] = trees.update(gpu, self.camera, not present or not gpu.frames)
@@ -401,8 +405,9 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         "Signal bands": "Cyan light sweeps around the next hoop. Amber lies ahead and "
             "green marks completed gates.",
         "Windward": f"A sailing cutter follows a {round(self.patrol.total, 1)} m route "
-            f"through {self.patrol.faces} navigable triangles. Its attitude follows "
-            f"the waves.",
+            f"through {self.patrol.faces} navigable triangles. The hull follows the "
+            f"waves. Three joints trim the main and jib while keeping the sails "
+            f"attached to the mast.",
         "Camera visibility": f"Meshlets group up to 64 nearby triangles and 64 "
             f"vertices. {len(self.groves)} groves switch detail at {TREE_RANGE} m in "
             f"both views.",

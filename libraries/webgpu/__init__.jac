@@ -52,6 +52,7 @@ obj:pub WebGPU {
         level: int = 0,
         plane: int = 0,
     );
+    def patch(index: int, first: int, data: any);
     def target(spec: any);
     async def pipeline(task: any, index: int);
     def frame(

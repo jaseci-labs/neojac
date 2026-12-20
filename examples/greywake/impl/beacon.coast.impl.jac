@@ -481,7 +481,10 @@ impl Flight.landscape(gpu: FrameGraph, assets: str) {
     }
     hoops = len(bands) // 3;
     self.patrol.chart();
-    boat = rigid("Windward", mesh, cutter, bands, self.patrol.extent);
+    boat = skin(
+        "Windward", mesh, cutter, bands, self.patrol.palette(0.0), self.patrol.extent
+    );
+    self.patrol.sails = boat;
     if self.duel is not None {
         rival = glider();
         self.rival_radius = max([
@@ -553,7 +556,7 @@ impl Flight.landscape(gpu: FrameGraph, assets: str) {
     modifiers = [
         ("Swell", rows, waves, 0.232),
         ("Signal bands", hoops, lights, 0.0),
-        boat,
+        boat.modifier,
     ];
     if self.duel is not None {
         modifiers.append(opponent);

@@ -902,8 +902,10 @@ Open a `MeshPack(path, budget=67108864)` in a loading phase. Call
 `pack.load(name)` for a shared mesh. Loading a new entry reads it
 synchronously and evicts the least recently used entries until it fits.
 The budget charges the larger of the inflated entry and the decoded
-payload, including the 24-byte header, 32 bytes per adaptive detail range,
-48 bytes per vertex, four bytes per index and one byte per batch.
+payload, including the 28-byte header, 32 bytes per adaptive detail range,
+48 bytes per static vertex or 80 per skinned vertex, four bytes per index
+and one byte per batch. Skinned meshes add four unsigned 32-bit joint IDs
+and four normalized float32 weights to each vertex.
 It excludes decoder scratch space, runtime containers, caller references
 and GPU allocations. A single entry larger than the budget is rejected.
 Use `pack.release(name)` to drop a cached reference and `pack.close()` in
@@ -934,7 +936,7 @@ The estimate describes the source geometry. Use a fixed topology for
 surfaces that deform independently of that shape. Assigning a named
 section or distance range to a mesh keeps its internal patch selection.
 
-Rebuild cooked meshes for the NJMS version 3 layout. **Assets** reports
+Rebuild cooked meshes for the NJMS version 4 layout. **Assets** reports
 stored triangles and the counts at the two extremes of patch selection.
 The number actually visible also depends on the view and culling.
 
@@ -1084,8 +1086,53 @@ rotation separately. Upload the completed attribute list as triples to
 binding 3. Each frame, merge `Transform.parameters(name)` into the frame
 values. The transform uses a translation and an (x, y, z, w) quaternion.
 `parent.compose(child)` places a child relative to its parent. Use
-`blend` to interpolate poses. Greywake's **Windward** pass demonstrates
-how to follow a water route and orient a moving hull.
+`blend` to interpolate poses. Greywake uses this rigid path for the rival.
+
+#### Skeletal animation
+
+For a mesh with moving parts, create an `engine.animation.Skeleton`.
+Each joint has a name, a parent index and a local bind transform.
+Use -1 for a root. Parents come first. Give `Mesh.bind` a list in vertex
+order with one to four (joint index, weight) pairs per vertex. The weights
+are normalized when bound and travel with the mesh through cooking.
+Use a fixed mesh topology. The glTF importer currently accepts static meshes.
+
+For example, a hinge one unit above a base can swing a two-part mesh.
+
+```jac
+rig = Skeleton([
+    ("Base", -1, Transform()),
+    ("Hinge", 0, Transform(0.0, 1.0, 0.0)),
+]);
+turn = Track(
+    [0.0, 1.0],
+    [Transform().rotation, Transform.euler(0.0, 0.0, 0.0, 0.7).rotation],
+    "rotation",
+);
+clip = Clip(1.0, rotations={"Hinge": turn});
+pose = rig.sample(clip, seconds, repeat=False);
+palette = rig.palette(rig.blend(rig.rest, pose, strength));
+```
+
+`Clip` accepts translation and rotation tracks by joint name. A missing
+channel uses the bind transform. Sample at the simulation time in seconds.
+Clips loop by default. Blend in local space with a strength from zero to
+one. Pass a world transform as the second argument to `rig.palette` to
+place the entire object.
+
+Call `arm = skin("Arm", mesh, part, attributes, rig.palette(rig.rest), travel)`
+from `engine.deferred` before uploading the packed triples to binding 3.
+Include `arm.modifier` in the deferred modifiers. Bound the length of
+every joint translation after inverse bind and world placement with
+`travel`. The compute pass blends positions and normals before camera
+and shadow passes. It keeps the previous positions for motion vectors.
+
+On each native frame call `arm.pose(gpu, palette)`. In a WebGPU player,
+call `player.patch(3, first, data)` with the starting row `arm.first`
+from the build and a Float32Array. Write complete triples. Store each
+of the four matrix columns for every joint before starting the next
+column. Inspect **Windward** in Greywake to see the hull and two sails
+share a single dispatch.
 
 #### Scrubbing a native sequence
 

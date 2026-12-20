@@ -8,6 +8,8 @@ import from engine.deferred {
     Sun,
     deferred,
     rigid,
+    Skin,
+    skin,
     Detail,
     SurfaceMap,
 }
@@ -18,7 +20,7 @@ import from engine.render { FrameGraph, VirtualTexture }
 import from accel { kernel, tensor }
 import from engine.shader { shader, Port, saturate, PageGrid }
 import from engine.play { Clock, Tape }
-import from engine.animation { Track, Transform }
+import from engine.animation { Track, Transform, Clip, Skeleton }
 import from engine.navigation { NavMesh, Point }
 import from engine.physics { Body }
 import from jaclang.comptime { embed }
@@ -92,14 +94,30 @@ def wave(
 def spectrum(x: f32, z: f32, t: f32, sx: f32, sz: f32, h: f32, dx: f32, dz: f32) -> f32;
 def waterline(x: f32, z: f32, phase: f32) -> f32;
 def launch -> Mesh;
-def sail(mesh: Mesh, width: float, height: float, main: bool);
+def sail(
+    mesh: Mesh,
+    weights: list[list[tuple[int, float]]],
+    width: float,
+    height: float,
+    main: bool,
+);
+
+def trim_clip -> Clip;
 
 obj Patrol {
     has waypoints: list[Point] = [],
         lengths: list[float] = [],
         total: float = 0.0,
         extent: float = 0.0,
-        faces: int = 0;
+        faces: int = 0,
+        sails: Skin | None = None,
+        rig: Skeleton = Skeleton([
+            ("Hull", -1, Transform()),
+            ("Main", 0, Transform(0.0, 0.74, 0.0)),
+            ("Jib", 0, Transform(0.0, 0.74, 0.0)),
+        ]),
+        trim: Clip = trim_clip();
+    def palette(seconds: float) -> list[f32];
     def chart;
     def position(along: float) -> Point;
     def pose(seconds: float) -> Transform;

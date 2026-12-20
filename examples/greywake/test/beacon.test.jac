@@ -142,6 +142,16 @@ test "Step cannot advance a full input tape" {
     assert "step" not in flight.commands();
 }
 
+test "The cutter trims both sails independently without moving the hull or mast" {
+    patrol = Patrol();
+    rig = patrol.rig;
+    pose = rig.sample(patrol.trim, 1.8);
+    current = rig.world(pose);
+    assert pose[0].matrix() == rig.rest[0].matrix();
+    assert current[1].y == 0.74 and current[2].y == 0.74;
+    assert current[1].matrix()[2] < -0.4 and current[2].matrix()[2] > 0.2;
+}
+
 test "The cutter navigates a closed circuit with room for the hull" {
     patrol = Patrol();
     patrol.chart();

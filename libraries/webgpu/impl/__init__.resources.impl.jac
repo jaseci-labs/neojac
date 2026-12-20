@@ -8,6 +8,42 @@ impl WebGPU.buffer(chunk: int, usage: int) -> any {
     return buf;
 }
 
+impl WebGPU.patch(index: int, first: int, data: any) {
+    if not self.device
+        or not self.plan
+        or not window.Number.isSafeInteger(index)
+        or index not in self.resources
+    {
+        raise ValueError("expected an allocated storage binding");
+    }
+    for stream in self.plan.buffers {
+        if stream.slot == index {
+            dest: any = self.resources[index];
+            stride = 4 * stream.width;
+            if not window.Number.isSafeInteger(first) or first < 0 {
+                raise ValueError(f"expected a nonnegative storage row, found {first}");
+            }
+            if not isinstance(data, window.Float32Array) or not data.length {
+                raise ValueError(
+                    f"expected a nonempty Float32Array for binding {index}, found "
+                    f"{window.Object.prototype.toString.call(data)}",
+                );
+            }
+            if data.byteLength % stride
+                or first * stride + data.byteLength > dest.size
+            {
+                raise ValueError(
+                    f"cannot write {data.byteLength} bytes at row {first} of a "
+                    f"{dest.size} byte allocation with stride {stride}",
+                );
+            }
+            self.device.queue.writeBuffer(dest, first * stride, data);
+            return;
+        }
+    }
+    raise ValueError("missing storage metadata");
+}
+
 impl WebGPU.target(spec: any) {
     display = spec.first < 0;
     colors: list[any] = [];

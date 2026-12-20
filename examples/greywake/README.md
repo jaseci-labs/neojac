@@ -185,9 +185,11 @@ Select **Windward** in the outliner and click **Frame**, or choose the
 built from the seabed. Its hull samples the same twelve waves as the water.
 Beyond the harbor, the ocean mesh filters out wavelengths shorter than twice
 the local vertex spacing. The seabed shapes foam and color along the shore.
-The Windward pass rotates the hull and the sails from their original
-coordinates, so jumping to another tick works without replaying each
-wave. **Home** returns to the approach view.
+The Windward pass skins the hull, main and jib in one GPU dispatch.
+The two sails trim independently on an eight-second clip. Vertex weights
+keep them attached at the mast. The hull follows the water. Pose sampling
+uses the selected tick, so jumping to another tick works without replaying
+each wave. **Home** returns to the approach view.
 
 In **Sequence**, choose **Play sequence** for a 12-second dolly from
 the waterline to the lantern and out over the channel. Drag the playhead,
@@ -229,7 +231,8 @@ Use `--assets` with the absolute path of the pack in the **beacon** arguments
 field to inspect it in Studio. With this option, missing or invalid entries
 stop loading. Without a pack, the game builds procedural meshes and imports
 the embedded lighthouse at startup. Rebuild the game and cook a new pack
-after editing the geometry.
+after editing the geometry or skin weights. Rebuild older packs for the
+new joint data.
 
 The lighthouse lives in `models/lighthouse.glb`. Edit it in a glTF authoring
 tool and export a self-contained glTF 2.0 binary. The static mesh importer

@@ -1,3 +1,28 @@
+impl trim_clip -> Clip {
+    def trim(angles: list[float]) -> Track {
+        return Track(
+            [0.0, 1.8, 4.3, 6.0, 8.0],
+            [Transform.euler(0.0, 0.0, 0.0, angle).rotation for angle in angles],
+            "rotation",
+        );
+    }
+    return Clip(
+        8.0,
+        rotations={
+            "Main": trim([-0.23, -0.45, -0.16, -0.32, -0.23]),
+            "Jib": trim([0.16, 0.26, 0.12, 0.3, 0.16]),
+        },
+    );
+}
+
+impl Patrol.palette(seconds: float) -> list[f32] {
+    local = self.rig.sample(self.trim, seconds);
+    strength = 0.76 + 0.24 * math.sin(seconds * 0.8);
+    return self.rig.palette(
+        self.rig.blend(self.rig.rest, local, strength), self.pose(seconds)
+    );
+}
+
 impl Patrol.chart {
     if self.waypoints {
         return;
@@ -91,7 +116,13 @@ impl Patrol.pose(seconds: float) -> Transform {
     );
 }
 
-impl sail(mesh: Mesh, width: float, height: float, main: bool) {
+impl sail(
+    mesh: Mesh,
+    weights: list[list[tuple[int, float]]],
+    width: float,
+    height: float,
+    main: bool,
+) {
     canvas = Material(1.0, 0.81, 0.51, 0.75, 0.0, 0.26);
     flame = Material(0.96, 0.11, 0.027, 0.7, 0.0, 0.28);
     gold = Material(0.99, 0.48, 0.075, 0.72, 0.0, 0.3);
@@ -115,6 +146,8 @@ impl sail(mesh: Mesh, width: float, height: float, main: bool) {
                     0.32 * math.pi * math.cos(s * math.pi) / width,
                     paint,
                 );
+                pull = s * (1.0 - t);
+                weights.append([(0, 1.0 - pull), (1 if main else 2, pull)]);
                 if k and level {
                     mesh.triangle(n - 3, n - 2, n);
                     mesh.triangle(n - 3, n, n - 1);
@@ -155,7 +188,9 @@ impl launch -> Mesh {
     }
     hull.frustum(0.0, 0.32, 0.0, 0.046, 0.025, 3.7, spar, 8);
     hull.frustum(0.0, 3.99, 0.0, 0.062, 0.044, 0.09, brass, 8);
-    sail(hull, -1.54, 3.12, True);
-    sail(hull, 1.37, 2.56, False);
+    weights = [[(0, 1.0)] for i in range(len(hull.points) // 4)];
+    sail(hull, weights, -1.54, 3.12, True);
+    sail(hull, weights, 1.37, 2.56, False);
+    hull.bind(weights);
     return hull;
 }
