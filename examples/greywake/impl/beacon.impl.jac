@@ -82,7 +82,13 @@ impl Flight.command(op: str, value: any) {
         self.mode = str(value)
             if op == "camera"
             else (
-                {"Windward": "Cutter", "Swell": "Channel"}.get(self.selected, "Beacon")
+                {
+                    "Windward": "Cutter",
+                    "Sailboat": "Cutter",
+                    "Swell": "Channel",
+                    "Ocean": "Channel",
+                    "Headland": "Approach",
+                }.get(self.selected, "Beacon")
                     if op == "frame"
                     else "Approach"
             );
@@ -306,7 +312,9 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
                 notes[task.name],
             )
             for task in view.gpu.passes
-        ] + [gate.item() for gate in self.race.course],
+        ]
+            + [gate.item() for gate in self.race.course]
+            + self.assets,
         "commands": self.commands(),
         "camera": self.pose(),
         "cameras": ["Approach", "Beacon", "Channel", "Cockpit", "Dolly", "Cutter"],
@@ -366,7 +374,7 @@ impl export_frames {
     gpu = FrameGraph(1280, 720);
     try {
         flight = Flight();
-        landscape(gpu, flight.race.course, flight.patrol);
+        flight.landscape(gpu);
         if "--sequence" in sys.argv {
             idx = sys.argv.index("--sequence");
             if len(sys.argv) != idx + 5 {
@@ -408,6 +416,13 @@ impl export_frames {
 }
 
 impl run {
+    if "--cook" in sys.argv {
+        if len(sys.argv) != 3 or sys.argv[1] != "--cook" {
+            raise ValueError("use --cook PACK");
+        }
+        cook(sys.argv[2], {name: model(name) for name in PARTS});
+        return;
+    }
     if "--capture" in sys.argv or "--sequence" in sys.argv {
         export_frames();
         return;
@@ -421,7 +436,7 @@ impl run {
     gpu = view.gpu;
     flight = Flight();
     try {
-        landscape(gpu, flight.race.course, flight.patrol);
+        flight.landscape(gpu);
         def state -> dict[str, any] {
             return flight.state(view);
         }

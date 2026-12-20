@@ -34,6 +34,10 @@ same poses on each device with the built program's `--capture` option.
 Use `engine.play.Clock` to advance simulation independently of rendering
 and `Tape` to replay inputs. Verify the final state after rewinding through
 a checkpoint. Render comparisons offscreen with `present=False`.
+For [cooked meshes](../../toolchain/code.md#cooking-and-loading-meshes),
+capture matching frames from generated and packed assets. Compare them on
+each target. Inspect mesh sizes and swatches in Assets, and budget for the
+largest decoded entry and any caller-held references.
 For a [moving mesh](../../toolchain/code.md#moving-a-mesh-along-a-route),
 verify the route against the actual terrain, include hull clearance, and
 check cinematic camera clearance throughout the shot.

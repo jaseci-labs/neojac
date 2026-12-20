@@ -146,3 +146,24 @@ with a filename prefix. The following commands write `coast-Approach.png`,
 neojac build beacon --program --release -o build/beacon
 build/beacon --capture coast-
 ```
+
+### Cook the coast
+
+Build the native program as above, then run it with the following arguments
+to store the ocean, headland, lighthouse and sailboat as compressed meshes.
+Cooking runs without a window, GPU or audio device.
+
+```sh
+build/beacon --cook build/coast.zip
+build/beacon --assets build/coast.zip --capture packed-
+```
+
+The packed views should match the three generated views on the same device.
+Use `--assets` with the absolute path of the pack in the **beacon** arguments
+field to inspect it in Studio. With this option, missing or invalid entries
+stop loading. Without it, the game generates the meshes at startup. Rebuild
+the pack after changing the geometry.
+
+In **Assets**, select **Lighthouse** to inspect its source, vertex count,
+buffer size and material colors. **Frame** takes you to the lantern.
+Select **Sailboat** and click **Frame** to follow the cutter.

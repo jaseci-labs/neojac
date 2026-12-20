@@ -1,6 +1,7 @@
 """Fly the Greywake headland, a coastal landscape illuminated by a low sun."""
 import from engine.deferred { Mesh, Material, Camera, Sun, deferred, rigid }
-import from engine.studio { Inspector }
+import from engine.studio { Inspector, mesh_item }
+import from engine.assets { MeshPack, cook }
 import from engine.render { FrameGraph }
 import from accel { kernel, tensor }
 import from engine.shader { shader, Port, saturate }
@@ -20,7 +21,8 @@ def coast_height(x: float, z: float) -> float;
 def terrain(mesh: Mesh);
 def ocean(mesh: Mesh);
 def tower(mesh: Mesh);
-def landscape(gpu: FrameGraph, course: list[Hoop], patrol: Patrol);
+glob PARTS: list[str] = ["Ocean", "Headland", "Lighthouse", "Sailboat"];
+def model(name: str) -> Mesh;
 def waterline(x: f32, z: f32, phase: f32) -> f32;
 def launch -> Mesh;
 def sail(mesh: Mesh, width: float, height: float, main: bool);
@@ -116,6 +118,7 @@ obj Flight {
             haze=0.005,
             radius=82.0,
         ),
+        assets: list[dict[str, any]] = [],
         selected: str = "Lighting",
         mode: str = "Approach",
         dragging: bool = False,
@@ -131,6 +134,7 @@ obj Flight {
         audio: Mixer = Mixer(voices=4),
         bell: int = -1,
         comparison: any = None;
+    def landscape(gpu: FrameGraph);
     def valid(frames: any) -> bool;
     def load(frames: any, tick: int);
     def commands -> list[str];

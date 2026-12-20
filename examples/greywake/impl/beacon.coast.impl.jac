@@ -225,20 +225,66 @@ impl signal(
         + pulse * f32(4.6);
 }
 
-impl landscape(gpu: FrameGraph, course: list[Hoop], patrol: Patrol) {
+impl model(name: str) -> Mesh {
     mesh = Mesh();
-    ocean(mesh);
-    rows = len(mesh.points) // 4;
-    terrain(mesh);
-    tower(mesh);
+    if name == "Ocean" {
+        ocean(mesh);
+    } elif name == "Headland" {
+        terrain(mesh);
+    } elif name == "Lighthouse" {
+        tower(mesh);
+    } elif name == "Sailboat" {
+        return launch();
+    } else {
+        raise KeyError(name);
+    }
+    return mesh;
+}
+
+impl Flight.landscape(gpu: FrameGraph) {
+    pack: MeshPack | None = None;
+    if "--assets" in sys.argv {
+        i = sys.argv.index("--assets");
+        if i + 1 >= len(sys.argv) {
+            raise ValueError("use --assets PACK");
+        }
+        pack = MeshPack(sys.argv[i + 1]);
+    }
+    def part(name: str) -> Mesh {
+        source = "impl/beacon.boat.impl.jac"
+            if name == "Sailboat"
+            else "impl/beacon.coast.impl.jac";
+        bank = pack;
+        if bank is not None {
+            mesh = bank.load(name);
+            length = bank.compressed[name];
+            self.assets.append(mesh_item(name, mesh, source, "Cooked", length));
+            bank.release(name);
+            return mesh;
+        }
+        mesh = model(name);
+        self.assets.append(mesh_item(name, mesh, source, "Generated"));
+        return mesh;
+    }
+    try {
+        mesh = part("Ocean");
+        rows = len(mesh.points) // 4;
+        mesh.extend(part("Headland"));
+        mesh.extend(part("Lighthouse"));
+        cutter = part("Sailboat");
+    } finally {
+        if pack is not None {
+            pack.close();
+        }
+    }
     first = len(mesh.points) // 4;
     bands: list[f32] = [];
-    for (ordinal, gate) in enumerate(course) {
+    for (ordinal, gate) in enumerate(self.race.course) {
         gate.build(mesh, ordinal, bands);
     }
     hoops = len(bands) // 3;
-    patrol.chart();
-    boat = rigid("Windward", mesh, launch(), bands, patrol.extent);
+    self.patrol.chart();
+    boat = rigid("Windward", mesh, cutter, bands, self.patrol.extent);
     gpu.upload(3, 3, bands);
     lights = shader(
         "compute",

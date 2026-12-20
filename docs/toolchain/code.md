@@ -724,6 +724,34 @@ Use a storage port's `first` argument to update a section of the mesh.
 In Greywake, **Signal bands** uses a compact array of band attributes to
 update emission and color just for the checkpoint vertices.
 
+#### Cooking and loading meshes
+
+Use `engine.assets.cook(path, meshes)` to write a ZIP of named meshes from
+a dictionary. Names accept letters A–Z and a–z, digits, dashes and underscores.
+Each independently compressed entry stores little-endian float32 position,
+normal and material data with 32-bit triangle indices. Cooking sorts names,
+uses fixed timestamps and replaces the previous pack only after a successful
+write. Build packs on a little-endian machine and load them on little-endian
+targets.
+
+Open a `MeshPack(path, budget=67108864)` in a loading phase. Call
+`pack.load(name)` for a shared mesh. Loading a new entry reads it
+synchronously and evicts the least recently used entries until it fits.
+The budget counts uncompressed entry bytes, including the 16-byte header.
+It excludes decoder scratch space, runtime containers, caller references
+and GPU allocations. A single entry larger than the budget is rejected.
+Use `pack.release(name)` to drop a cached reference and `pack.close()` in
+a `finally` block to close the file and empty the cache. To assemble
+a scene without changing the cached meshes, start with an empty `Mesh`
+and call `mesh.extend(part)` for each part. This rebases the triangle indices.
+
+For the Assets panel, add `engine.studio.mesh_item(name, mesh, source_file,
+"Cooked", pack.compressed[name])` to the snapshot items before combining
+parts. Give each item a unique name. The panel reports the vertex and
+triangle counts, index and attribute buffer cost, compressed payload,
+and the first twelve distinct vertex materials converted to sRGB for
+display. They describe the mesh before any animation or shader writes.
+
 #### Moving a mesh along a route
 
 Use `engine.navigation.NavMesh(points, indices)` for a planar navigation
