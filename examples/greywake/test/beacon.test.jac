@@ -385,3 +385,29 @@ test "Moving the camera frees its preset in the selector" {
     flight.camera.x += 0.5;
     assert flight.pose()["mode"] == "Free";
 }
+
+test "A combined canopy uses fewer triangles than its distant groves" {
+    for group in stands(forest()).values() {
+        assert len(group.model().indices)
+            < sum([len(cell.model(True).indices) for cell in group.groves]);
+    }
+}
+
+test "Framing a combined canopy exposes its individual groves" {
+    flight = Flight();
+    flight.groves = forest();
+    flight.woodland = stands(flight.groves);
+    for (name, cell) in flight.groves.items() {
+        flight.canopy.leaf(name, cell.center(), cell.radius());
+    }
+    for (name, group) in flight.woodland.items() {
+        flight.canopy.combine(
+            name, [cell.name for cell in group.groves], group.error()
+        );
+    }
+    for name in flight.woodland.keys() {
+        flight.command("select", name);
+        flight.command("frame", None);
+        assert name in flight.omitted(720);
+    }
+}

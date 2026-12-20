@@ -2,7 +2,7 @@
 import from engine.deferred { Mesh, Material, Camera, Sun, deferred, rigid, Detail }
 import from engine.studio { Inspector, mesh_item }
 import from engine.assets { MeshStream, cook, partition }
-import from engine.world { Landscape }
+import from engine.world { Hierarchy, Landscape }
 import from engine.render { FrameGraph }
 import from accel { kernel, tensor }
 import from engine.shader { shader, Port, saturate }
@@ -27,7 +27,9 @@ def terrain(mesh: Mesh);
 def ocean(mesh: Mesh);
 def tower(mesh: Mesh);
 glob PARTS: list[str] = ["Ocean", "Headland", "Lighthouse", "Sailboat"],
-     TREE_RANGE: float = 48.0;
+     TREE_RANGE: float = 48.0,
+     TREE_LEAD: float = 3.0,
+     CANOPY_PIXELS: float = 14.0;
 
 obj Tree {
     has x: float,
@@ -41,10 +43,19 @@ obj Grove {
     has name: str,
         trees: list[Tree] = [];
     def center -> tuple[float, float, float];
+    def radius -> float;
     def model(far: bool) -> Mesh;
     def frame -> Camera;
 }
 
+obj Stand {
+    has name: str,
+        groves: list[Grove] = [];
+    def model -> Mesh;
+    def error -> float;
+}
+
+def stands(groves: dict[str, Grove]) -> dict[str, Stand];
 def forest -> dict[str, Grove];
 def bake(path: str);
 def model(name: str) -> Mesh;
@@ -200,6 +211,8 @@ obj Flight {
         ),
         assets: list[dict[str, any]] = [],
         groves: dict[str, Grove] = {},
+        woodland: dict[str, Stand] = {},
+        canopy: Hierarchy = Hierarchy(),
         trees: Landscape | None = None,
         duel: Duel | None = None,
         rival_radius: float = 0.0,
@@ -229,6 +242,7 @@ obj Flight {
     def pose -> dict[str, any];
     def follow;
     def chime(previous: int);
+    def omitted(height: int) -> set[str];
     def draw(gpu: FrameGraph, present: bool = True);
     def state(view: Inspector) -> dict[str, any];
     def update(gpu: FrameGraph, ns: int);

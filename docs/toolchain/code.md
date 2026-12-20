@@ -799,6 +799,29 @@ detail ranges. Pass `hidden={"Rival"}` to `FrameGraph.frame` whenever
 the part should be absent. This skips its draws in both the camera and
 shadow passes. Its buffers stay allocated and compute passes still run.
 
+#### Combining distant objects
+
+Use `engine.world.Hierarchy` when several sections can share a distant
+representation. Give each section a distinct name. Register the bounds
+of each fine section with `tree.leaf(name, center, radius)`, then group
+two or more roots with `tree.combine(name, children, error)`. Supply a
+draw section for each group containing its simplified geometry. You can
+group those sections again to form a larger district.
+
+Choose a positive geometric error in world units that includes the error
+of every child. To choose the draw sections, use
+`hidden = tree.hidden(camera, gpu.height, pixels)`. The hierarchy
+estimates error in pixels from vertical field of view, frame height and
+distance to the nearest point of the group's bounding sphere. A smaller
+pixel budget retains finer geometry. Pass `hidden=hidden` to `gpu.frame`
+to apply the selection to both views. Children and parents never draw
+together. These grouped meshes stay in memory.
+
+When combining the result with `Landscape.update`, union the two sets
+of hidden sections. Pass `minimum=land.reach` to `tree.hidden` and enclose
+each streaming pivot in its leaf sphere so the combined mesh never takes
+over while a fine page can be active.
+
 #### Streaming a landscape
 
 Use `engine.assets.MeshStream(path, limit)` for background reads. Its

@@ -204,6 +204,13 @@ detail. At 48 metres from its center, the camera and shadow passes both
 switch to the simpler trees. Assets shows the triangle count and number of
 draw batches at each level. Expand a color to see which other groves use it.
 
+Search for **Canopy** to see groups of neighboring groves. At a distance,
+one mesh of treetops replaces several groves. The selector uses lens angle,
+frame height and a 14-pixel error budget. **Detail mesh** shows **Combined**
+or **Individual groves**. Choose **Frame** to examine the smaller groups
+and **Home** to return. **In canopy** means a larger mesh currently draws
+that grove. Rebuild any older pack to include the canopy meshes.
+
 The generated scene keeps both levels in memory. With `--assets`, the
 simpler trees stay loaded and the game requests detail within 51 metres.
 The extra three metres give the worker time to read each mesh before the

@@ -251,7 +251,7 @@ impl Grove.center -> tuple[float, float, float] {
     );
 }
 
-impl Grove.frame -> Camera {
+impl Grove.radius -> float {
     (x, y, z) = self.center();
     radius = 0.0;
     for tree in self.trees {
@@ -259,6 +259,12 @@ impl Grove.frame -> Camera {
         height = max(abs(tree.y - 0.55 - y), abs(tree.y + 1.13 * tree.height - y));
         radius = max(radius, math.hypot(side, height));
     }
+    return radius;
+}
+
+impl Grove.frame -> Camera {
+    (x, y, z) = self.center();
+    radius = self.radius();
     yaw = math.atan2(-x, 20.0 - z);
     fov = 0.92;
     distance = max(10.0, 1.08 * radius / math.sin(fov * 0.5));
@@ -297,11 +303,53 @@ impl Grove.model(far: bool) -> Mesh {
     return mesh;
 }
 
+impl stands(groves: dict[str, Grove]) -> dict[str, Stand] {
+    result: dict[str, Stand] = {};
+    for cell in groves.values() {
+        (x, _, z) = cell.center();
+        name = f"Canopy-{math.floor(x / 28.0) + 2}-{math.floor(z / 28.0) + 1}";
+        if name not in result {
+            result[name] = Stand(name);
+        }
+        result[name].groves.append(cell);
+    }
+    return {k: v for (k, v) in result.items() if len(v.groves) > 1};
+}
+
+impl Stand.model -> Mesh {
+    mesh = Mesh();
+    for cell in self.groves {
+        for t in cell.trees {
+            mesh.frustum(
+                t.x,
+                t.y + t.height * 0.14,
+                t.z,
+                t.height * 0.23,
+                0.0,
+                t.height * 0.99,
+                t.leaf,
+                4,
+            );
+        }
+    }
+    partition(mesh);
+    return mesh;
+}
+
+impl Stand.error -> float {
+    tallest = max([max([t.height for t in cell.trees]) for cell in self.groves]);
+    return math.hypot(0.55 + 0.14 * tallest, 0.23 * tallest);
+}
+
 impl bake(path: str) {
     meshes = {name: model(name) for name in PARTS};
-    for (name, cell) in forest().items() {
+    groves = forest();
+    for (name, cell) in groves.items() {
         meshes[name] = cell.model(False);
         meshes[name + "-far"] = cell.model(True);
+    }
+    for (name, group) in stands(groves).items() {
+        meshes[name] = group.model();
     }
     cook(path, meshes);
 }
@@ -325,6 +373,7 @@ impl model(name: str) -> Mesh {
 
 impl Flight.landscape(gpu: FrameGraph, assets: str) {
     self.groves = forest();
+    self.woodland = stands(self.groves);
     details: list[Detail] = [];
     pack = MeshStream(assets, 16777216) if assets else None;
     def part(name: str) -> Mesh {
@@ -348,12 +397,14 @@ impl Flight.landscape(gpu: FrameGraph, assets: str) {
         mesh.extend(part("Headland"));
         mesh.extend(part("Lighthouse"));
         cutter = part("Sailboat");
-        trees = Landscape(pack, TREE_RANGE, 3.0, "Forest")
+        trees = Landscape(pack, TREE_RANGE, TREE_LEAD, "Forest")
             if pack is not None
             else None;
         self.trees = trees;
         for (name, cell) in self.groves.items() {
             center = cell.center();
+            section = "Forest/" + name;
+            self.canopy.leaf(section, center, cell.radius());
             source = "impl/beacon.coast.impl.jac";
             if pack is not None and trees is not None {
                 far = pack.load(name + "-far");
@@ -372,7 +423,10 @@ impl Flight.landscape(gpu: FrameGraph, assets: str) {
                 near = cell.model(False);
                 far = cell.model(True);
                 indices_high = len(near.indices);
-                details.extend(mesh.levels(center, [(0.0, near), (TREE_RANGE, far)]));
+                for span in mesh.levels(center, [(0.0, near), (TREE_RANGE, far)]) {
+                    span.group = section;
+                    details.append(span);
+                }
                 info = mesh_item(
                     name, near, source, "Generated", alternatives=[(TREE_RANGE, far)]
                 );
@@ -384,6 +438,28 @@ impl Flight.landscape(gpu: FrameGraph, assets: str) {
                 f"{indices_high // 3} triangles up close and {len(far.indices) // 3} "
                 f"at {TREE_RANGE} m and beyond.";
             self.assets.append(info);
+        }
+        for (name, group) in self.woodland.items() {
+            self.canopy.combine(
+                name, ["Forest/" + cell.name for cell in group.groves], group.error()
+            );
+            first_index = len(mesh.indices);
+            proxy = pack.load(name) if pack is not None else group.model();
+            mesh.extend(proxy);
+            details.append(mesh.section(first_index, name));
+            card = mesh_item(
+                name,
+                proxy,
+                "impl/beacon.coast.impl.jac",
+                "Cooked" if pack is not None else "Generated",
+                pack.compressed[name] if pack is not None else 0,
+            );
+            card["kind"] = "Canopy";
+            card["region"] = "Forest";
+            card["behavior"] = f"Combines {len(group.groves)} groves within a "
+                f"{int(CANOPY_PIXELS)} pixel error budget. Frame to inspect the "
+                f"individual trees.";
+            self.assets.append(card);
         }
         if trees is not None {
             details.extend(trees.reserve(mesh));

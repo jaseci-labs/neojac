@@ -43,7 +43,10 @@ and reserve two batches per index page, including the last partial page
 of each mesh. Leave order-sensitive triangles in their authored order.
 For [multiple levels of detail](../../toolchain/code.md#selecting-detail-on-the-gpu),
 check the geometry and shadow at the exact transition and from both sides.
-Verify that the combined buffer cost fits the device budget.
+Verify that the combined buffer cost fits the device budget. For
+[hierarchical detail](../../toolchain/code.md#combining-distant-objects),
+check both zoom and distance. Verify that parent geometry never overlaps
+active child draws in the main view or the shadows.
 For a [streamed landscape](../../toolchain/code.md#streaming-a-landscape),
 inspect the queue and both page counts in Builds while crossing cells.
 Check the proxy before a load, after eviction and when the pool fills.

@@ -133,6 +133,15 @@ impl Flight.command(op: str, value: any) {
                     else "Approach"
             );
         if op == "frame" {
+            if self.selected in self.woodland {
+                self.mode = "Free";
+                island = Grove(self.selected);
+                for cell in self.woodland[self.selected].groves {
+                    island.trees.extend(cell.trees);
+                }
+                self.camera = island.frame();
+                return;
+            }
             if self.selected in self.groves {
                 self.mode = "Free";
                 self.camera = self.groves[self.selected].frame();
@@ -328,6 +337,12 @@ impl Flight.follow {
     }
 }
 
+impl Flight.omitted(height: int) -> set[str] {
+    return self.canopy.hidden(
+        self.camera, height, CANOPY_PIXELS, TREE_RANGE + TREE_LEAD
+    );
+}
+
 impl Flight.draw(gpu: FrameGraph, present: bool = True) {
     elapsed = self.moment() / self.race.clock.hz;
     self.sun.azimuth = 0.42 + 0.26 * math.sin(elapsed * 0.07);
@@ -340,6 +355,7 @@ impl Flight.draw(gpu: FrameGraph, present: bool = True) {
     hidden: set[str] = trees.update(gpu, self.camera, not present or not gpu.frames)
         if trees is not None
         else set();
+    hidden.update(self.omitted(gpu.height));
     if self.rival_radius > 0.0 {
         rival = duel.pose() if duel is not None else Transform();
         if duel is None or not duel.visible(self.camera, rival, self.rival_radius) {
@@ -443,7 +459,10 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         request: any = self.comparison;
         self.comparison = None;
         other = Flight(
-            patrol=self.patrol, rival_radius=self.rival_radius, trees=self.trees
+            patrol=self.patrol,
+            rival_radius=self.rival_radius,
+            trees=self.trees,
+            canopy=self.canopy,
         );
         other.load(request["inputs"], int(request["tick"]));
         other.tour.tick = int(request["time"]);
@@ -460,12 +479,21 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
     }
     if trees is not None {
         packet["pages"] = trees.stats();
-        for item in self.assets {
-            name = str(item["name"]);
-            if name in self.groves {
+    }
+    hidden = self.omitted(view.gpu.height);
+    for item in self.assets {
+        name = str(item["name"]);
+        if name in self.woodland {
+            item["residency"] = "Individual groves" if name in hidden else "Combined";
+        } elif name in self.groves {
+            if "Forest/" + name in hidden {
+                item["residency"] = "In canopy";
+            } elif trees is not None {
                 item["residency"] = "Resident"
                     if name in trees.resident
                     else ("Loading" if name in trees.stream.jobs else "Proxy only");
+            } else {
+                item["residency"] = "Resident";
             }
         }
     }
