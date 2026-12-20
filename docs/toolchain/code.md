@@ -782,6 +782,16 @@ For a dependent texture read, give the Jac fragment or compute kernel a
 of `projected[i]` once before the first read of `reflection[i]`. They can
 depend on any earlier sample. These coordinates stay inside the shader.
 
+To sample a volume, render equal-height slices from top to bottom in
+a 2D color target with `linear=True`. Bind the image with
+`Port("volume", "texture", 20, uv="xyz", slices=64)` and supply
+`xyz` as a three-component input or a `coordinates` output. Write all
+three components before the first sample. The normalized depth runs from
+the first slice center at 0 to the last at 1. Samples blend adjacent
+slices and clamp within each slice, including at the top and bottom
+edges. The target height must be divisible by the slice count. Both
+fragment and compute stages sample level zero.
+
 A compute pass can read a finished render target and write a storage
 buffer for a later draw. Bind a two-dimensional texture and write its
 normalized coordinates in the kernel. Compute uses level zero for regular
