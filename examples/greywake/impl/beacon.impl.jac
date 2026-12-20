@@ -93,6 +93,11 @@ impl Flight.command(op: str, value: any) {
                     else "Approach"
             );
         if op == "frame" {
+            if self.selected in self.groves {
+                self.mode = "Approach";
+                self.camera = self.groves[self.selected].frame();
+                return;
+            }
             for gate in self.race.course {
                 if self.selected == gate.name {
                     self.mode = "Approach";
@@ -290,8 +295,8 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         "Windward": f"A sailing cutter follows a {round(self.patrol.total, 1)} m route "
             f"through {self.patrol.faces} navigable triangles. Its attitude follows "
             f"the waves.",
-        "Camera visibility": "The view frustum selects batches of up to 64 triangles "
-            "for Geometry.",
+        "Camera visibility": f"The view frustum selects batches of up to 64 triangles. "
+            f"{len(self.groves)} groves switch detail at {TREE_RANGE} m in both views.",
         "Sun visibility": "The shadow volume selects casters independently of the "
             "camera.",
         "Sun shadows": "Depth from the moving sun over the headland.",
@@ -462,7 +467,7 @@ impl export_frames(flags: Options) {
 impl run {
     flags = options(sys.argv[1:]);
     if flags.cook_path {
-        cook(flags.cook_path, {name: model(name) for name in PARTS});
+        bake(flags.cook_path);
         return;
     }
     if flags.capture or flags.sequence {

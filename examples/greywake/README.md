@@ -150,7 +150,8 @@ build/beacon --capture coast-
 ### Cook the coast
 
 Build the native program as above, then run it with the following arguments
-to store the ocean, headland, lighthouse and sailboat as compressed meshes.
+to store the ocean, headland, lighthouse, sailboat and pine groves as
+compressed meshes.
 Cooking runs without a window, GPU or audio device.
 
 ```sh
@@ -167,3 +168,10 @@ the pack after changing the geometry.
 In **Assets**, select **Lighthouse** to inspect its source, vertex count,
 buffer size and material colors. **Frame** takes you to the lantern.
 Select **Sailboat** and click **Frame** to follow the cutter.
+
+Search for **Pines** in **Assets**. Each grove combines trees in one
+12-metre cell. Frame a grove and fly away from it to see the change in
+detail. At 48 metres from its center, the camera and shadow passes both
+switch to the simpler trees. The triangle counts for each level are shown
+separately. The buffer size includes both levels, which stay resident
+throughout the flight. Expand a color to see which other groves use it.

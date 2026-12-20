@@ -20,8 +20,6 @@ impl terrain(mesh: Mesh) {
     gravel = Material(0.34, 0.195, 0.105);
     granite = Material(0.13, 0.102, 0.093);
     cliff = Material(0.058, 0.055, 0.064);
-    needles = Material(0.019, 0.092, 0.062);
-    pine = Material(0.046, 0.151, 0.07);
     size = 216;
     for j in range(size + 1) {
         z = -31.0 + j * 0.5;
@@ -42,32 +40,6 @@ impl terrain(mesh: Mesh) {
                 mesh.triangle(n - size - 2, n - 1, n);
                 mesh.triangle(n - size - 2, n, n - size - 1);
             }
-        }
-    }
-    seed = 651;
-    for k in range(1450) {
-        seed = (seed * 1664525 + 1013904223) & 0xffffffff;
-        x = (seed / 4294967296.0 - 0.5) * 103.0;
-        seed = (seed * 1664525 + 1013904223) & 0xffffffff;
-        z = seed / 4294967296.0 * 91.0 - 16.0;
-        y = coast_height(x, z);
-        if y < 1.6 or (abs(x + 12) < 5.0 and abs(z - 3) < 5.0) {
-            continue;
-        }
-        h = 1.8 + 3.1 * ((seed % 967) / 967.0);
-        leaf = pine if k % 3 else needles;
-        mesh.frustum(x, y - 0.55, z, 0.11, 0.07, h * 0.66, granite, 5);
-        for level in range(3) {
-            mesh.frustum(
-                x,
-                y + h * (0.14 + 0.2 * level),
-                z,
-                h * (0.23 - 0.036 * level),
-                0.0,
-                h * 0.59,
-                leaf,
-                6,
-            );
         }
     }
     for row in range(3) {
@@ -225,6 +197,86 @@ impl signal(
         + pulse * f32(4.6);
 }
 
+impl forest -> dict[str, Grove] {
+    cells: dict[str, Grove] = {};
+    needles = Material(0.019, 0.092, 0.062);
+    pine = Material(0.046, 0.151, 0.07);
+    seed = 651;
+    for k in range(1450) {
+        seed = (seed * 1664525 + 1013904223) & 0xffffffff;
+        x = (seed / 4294967296.0 - 0.5) * 103.0;
+        seed = (seed * 1664525 + 1013904223) & 0xffffffff;
+        z = seed / 4294967296.0 * 91.0 - 16.0;
+        y = coast_height(x, z);
+        if y < 1.6 or (abs(x + 12) < 5.0 and abs(z - 3) < 5.0) {
+            continue;
+        }
+        h = 1.8 + 3.1 * ((seed % 967) / 967.0);
+        leaf = pine if k % 3 else needles;
+        name = f"Pines-{int((x + 54.0) / 12.0)}-{int((z + 16.0) / 12.0)}";
+        if name not in cells {
+            cells[name] = Grove(name);
+        }
+        cells[name].trees.append(Tree(x, y, z, h, leaf));
+    }
+    return cells;
+}
+
+impl Grove.center -> tuple[float, float, float] {
+    n = len(self.trees);
+    return (
+        sum([t.x for t in self.trees]) / n,
+        sum([t.y + t.height * 0.5 for t in self.trees]) / n,
+        sum([t.z for t in self.trees]) / n,
+    );
+}
+
+impl Grove.frame -> Camera {
+    (x, y, z) = self.center();
+    cx = min(48.0, max(-48.0, x));
+    cz = min(71.0, z - 12.0);
+    cy = max(y + 11.0, coast_height(cx, cz) + 6.0);
+    yaw = math.atan2(x - cx, z - cz);
+    distance = math.sqrt((cx - x) ** 2 + (cz - z) ** 2);
+    return Camera(cx, cy, cz, yaw=yaw, pitch=math.atan2(y - cy, distance));
+}
+
+impl Grove.model(far: bool) -> Mesh {
+    mesh = Mesh();
+    granite = Material(0.13, 0.102, 0.093);
+    for tree in self.trees {
+        (x, y, z, h, leaf) = (tree.x, tree.y, tree.z, tree.height, tree.leaf);
+        if far {
+            mesh.frustum(x, y - 0.55, z, 0.11, 0.08, h * 0.6, granite, 3, False);
+            mesh.frustum(x, y + h * 0.14, z, h * 0.23, 0.0, h * 0.99, leaf, 5, False);
+            continue;
+        }
+        mesh.frustum(x, y - 0.55, z, 0.11, 0.07, h * 0.66, granite, 5);
+        for level in range(3) {
+            mesh.frustum(
+                x,
+                y + h * (0.14 + 0.2 * level),
+                z,
+                h * (0.23 - 0.036 * level),
+                0.0,
+                h * 0.59,
+                leaf,
+                6,
+            );
+        }
+    }
+    return mesh;
+}
+
+impl bake(path: str) {
+    meshes = {name: model(name) for name in PARTS};
+    for (name, cell) in forest().items() {
+        meshes[name] = cell.model(False);
+        meshes[name + "-far"] = cell.model(True);
+    }
+    cook(path, meshes);
+}
+
 impl model(name: str) -> Mesh {
     mesh = Mesh();
     if name == "Ocean" {
@@ -242,6 +294,8 @@ impl model(name: str) -> Mesh {
 }
 
 impl Flight.landscape(gpu: FrameGraph, assets: str) {
+    self.groves = forest();
+    details: list[Detail] = [];
     pack = MeshPack(assets) if assets else None;
     def part(name: str) -> Mesh {
         source = "impl/beacon.boat.impl.jac"
@@ -265,6 +319,36 @@ impl Flight.landscape(gpu: FrameGraph, assets: str) {
         mesh.extend(part("Headland"));
         mesh.extend(part("Lighthouse"));
         cutter = part("Sailboat");
+        for (name, cell) in self.groves.items() {
+            packed = 0;
+            if pack is not None {
+                near = pack.load(name);
+                far = pack.load(name + "-far");
+                packed = pack.compressed[name] + pack.compressed[name + "-far"];
+                pack.release(name);
+                pack.release(name + "-far");
+            } else {
+                near = cell.model(False);
+                far = cell.model(True);
+            }
+            center = cell.center();
+            details.extend(mesh.levels(center, [(0.0, near), (TREE_RANGE, far)]));
+            info = mesh_item(
+                name,
+                near,
+                "impl/beacon.coast.impl.jac",
+                "Cooked" if packed else "Generated",
+                packed,
+                alternatives=[(TREE_RANGE, far)],
+            );
+            info["kind"] = "Grove";
+            info["region"] = "Forest";
+            info["position"] = [center[0], center[1], center[2]];
+            info["behavior"] = f"{len(cell.trees)} pines. Both views select "
+                f"{len(near.indices) // 3} triangles up close and "
+                f"{len(far.indices) // 3} at {TREE_RANGE} m and beyond.";
+            self.assets.append(info);
+        }
     } finally {
         if pack is not None {
             pack.close();
@@ -303,6 +387,7 @@ impl Flight.landscape(gpu: FrameGraph, assets: str) {
     deferred(
         gpu,
         mesh,
+        details=details,
         modifiers=[
             ("Swell", rows, waves, 0.232),
             ("Signal bands", hoops, lights, 0.0),

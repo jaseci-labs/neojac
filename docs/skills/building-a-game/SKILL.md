@@ -38,6 +38,9 @@ For [cooked meshes](../../toolchain/code.md#cooking-and-loading-meshes),
 capture matching frames from generated and packed assets. Compare them on
 each target. Inspect mesh sizes and swatches in Assets, and budget for the
 largest decoded entry and any caller-held references.
+For [multiple levels of detail](../../toolchain/code.md#selecting-detail-on-the-gpu),
+check the geometry and shadow at the exact transition and from both sides.
+Verify that the combined buffer cost fits the device budget.
 For a [moving mesh](../../toolchain/code.md#moving-a-mesh-along-a-route),
 verify the route against the actual terrain, include hull clearance, and
 check cinematic camera clearance throughout the shot.

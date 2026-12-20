@@ -200,3 +200,18 @@ test "The flight options reject simultaneous capture and cooking" {
         assert e.code == 2;
     }
 }
+
+test "Every grove can be framed inside the free camera limits" {
+    for (name, cell) in forest().items() {
+        c = cell.frame();
+        assert -48.0 <= c.x <= 48.0
+            and -33.0 <= c.z <= 71.0
+            and coast_height(c.x, c.z) + 1.25 <= c.y <= 56.0, name;
+    }
+}
+
+test "A distant grove uses less than half the triangles of its close view" {
+    for (name, cell) in forest().items() {
+        assert 2 * len(cell.model(True).indices) < len(cell.model(False).indices), name;
+    }
+}

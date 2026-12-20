@@ -752,6 +752,23 @@ triangle counts, index and attribute buffer cost, compressed payload,
 and the first twelve distinct vertex materials converted to sRGB for
 display. They describe the mesh before any animation or shader writes.
 
+#### Selecting detail on the GPU
+
+For a group of objects with a common world-space pivot, provide meshes in
+order of increasing camera distance. Start at zero. For example,
+`ranges = scene.levels(pivot, [(0.0, trees), (48.0, silhouettes)])`
+appends both meshes to `scene`. Use `ranges.extend(...)` for further
+groups, then pass `details=ranges` to `deferred`. Keep the original
+order of the index buffer. Each level starts its own draw batches.
+The camera and sun compute passes select the same level by squared
+camera distance. Exactly at 48 metres the second level takes over.
+The two views still test each batch against their own frustums.
+
+Both meshes are resident. Budget for their **combined** vertex and
+index buffers. For inspection, pass `trees` to `mesh_item` with
+`alternatives=[(48.0, silhouettes)]`. Assets lists the triangle count
+at each distance. Expand a shared color to find other items that use it.
+
 #### Moving a mesh along a route
 
 Use `engine.navigation.NavMesh(points, indices)` for a planar navigation

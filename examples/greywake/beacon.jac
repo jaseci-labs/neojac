@@ -1,5 +1,5 @@
 """Fly the Greywake headland, a coastal landscape illuminated by a low sun."""
-import from engine.deferred { Mesh, Material, Camera, Sun, deferred, rigid }
+import from engine.deferred { Mesh, Material, Camera, Sun, deferred, rigid, Detail }
 import from engine.studio { Inspector, mesh_item }
 import from engine.assets { MeshPack, cook }
 import from engine.render { FrameGraph }
@@ -22,7 +22,27 @@ def coast_height(x: float, z: float) -> float;
 def terrain(mesh: Mesh);
 def ocean(mesh: Mesh);
 def tower(mesh: Mesh);
-glob PARTS: list[str] = ["Ocean", "Headland", "Lighthouse", "Sailboat"];
+glob PARTS: list[str] = ["Ocean", "Headland", "Lighthouse", "Sailboat"],
+     TREE_RANGE: float = 48.0;
+
+obj Tree {
+    has x: float,
+        y: float,
+        z: float,
+        height: float,
+        leaf: Material;
+}
+
+obj Grove {
+    has name: str,
+        trees: list[Tree] = [];
+    def center -> tuple[float, float, float];
+    def model(far: bool) -> Mesh;
+    def frame -> Camera;
+}
+
+def forest -> dict[str, Grove];
+def bake(path: str);
 def model(name: str) -> Mesh;
 def waterline(x: f32, z: f32, phase: f32) -> f32;
 def launch -> Mesh;
@@ -120,6 +140,7 @@ obj Flight {
             radius=82.0,
         ),
         assets: list[dict[str, any]] = [],
+        groves: dict[str, Grove] = {},
         selected: str = "Lighting",
         mode: str = "Approach",
         dragging: bool = False,
