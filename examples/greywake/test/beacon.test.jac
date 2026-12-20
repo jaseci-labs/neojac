@@ -215,3 +215,16 @@ test "A distant grove uses less than half the triangles of its close view" {
         assert 2 * len(cell.model(True).indices) < len(cell.model(False).indices), name;
     }
 }
+
+test "A broken race connection shuts down the server without a traceback" {
+    listener = Listener();
+    client = connect("127.0.0.1", listener.port);
+    try {
+        client.sock.sendall((65537).to_bytes(4, "big"));
+        serve_race(listener);
+        assert not client.poll() and client.closed;
+    } finally {
+        client.close();
+        listener.close();
+    }
+}

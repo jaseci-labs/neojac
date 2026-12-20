@@ -176,6 +176,7 @@ obj Duel {
 }
 
 def host(address: str, port: int);
+def serve_race(listener: Listener);
 def glider -> Mesh;
 
 obj Flight {

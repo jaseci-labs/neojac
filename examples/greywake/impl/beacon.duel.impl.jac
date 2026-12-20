@@ -44,7 +44,7 @@ impl Flyer.decode(data: bytes, offset: int) -> Flyer {
 
 impl Lane.input(packet: bytes, now: float) {
     if not INPUT.size <= len(packet) <= INPUT.size + 60 {
-        raise ValueError("invalid control message");
+        raise ConnectionError("invalid control message");
     }
     row = INPUT.unpack_from(packet);
     start = int(row[2]);
@@ -55,7 +55,7 @@ impl Lane.input(packet: bytes, now: float) {
         or start + len(moves) > tick + 60
         or any([int(m) > 26 for m in moves])
     {
-        raise ValueError("invalid control timeline");
+        raise ConnectionError("invalid control timeline");
     }
     self.stamp = int(row[1]);
     self.heard = now;
@@ -89,8 +89,16 @@ impl Lane.publish(number: int, tick: int, other: Lane) {
 
 impl host(address: str, port: int) {
     listener = Listener(port, address, 2);
+    try {
+        print(f"Listening on {address} {listener.port}", flush=True);
+        serve_race(listener);
+    } finally {
+        listener.close();
+    }
+}
+
+impl serve_race(listener: Listener) {
     lanes: list[Lane] = [];
-    print(f"Listening on {address} {listener.port}", flush=True);
     try {
         tick = -181;
         start = 0;
@@ -150,11 +158,11 @@ impl host(address: str, port: int) {
                     );
                 }
                 deadline = time.monotonic() + 2.0;
-                while any([lane.wire.outgoing for lane in lanes])
+                while any([not lane.wire.closed for lane in lanes])
                     and time.monotonic() < deadline
                 {
                     for lane in lanes {
-                        lane.wire.flush();
+                        lane.wire.poll();
                     }
                     time.sleep(0.001);
                 }
@@ -162,11 +170,12 @@ impl host(address: str, port: int) {
             }
             time.sleep(0.002);
         }
+    } except (ConnectionError, TimeoutError) as e {
+        print(f"Race connection ended. {e}", file=sys.stderr);
     } finally {
         for lane in lanes {
             lane.wire.close();
         }
-        listener.close();
     }
 }
 
