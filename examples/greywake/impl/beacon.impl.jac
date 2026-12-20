@@ -434,10 +434,6 @@ impl Flight.directions -> dict[str, str] {
             f"both views.",
         "Sun visibility": "The shadow volume selects casters independently of the "
             "camera.",
-        "Near visibility": "Cull shadow casters against the camera’s high-resolution "
-            "light volume.",
-        "Near shadows": "A texel-aligned cascade follows the view and blends into the "
-            "wider sun map.",
         "Reflected sunlight": "Capture world positions, normals and reflected energy "
             "from the sun’s view.",
         "World bounce": "Gather reflected sunlight from nearby surfaces, including "
@@ -462,6 +458,12 @@ impl Flight.directions -> dict[str, str] {
         "Tone mapping": "Mix light scattered by the lens before filmic exposure and "
             "display encoding.",
     };
+    for tile in range(1, 10) {
+        notes[f"Page {tile} visibility"] = "Test shadow casters against one page of "
+            "the light volume, including a border for filtering.";
+        notes[f"Shadow page {tile}"] = "One of nine resident pages in a 16,384 × "
+            "16,384 virtual sun map. The window follows the camera.";
+    }
     for axis in ["+X", "-X", "+Y", "-Y", "+Z", "-Z"] {
         notes[f"Lamp 1 shadow {axis}"] = f"Record the depth of surfaces seen from the "
             f"porch light facing {axis}.";

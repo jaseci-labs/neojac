@@ -1033,6 +1033,22 @@ inner map. Set `Sun.radius` to cover the scene and `shadow_size` in
 `span = gpu.index(vertex_count, mesh.indices)` once per mesh and use
 `indices=span` on all draws in that frame plan.
 
+For a higher density near the viewer, pass `shadow_page=1024` to
+`deferred`. This replaces the inner map with a moving window over a
+16 × 16 grid, equivalent to 16,384 texels along each axis. Nine pages
+stay resident. Each has a one-texel border for filtering. The fine
+region spans one eighth of the sun volume's width. In **World**, inspect
+**Page 1 visibility** and **Shadow page 1**. These numbers identify
+physical layers. Moving the window by one cell replaces one row or
+column. Unchanged pages can be reused when the light, casters, detail
+and visibility inputs are stable. Moving the sun or animating the shared
+positions invalidates the maps.
+
+Each page needs a visibility dispatch and a depth draw, adding 16 passes
+over the single inner map. Budget for the extra work in **Builds**.
+The parameter is the interior size of a page, from 16 to 4096 texels.
+Use zero for the single inner map.
+
 Set `contact_length` in `deferred` to the length of a short ray toward the
 sun in world units. Zero disables contact shadows. **Contact shadows**
 checks six projected points against the visible surface positions, fading

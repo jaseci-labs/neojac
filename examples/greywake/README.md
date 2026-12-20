@@ -195,10 +195,10 @@ rejects history where new surfaces appear.
 In **World**, inspect **Swell** to see the Jac compute pass that updates
 201,601 water vertices. **Camera visibility** and **Sun visibility** test
 bounds for batches of up to 64 triangles, including the full travel of each
-wave. **Near visibility** tests the tighter region around the camera.
-**Sun shadows**, **Near shadows** and **Geometry** share the same positions
-and indices. The near map gives the cockpit and nearby trees four times
-the shadow detail per metre. Inspect
+wave. **Page 1 visibility** through **Page 9 visibility** test the region
+near the camera. **Sun shadows**, the nine **Shadow page** draws and
+**Geometry** share the same positions and indices. The pages give the
+cockpit and nearby trees eight times the shadow detail per metre. Inspect
 **Indirect batches** for the number tested. The visible count stays on the GPU. **Lighting** reads four surface textures and writes linear HDR.
 In **World**, select **Atmosphere** to inspect the 192 × 108 sky table.
 Switch to **Channel** to see the low sun reflected across the waves.
@@ -221,7 +221,7 @@ Inspect **Bloom 2x** through **Bloom 16x** for the filtered light around
 the lantern and the bright reflections in the channel. **Tone mapping**
 combines the four scales and prepares the image for the display. **Builds**
 shows how many pipelines the renderer prepared for the frame graph.
-The two shadow cascades share a pipeline. The chart shows each pass
+The wide map and all nine pages share a pipeline. The chart shows each pass
 separately when GPU timestamps are available. **World**
 shows just the most expensive pass in the latest sample.
 
