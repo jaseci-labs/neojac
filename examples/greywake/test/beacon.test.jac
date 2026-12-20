@@ -9,3 +9,32 @@ test "A camera bookmark restores its flight position and lens" {
     flight.command("pose", saved);
     assert flight.pose() == saved;
 }
+
+test "The channel pilot clears every hoop in order" {
+    race = Trial();
+    race.begin("Pilot");
+    for i in range(900) {
+        race.advance(13);
+        if race.mode == "Paused" {
+            break;
+        }
+    }
+    assert len(race.hits) == 4, str(race.hits);
+    assert race.mode == "Paused";
+}
+
+test "Replay reconstructs checkpoint times and the final flight position" {
+    race = Trial();
+    race.begin("Pilot");
+    for i in range(300) {
+        race.advance(13);
+    }
+    before = (race.ship.x, race.ship.y, race.ship.z, race.hits);
+    race.seek(47);
+    race.begin("Replay");
+    for i in range(253) {
+        race.advance(13);
+    }
+    assert race.mode == "Paused";
+    assert (race.ship.x, race.ship.y, race.ship.z, race.hits) == before;
+}

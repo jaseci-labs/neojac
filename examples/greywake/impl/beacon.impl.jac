@@ -1,11 +1,19 @@
 impl Flight.command(op: str, value: any) {
     if op == "select" {
         self.selected = str(value);
-    } elif op == "play" {
-        self.playing = value == "Live";
+    } elif op == "play" and value in ["Live", "Paused", "Pilot", "Replay"] {
+        self.race.begin(str(value));
+        if value in ["Pilot", "Replay"] {
+            self.mode = "Cockpit";
+        }
+        self.follow();
+    } elif op == "seek" and isinstance(value, int) {
+        self.race.seek(int(value));
+        self.follow();
     } elif op == "step" {
-        self.playing = False;
-        self.step = True;
+        self.race.begin("Paused");
+        self.race.advance(13);
+        self.follow();
     } elif op == "home" or op == "camera" or op == "frame" {
         self.mode = str(value)
             if op == "camera"
@@ -14,7 +22,18 @@ impl Flight.command(op: str, value: any) {
                     if op == "frame"
                     else "Approach"
             );
-        if self.mode == "Beacon" {
+        if op == "frame" {
+            for gate in self.race.course {
+                if self.selected == gate.name {
+                    self.mode = "Approach";
+                    self.camera = Camera(gate.x, gate.y, gate.z - 7.0);
+                    return;
+                }
+            }
+        }
+        if self.mode == "Cockpit" {
+            self.follow();
+        } elif self.mode == "Beacon" {
             self.camera = Camera(-4.0, 12.0, -6.0, yaw=-0.72, pitch=0.065);
         } elif self.mode == "Channel" {
             self.camera = Camera(-0.5, 1.15, -12.0, yaw=0.14, pitch=0.05);
@@ -23,14 +42,14 @@ impl Flight.command(op: str, value: any) {
         }
     } elif op == "pose"
         and isinstance(value, dict)
-        and value.get("mode") in ["Approach", "Beacon", "Channel"]
+        and value.get("mode") in ["Approach", "Beacon", "Channel", "Cockpit"]
         and all([
             isinstance(value.get(k), int) or isinstance(value.get(k), float)
             for k in ["x", "y", "z", "yaw", "pitch", "zoom"]
         ])
         and float(value["zoom"]) > 0.0
     {
-        self.mode = str(value["mode"]);
+        self.mode = "Approach" if value["mode"] == "Cockpit" else str(value["mode"]);
         self.camera.x = float(value["x"]);
         self.camera.y = float(value["y"]);
         self.camera.z = float(value["z"]);
@@ -40,14 +59,48 @@ impl Flight.command(op: str, value: any) {
     }
 }
 
-impl Flight.update(gpu: FrameGraph, dt: float) {
+impl Flight.update(gpu: FrameGraph, ns: int) {
+    dt = min(0.1, ns / 1000000000);
+    race = self.race;
+    if gpu.key(257) and not self.enter {
+        race.tape.clear();
+        race.seek(0);
+        race.begin("Live");
+        self.mode = "Cockpit";
+    }
+    self.enter = gpu.key(257);
     if gpu.key(82) {
         self.command("home", None);
     }
     if gpu.key(32) and not self.space {
-        self.playing = not self.playing;
+        race.begin("Live" if race.mode == "Paused" else "Paused");
     }
     self.space = gpu.key(32);
+    if race.mode != "Paused" {
+        controls = 13;
+        if self.mode == "Cockpit" {
+            controls += int(gpu.key(68))
+                - int(gpu.key(65))
+                + 3 * (int(gpu.key(69)) - int(gpu.key(81)))
+                + 9 * (int(gpu.key(87)) - int(gpu.key(83)));
+        }
+        for i in range(race.clock.advance(ns)) {
+            race.advance(controls);
+            if race.mode == "Paused" {
+                break;
+            }
+        }
+    }
+    title = f"Greywake   •   {race.mode}   •   {race.objective()}   •   Enter New "
+        f"run    WASD Fly    Q E Height    Space Pause";
+    if title != self.last_title {
+        gpu.title(title);
+        self.last_title = title;
+    }
+    if self.mode == "Cockpit" {
+        self.follow();
+        return;
+    }
     (x, y) = gpu.cursor();
     c = self.camera;
     if self.dragging and gpu.button(0) {
@@ -70,17 +123,20 @@ impl Flight.update(gpu: FrameGraph, dt: float) {
     c.x = max(-48.0, min(48.0, c.x));
     c.z = max(-33.0, min(71.0, c.z));
     c.y = max(0.6, max(coast_height(c.x, c.z) + 1.25, min(56.0, c.y)));
-    if self.playing or self.step {
-        self.tick += 1;
-        self.elapsed += dt if self.playing else 1.0 / 60;
-        self.step = False;
+}
+
+impl Flight.follow {
+    if self.mode == "Cockpit" {
+        b = self.race.ship;
+        self.camera = Camera(b.x, b.y, b.z, pitch=-0.045, fov=1.13);
     }
-    self.sun.azimuth = 0.42 + 0.26 * math.sin(self.elapsed * 0.07);
 }
 
 impl Flight.draw(gpu: FrameGraph) {
+    elapsed = self.race.tape.tick / self.race.clock.hz;
+    self.sun.azimuth = 0.42 + 0.26 * math.sin(elapsed * 0.07);
     values = self.camera.parameters(gpu, self.sun);
-    values["phase"] = self.elapsed;
+    values["phase"] = elapsed;
     gpu.frame(values);
 }
 
@@ -104,21 +160,32 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         "items": [
             view.pipeline(task, "impl/beacon.coast.impl.jac", notes[task.name])
             for task in view.gpu.passes
+        ] + [gate.item() for gate in self.race.course],
+        "commands": [
+            "select",
+            "play",
+            "seek",
+            "step",
+            "home",
+            "frame",
+            "camera",
+            "pose",
         ],
-        "commands": ["select", "play", "step", "home", "frame", "camera", "pose"],
         "camera": self.pose(),
-        "cameras": ["Approach", "Beacon", "Channel"],
+        "cameras": ["Approach", "Beacon", "Channel", "Cockpit"],
         "layer": "Lit",
         "layers": ["Lit"],
         "tracks": [],
-        "events": [],
-        "tick": self.tick,
-        "recorded": self.tick,
-        "time": int(self.elapsed * 60),
-        "length": max(1, self.tick),
-        "mode": "Live" if self.playing else "Paused",
-        "fps": 60,
-        "target": "Lighting",
+        "events": self.race.hits,
+        "path": self.race.path(),
+        "scenario": "Fly the channel",
+        "tick": self.race.tape.tick,
+        "recorded": len(self.race.tape.frames),
+        "time": self.race.tape.tick,
+        "length": max(1, len(self.race.tape.frames)),
+        "mode": self.race.mode,
+        "fps": self.race.clock.hz,
+        "target": self.race.objective(),
         "rules": "impl/beacon.impl.jac",
         "selection": self.selected,
     };
@@ -146,8 +213,8 @@ impl run {
     );
     gpu = view.gpu;
     try {
-        landscape(gpu);
         flight = Flight();
+        landscape(gpu, flight.race.course);
         def state -> dict[str, any] {
             return flight.state(view);
         }
@@ -166,13 +233,13 @@ impl run {
             print(gpu.adapter, gpu.allocated(), gpu.timings());
             return;
         }
-        last = time.perf_counter();
+        last = time.perf_counter_ns();
         while gpu.poll() and not gpu.key(256) {
-            now = time.perf_counter();
-            if not view.poll(now - last, state, command) {
+            now = time.perf_counter_ns();
+            if not view.poll((now - last) / 1000000000, state, command) {
                 break;
             }
-            flight.update(gpu, min(now - last, 0.1));
+            flight.update(gpu, now - last);
             last = now;
             flight.draw(gpu);
         }

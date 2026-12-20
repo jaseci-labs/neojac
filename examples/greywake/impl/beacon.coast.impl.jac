@@ -183,12 +183,15 @@ impl swell(
     colors[i, 2] = f32(0.114) + h * f32(0.18) + froth * f32(0.49);
 }
 
-impl landscape(gpu: FrameGraph) {
+impl landscape(gpu: FrameGraph, course: list[Hoop]) {
     mesh = Mesh();
     ocean(mesh);
     rows = len(mesh.points) // 4;
     terrain(mesh);
     tower(mesh);
+    for gate in course {
+        gate.build(mesh);
+    }
     waves = shader(
         "compute",
         kernel(swell).code("portable"),

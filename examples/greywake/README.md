@@ -88,7 +88,15 @@ sun and waves. **R** returns to the approach. **Esc** closes the window.
 Choose **Channel** for the waterline or **Beacon** for the lantern. Save a
 view, move and recall it to restore your position, direction and lens.
 In **Playtest**, pause and step to advance the waves by 1/60 second.
-This flight has no replay timeline.
+Press **Enter** for a timed run from the cockpit. Use **W/S** for forward
+or reverse thrust, **A/D** for lateral thrust and **Q/E** for altitude.
+Cross Jetty, Lantern, Narrows and North pass in order, heading north.
+Use **R** to leave the cockpit for inspection.
+
+In **Playtest**, choose **Fly the channel** to run the pilot. Click a split
+in **Gameplay** to rewind, then replay or resume flying. The flight records
+up to ten minutes of input. Live input after rewinding replaces the future.
+**Step** follows recorded input while it is available.
 
 In **World**, inspect **Swell** to see the Jac compute pass that updates
 148,225 water vertices. **Camera visibility** and **Sun visibility** test
