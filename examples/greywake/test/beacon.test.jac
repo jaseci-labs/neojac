@@ -62,3 +62,17 @@ test "The harbor bell sounds from the hoop behind the pilot after crossing" {
     samples = flight.audio.render(4096);
     assert max(samples) > f32(0.001);
 }
+
+test "Rewinding the flight clears ringing checkpoints and reflections" {
+    flight = Flight();
+    flight.bell = flight.audio.wave(BELL);
+    flight.race.begin("Pilot");
+    for i in range(150) {
+        flight.race.advance(13);
+    }
+    flight.follow();
+    flight.chime(0);
+    flight.audio.render(1200);
+    flight.command("seek", 0);
+    assert flight.audio.render(4096) == [f32(0)] * 8192;
+}

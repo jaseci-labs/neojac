@@ -6,6 +6,7 @@ impl Flight.valid(frames: any) -> bool {
 
 impl Flight.load(frames: any, tick: int) {
     self.race.tape.frames = [int(v) for v in frames];
+    self.audio.reset();
     self.race.seek(tick);
     self.follow();
 }
@@ -26,12 +27,17 @@ impl Flight.command(op: str, value: any) {
     } elif op == "select" {
         self.selected = str(value);
     } elif op == "play" and value in ["Live", "Paused", "Pilot", "Replay"] {
+        previous = self.race.tape.tick;
         self.race.begin(str(value));
+        if self.race.tape.tick < previous or value == "Pilot" {
+            self.audio.reset();
+        }
         if value in ["Pilot", "Replay"] {
             self.mode = "Cockpit";
         }
         self.follow();
     } elif op == "seek" and isinstance(value, int) {
+        self.audio.reset();
         self.race.seek(int(value));
         self.follow();
     } elif op == "step" {
@@ -87,6 +93,7 @@ impl Flight.update(gpu: FrameGraph, ns: int) {
     dt = min(0.1, ns / 1000000000);
     race = self.race;
     if gpu.key(257) and not self.enter {
+        self.audio.reset();
         race.tape.clear();
         race.seek(0);
         race.begin("Live");
@@ -97,9 +104,11 @@ impl Flight.update(gpu: FrameGraph, ns: int) {
         self.command("home", None);
     }
     if gpu.key(32) and not self.space {
-        race.begin("Live" if race.mode == "Paused" else "Paused");
+        self.command("play", "Live" if race.mode == "Paused" else "Paused");
     }
     self.space = gpu.key(32);
+    previous = len(race.hits);
+    steps = 0;
     if race.mode != "Paused" {
         controls = 13;
         if self.mode == "Cockpit" {
@@ -108,17 +117,12 @@ impl Flight.update(gpu: FrameGraph, ns: int) {
                 + 3 * (int(gpu.key(69)) - int(gpu.key(81)))
                 + 9 * (int(gpu.key(87)) - int(gpu.key(83)));
         }
-        previous = len(race.hits);
         steps = race.clock.advance(ns);
         for i in range(steps) {
             race.advance(controls);
             if race.mode == "Paused" {
                 break;
             }
-        }
-        if steps > 0 and self.audio.online {
-            self.follow();
-            self.chime(previous);
         }
     }
     title = f"Greywake   •   {race.mode}   •   {race.objective()}   •   Enter New "
@@ -129,6 +133,9 @@ impl Flight.update(gpu: FrameGraph, ns: int) {
     }
     if self.mode == "Cockpit" {
         self.follow();
+        if steps > 0 and self.audio.online {
+            self.chime(previous);
+        }
         return;
     }
     (x, y) = gpu.cursor();
@@ -153,6 +160,9 @@ impl Flight.update(gpu: FrameGraph, ns: int) {
     c.x = max(-48.0, min(48.0, c.x));
     c.z = max(-33.0, min(71.0, c.z));
     c.y = max(0.6, max(coast_height(c.x, c.z) + 1.25, min(56.0, c.y)));
+    if steps > 0 and self.audio.online {
+        self.chime(previous);
+    }
 }
 
 impl Flight.chime(previous: int) {
