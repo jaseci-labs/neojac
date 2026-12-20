@@ -19,6 +19,8 @@ obj:pub WebGPU {
         flipped: dict[int, any] = {},
         alternates: dict[str, dict[str, any]] = {},
         parity: int = 0,
+        retained: dict[int, list[bool]] = {},
+        reused: set[str] = set(),
         filters: dict[int, any] = {},
         atlases: dict[int, any] = {},
         targets: dict[str, dict[str, any]] = {},

@@ -163,7 +163,9 @@ the shadow detail per metre. Inspect
 Select **Point lights** for the lantern gallery and **Lamp 1** for
 the keeper’s door. **Lamp 1 visibility** finds nearby shadow casters.
 The six **Lamp 1 shadow** passes record the view from the porch light
-in each direction at 256 × 256 pixels.
+in each direction at 256 × 256 pixels. The light can reuse visibility
+while the scene streams no new bounds. The water and boat animate in
+the shared position buffer, so the depth maps refresh each frame.
 **Contact shadows** checks for nearby surfaces along a 0.6 m ray toward
 the sun. Look at the base of the lighthouse and the trees in **Beacon**.
 **Reflected sunlight** draws the sunlit coast into a 256 × 256 map.

@@ -776,7 +776,7 @@ and bindings when opening a frame plan. The module count covers distinct
 WGSL sources. Two passes can share a pipeline if they use the same shaders
 and render state, even with different targets or uniform values. The
 browser prepares independent pipelines concurrently before the first
-frame. Rebuild saved plans with `WebGraph.pack()` for the NJW5 format.
+frame. Rebuild saved plans with `WebGraph.pack()` for the NJW6 format.
 
 To embed the player in a browser space, declare the `webgpu` package
 and import `WebGPU` from it. Serve `WebGraph.pack()` as a binary file.
@@ -873,6 +873,14 @@ these in the 64-pass frame budget. Casters within the first 0.1% of
 the light’s reach along a face axis are clipped. In Studio select
 **Lamp 1 visibility** to inspect culling and **Lamp 1 shadow +X** to
 inspect the map looking along the positive X axis.
+
+The renderer retains fixed visibility results and shadow faces when
+their inputs stay unchanged. Hiding a section or updating vertex rows
+refreshes the affected maps. Updating visibility bounds also reruns
+culling. If a simulation writes to the positions buffer, the renderer
+redraws the faces every frame. Hover over **Reused passes** in **Builds**
+for the names or select a pass in **World** to see **Last frame**.
+A reused pass has no new GPU timestamp.
 
 For temporal reconstruction, create one `Temporal()` from `engine.deferred`
 per view. Pass it as the third argument to `camera.parameters` once per

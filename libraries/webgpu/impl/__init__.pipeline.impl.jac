@@ -271,7 +271,20 @@ impl WebGPU.frame(
     self.draws = 0;
     timed = self.timestamps is not None and not self.busy;
     labels: list[str] = [];
+    recorded: dict[int, list[bool]] = {};
+    self.reused.clear();
     for (k, task) in enumerate(self.plan.passes) {
+        if task.reusable {
+            mask = [
+                hidden is not None and section.name in hidden
+                for section in task.sections
+            ];
+            if k in self.retained and mask == self.retained[k] {
+                self.reused.add(task.name);
+                continue;
+            }
+            recorded[k] = mask;
+        }
         params: any = self.params[k];
         for port in task.uniforms {
             params[port.slot] = values[port.name];
@@ -353,6 +366,7 @@ impl WebGPU.frame(
         encoder.copyBufferToBuffer(self.resolve, 0, self.reader, 0, 16 * len(labels));
     }
     self.device.queue.submit([encoder.finish()]);
+    self.retained.update(recorded);
     self.parity = 1 - self.parity;
     if timed {
         self.measure(labels);

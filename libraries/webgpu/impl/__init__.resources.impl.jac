@@ -38,6 +38,11 @@ impl WebGPU.patch(index: int, first: int, data: any) {
                 );
             }
             self.device.queue.writeBuffer(dest, first * stride, data);
+            for (k, task) in enumerate(self.plan.passes) {
+                if task.reusable and index in task.reads {
+                    self.retained.pop(k, None);
+                }
+            }
             return;
         }
     }

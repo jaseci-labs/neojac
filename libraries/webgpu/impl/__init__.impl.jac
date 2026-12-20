@@ -70,8 +70,8 @@ impl WebGPU.prepare(data: any) {
         );
     }
     reader: any = new(window.DataView, data);
-    if reader.byteLength < 8 or reader.getUint32(0) != 0x4e4a5735 {
-        raise ValueError("Expected an NJW5 frame plan");
+    if reader.byteLength < 8 or reader.getUint32(0) != 0x4e4a5736 {
+        raise ValueError("Expected an NJW6 frame plan");
     }
     length: int = reader.getUint32(4, True);
     offset = 8 + length;
