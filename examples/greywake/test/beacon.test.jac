@@ -106,3 +106,20 @@ test "Scrubbing the dolly preserves the flight playhead and input history" {
     assert flight.race.tape.tick == 150 and flight.race.tape.frames == recorded;
     assert flight.race.mode == "Paused";
 }
+
+test "Returning from the sequence restores the flight camera" {
+    flight = Flight();
+    flight.command("play", "Pilot");
+    flight.command("time", 420);
+    flight.command("play", "Live");
+    assert flight.mode == "Cockpit";
+}
+
+test "Returning from the sequence retains a fractional flight tick" {
+    flight = Flight();
+    flight.command("play", "Pilot");
+    flight.race.clock.advance(8000000);
+    flight.command("time", 420);
+    flight.command("play", "Live");
+    assert flight.race.clock.advance(9000000) == 1;
+}

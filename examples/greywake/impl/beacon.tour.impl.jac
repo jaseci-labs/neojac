@@ -37,8 +37,14 @@ impl Flight.moment -> int {
 }
 
 impl Flight.cue(tick: int, play: bool) {
-    self.audio.reset();
-    self.race.clock.reset();
+    if self.mode != "Dolly" {
+        self.tour.saved_camera = self.camera;
+        self.tour.saved_mode = self.mode;
+        if self.audio.online {
+            self.audio.reset();
+        }
+    }
+    self.tour.clock.reset();
     self.race.begin("Sequence" if play else "Paused");
     self.mode = "Dolly";
     self.camera = self.tour.sample(tick);
@@ -47,9 +53,9 @@ impl Flight.cue(tick: int, play: bool) {
 impl Flight.leave_tour {
     if self.tour.tick >= 0 {
         self.tour.tick = -1;
-        self.race.clock.reset();
         if self.mode == "Dolly" {
-            self.mode = "Approach";
+            self.camera = self.tour.saved_camera;
+            self.mode = self.tour.saved_mode;
         }
     }
 }

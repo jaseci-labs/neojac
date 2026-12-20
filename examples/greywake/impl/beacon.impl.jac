@@ -134,7 +134,7 @@ impl Flight.update(gpu: FrameGraph, ns: int) {
     previous = len(race.hits);
     steps = 0;
     if race.mode == "Sequence" {
-        tick = min(self.tour.end(), self.tour.tick + race.clock.advance(ns));
+        tick = min(self.tour.end(), self.tour.tick + self.tour.clock.advance(ns));
         self.camera = self.tour.sample(tick);
         if tick == self.tour.end() {
             race.begin("Paused");

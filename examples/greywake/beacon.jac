@@ -79,6 +79,9 @@ obj Tour {
                 [9.4, 24.0, -21.0, -0.23, -0.44, 1.05],
             ],
         ),
+        clock: Clock = Clock(),
+        saved_mode: str = "",
+        saved_camera: Camera = Camera(0.0, 0.0, 0.0),
         tick: int = -1;
     def end -> int;
     def sample(tick: int) -> Camera;
