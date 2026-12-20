@@ -304,10 +304,15 @@ replace each other. Keep the callable type when passing it on. Erasing
 a protected parameter or result to `any` loses the guarantee and is
 rejected, including through a list of callbacks.
 
-A generator returning `Iterator[Buffer]` gives the caller writable
-buffers. Both `yield` and `yield from` reject a frozen buffer in that
-position. You can still yield copied values such as the integers of an
-immutable list.
+Use [`Iterator[imm Buffer]`](generators.md) to share frozen buffers. The
+iterator can advance while every buffer it yields stays immutable. The
+caller keeps this guarantee through `next`, a loop variable and a closure
+that captures the variable. A fallback in `next(rows, fallback)` must also
+be immutable or safe to freeze.
+
+An `Iterator[Buffer]` promises writable buffers. Both `yield` and `yield from`
+reject a frozen buffer in that position. You can still yield copied values
+such as the integers of an immutable list.
 
 A `do` expression can supply an immutable result when every path that
 produces a value gives an already frozen value or one that can be frozen.
