@@ -97,7 +97,9 @@ Choose **Studio → passage → Run** in a WebGPU browser. The tour follows the
 native flight's dolly through the channel, up to the lantern and out over
 the bay. The browser renders the scene at 1280 × 720 from the same geometry,
 light and animation inputs as the native flight. It downloads about 10 MB
-at startup and expands the plan to about 55 MB. Playback and seeking run locally.
+at startup and expands the plan to about 55 MB. The first visit cooks the
+scene. Other clients reuse the file until the server restarts. Playback
+and seeking run locally.
 
 In **Sequence**, drag to 7 seconds (tick 420) and select **Windward** to
 inspect the sail animation. Choose **Capture**, move to 2 seconds, then

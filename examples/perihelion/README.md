@@ -10,7 +10,8 @@ then choose an app in **Studio** and press **Run**.
 | **perihelion** | `neojac dev perihelion` | A desktop display and Vulkan 1.1. A software device works for inspection but can be slow. |
 
 Both players use the same Jac simulation, shaders, camera and frame plan.
-Observatory downloads a 16 MB scene once. The browser runs the simulation
+Observatory prepares a 15 MB scene on the first visit and serves the same
+file until restart. The browser runs the simulation
 on its GPU. In **Builds**, look for **Orbit** and **display**. Both draw
 steps share one display pass. Timing requires GPU timestamp support.
 **Pipeline setup** shows how long the WebGPU player spent preparing

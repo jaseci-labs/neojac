@@ -1,3 +1,3 @@
 graph layers {
-    __init__;
+    __init__ | serving;
 }

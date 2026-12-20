@@ -29,7 +29,9 @@ in World, then verify pause, step, camera changes and capture in Playtest.
 If the adapter lacks timestamp queries, keep frame timing visible.
 
 For a WebGPU camera sequence, follow the [Beacon Sound tour](../../../examples/greywake/README.md#beacon-sound-tour).
-Reuse the native scene builder with a `WebGraph`. Update the texture
+Reuse the native scene builder with a `WebGraph`. For a fixed scene,
+follow the `WebScene` service in `film.jac` and check that two clients
+receive the same file. Update the texture
 clipmap and skeletal pose before recording each keyframe. Check the
 compressed file size and decoded size separately. Set `max_plan_bytes`
 before opening the plan when targeting a smaller device. Seek away from

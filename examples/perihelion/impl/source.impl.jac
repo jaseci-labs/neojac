@@ -1,5 +1,9 @@
-impl starlight -> File {
+impl cook -> bytes {
     plan = WebGraph(1280, 720);
     build(plan);
-    return File(plan.pack(), "application/octet-stream");
+    return plan.pack();
+}
+
+impl starlight -> File {
+    return stars.serve();
 }

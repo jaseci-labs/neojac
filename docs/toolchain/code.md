@@ -811,6 +811,16 @@ budget. Allow extra memory for the input, parsed objects and GPU resources.
 
 To embed the player in a browser space, declare the `webgpu` package
 and import `WebGPU` from it. Serve `WebGraph.pack()` as a binary file.
+If the scene is the same for every visitor, serve it from a dedicated
+native space. Import `WebScene` from `webgpu.serving`. Keep one
+`glob scene: WebScene = WebScene(cook);` where `cook()` returns the
+packed bytes. Return `scene.serve()` from the endpoint. The first
+request builds the plan. Concurrent visitors wait for the same file
+and later requests reuse its URL. Restart the server to publish a new
+version. Use this for a server that keeps files for its entire run.
+A graph [sweep](../apps/files.md#when-a-file-goes) can delete a file
+that only a global holds. Keep personalized scenes out of a shared cache.
+
 Pass a JSON-serializable dictionary to `pack(metadata=...)` for scene
 information such as track labels. Read it from `player.plan.metadata`
 after opening the plan.
