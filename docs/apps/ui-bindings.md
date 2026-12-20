@@ -208,15 +208,40 @@ jac.toml:5:1: error[E5158]: jac.toml's [spaces.site] bundler_config is not a key
 
 ## Native JSX factories
 
-Choose a UI plugin for a named native space to build element descriptions in Jac. For
-example, a project with a native space named `screen` can select a local plugin.
+Choose a UI plugin for a named native space to build element descriptions in Jac.
+This example builds a button inside a box. The program prints the label and then calls
+the handler itself, so you can run it without a window.
+
+In the project's `jac.toml`, declare the local plugin and select it for `screen`.
 
 ```toml
+[project]
+name = "native-sample"
+
 [packages]
 controls = { path = "controls" }
 
 [spaces.screen.ui]
 plugin = "controls"
+```
+
+In `archwire.jac`, give the space an entry module and an app that runs it.
+
+<!-- example: not checked: archwire of the native UI example -->
+```jac
+graph layers {
+    main;
+}
+
+graph spaces {
+    space screen: native {
+        entry main;
+    }
+
+    app demo {
+        run screen;
+    }
+}
 ```
 
 In `controls/jac.toml`, name the Jac module that supplies the factories. The first part
@@ -239,11 +264,13 @@ form = "factory"
 source = "controls.widgets"
 ```
 
-Declare one ordinary function for each lowercase tag in that module. Put the bodies in
-its implementation annex and place the module in the plugin's archwire.
+Place `widgets` in `controls/archwire.jac` with `graph layers { widgets; }`. In
+`controls/widgets.jac`, declare one ordinary function for each lowercase tag.
 
 <!-- example: not checked: declarations in the selected native plugin -->
 ```jac
+"""Construct the descriptions used by native controls."""
+
 obj JsxElement {
     has label: str, handler: Callable[[], None];
 }
@@ -252,7 +279,7 @@ def button(onClick: Callable[[], None], children: str) -> JsxElement;
 def box(children: JsxElement) -> JsxElement;
 ```
 
-For example, `controls/impl/widgets.impl.jac` can store the handler for a later event.
+In `controls/impl/widgets.impl.jac`, store the handler for a later event.
 
 <!-- example: not checked: implementation annex of the native plugin above -->
 ```jac
@@ -265,17 +292,40 @@ impl box(children: JsxElement) -> JsxElement {
 }
 ```
 
-In a module of `screen`, the binding supplies the type `JsxElement` and resolves the tags.
-The application does not import the plugin.
+In `main.jac`, use the type `JsxElement` supplied by the binding. The application does
+not import the plugin.
 
-<!-- example: not checked: a module of the native space using controls -->
+<!-- example: not checked: entry module of the native space using controls -->
 ```jac
-def view(increment: Callable[[], None]) -> JsxElement {
-    return <box><button onClick={increment}>Save</button></box>;
+"""Build a description and dispatch its callback."""
+
+def view(increment: Callable[[], None]) -> JsxElement;
+def clicked;
+
+with entry {
+    el = view(clicked);
+    print(el.label);
+    el.handler();
 }
 ```
 
-This calls the plugin's `button(onClick=increment, children="Save")` and passes the result
+Write the view and the callback in `impl/main.impl.jac`.
+
+<!-- example: not checked: implementation annex of the native UI entry module -->
+```jac
+impl view(increment: Callable[[], None]) -> JsxElement {
+    return <box><button onClick={increment}>Save</button></box>;
+}
+
+impl clicked {
+    print("clicked");
+}
+```
+
+Run `neojac check demo` and `neojac build demo --program -o demo-bin`. Running
+`./demo-bin` prints `Save` and then `clicked`, each on its own line.
+
+The view calls the plugin's `button(onClick=increment, children="Save")` and passes the result
 as `children` to `box`. Jac checks each argument at the JSX that supplied it. The text is a
 string, so `A &amp; B` becomes `A & B`. Evaluating the expression constructs the description.
 The library decides when to mount it and when to invoke its handler. This binding adds no
@@ -285,11 +335,12 @@ The factory signature determines which props are required and which child types 
 
 | JSX | Argument passed to the factory |
 |---|---|
-| `<box />` | No `children` argument. An ordinary parameter default can apply. |
+| `<box />` | No `children` argument. The example’s `box` requires one, so this is E1050. A factory can supply a default. |
 | `<box>{value}</box>` | `children=value`, with its Jac type |
 | `<box><button onClick={save}>Save</button></box>` | `children` receives the button factory's result |
 | `<row><A /><B /></row>` | `children=[A(), B()]`, in source order |
 
+The last row assumes a `row` factory accepting a list of elements.
 A capitalized tag such as `<A />` calls the name in the application's scope. A lowercase
 tag resolves in the factory module, even if the application has a local with the same
 name. Text and expression children follow the same grouping rule. For a container that
