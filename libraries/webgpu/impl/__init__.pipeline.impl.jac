@@ -54,9 +54,6 @@ impl WebGPU.pipeline(task: any, index: int) {
     }
     pipeline: any = None;
     if compute {
-        if task.groups > device.limits.maxComputeWorkgroupsPerDimension {
-            raise ValueError(f"{task.name} exceeds the adapter dispatch limit");
-        }
         pipeline = await device.createComputePipelineAsync(layout);
     } else {
         targets: list[any] = [];

@@ -27,6 +27,7 @@ obj:pub WebGPU {
         indirect: dict[int, any] = {},
         index: any = None,
         error: str = "",
+        unsupported: bool = False,
         triangles: int = 0,
         draws: int = 0,
         timestamps: any = None,
@@ -61,6 +62,7 @@ obj:pub WebGPU {
         reset_history: bool = False,
     );
     def close;
+    def requirements -> dict[str, int];
     async def prepare(data: any);
     async def open(data: any);
 }

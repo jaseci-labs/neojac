@@ -775,6 +775,13 @@ section names as `hidden` to omit their indirect draws. Use
 RGBA8 typed array to update a writable atlas before the next frame.
 Ordinary textures generate their mip chain at load time.
 
+Before allocating resources the player checks texture dimensions and
+array layers, buffer sizes, storage bindings and compute dispatch counts
+against the adapter. It requests the limits needed by the scene. If
+`open` fails, `player.unsupported` distinguishes a missing WebGPU adapter
+or insufficient limits from invalid scene data and shader errors. The
+limit error names the requested and available values.
+
 Use `player.stats()` for the rendering fields of a GameView snapshot.
 Supply frame history and frame time from your animation loop. Handle
 errors from opening the scene and check `player.error` for device loss

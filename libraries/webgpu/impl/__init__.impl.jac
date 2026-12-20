@@ -12,15 +12,59 @@ impl WebGPU.open(data: any) {
     }
 }
 
+impl WebGPU.requirements -> dict[str, int] {
+    dimension = 1;
+    layers = 1;
+    storage = 0;
+    groups = 0;
+    for texture in self.plan.textures {
+        dimension = max(dimension, max(texture.width, texture.height));
+        layers = max(layers, texture.planes);
+    }
+    for target in self.plan.targets {
+        dimension = max(dimension, max(target.width, target.height));
+    }
+    for stream in self.plan.buffers {
+        storage = max(storage, self.plan.sizes[stream.data]);
+    }
+    for task in self.plan.passes {
+        groups = max(groups, task.groups);
+        if getattr(task, "bounds", None) is not None {
+            storage = max(storage, self.plan.sizes[task.bounds]);
+            storage = max(storage, self.plan.sizes[task.draws]);
+        }
+    }
+    required: dict[str, int] = {
+        "maxTextureDimension2D": dimension,
+        "maxTextureArrayLayers": layers,
+        "maxStorageBufferBindingSize": storage,
+        "maxBufferSize": max(storage, self.plan.sizes[self.plan.indices]),
+        "maxComputeWorkgroupsPerDimension": groups,
+    };
+    for (key, size) in required.items() {
+        limit: int = getattr(self.adapter.limits, key);
+        if size > limit {
+            self.unsupported = True;
+            raise RuntimeError(
+                f"WebGPU scene requires {key} of {size}. The browser adapter supports "
+                f"{limit}. Reduce the scene requirements or choose another adapter.",
+            );
+        }
+    }
+    return required;
+}
+
 impl WebGPU.prepare(data: any) {
     api: any = getattr(window.navigator, "gpu", None);
     if not api {
+        self.unsupported = True;
         raise RuntimeError(
             "WebGPU requires a supported browser on HTTPS or localhost."
         );
     }
     self.adapter = await api.requestAdapter();
     if not self.adapter {
+        self.unsupported = True;
         raise RuntimeError(
             "No WebGPU adapter. Enable hardware acceleration and restart the browser."
         );
@@ -54,6 +98,7 @@ impl WebGPU.prepare(data: any) {
     }
     timed: bool = self.adapter.features.has("timestamp-query");
     self.device = await self.adapter.requestDevice({
+        "requiredLimits": self.requirements(),
         "requiredFeatures": ["timestamp-query"] if timed else [],
     });
     if timed {
@@ -97,7 +142,7 @@ impl WebGPU.prepare(data: any) {
                 window.GPUBufferUsage.STORAGE | window.GPUBufferUsage.COPY_SRC,
             );
         }
-        if self.chunks[self.plan.indices].byteLength {
+        if self.plan.sizes[self.plan.indices] {
             self.index = self.buffer(self.plan.indices, window.GPUBufferUsage.INDEX);
         }
         self.images();
