@@ -5,6 +5,7 @@ impl Flight.valid(frames: any) -> bool {
 }
 
 impl Flight.load(frames: any, tick: int) {
+    self.leave_tour();
     self.race.tape.frames = [int(v) for v in frames];
     self.audio.reset();
     self.race.seek(tick);
@@ -22,11 +23,20 @@ impl Flight.command(op: str, value: any) {
         and isinstance(value.get("tick"), int)
         and 0 <= int(value["tick"]) <= len(value["inputs"])
         and isinstance(value.get("camera"), dict)
+        and isinstance(value.get("time"), int)
+        and 0 <= int(value["time"]) <= self.race.tape.capacity
     {
         self.comparison = value;
     } elif op == "select" {
         self.selected = str(value);
+    } elif op == "time" and isinstance(value, int) {
+        self.cue(int(value), False);
+    } elif op == "play" and value == "Sequence" {
+        self.cue(self.tour.tick if 0 <= self.tour.tick < self.tour.end() else 0, True);
     } elif op == "play" and value in ["Live", "Paused", "Pilot", "Replay"] {
+        if value != "Paused" {
+            self.leave_tour();
+        }
         previous = self.race.tape.tick;
         self.race.begin(str(value));
         if self.race.tape.tick < previous or value == "Pilot" {
@@ -37,14 +47,21 @@ impl Flight.command(op: str, value: any) {
         }
         self.follow();
     } elif op == "seek" and isinstance(value, int) {
+        self.leave_tour();
         self.audio.reset();
         self.race.seek(int(value));
         self.follow();
     } elif op == "step" {
+        self.leave_tour();
         self.race.begin("Paused");
         self.race.advance(13);
         self.follow();
+    } elif op == "camera" and value == "Dolly" {
+        self.cue(max(0, self.tour.tick), False);
     } elif op == "home" or op == "camera" or op == "frame" {
+        if self.race.mode == "Sequence" {
+            self.race.begin("Paused");
+        }
         self.mode = str(value)
             if op == "camera"
             else (
@@ -72,14 +89,19 @@ impl Flight.command(op: str, value: any) {
         }
     } elif op == "pose"
         and isinstance(value, dict)
-        and value.get("mode") in ["Approach", "Beacon", "Channel", "Cockpit"]
+        and value.get("mode") in ["Approach", "Beacon", "Channel", "Cockpit", "Dolly"]
         and all([
             isinstance(value.get(k), int) or isinstance(value.get(k), float)
             for k in ["x", "y", "z", "yaw", "pitch", "zoom"]
         ])
         and float(value["zoom"]) > 0.0
     {
-        self.mode = "Approach" if value["mode"] == "Cockpit" else str(value["mode"]);
+        if self.race.mode == "Sequence" {
+            self.race.begin("Paused");
+        }
+        self.mode = "Approach"
+            if value["mode"] in ["Cockpit", "Dolly"]
+            else str(value["mode"]);
         self.camera.x = float(value["x"]);
         self.camera.y = float(value["y"]);
         self.camera.z = float(value["z"]);
@@ -94,6 +116,7 @@ impl Flight.update(gpu: FrameGraph, ns: int) {
     race = self.race;
     if gpu.key(257) and not self.enter {
         self.audio.reset();
+        self.leave_tour();
         race.tape.clear();
         race.seek(0);
         race.begin("Live");
@@ -104,12 +127,19 @@ impl Flight.update(gpu: FrameGraph, ns: int) {
         self.command("home", None);
     }
     if gpu.key(32) and not self.space {
-        self.command("play", "Live" if race.mode == "Paused" else "Paused");
+        resume = "Sequence" if self.mode == "Dolly" else "Live";
+        self.command("play", resume if race.mode == "Paused" else "Paused");
     }
     self.space = gpu.key(32);
     previous = len(race.hits);
     steps = 0;
-    if race.mode != "Paused" {
+    if race.mode == "Sequence" {
+        tick = min(self.tour.end(), self.tour.tick + race.clock.advance(ns));
+        self.camera = self.tour.sample(tick);
+        if tick == self.tour.end() {
+            race.begin("Paused");
+        }
+    } elif race.mode != "Paused" {
         controls = 13;
         if self.mode == "Cockpit" {
             controls += int(gpu.key(68))
@@ -130,6 +160,9 @@ impl Flight.update(gpu: FrameGraph, ns: int) {
     if title != self.last_title {
         gpu.title(title);
         self.last_title = title;
+    }
+    if self.mode == "Dolly" {
+        return;
     }
     if self.mode == "Cockpit" {
         self.follow();
@@ -199,7 +232,7 @@ impl Flight.follow {
 }
 
 impl Flight.draw(gpu: FrameGraph, present: bool = True) {
-    elapsed = self.race.tape.tick / self.race.clock.hz;
+    elapsed = self.moment() / self.race.clock.hz;
     self.sun.azimuth = 0.42 + 0.26 * math.sin(elapsed * 0.07);
     values = self.camera.parameters(gpu, self.sun);
     values["phase"] = elapsed;
@@ -237,6 +270,7 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
             "recording",
             "compare",
             "seek",
+            "time",
             "step",
             "home",
             "frame",
@@ -244,17 +278,17 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
             "pose",
         ],
         "camera": self.pose(),
-        "cameras": ["Approach", "Beacon", "Channel", "Cockpit"],
+        "cameras": ["Approach", "Beacon", "Channel", "Cockpit", "Dolly"],
         "layer": "Lit",
         "layers": ["Lit"],
-        "tracks": [],
+        "tracks": self.tour.tracks(),
         "events": self.race.hits,
         "path": self.race.path(),
         "scenario": "Fly the channel",
         "tick": self.race.tape.tick,
         "recorded": len(self.race.tape.frames),
-        "time": self.race.tape.tick,
-        "length": max(1, len(self.race.tape.frames)),
+        "time": self.moment(),
+        "length": self.tour.end(),
         "mode": self.race.mode,
         "fps": self.race.clock.hz,
         "target": self.race.objective(),
@@ -272,6 +306,7 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         self.comparison = None;
         other = Flight();
         other.load(request["inputs"], int(request["tick"]));
+        other.tour.tick = int(request["time"]);
         other.command("pose", request["camera"]);
         other.draw(view.gpu, present=False);
         packet["matched"] = {
@@ -296,7 +331,56 @@ impl Flight.pose -> dict[str, any] {
     };
 }
 
+impl export_frames {
+    gpu = FrameGraph(1280, 720);
+    try {
+        flight = Flight();
+        landscape(gpu, flight.race.course);
+        if "--sequence" in sys.argv {
+            idx = sys.argv.index("--sequence");
+            if len(sys.argv) != idx + 5 {
+                raise ValueError("use --sequence PREFIX FIRST LAST STEP");
+            }
+            prefix = sys.argv[idx + 1];
+            first = int(sys.argv[idx + 2]);
+            last_tick = int(sys.argv[idx + 3]);
+            stride = int(sys.argv[idx + 4]);
+            if not 0 <= first <= last_tick <= flight.tour.end() or stride < 1 {
+                raise ValueError(
+                    "expected an inclusive sequence range and a positive step"
+                );
+            }
+            for tick in range(first, last_tick + 1, stride) {
+                flight.cue(tick, False);
+                flight.draw(gpu, present=False);
+                with open(prefix + str(tick).zfill(4) + ".png", "wb") as frame {
+                    frame.write(gpu.png());
+                }
+            }
+            return;
+        }
+        if "--capture" in sys.argv {
+            path = sys.argv[sys.argv.index("--capture") + 1];
+            for name in ["Approach", "Beacon", "Channel"] {
+                flight.command("camera", name);
+                flight.draw(gpu, present=False);
+                with open(path + name + ".png", "wb") as out {
+                    out.write(gpu.png());
+                }
+            }
+            print(gpu.adapter, gpu.allocated(), gpu.timings());
+            return;
+        }
+    } finally {
+        gpu.close();
+    }
+}
+
 impl run {
+    if "--capture" in sys.argv or "--sequence" in sys.argv {
+        export_frames();
+        return;
+    }
     view = Inspector(
         1280,
         720,
@@ -312,18 +396,6 @@ impl run {
         }
         def command(op: str, value: any) {
             flight.command(op, value);
-        }
-        if "--capture" in sys.argv {
-            path = sys.argv[sys.argv.index("--capture") + 1];
-            for name in ["Approach", "Beacon", "Channel"] {
-                flight.command("camera", name);
-                flight.draw(gpu);
-                with open(path + name + ".png", "wb") as out {
-                    out.write(gpu.png());
-                }
-            }
-            print(gpu.adapter, gpu.allocated(), gpu.timings());
-            return;
         }
         if "--mute" not in sys.argv {
             flight.bell = flight.audio.wave(BELL);

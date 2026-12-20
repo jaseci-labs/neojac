@@ -93,3 +93,16 @@ test "The checkpoint signal follows the next gate when rewinding" {
     kernel(signal).run(3, points, colors, bands, f32(0), f32(0));
     assert colors[0, 2] > colors[0, 0] and colors[1, 0] > colors[1, 2];
 }
+
+test "Scrubbing the dolly preserves the flight playhead and input history" {
+    flight = Flight();
+    flight.command("play", "Pilot");
+    for i in range(150) {
+        flight.race.advance(13);
+    }
+    recorded = list(flight.race.tape.frames);
+    flight.command("time", 420);
+    assert flight.mode == "Dolly" and flight.moment() == 420;
+    assert flight.race.tape.tick == 150 and flight.race.tape.frames == recorded;
+    assert flight.race.mode == "Paused";
+}

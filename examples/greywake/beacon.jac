@@ -5,6 +5,7 @@ import from engine.render { FrameGraph }
 import from accel { kernel, tensor }
 import from engine.shader { shader, Port, saturate }
 import from engine.play { Clock, Tape }
+import from engine.animation { Track }
 import from engine.physics { Body }
 import from jaclang.comptime { embed }
 import from engine.audio { Mixer, Sound }
@@ -66,6 +67,24 @@ obj Trial {
     def path -> list[dict[str, any]];
 }
 
+obj Tour {
+    has path: Track = Track(
+            [0.0, 150.0, 300.0, 420.0, 555.0, 720.0],
+            [
+                [1.4, 1.5, -28.0, -0.04, 0.08, 1.02],
+                [-0.9, 2.7, -15.0, -0.21, 0.19, 1.04],
+                [-3.8, 8.2, -8.1, -0.56, 0.28, 1.06],
+                [-5.2, 13.9, -4.3, -0.76, 0.01, 0.89],
+                [0.5, 18.0, -7.0, -0.57, -0.24, 0.97],
+                [9.4, 24.0, -21.0, -0.23, -0.44, 1.05],
+            ],
+        ),
+        tick: int = -1;
+    def end -> int;
+    def sample(tick: int) -> Camera;
+    def tracks -> list[dict[str, any]];
+}
+
 obj Flight {
     has camera: Camera = Camera(0.0, 8.4, -30.0, pitch=-0.095),
         sun: Sun = Sun(
@@ -83,6 +102,7 @@ obj Flight {
         last_x: float = 0.0,
         last_y: float = 0.0,
         race: Trial = Trial(),
+        tour: Tour = Tour(),
         space: bool = False,
         enter: bool = False,
         last_title: str = "",
@@ -93,6 +113,9 @@ obj Flight {
     def valid(frames: any) -> bool;
     def load(frames: any, tick: int);
     def command(op: str, value: any);
+    def cue(tick: int, play: bool);
+    def leave_tour;
+    def moment -> int;
     def pose -> dict[str, any];
     def follow;
     def chime(previous: int);
@@ -100,6 +123,8 @@ obj Flight {
     def state(view: Inspector) -> dict[str, any];
     def update(gpu: FrameGraph, ns: int);
 }
+
+def export_frames;
 
 def run;
 
