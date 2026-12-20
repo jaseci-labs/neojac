@@ -217,6 +217,32 @@ impl WebGPU.images {
             }
         }
     }
+    for page in self.plan.sequence.pages {
+        previous = -1;
+        if not page.keys.length or page.keys[0][0] != 0 {
+            raise ValueError("Expected the first texture key at tick zero");
+        }
+        for key in page.keys {
+            if not window.Number.isSafeInteger(key[0])
+                or not previous < key[0] < self.length
+            {
+                raise ValueError(
+                    "Expected increasing texture keys inside the sequence"
+                );
+            }
+            previous = key[0];
+            pixels: any = self.chunks[key[1]];
+            if pixels.byteLength != 4 * page.width * page.height {
+                raise ValueError("Texture key dimensions differ from the page");
+            }
+            key[1] = pixels.slice();
+        }
+        page.start = -1;
+        page.stop = -1;
+        self.pages.append(page);
+    }
+    self.seek_tiles(0);
+    self.plan.sequence.pages = [];
     for tile in self.plan.tiles {
         self.tile(
             tile.slot,
@@ -268,6 +294,7 @@ impl WebGPU.tile(
 
 impl WebGPU.close {
     self.samples = None;
+    self.pages = [];
     if self.context {
         self.context.unconfigure();
     }

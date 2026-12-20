@@ -15,6 +15,7 @@ obj:pub WebGPU {
         plan: any = None,
         chunks: list[any] = [],
         samples: any = None,
+        pages: list[any] = [],
         length: int = 0,
         stride: int = 0,
         resources: dict[int, any] = {},
@@ -70,6 +71,7 @@ obj:pub WebGPU {
     ) -> dict[str, any];
     def bind(pipeline: any, entries: dict[int, any]);
     def record(index: int, task: any);
+    def seek_tiles(tick: int);
     def sample(tick: int) -> tuple[dict[str, float], set[str]];
     def frame(
         values: dict[str, float],

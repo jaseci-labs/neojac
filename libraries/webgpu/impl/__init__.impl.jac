@@ -12,11 +12,42 @@ impl WebGPU.open(data: any) {
     }
 }
 
+impl WebGPU.seek_tiles(tick: int) {
+    for page in self.pages {
+        if page.start <= tick < page.stop {
+            continue;
+        }
+        lo = 0;
+        hi = page.keys.length;
+        while lo + 1 < hi {
+            index = (lo + hi) // 2;
+            if page.keys[index][0] <= tick {
+                lo = index;
+            } else {
+                hi = index;
+            }
+        }
+        self.tile(
+            page.slot,
+            page.x,
+            page.y,
+            page.width,
+            page.height,
+            page.keys[lo][1],
+            page.level,
+            page.plane,
+        );
+        page.start = page.keys[lo][0];
+        page.stop = page.keys[hi][0] if hi < page.keys.length else self.length;
+    }
+}
+
 impl WebGPU.sample(tick: int) -> tuple[dict[str, float], set[str]] {
     if not window.Number.isSafeInteger(tick) or not 0 <= tick < self.length {
         raise ValueError(f"Keyframe {tick} is outside the sequence");
     }
     clip: any = self.plan.sequence;
+    self.seek_tiles(tick);
     offset = tick * self.stride;
     values: dict[str, float] = {};
     for channel in clip.channels {
@@ -90,8 +121,8 @@ impl WebGPU.prepare(data: any) {
         );
     }
     reader: any = new(window.DataView, data);
-    if reader.byteLength < 8 or reader.getUint32(0) != 0x4e4a5737 {
-        raise ValueError("Expected an NJW7 frame plan");
+    if reader.byteLength < 8 or reader.getUint32(0) != 0x4e4a5738 {
+        raise ValueError("Expected an NJW8 frame plan");
     }
     length: int = reader.getUint32(4, True);
     offset = 8 + length;

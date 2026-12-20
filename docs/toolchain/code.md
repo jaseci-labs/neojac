@@ -778,10 +778,13 @@ and bindings when opening a frame plan. The module count covers distinct
 WGSL sources. Two passes can share a pipeline if they use the same shaders
 and render state, even with different targets or uniform values. The
 browser prepares independent pipelines concurrently before the first
-frame. Rebuild saved plans with `WebGraph.pack()` for the NJW7 format.
+frame. Rebuild saved plans with `WebGraph.pack()` for the NJW8 format.
 
 To embed the player in a browser space, declare the `webgpu` package
 and import `WebGPU` from it. Serve `WebGraph.pack()` as a binary file.
+Pass a JSON-serializable dictionary to `pack(metadata=...)` for scene
+information such as track labels. Read it from `player.plan.metadata`
+after opening the plan.
 Construct `player = WebGPU(canvas)` and call `await player.open(data)`
 with the downloaded ArrayBuffer. The player sets the canvas resolution
 from the display target. Use CSS to fit the canvas to its container.
@@ -800,8 +803,16 @@ include a moving skeleton, call `skin.pose(plan, palette)` before
 each keyframe. Record the same storage ranges in the same order at
 every tick so the player can seek directly to any pose.
 
+For animated texture atlases, issue `plan.tile(...)` or update the
+virtual texture before the keyframe. Each keyframe records changes to
+the atlas and page table. The player stores complete versions of changed
+regions, up to 128 × 128 texels each, and restores only regions that
+changed between samples. Seeking backward works even after reusing a
+physical page for another tile. Size the pool for the resident set at
+one time. The packed file still holds the changes for the whole clip.
+
 In the browser, `player.length` counts keyframes. Use
-`(values, hidden) = player.sample(tick)` to apply the storage updates
+`(values, hidden) = player.sample(tick)` to apply storage and texture updates
 and get that tick’s parameters and hidden sections. Then call
 `player.frame(values, hidden, reset_history=cut)`. Set `cut` on a seek.
 A keyframe records the inputs you supplied. A simulation that advances
