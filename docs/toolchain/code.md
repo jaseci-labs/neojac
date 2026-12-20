@@ -691,6 +691,14 @@ Both have a `main` entry point. The shader interface in
 [Perihelion](https://github.com/jaseci-labs/neojac/blob/main/examples/perihelion/README.md)
 describes each port.
 
+Define scene setup against `engine.render.FramePlan`. Pass a `FrameGraph`
+for native rendering or a `WebGraph(width, height, depth=False)` to cook a
+browser scene on a little-endian build host. The latter needs no GPU.
+Call `pack()` after declaring the final draw. It returns a binary snapshot
+of the initial buffers, textures, page uploads, targets, indices, indirect
+draw records, programs and pass order. Per-frame uniform values are supplied
+by the player. Rebuild the pack after changing shaders or geometry.
+
 All WebGPU resources use bind group zero. Use the same buffer contents and
 parameter keys across backends. The generated vertex stage converts the
 vertical clip coordinate so the same scene stays upright on both devices.
