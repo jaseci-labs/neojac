@@ -105,6 +105,56 @@ impl WebGPU.requirements -> dict[str, int] {
     return required;
 }
 
+impl WebGPU.unpack(data: any) -> any {
+    reader: any = new(window.DataView, data);
+    if reader.byteLength < 12 or reader.getUint32(0) != 0x4e4a5739 {
+        raise ValueError("Expected an NJW9 frame plan");
+    }
+    length: int = reader.getUint32(4, True);
+    total: int = reader.getUint32(8, True);
+    if not length or length > total or length % 4 or total % 4 {
+        raise ValueError("Invalid frame plan length");
+    }
+    if not window.Number.isSafeInteger(self.max_plan_bytes)
+        or total > self.max_plan_bytes
+    {
+        raise ValueError(
+            f"Frame plan needs {total} decoded bytes, limit is {self.max_plan_bytes}"
+        );
+    }
+    if not getattr(window, "DecompressionStream", None) {
+        self.unsupported = True;
+        raise RuntimeError("Update your browser to read compressed WebGPU scenes.");
+    }
+    source: any = new(window.Response, new(window.Uint8Array, data, 12));
+    inflater: any = new(window.DecompressionStream, "deflate");
+    stream: any = source.body.pipeThrough(inflater).getReader();
+    raw: any = new(window.Uint8Array, total);
+    cursor = 0;
+    try {
+        while True {
+            block: any = await stream.read();
+            if block.done {
+                break;
+            }
+            if block.value.byteLength > total - cursor {
+                await stream.cancel();
+                raise ValueError("Frame plan exceeds its decoded length");
+            }
+            raw.set(block.value, cursor);
+            cursor += block.value.byteLength;
+        }
+    } finally {
+        stream.releaseLock();
+    }
+    if cursor != total {
+        raise ValueError("Truncated frame plan");
+    }
+    decoder: any = new(window.TextDecoder, "utf-8", {"fatal": True});
+    self.plan = window.JSON.parse(decoder.decode(raw.subarray(0, length)));
+    return raw.subarray(length);
+}
+
 impl WebGPU.prepare(data: any) {
     api: any = getattr(window.navigator, "gpu", None);
     if not api {
@@ -120,31 +170,20 @@ impl WebGPU.prepare(data: any) {
             "No WebGPU adapter. Enable hardware acceleration and restart the browser."
         );
     }
-    reader: any = new(window.DataView, data);
-    if reader.byteLength < 8 or reader.getUint32(0) != 0x4e4a5738 {
-        raise ValueError("Expected an NJW8 frame plan");
-    }
-    length: int = reader.getUint32(4, True);
-    offset = 8 + length;
-    if offset > data.byteLength or length % 4 {
-        raise ValueError("Invalid frame plan length");
-    }
-    decoder: any = new(window.TextDecoder, "utf-8", {"fatal": True});
-    self.plan = window.JSON.parse(
-        decoder.decode(new(window.Uint8Array, data, 8, length))
-    );
+    payload: any = await self.unpack(data);
+    offset = 0;
     for size in self.plan.sizes {
         if not window.Number.isSafeInteger(size)
             or size < 0
             or size % 4
-            or offset + size > data.byteLength
+            or offset + size > payload.byteLength
         {
             raise ValueError("Invalid frame payload length");
         }
-        self.chunks.append(new(window.Uint8Array, data, offset, size));
+        self.chunks.append(payload.subarray(offset, offset + size));
         offset += size;
     }
-    if offset != data.byteLength {
+    if offset != payload.byteLength {
         raise ValueError("Unexpected bytes after the frame plan");
     }
     clip: any = self.plan.sequence;

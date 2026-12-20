@@ -45,7 +45,8 @@ obj:pub WebGPU {
         reader: any = None,
         busy: bool = False,
         durations: list[float] = [],
-        timings: list[any] = [];
+        timings: list[any] = [],
+        max_plan_bytes: int = 536870912;
     def stats -> dict[str, any];
     def measure(labels: list[str]);
 
@@ -80,6 +81,7 @@ obj:pub WebGPU {
     );
     def close;
     def requirements -> dict[str, int];
+    async def unpack(data: any) -> any;
     async def prepare(data: any);
     async def open(data: any);
 }

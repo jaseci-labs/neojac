@@ -30,7 +30,9 @@ If the adapter lacks timestamp queries, keep frame timing visible.
 
 For a WebGPU camera sequence, follow the [Beacon Sound tour](../../../examples/greywake/README.md#beacon-sound-tour).
 Reuse the native scene builder with a `WebGraph`. Update the texture
-clipmap and skeletal pose before recording each keyframe. Seek away from
+clipmap and skeletal pose before recording each keyframe. Check the
+compressed file size and decoded size separately. Set `max_plan_bytes`
+before opening the plan when targeting a smaller device. Seek away from
 a saved frame and render it again with history reset. Check that the
 images match and that comparison preserves the current playhead.
 

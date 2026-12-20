@@ -801,7 +801,13 @@ and bindings when opening a frame plan. The module count covers distinct
 WGSL sources. Two passes can share a pipeline if they use the same shaders
 and render state, even with different targets or uniform values. The
 browser prepares independent pipelines concurrently before the first
-frame. Rebuild saved plans with `WebGraph.pack()` for the NJW8 format.
+frame. Rebuild saved plans with `WebGraph.pack()` for the NJW9 format.
+The packer stores identical binary chunks once and compresses the plan
+with DEFLATE. The browser needs `DecompressionStream`. The player checks
+the advertised size before allocating the output and verifies the length
+as it decodes. The default limit is 512 MiB of decoded plan data.
+Set `player.max_plan_bytes` before `open` to choose a different byte
+budget. Allow extra memory for the input, parsed objects and GPU resources.
 
 To embed the player in a browser space, declare the `webgpu` package
 and import `WebGPU` from it. Serve `WebGraph.pack()` as a binary file.
