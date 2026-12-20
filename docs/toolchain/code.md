@@ -1279,7 +1279,7 @@ Use a fixed mesh topology.
 
 To bring in a rigged model, pass GLB or glTF 2.0 bytes to
 `engine.assets.import_actor`. For a glTF with sidecar buffers, supply a
-second argument mapping each buffer URI to its bytes. Choose a zero-based
+second argument mapping each buffer and image URI to its bytes. Choose a zero-based
 `skin` and `scene` to select a particular rig. By default you get the first
 skin in the document and the default scene. For static scenes use
 `engine.assets.import_gltf` to get a `Mesh`.
@@ -1294,16 +1294,24 @@ pose = rig.sample(pilot.clips["Walk"], seconds);
 palette = rig.palette(pose);
 ```
 
-Export triangle geometry with opaque metallic-roughness factors or
-vertex colors. Bake scale into the mesh, leave the joint transforms
-rigid and limit each vertex to four influences. Image textures, Draco
-and morph targets are unsupported here. The importer maps joint indices
+Export opaque triangles with metallic-roughness factors, vertex colors
+and optional base color images. Both importers accept PNG and JPEG
+sidecars, base64 data URIs and typed buffer views. Use one resolution
+across the mesh, repeat wrapping, linear magnification and trilinear
+minification or leave the sampler unspecified. The importer applies
+`KHR_texture_transform` to the selected UV set. Use float32 or normalized
+unsigned 8-bit or 16-bit UVs. Leave emission off painted surfaces.
+Other material maps, Draco and morph targets are unsupported.
+
+For rigs, bake scale into the mesh, leave the joint transforms
+rigid and limit each vertex to four influences. The importer maps joint indices
 into parent order, keeps helper ancestors and applies the file’s inverse
 bind matrices. Missing inverse binds are identities. Inspect `rig.names`
 and `pilot.clips` for the assigned names. Translation and rotation tracks
 retain linear, stepped or cubic spline interpolation. The `budget` argument
-defaults to 256 MiB of decoded numeric data. It excludes the source,
-parser and container overhead. Cooking `part` preserves the skin weights.
+defaults to 256 MiB of decoded numeric data including UVs and RGBA8
+pixels, counted once per referenced image. It excludes the source,
+parser and container overhead. Cooking `part` preserves images, UVs and skin weights.
 Keep the rig and clips available to the game separately.
 
 For example, a hinge one unit above a base can swing a two-part mesh.

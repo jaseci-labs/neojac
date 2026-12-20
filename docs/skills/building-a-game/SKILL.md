@@ -112,7 +112,8 @@ For a [skinned model](../../toolchain/code.md#skeletal-animation), load the
 selected glTF skin with `engine.assets.import_actor`. Inspect the parent
 order, then check a pose between keys against the source animation.
 Compare positions, normals and the previous pose on Vulkan and WebGPU.
-For painted meshes, inspect UV seams, check a plain triangle alongside
+For painted meshes, supply sidecar images by URI or embed them in the
+GLB. Inspect UV seams, check a plain triangle alongside
 two different layers and verify the cooked appearance on both targets.
 Pass the pose data to `deferred` with `attributes=` to keep UVs intact.
 For [sequences](../../toolchain/code.md#scrubbing-a-native-sequence), use
