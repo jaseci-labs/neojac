@@ -304,6 +304,11 @@ impl WebGPU.frame(
             self.device.queue.writeBuffer(self.uniform[k], 0, params);
         }
         if task.groups {
+            if render {
+                render.end();
+                render = None;
+                current = "";
+            }
             compute: dict[str, any] = {"label": task.name};
             if timed {
                 slot = len(labels) * 2;

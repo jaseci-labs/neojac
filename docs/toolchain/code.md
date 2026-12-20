@@ -760,7 +760,7 @@ of images to `gpu.texture`. Set `layer` on the texture port to the name
 of a scalar fragment input. Supply a constant integer index per triangle.
 Both renderers generate mip levels separately for each layer.
 
-The graph can name 256 textures. Each fragment stage can sample up to
+The graph can name 256 textures. Each fragment or compute stage can sample up to
 16 distinct textures, counting a virtual texture as two. Reading the
 same image at several offsets or distinct coordinates costs one binding.
 A `fraction` port requires all reads from that slot to use the same
@@ -775,12 +775,21 @@ of the shader and consumes no uniform word. For a tensor constant,
 supply one value per component. Use a uniform for values that change
 between frames.
 
-For a dependent texture read, give the Jac fragment kernel a
+For a dependent texture read, give the Jac fragment or compute kernel a
 `tensor[f32, _, 2]` output such as `projected`. Bind that parameter with
 `Port("projected", "coordinates")` and bind the image with
 `Port("reflection", "texture", 20, uv="projected")`. Write both components
 of `projected[i]` once before the first read of `reflection[i]`. They can
 depend on any earlier sample. These coordinates stay inside the shader.
+
+A compute pass can read a finished render target and write a storage
+buffer for a later draw. Bind a two-dimensional texture and write its
+normalized coordinates in the kernel. Compute uses level zero for regular
+samples. Fragment sampling uses screen derivatives to choose a mip level.
+Array layer inputs and virtual page selection require a fragment stage.
+Keep draws to each target together. A dispatch ends the current render
+pass, so render into another target after the dispatch. Finish with a
+draw to the display.
 
 For repeated geometry, pass `instances=n` to `draw`. A vertex port with
 role `instance` reads one row per copy. A `storage` port reads one row
