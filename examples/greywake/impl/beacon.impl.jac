@@ -392,6 +392,10 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
             f"both views.",
         "Sun visibility": "The shadow volume selects casters independently of the "
             "camera.",
+        "Near visibility": "Cull shadow casters against the camera’s high-resolution "
+            "light volume.",
+        "Near shadows": "A texel-aligned cascade follows the view and blends into the "
+            "wider sun map.",
         "Sun shadows": "Depth from the moving sun over the headland.",
         "Geometry": "Base color, metal, world position, normals, roughness and "
             "visibility.",

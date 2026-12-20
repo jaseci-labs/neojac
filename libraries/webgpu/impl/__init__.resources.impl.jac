@@ -21,7 +21,7 @@ impl WebGPU.target(spec: any) {
         if not display {
             image: any = self.device.createTexture({
                 "size": extent,
-                "format": "rgba16float" if fmt == "rgba16f" else "rgba8unorm",
+                "format": TARGETS[fmt],
                 "usage": window.GPUTextureUsage.RENDER_ATTACHMENT
                     | window.GPUTextureUsage.TEXTURE_BINDING,
             });

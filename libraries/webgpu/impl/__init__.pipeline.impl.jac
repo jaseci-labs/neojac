@@ -13,7 +13,7 @@ impl WebGPU.pipeline(task: any, index: int) {
     count[0] = task.count;
     self.params.append(params);
     if compute or task.uniforms.length {
-        entries[12] = {"buffer": uniforms};
+        entries[self.plan.parameters] = {"buffer": uniforms};
     }
     for stage in task.stages {
         label = f"{task.name} ({stage.kind})";
@@ -47,7 +47,7 @@ impl WebGPU.pipeline(task: any, index: int) {
             } elif b.role == "texture" {
                 for slot in range(n, n + (2 if b.pages else 1)) {
                     entries[slot] = self.views[slot];
-                    entries[slot + 13] = self.filters[slot];
+                    entries[slot + self.plan.samplerOffset] = self.filters[slot];
                 }
             }
         }
@@ -65,9 +65,7 @@ impl WebGPU.pipeline(task: any, index: int) {
                 continue;
             }
             for fmt in target.formats {
-                color: dict[str, any] = {
-                    "format": "rgba16float" if fmt == "rgba16f" else "rgba8unorm",
-                };
+                color: dict[str, any] = {"format": TARGETS[fmt]};
                 if task.blend != "opaque" {
                     color["blend"] = {
                         "color": {

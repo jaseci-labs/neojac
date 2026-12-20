@@ -1,4 +1,10 @@
 """Play a cooked Jac frame plan on a browser WebGPU device."""
+glob TARGETS: dict[str, str] = {
+    "rgba8": "rgba8unorm",
+    "rgba16f": "rgba16float",
+    "r16f": "r16float",
+};
+
 obj:pub WebGPU {
     has canvas: any,
         device: any = None,

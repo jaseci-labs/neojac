@@ -56,7 +56,7 @@ packed RGBA8 bytes. Use `srgb=False` for linear data. Give the fragment
 stage a two-component input named `uv` and a four-component parameter
 bound by `Port("albedo", "texture", 4, uv="uv")`. Reading `albedo[i, 0]`
 returns the red component sampled at that fragment’s interpolated UV.
-Imported textures in slots 4 through 11 use linear filtering and repeat
+Imported textures in slots 4 through 19 use linear filtering and repeat
 addressing. Offscreen targets share these slots and use nearest sampling
 with clamped coordinates.
 
@@ -71,7 +71,10 @@ Use `gpu.target("Surface", 4, ["rgba8", "rgba16f"], width, height, depth=True)`
 to allocate two outputs and a depth buffer. Draw to `target="Surface"` with
 `depth="write"` and fragment colors at locations 0 and 1. Keep each target's
 draws together. A later pass can sample slots 4 and 5. Finish with a draw
-to the default display. Use `indices` on a draw to reuse vertices.
+to the default display. Use `span = gpu.index(vertex_count, mesh.indices)`
+and pass `indices=span` to each draw that reads that mesh. Draws in the
+same frame plan can reuse a span. A single-channel `r16f` attachment
+stores the red component of a color output, useful for depth or masks.
 
 For the screen-space width of an interpolated input, bind an additional
 fragment parameter of the same width and location with the role `fwidth`.

@@ -144,7 +144,10 @@ against a fresh render of the same tick. This leaves the live flight alone.
 In **World**, inspect **Swell** to see the Jac compute pass that updates
 201,601 water vertices. **Camera visibility** and **Sun visibility** test
 bounds for batches of up to 64 triangles, including the full travel of each
-wave. **Sun shadows** and **Geometry** read the same positions. Inspect
+wave. **Near visibility** tests the tighter region around the camera.
+**Sun shadows**, **Near shadows** and **Geometry** share the same positions
+and indices. The near map gives the cockpit and nearby trees four times
+the shadow detail per metre. Inspect
 **Indirect batches** for the number tested. The visible count stays on the GPU. **Lighting** reads four surface textures and writes linear HDR.
 **Tone mapping** prepares the final image for the display. **Builds**
 reports the GPU time for each pass when timestamps are available.

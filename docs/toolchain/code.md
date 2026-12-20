@@ -706,9 +706,9 @@ vertical clip coordinate so the same scene stays upright on both devices.
 | Binding | WebGPU resource |
 |---|---|
 | 0–3 | Storage buffers of tightly packed rows. A compute stage can write a buffer and a later vertex stage can read it directly. |
-| 4–11 | Textures. A virtual texture uses a 2D array and the following slot for the page table. |
-| 12 | A 128-byte uniform buffer. Word zero is the unsigned row count. Each scalar port occupies its numbered word as a 32-bit float. |
-| 17–24 | Sampler for texture binding plus 13. |
+| 4–19 | Textures. A virtual texture uses a 2D array and the following slot for the page table. |
+| 20–35 | Sampler for texture binding plus 16. |
+| 36 | A 128-byte uniform buffer. Word zero is the unsigned row count. Each scalar port occupies its numbered word as a 32-bit float. |
 
 Dispatch enough workgroups to cover the rows, rounding up. The compute stage
 checks the last group against the count. A visibility kernel writes the instance
@@ -776,6 +776,16 @@ Call `deferred(gpu, mesh)` once and pass `camera.parameters(gpu, sun)` to
 `gpu.frame` each frame. A camera at zero yaw looks along positive Z, with
 positive Y up. Angles are in radians. Geometry outside the sun's orthographic
 volume receives direct light without shadows.
+
+**Sun shadows** covers the light volume. **Near shadows** follows the
+camera at four times the linear texel density. The center moves in whole
+light texels. Each pass culls its own casters, including objects off camera.
+The surface shader blends the two filtered results near the edge of the
+inner map. Set `Sun.radius` to cover the scene and `shadow_size` in
+`deferred` for the width and height of **each** map. Each stores an
+`r16f` distance and a depth attachment. For custom passes, allocate
+`span = gpu.index(vertex_count, mesh.indices)` once per mesh and use
+`indices=span` on all draws in that frame plan.
 
 To animate vertices before drawing, pass a list of `(name, count, shader,
 max_displacement)` tuples as `modifiers`. Use a conservative world-space
