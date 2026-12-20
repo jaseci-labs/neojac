@@ -267,6 +267,7 @@ impl WebGPU.tile(
 }
 
 impl WebGPU.close {
+    self.samples = None;
     if self.context {
         self.context.unconfigure();
     }

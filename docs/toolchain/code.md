@@ -776,7 +776,7 @@ and bindings when opening a frame plan. The module count covers distinct
 WGSL sources. Two passes can share a pipeline if they use the same shaders
 and render state, even with different targets or uniform values. The
 browser prepares independent pipelines concurrently before the first
-frame. Rebuild saved plans with `WebGraph.pack()` for the NJW6 format.
+frame. Rebuild saved plans with `WebGraph.pack()` for the NJW7 format.
 
 To embed the player in a browser space, declare the `webgpu` package
 and import `WebGPU` from it. Serve `WebGraph.pack()` as a binary file.
@@ -791,6 +791,19 @@ The GPU still selects visible clusters and detail levels each frame. Use
 `player.tile(index, x, y, width, height, rgba, level, plane)` with an
 RGBA8 typed array to update a writable atlas before the next frame.
 Ordinary textures generate their mip chain at load time.
+
+To include a sequence, call `plan.keyframe(values, hidden)` for each
+tick before packing. Supply all shader parameters on each tick. To
+include a moving skeleton, call `skin.pose(plan, palette)` before
+each keyframe. Record the same storage ranges in the same order at
+every tick so the player can seek directly to any pose.
+
+In the browser, `player.length` counts keyframes. Use
+`(values, hidden) = player.sample(tick)` to apply the storage updates
+and get that tick’s parameters and hidden sections. Then call
+`player.frame(values, hidden, reset_history=cut)`. Set `cut` on a seek.
+A keyframe records the inputs you supplied. A simulation that advances
+its own GPU state still needs to replay from a known state.
 
 Before allocating resources the player checks texture dimensions and
 array layers, buffer sizes, storage bindings and compute dispatch counts

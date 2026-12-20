@@ -12,6 +12,26 @@ impl WebGPU.open(data: any) {
     }
 }
 
+impl WebGPU.sample(tick: int) -> tuple[dict[str, float], set[str]] {
+    if not window.Number.isSafeInteger(tick) or not 0 <= tick < self.length {
+        raise ValueError(f"Keyframe {tick} is outside the sequence");
+    }
+    clip: any = self.plan.sequence;
+    offset = tick * self.stride;
+    values: dict[str, float] = {};
+    for channel in clip.channels {
+        values[channel] = self.samples[offset];
+        offset += 1;
+    }
+    for span in clip.spans {
+        self.patch(
+            span.slot, span.first, self.samples.subarray(offset, offset + span.count)
+        );
+        offset += span.count;
+    }
+    return (values, {str(label) for label in clip.hidden[tick]});
+}
+
 impl WebGPU.requirements -> dict[str, int] {
     dimension = 1;
     layers = 1;
@@ -70,8 +90,8 @@ impl WebGPU.prepare(data: any) {
         );
     }
     reader: any = new(window.DataView, data);
-    if reader.byteLength < 8 or reader.getUint32(0) != 0x4e4a5736 {
-        raise ValueError("Expected an NJW6 frame plan");
+    if reader.byteLength < 8 or reader.getUint32(0) != 0x4e4a5737 {
+        raise ValueError("Expected an NJW7 frame plan");
     }
     length: int = reader.getUint32(4, True);
     offset = 8 + length;
@@ -96,6 +116,20 @@ impl WebGPU.prepare(data: any) {
     if offset != data.byteLength {
         raise ValueError("Unexpected bytes after the frame plan");
     }
+    clip: any = self.plan.sequence;
+    self.length = clip.hidden.length;
+    self.stride = clip.channels.length;
+    for span in clip.spans {
+        if not window.Number.isSafeInteger(span.count) or span.count <= 0 {
+            raise ValueError("Invalid keyframe storage length");
+        }
+        self.stride += span.count;
+    }
+    data_chunk: any = self.chunks[clip.data];
+    if data_chunk.byteLength != self.length * self.stride * 4 {
+        raise ValueError("Keyframes do not match the sequence dimensions");
+    }
+    self.samples = new(window.Float32Array, data_chunk.slice().buffer);
     timed: bool = self.adapter.features.has("timestamp-query");
     self.device = await self.adapter.requestDevice({
         "requiredLimits": self.requirements(),
