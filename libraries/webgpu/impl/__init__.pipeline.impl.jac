@@ -45,7 +45,17 @@ impl WebGPU.compile {
         }
         slots.append(cache[key]);
     }
+    if self.indirect {
+        requests.append(self.visibility_shader());
+    }
     results: any = await Promise.allSettled(requests);
+    if self.indirect {
+        last: any = results[len(requests) - 1];
+        if last.status == "rejected" {
+            raise ValueError(f"WebGPU index compaction failed. {last.reason}");
+        }
+        self.compactor = last.value;
+    }
     for (index, slot) in enumerate(slots) {
         result: any = results[slot];
         if result.status == "rejected" {
@@ -59,7 +69,7 @@ impl WebGPU.compile {
     }
     self.preparation = {
         "ms": window.performance.now() - start,
-        "modules": len(modules),
+        "modules": len(modules) + (1 if self.indirect else 0),
         "pipelines": len(requests),
         "passes": len(slots),
     };
@@ -109,8 +119,7 @@ impl WebGPU.layout(
                 entries[n] = {"buffer": self.bounds[task.bounds]};
             } elif b.role == "visibility" {
                 self.indirect[index] = self.buffer(
-                    task.draws,
-                    window.GPUBufferUsage.STORAGE | window.GPUBufferUsage.INDIRECT,
+                    task.draws, window.GPUBufferUsage.STORAGE
                 );
                 entries[n] = {"buffer": self.indirect[index]};
             } elif b.role == "texture" {
@@ -224,6 +233,19 @@ impl WebGPU.record(index: int, task: any) {
     if first < stop {
         spans.append(("", first, stop));
     }
+    blocks: list[int] = [];
+    runs: list[tuple[str, int, int]] = [];
+    for (label, start, end) in spans {
+        base = len(blocks) // 2;
+        for at in range(start, end, 32) {
+            blocks.extend([at, min(at + 32, end)]);
+        }
+        runs.append((label, base, len(blocks) // 2));
+    }
+    if task.indirect not in self.compact {
+        self.compact[task.indirect] = self.prepare_visibility(task, blocks);
+    }
+    output = self.compact[task.indirect];
     pair: list[list[tuple[str, int, any]]] = [];
     for (parity, group) in enumerate(self.groups[index]) {
         if parity and group is self.groups[index][0] {
@@ -231,15 +253,15 @@ impl WebGPU.record(index: int, task: any) {
             break;
         }
         batches: list[tuple[str, int, any]] = [];
-        for (label, start, end) in spans {
+        for (label, start, end) in runs {
             bundle: any = self.device.createRenderBundleEncoder(spec);
             bundle.setPipeline(self.pipelines[index]);
             if group {
                 bundle.setBindGroup(0, group);
             }
-            bundle.setIndexBuffer(self.index, "uint32");
+            bundle.setIndexBuffer(output.indices, "uint32");
             for j in range(start, end) {
-                bundle.drawIndexedIndirect(self.indirect[task.indirect], 20 * j);
+                bundle.drawIndexedIndirect(output.draws, 20 * j);
             }
             batches.append((label, end - start, bundle.finish()));
         }
@@ -321,6 +343,12 @@ impl WebGPU.frame(
             work.setPipeline(self.pipelines[k]);
             work.setBindGroup(0, self.groups[k][self.parity]);
             work.dispatchWorkgroups(task.groups);
+            if k in self.compact {
+                output = self.compact[k];
+                work.setPipeline(self.compactor);
+                work.setBindGroup(0, output.group);
+                work.dispatchWorkgroups(output.x, output.y);
+            }
             work.end();
         } else {
             if current != task.target {

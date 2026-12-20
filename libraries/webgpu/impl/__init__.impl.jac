@@ -84,6 +84,7 @@ impl WebGPU.requirements -> dict[str, int] {
         if getattr(task, "bounds", None) is not None {
             storage = max(storage, self.plan.sizes[task.bounds]);
             storage = max(storage, self.plan.sizes[task.draws]);
+            storage = max(storage, self.plan.sizes[self.plan.indices]);
         }
     }
     required: dict[str, int] = {
@@ -249,7 +250,11 @@ impl WebGPU.prepare(data: any) {
             );
         }
         if self.plan.sizes[self.plan.indices] {
-            self.index = self.buffer(self.plan.indices, window.GPUBufferUsage.INDEX);
+            usage: int = window.GPUBufferUsage.INDEX;
+            if any([task.indirect >= 0 for task in self.plan.passes]) {
+                usage = usage | window.GPUBufferUsage.STORAGE;
+            }
+            self.index = self.buffer(self.plan.indices, usage);
         }
         self.images();
         for spec in self.plan.targets {

@@ -7,6 +7,14 @@ glob TARGETS: dict[str, str] = {
 
 def renderer_info(adapter: any, device: any) -> dict[str, any];
 
+obj Compacted {
+    has indices: any,
+        draws: any,
+        group: any,
+        x: int,
+        y: int;
+}
+
 obj:pub WebGPU {
     has canvas: any,
         device: any = None,
@@ -36,6 +44,8 @@ obj:pub WebGPU {
         params: list[any] = [],
         bounds: dict[int, any] = {},
         indirect: dict[int, any] = {},
+        compactor: any = None,
+        compact: dict[int, Compacted] = {},
         bundles: dict[int, list[list[tuple[str, int, any]]]] = {},
         index: any = None,
         error: str = "",
@@ -73,6 +83,8 @@ obj:pub WebGPU {
         task: any, index: int, modules: list[any], entries: dict[int, any]
     ) -> dict[str, any];
     def bind(pipeline: any, entries: dict[int, any]);
+    def visibility_shader -> any;
+    def prepare_visibility(task: any, blocks: list[int]) -> Compacted;
     def record(index: int, task: any);
     def seek_tiles(tick: int);
     def sample(tick: int) -> tuple[dict[str, float], set[str]];
