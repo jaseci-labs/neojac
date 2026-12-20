@@ -305,10 +305,15 @@ impl Flight.draw(gpu: FrameGraph, present: bool = True) {
     values["cleared"] = float(len(self.race.hits));
     values.update(self.patrol.pose(elapsed).parameters("Windward"));
     duel = self.duel;
-    if duel is not None {
-        values.update(duel.pose().parameters("Rival"));
+    hidden: set[str] = set();
+    if self.rival_radius > 0.0 {
+        rival = duel.pose() if duel is not None else Transform();
+        if duel is None or not duel.visible(self.camera, rival, self.rival_radius) {
+            hidden.add("Rival");
+        }
+        values.update(rival.parameters("Rival"));
     }
-    gpu.frame(values, present=present);
+    gpu.frame(values, present=present, hidden=hidden);
 }
 
 impl Flight.state(view: Inspector) -> dict[str, any] {
@@ -339,7 +344,11 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
                 task,
                 "impl/beacon.boat.impl.jac"
                     if task.name == "Windward"
-                    else "impl/beacon.coast.impl.jac",
+                    else (
+                        "impl/beacon.duel.impl.jac"
+                            if task.name == "Rival"
+                            else "impl/beacon.coast.impl.jac"
+                    ),
                 notes[task.name],
             )
             for task in view.gpu.passes
@@ -384,7 +393,7 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
     if self.comparison is not None {
         request: any = self.comparison;
         self.comparison = None;
-        other = Flight(patrol=self.patrol);
+        other = Flight(patrol=self.patrol, rival_radius=self.rival_radius);
         other.load(request["inputs"], int(request["tick"]));
         other.tour.tick = int(request["time"]);
         other.command("pose", request["camera"]);

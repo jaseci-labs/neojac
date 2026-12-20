@@ -170,6 +170,7 @@ obj Duel {
         rival: Flyer = Flyer(0, Body(0.0, 6.0, -30.0, 1.0, 0.32), []);
     def apply(race: Trial, packet: bytes, now: int);
     def update(race: Trial, controls: int, ns: int);
+    def visible(camera: Camera, pose: Transform, radius: float) -> bool;
     def pose -> Transform;
     def info -> dict[str, any];
     def close;
@@ -193,6 +194,7 @@ obj Flight {
         assets: list[dict[str, any]] = [],
         groves: dict[str, Grove] = {},
         duel: Duel | None = None,
+        rival_radius: float = 0.0,
         selected: str = "Lighting",
         mode: str = "Approach",
         dragging: bool = False,

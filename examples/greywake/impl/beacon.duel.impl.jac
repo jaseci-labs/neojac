@@ -283,9 +283,20 @@ impl Duel.update(race: Trial, controls: int, ns: int) {
     race.mode = self.phase;
 }
 
+impl Duel.visible(camera: Camera, pose: Transform, radius: float) -> bool {
+    if self.phase in ["Lobby", "Disconnected"] {
+        return False;
+    }
+    distance = (camera.x - pose.x) ** 2
+        + (camera.y - pose.y) ** 2
+        + (camera.z - pose.z) ** 2;
+    return distance > (radius + camera.near) ** 2;
+}
+
 impl Duel.pose -> Transform {
     if not self.samples.ticks {
-        return Transform.euler(0.0, 6.0, -30.0, 0.0);
+        b = self.rival.body;
+        return Transform.euler(b.x, b.y, b.z, 0.0);
     }
     elapsed = (time.monotonic_ns() - self.heard) * 60 / 1000000000;
     target = float(self.tick)
@@ -306,7 +317,7 @@ impl Duel.info -> dict[str, any] {
         "latency": self.latency,
         "shown": self.prediction.tape.tick,
         "peers": []
-            if self.phase == "Lobby"
+            if self.phase in ["Lobby", "Disconnected"]
             else [
                 {
                     "lane": 3 - self.lane,

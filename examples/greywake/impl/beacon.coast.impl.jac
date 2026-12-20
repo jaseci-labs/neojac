@@ -363,7 +363,14 @@ impl Flight.landscape(gpu: FrameGraph, assets: str) {
     self.patrol.chart();
     boat = rigid("Windward", mesh, cutter, bands, self.patrol.extent);
     if self.duel is not None {
-        opponent = rigid("Rival", mesh, glider(), bands, 68.0);
+        rival = glider();
+        self.rival_radius = max([
+            math.sqrt(sum([float(v) ** 2 for v in rival.points[i:i + 3]]))
+            for i in range(0, len(rival.points), 4)
+        ]);
+        start = len(mesh.indices);
+        opponent = rigid("Rival", mesh, rival, bands, 68.0);
+        details.append(mesh.section(start, "Rival"));
     }
     gpu.upload(3, 3, bands);
     lights = shader(

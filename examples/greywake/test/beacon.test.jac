@@ -228,3 +228,16 @@ test "A broken race connection shuts down the server without a traceback" {
         listener.close();
     }
 }
+
+test "The rival is absent before the other player joins" {
+    duel = Duel(Prediction(Tape(100)), False);
+    assert not duel.visible(Camera(0.0, 5.0, -20.0), duel.pose(), 1.0);
+}
+
+test "The rival cannot obscure the view from inside its wings" {
+    duel = Duel(Prediction(Tape(100)), False, phase="Racing");
+    camera = Camera(0.0, 6.0, -30.0);
+    assert not duel.visible(camera, duel.pose(), 0.8);
+    camera.z -= 2.0;
+    assert duel.visible(camera, duel.pose(), 0.8);
+}
