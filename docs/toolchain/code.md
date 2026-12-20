@@ -696,6 +696,10 @@ Keep snapshots compact. Use `Inspector.pipeline` to expose a pass and its
 reflected bindings. The inspector adds frame and pass statistics. The device
 allocation count covers memory allocated by the graph, including transfer
 buffers. Driver and swapchain allocations are outside that count.
+For native games, **Builds** counts draw passes in the frame graph, bound
+storage buffers and candidate triangles across all passes. The triangle
+count includes every detail level and shadow caster before GPU culling.
+It does not measure the triangles that reach the rasterizer.
 
 For a native take, submit the desired view with `gpu.frame(values, present=False)`
 and return `Inspector.image()` as the snapshot's `capture` field. This reads
