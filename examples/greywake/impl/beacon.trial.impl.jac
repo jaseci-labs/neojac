@@ -35,10 +35,11 @@ impl Hoop.item -> dict[str, any] {
         "kind": "Checkpoint",
         "region": "Air course",
         "position": [self.x, self.y, self.z],
-        "materials": ["Signal bands"],
+        "materials": [],
         "triangles": 768,
-        "behavior": "Fly north through the pulsing cyan hoop. W/S controls forward "
-            "thrust, A/D lateral thrust and Q/E altitude.",
+        "behavior": "Signal bands marks the next gate. Fly north through the pulsing "
+            "cyan hoop. W/S controls forward thrust, A/D lateral thrust and Q/E "
+            "altitude.",
         "file": "impl/beacon.trial.impl.jac",
     };
 }

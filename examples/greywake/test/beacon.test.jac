@@ -169,3 +169,9 @@ test "The dolly clears the moving cutter throughout the waterline shot" {
         }
     }
 }
+
+test "A checkpoint describes its signal pass without presenting a shader name as a "
+    "color" {
+    item = Trial().course[0].item();
+    assert item["materials"] == [] and "Signal bands" in item["behavior"];
+}
