@@ -155,3 +155,17 @@ test "The cutter navigates a closed circuit with room for the hull" {
         }
     }
 }
+
+test "The dolly clears the moving cutter throughout the waterline shot" {
+    patrol = Patrol();
+    patrol.chart();
+    tour = Tour();
+    for tick in range(tour.end() + 1) {
+        camera = tour.sample(tick);
+        boat = patrol.pose(tick / 60);
+        if camera.y < boat.y + 4.5 {
+            distance = math.hypot(camera.x - boat.x, camera.z - boat.z);
+            assert distance > 2.5, f"tick {tick} passed within {distance} m";
+        }
+    }
+}
