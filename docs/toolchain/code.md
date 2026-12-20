@@ -715,9 +715,16 @@ vertical clip coordinate so the same scene stays upright on both devices.
 | Binding | WebGPU resource |
 |---|---|
 | 0–3 | Storage buffers of tightly packed rows. A compute stage can write a buffer and a later vertex stage can read it directly. |
-| 4–19 | Textures. A virtual texture uses a 2D array and the following slot for the page table. |
-| 20–35 | Sampler for texture binding plus 16. |
-| 36 | A 128-byte uniform buffer. Word zero is the unsigned row count. Each scalar port occupies its numbered word as a 32-bit float. |
+| 4–259 | Textures. A virtual texture uses a 2D array and the following slot for the page table. |
+| 260–515 | Sampler for texture binding plus 256. |
+| 516 | A 128-byte uniform buffer. Word zero is the unsigned row count. Each scalar port occupies its numbered word as a 32-bit float. |
+
+The graph can name 256 textures. Each fragment stage can sample up to
+16 distinct textures, counting a virtual texture as two. Reading the
+same image at several offsets costs one binding. Vulkan uses descriptor
+set zero for storage buffers. Set one holds just that pass’s sampled
+images, in first-use order starting at zero. Studio displays the graph
+IDs on both backends.
 
 For repeated geometry, pass `instances=n` to `draw`. A vertex port with
 role `instance` reads one row per copy. A `storage` port reads one row
