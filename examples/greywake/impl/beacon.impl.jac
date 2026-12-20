@@ -74,6 +74,17 @@ impl Flight.command(op: str, value: any) {
         and isinstance(value.get("camera"), dict)
         and isinstance(value.get("time"), int)
         and 0 <= int(value["time"]) <= self.race.tape.capacity
+        and (
+            isinstance(value["camera"].get("sequence"), int)
+            or isinstance(value["camera"].get("sequence"), float)
+        )
+        and (
+            (value["camera"]["sequence"] == -1 and value["time"] == value["tick"])
+            or (
+                0.0 <= float(value["camera"]["sequence"]) <= self.tour.end()
+                and int(float(value["camera"]["sequence"]) + 0.5) == value["time"]
+            )
+        )
     {
         self.comparison = value;
     } elif op == "select" {
@@ -81,7 +92,8 @@ impl Flight.command(op: str, value: any) {
     } elif op == "time" and isinstance(value, int) {
         self.cue(int(value), False);
     } elif op == "play" and value == "Sequence" {
-        self.cue(self.tour.tick if 0 <= self.tour.tick < self.tour.end() else 0, True);
+        at = self.tour.position(self.race.clock.hz);
+        self.cue(at if 0.0 <= at < self.tour.end() else 0.0, True);
     } elif op == "play" and value in ["Live", "Paused", "Pilot", "Replay"] {
         if value != "Paused" {
             self.leave_tour();
@@ -106,7 +118,7 @@ impl Flight.command(op: str, value: any) {
         self.race.advance(13);
         self.follow();
     } elif op == "camera" and value == "Dolly" {
-        self.cue(max(0, self.tour.tick), False);
+        self.cue(max(0.0, self.tour.position(self.race.clock.hz)), False);
     } elif op == "home" or op == "camera" or op == "frame" {
         if op == "camera"
             and value not in [
@@ -257,9 +269,8 @@ impl Flight.update(gpu: FrameGraph, ns: int) {
         duel.update(race, controls, ns);
         steps = race.tape.tick - before;
     } elif race.mode == "Sequence" {
-        tick = min(self.tour.end(), self.tour.tick + self.tour.clock.advance(ns));
-        self.camera = self.tour.sample(tick);
-        if tick == self.tour.end() {
+        self.camera = self.tour.advance(ns, race.clock.hz);
+        if self.position() >= self.tour.end() {
             race.begin("Paused");
         }
     } elif race.mode != "Paused" {
@@ -351,7 +362,7 @@ impl Flight.follow {
         b = self.race.ship;
         self.camera = Camera(b.x, b.y, b.z, pitch=-0.045, fov=1.13);
     } elif self.mode == "Cutter" {
-        vessel = self.patrol.pose(self.moment() / self.race.clock.hz);
+        vessel = self.patrol.pose(self.position() / self.race.clock.hz);
         m = vessel.matrix();
         yaw = math.atan2(m[2], m[10]) - 1.08;
         x = vessel.x - 7.2 * math.sin(yaw);
@@ -370,12 +381,12 @@ impl Flight.omitted(height: int) -> set[str] {
 }
 
 impl Flight.animate(gpu: FramePlan) -> dict[str, float] {
-    elapsed = self.moment() / self.race.clock.hz;
+    elapsed = self.position() / self.race.clock.hz;
     self.sun.azimuth = 0.42 + 0.26 * math.sin(elapsed * 0.07);
     values: dict[str, float] = {};
     values["phase"] = elapsed;
     values["cleared"] = float(len(self.race.hits));
-    motion = self.buoy.sample(self.moment(), self.race.clock.hz);
+    motion = self.buoy.sample(self.position(), self.race.clock.hz);
     values.update(motion.pose.parameters("Mooring"));
     sails = self.patrol.sails;
     if sails is None {
@@ -553,7 +564,7 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         "selection": self.selected,
     };
     patrol = self.patrol;
-    seconds = self.moment() / self.race.clock.hz;
+    seconds = self.position() / self.race.clock.hz;
     rig = joint_state(
         patrol.rig,
         patrol.local_pose(seconds),
@@ -565,7 +576,7 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
     for item in items {
         if item["id"] in ["Mooring", "Buoy"] {
             item["motion"] = self.buoy.sample(
-                self.moment(), self.race.clock.hz
+                self.position(), self.race.clock.hz
             ).inspect();
         }
         if item["id"] in ["Windward", "Sailboat"] {
@@ -606,7 +617,7 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
             canopy=self.canopy,
         );
         other.load(request["inputs"], int(request["tick"]));
-        other.tour.tick = int(request["time"]);
+        other.tour.origin = float(request["camera"]["sequence"]);
         other.command("pose", request["camera"]);
         other.draw(view.gpu, present=False);
         self.history.reset();
@@ -663,6 +674,7 @@ impl Flight.pose -> dict[str, any] {
     }
     return {
         "mode": label,
+        "sequence": self.tour.position(self.race.clock.hz),
         "x": self.camera.x,
         "y": self.camera.y,
         "z": self.camera.z,

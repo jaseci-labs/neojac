@@ -116,6 +116,9 @@ For [rigid bodies](../../toolchain/code.md#simulating-rigid-bodies), use
 `engine.dynamics.World` in the native game or simulation service. Advance
 it once per fixed tick, drive rigid mesh transforms from body poses and
 check a fast impact against thin geometry with continuous collision.
+When rendering between ticks, use `Motion.blend` for the displayed pose.
+Record the exact sample position with the camera and check that replaying
+a take between ticks reproduces its pixels without moving the playhead.
 For temporal rendering, give each camera its own `Temporal()` and advance
 it once per submission. Reset the history on both the camera and the GPU
 at a cut. Compare fixed sample counts at the same simulation tick. Move

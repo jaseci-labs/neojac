@@ -119,6 +119,29 @@ test "Scrubbing the dolly preserves the flight playhead and input history" {
     assert flight.race.mode == "Paused";
 }
 
+test "A dolly samples between ticks without changing the flight clock" {
+    flight = Flight();
+    flight.command("time", 120);
+    flight.command("play", "Sequence");
+    flight.camera = flight.tour.advance(6000000, 60);
+    expected = flight.tour.path.sample(120.36);
+    assert abs(flight.camera.x - expected[0]) < 0.00000001;
+    assert flight.moment() == 120 and flight.race.clock.alpha() == 0.0;
+    assert abs(float(flight.pose()["sequence"]) - 120.36) < 0.00000001;
+}
+
+test "A dolly resumes at its fractional pose and clamps to its last key after a stall" {
+    flight = Flight();
+    flight.cue(690.0, True);
+    flight.camera = flight.tour.advance(8000000, 60);
+    flight.command("play", "Paused");
+    paused = flight.pose();
+    flight.command("play", "Sequence");
+    assert flight.pose() == paused;
+    flight.camera = flight.tour.advance(750000000, 60);
+    assert flight.position() == 720.0;
+}
+
 test "Returning from the sequence restores the flight camera" {
     flight = Flight();
     flight.command("play", "Pilot");
@@ -475,6 +498,15 @@ test "The moored buoy stays afloat through the tour" {
         assert abs(p.y - height) < 0.32
             and p.matrix()[5] > 0.8, f"{tick} {p.y} {height}";
     }
+}
+
+test "A moored buoy interpolates between fixed simulation states" {
+    mooring = Mooring();
+    a = mooring.sample(80, 60);
+    middle = mooring.sample(80.5, 60);
+    b = mooring.sample(81, 60);
+    assert abs(middle.pose.y - (a.pose.y + b.pose.y) * 0.5) < 0.00000001;
+    assert len(mooring.states) == 82 and a.pose.y != b.pose.y;
 }
 
 test "Scrubbing the moored buoy restores exact body state" {

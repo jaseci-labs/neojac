@@ -1508,7 +1508,11 @@ for one tick or an instantaneous impulse. The optional third argument to
 `force` and `impulse` is a world point. Omit it to act at the centre of mass.
 
 Run one `tick(dt)` per fixed clock step. Use `state(key)` to read the pose,
-velocity, spin and awake flag. Merge `pose.parameters(name)` into the
+velocity, spin and awake flag. For display between two ticks, sample
+`previous.blend(current, fraction)` with a fraction from 0 to 1. This
+interpolates rotation spherically and position, velocity and spin linearly.
+The awake flag comes from the nearer tick, choosing the later tick at
+the midpoint. Keep simulation on its fixed clock. Merge `pose.parameters(name)` into the
 frame for a rigid mesh. Attach `state(key).inspect()` as the item’s
 `motion` field to show the state in Studio. `remove(key)` retires that key for the rest of
 the world's lifetime. Size `capacity` for the peak concurrent body count.

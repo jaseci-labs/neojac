@@ -306,7 +306,10 @@ each wave. **Home** returns to the approach view.
 In **Sequence**, choose **Play sequence** for a 12-second dolly from
 the waterline to the lantern and out over the channel. Drag the playhead,
 step a frame or select a track to inspect its subject. This freezes the
-flight recording. Resume in **Playtest** to return to the previous camera.
+flight recording. During native playback the camera, moving scenery and
+buoy follow the time between ticks. A saved take preserves that exact
+position for comparison. Scrubbing still lands on whole ticks.
+Resume in **Playtest** to return to the previous camera.
 The built app can render the dolly without opening a window or an audio
 device. Give `--sequence` the filename prefix, first tick, last tick
 (inclusive) and stride. This example writes one PNG per second.

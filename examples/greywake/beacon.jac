@@ -105,7 +105,7 @@ obj Mooring {
     has scene: World = World(capacity=1),
         body: int = 0,
         states: list[Motion] = [];
-    def sample(tick: int, hz: int) -> Motion;
+    def sample(position: float, hz: int) -> Motion;
 }
 
 def sail(
@@ -200,12 +200,15 @@ obj Tour {
                 [9.4, 24.0, -21.0, -0.23, -0.44, 1.05],
             ],
         ),
-        clock: Clock = Clock(),
+        elapsed_ns: int = 0,
         saved_mode: str = "",
         saved_camera: Camera = Camera(0.0, 0.0, 0.0),
-        tick: int = -1;
+        origin: float = -1.0;
     def end -> int;
-    def sample(tick: int) -> Camera;
+    def position(hz: int) -> float;
+    def view(at: float) -> Camera;
+    def sample(at: float) -> Camera;
+    def advance(ns: int, hz: int) -> Camera;
     def tracks -> list[dict[str, any]];
 }
 
@@ -341,7 +344,8 @@ obj Flight {
     def load(frames: any, tick: int);
     def commands -> list[str];
     def command(op: str, value: any);
-    def cue(tick: int, play: bool);
+    def cue(at: float, play: bool);
+    def position -> float;
     def leave_tour;
     def moment -> int;
     def pose -> dict[str, any];

@@ -1,4 +1,7 @@
-impl Mooring.sample(tick: int, hz: int) -> Motion {
+impl Mooring.sample(position: float, hz: int) -> Motion {
+    tick = int(position);
+    fraction = position - tick;
+    last = tick + int(fraction > 0.0);
     if not self.states {
         start = Transform(0.7, 0.04, -20.0);
         self.body = self.scene.add(Shape.cylinder(0.6, 0.32), start, mass=340.0);
@@ -12,7 +15,7 @@ impl Mooring.sample(tick: int, hz: int) -> Motion {
         self.states.append(self.scene.state(self.body));
     }
     dt = 1.0 / hz;
-    while len(self.states) <= tick {
+    while len(self.states) <= last {
         pose = self.states[-1].pose;
         x = f32(pose.x);
         z = f32(pose.z);
@@ -35,7 +38,7 @@ impl Mooring.sample(tick: int, hz: int) -> Motion {
         self.scene.tick(dt);
         self.states.append(self.scene.state(self.body));
     }
-    return self.states[tick];
+    return self.states[tick].blend(self.states[last], fraction);
 }
 
 impl marker -> Mesh {
