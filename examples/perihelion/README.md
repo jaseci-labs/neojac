@@ -56,13 +56,15 @@ For a full-screen triangle, `Port("triangle", "fullscreen")` supplies the
 three two-component corners without an uploaded vertex buffer. Draw
 three vertices with triangle topology.
 
-For a textured material, call `gpu.texture(4, width, height, rgba)` with
-packed RGBA8 bytes. Use `srgb=False` for linear data. Give the fragment
+For a textured material, import `Image` and `decode` from `engine.image`.
+Call `gpu.texture(4, decode(source))` with PNG or JPEG file bytes, or
+`gpu.texture(4, Image(width, height, rgba))` with packed RGBA8 pixels.
+Use `srgb=False` for linear data. Give the fragment
 stage a two-component input named `uv` and a four-component parameter
 bound by `Port("albedo", "texture", 4, uv="uv")`. Reading `albedo[i, 0]`
 returns the red component sampled at that fragment’s interpolated UV.
-Imported textures in slots 4 through 19 use linear filtering and repeat
-addressing. Offscreen targets share these slots and clamp at the edge.
+Imported textures in slots 4 through 259 use linear filtering and repeat
+addressing. A single fragment stage can sample up to 16 distinct images. Offscreen targets share these slots and clamp at the edge.
 They use nearest sampling unless you pass `linear=True` to `gpu.target`.
 
 Use `offset=(-1, 0)` on a texture port to sample one texel to the left.

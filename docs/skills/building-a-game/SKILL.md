@@ -45,7 +45,9 @@ measuring a release build on the target GPU.
 
 For an indexed 3D scene, use the native **beacon** app in
 [`examples/greywake`](../../../examples/greywake/README.md#beacon-sound).
-Build a mesh with linear colors and normals. Use `PointLight` for local
+Build a mesh with linear colors and normals. Decode PNG or JPEG textures
+with `engine.image.decode` and specify a decoded byte budget. Bind color
+textures as sRGB and data textures with `srgb=False`. Use `PointLight` for local
 illumination. Inspect **Point lights** in World for the unshadowed batch.
 Use `shadow_size=256` for a light that needs shadows. Inspect the six
 **Lamp 1 shadow** passes and check their cost in Builds. Verify light reach and color transfer with bloom disabled first.

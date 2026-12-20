@@ -731,6 +731,17 @@ vertical clip coordinate so the same scene stays upright on both devices.
 | 260–515 | Sampler for texture binding plus 256. |
 | 516 | A 128-byte uniform buffer. Word zero is the unsigned row count. Each scalar port occupies its numbered word as a 32-bit float. |
 
+For a PNG or JPEG texture, import `decode` from `engine.image`.
+Call `picture = decode(source, budget=67108864)` on the file bytes in
+the native game or web build step, then `gpu.texture(4, picture)` on
+either frame plan. The budget covers the decoded RGBA8 payload, here
+64 MiB, and defaults to 256 MiB. Allow extra working memory for decoding.
+The decoder preserves row order and returns straight alpha. Convert
+color assets to sRGB before importing. Use `srgb=False` on the texture
+for linear data such as material masks. For generated pixels, construct
+`Image(width, height, rgba)` from the same module. Use `picture.png()`
+to encode an sRGB preview.
+
 The graph can name 256 textures. Each fragment stage can sample up to
 16 distinct textures, counting a virtual texture as two. Reading the
 same image at several offsets or distinct coordinates costs one binding.
