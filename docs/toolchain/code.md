@@ -790,6 +790,11 @@ In Studio, select a draw to inspect the instance count and its bindings.
 Dispatch enough workgroups to cover the rows, rounding up. The compute stage
 checks the last group against the count. A visibility kernel writes the instance
 count in the five-word indexed indirect draw record for each row.
+Create a batch set with `group = gpu.batches(bounds, sizes)` and pass it to
+`gpu.cull(name, group, program)` for each view. Views share the bounds,
+index range and named sections. Each has its own indirect command buffer,
+so a caster outside the camera can still cast a shadow. Streaming a section
+updates the shared bounds once and refreshes every view.
 
 ### Playing a frame plan with WebGPU
 

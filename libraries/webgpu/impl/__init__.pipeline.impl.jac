@@ -101,9 +101,12 @@ impl WebGPU.layout(
             if b.role in ["storage", "instance"] and (b.reads or b.writes) {
                 entries[n] = {"buffer": self.resources[n]};
             } elif b.role == "bounds" {
-                entries[n] = {
-                    "buffer": self.buffer(task.bounds, window.GPUBufferUsage.STORAGE),
-                };
+                if task.bounds not in self.bounds {
+                    self.bounds[task.bounds] = self.buffer(
+                        task.bounds, window.GPUBufferUsage.STORAGE
+                    );
+                }
+                entries[n] = {"buffer": self.bounds[task.bounds]};
             } elif b.role == "visibility" {
                 self.indirect[index] = self.buffer(
                     task.draws,

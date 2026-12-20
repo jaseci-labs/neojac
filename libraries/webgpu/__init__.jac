@@ -34,6 +34,7 @@ obj:pub WebGPU {
         groups: list[list[any]] = [],
         uniform: list[any] = [],
         params: list[any] = [],
+        bounds: dict[int, any] = {},
         indirect: dict[int, any] = {},
         bundles: dict[int, list[list[tuple[str, int, any]]]] = {},
         index: any = None,
