@@ -55,7 +55,10 @@ whether a material change stays within a particular surface. Restore the
 lens settings for the final capture. To verify diffuse bounce, place an
 emissive panel beside a neutral floor. Hide the panel and check that
 the color cast disappears. A source outside the viewport cannot contribute
-to this screen-space pass. Check saved views from more than one camera position and capture the
+to this screen-space pass. To test **World bounce**, enable
+`reflective_size` and put a colored wall in sunlight just beyond the
+camera frame. Check **Reflected sunlight** in World, then hide the wall
+and verify that the floor loses its tint. Check saved views from more than one camera position and capture the
 same poses on each device with the built program's `--capture` option.
 Use `engine.play.Clock` to advance simulation independently of rendering
 and `Tape` to replay inputs. Verify the final state after rewinding through

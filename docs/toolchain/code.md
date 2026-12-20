@@ -864,6 +864,19 @@ screen-space effect misses offscreen sources and cannot resolve occluders
 between the sampled surfaces. Disable camera bloom to examine the light
 transferred between surfaces separately from the lens effect.
 
+To include nearby sunlit surfaces outside the camera view, set
+`reflective_size=256` in `deferred` (zero disables it). **Reflected
+sunlight** shares the wide shadow pass's visible batches. It records
+world position and area, normal and reflected sunlight in three
+`rgba16f` textures at slots 20–22. **World bounce** projects each
+visible point into that map and gathers eight nearby samples. This
+captures a local diffuse reflection even when the source is behind
+the camera. It misses surfaces hidden from the sun and may leak light
+through walls between samples. At 256 × 256 the map and depth buffer
+use 1.75 MiB. A larger map samples a smaller area around each point.
+Custom draws sharing a visibility pass must reuse the index range and
+the same named batch sections so streaming updates reach all draws.
+
 The deferred renderer filters linear HDR light at half, quarter, eighth
 and sixteenth resolution. `Camera.bloom` is the fraction of light spread
 by this filter before tone mapping. The default is 0.06. Set it to zero

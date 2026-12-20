@@ -161,6 +161,9 @@ the shadow detail per metre. Inspect
 Select **Point lights** to inspect the two instances that illuminate the
 lantern gallery and keeper’s door. Each uses one quad and fades to zero at
 the edge of its range.
+**Reflected sunlight** draws the sunlit coast into a 256 × 256 map.
+Select **World bounce** to see how the camera view samples it for light
+from nearby surfaces, including those just outside the frame.
 **Diffuse bounce** transfers light from nearby visible surfaces before
 the lens filter. It can pick up color from the lighthouse or the gates
 where they face another surface on screen.

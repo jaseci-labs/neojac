@@ -417,6 +417,10 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
             "light volume.",
         "Near shadows": "A texel-aligned cascade follows the view and blends into the "
             "wider sun map.",
+        "Reflected sunlight": "Capture world positions, normals and reflected energy "
+            "from the sun’s view.",
+        "World bounce": "Gather reflected sunlight from nearby surfaces, including "
+            "sources outside the camera view.",
         "Sun shadows": "Depth from the moving sun over the headland.",
         "Previous positions": "Save vertex positions before waves, light bands and "
             "boats move.",
