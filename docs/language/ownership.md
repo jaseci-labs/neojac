@@ -294,6 +294,21 @@ of it is E1309. A callback keeps this guarantee in its type, as in
 `Callable[[], imm Buffer]`. A callback returning a mutable `Buffer`
 cannot fill that slot, and the reverse is also an error.
 
+A callback that takes an immutable buffer has type
+`Callable[[imm Buffer], int]`. The same rules apply when calling a named
+function, a lambda or a callback stored in a generic object. The caller
+can pass an already frozen buffer, a fresh buffer or an owner that moves
+into the call. An argument with a writable alias is E1311. A callback
+with a writable parameter and one with an immutable parameter cannot
+replace each other. Keep the callable type when passing it on. Erasing
+a protected parameter or result to `any` loses the guarantee and is
+rejected, including through a list of callbacks.
+
+A generator returning `Iterator[Buffer]` gives the caller writable
+buffers. Both `yield` and `yield from` reject a frozen buffer in that
+position. You can still yield copied values such as the integers of an
+immutable list.
+
 A `do` expression can supply an immutable result when every path that
 produces a value gives an already frozen value or one that can be frozen.
 This includes the last expression and every named `break` carrying a
