@@ -10,7 +10,7 @@ import from engine.deferred {
     SurfaceMap,
 }
 import from engine.studio { Inspector, mesh_item }
-import from engine.assets { MeshStream, cook, partition }
+import from engine.assets { MeshStream, cook, partition, import_gltf }
 import from engine.world { Hierarchy, Landscape, Clipmap }
 import from engine.render { FrameGraph, VirtualTexture }
 import from accel { kernel, tensor }
@@ -28,7 +28,8 @@ import math;
 import time;
 import sys;
 
-comptime BELL: bytes = embed("sound/harbor.wav");
+comptime BELL: bytes = embed("sound/harbor.wav"),
+         LIGHTHOUSE: bytes = embed("models/lighthouse.glb");
 
 def coast_height(x: float, z: float) -> float;
 def grid_coordinate(index: int, core: int, step: float, growth: float) -> float;
@@ -36,7 +37,6 @@ def stone_hash(x: int, y: int, mask: int) -> int;
 def stone_tile(level: int, x: int, y: int) -> bytes;
 def terrain(mesh: Mesh);
 def ocean(mesh: Mesh);
-def tower(mesh: Mesh);
 glob ROCK_GRID: PageGrid = PageGrid(128, 64, 101),
      ROCK_SPAN: float = 256.0,
      SEA_CELLS: int = 448,

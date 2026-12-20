@@ -197,11 +197,21 @@ build/beacon --cook build/coast.zip
 build/beacon --assets build/coast.zip --capture packed-
 ```
 
-The packed views should match the three generated views on the same device.
+The packed views should match the three source views on the same device.
 Use `--assets` with the absolute path of the pack in the **beacon** arguments
 field to inspect it in Studio. With this option, missing or invalid entries
-stop loading. Without it, the game generates the meshes at startup. Rebuild
-the pack after changing the geometry.
+stop loading. Without a pack, the game builds procedural meshes and imports
+the embedded lighthouse at startup. Rebuild the game and cook a new pack
+after editing the geometry.
+
+The lighthouse lives in `models/lighthouse.glb`. Edit it in a glTF authoring
+tool and export a self-contained glTF 2.0 binary. The static mesh importer
+uses the default scene, applies node transforms, and converts forward from
+−Z to +Z. Use opaque metallic-roughness factors and vertex colors. Keep
+the emissive color proportional to the base color on luminous surfaces.
+Image maps, skinned nodes and morph targets require separate processing.
+`engine.assets.import_gltf` also accepts a JSON document as bytes with a
+dictionary of buffer URI strings mapped to their bytes.
 
 In **Assets**, select **Lighthouse** to inspect its source, vertex count,
 buffer size and material colors. **Frame** takes you to the lantern.

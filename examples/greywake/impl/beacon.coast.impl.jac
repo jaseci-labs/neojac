@@ -102,48 +102,6 @@ impl ocean(mesh: Mesh) {
     }
 }
 
-impl tower(mesh: Mesh) {
-    red = Material(0.69, 0.038, 0.016, 0.28);
-    white = Material(0.94, 0.82, 0.63);
-    iron = Material(0.037, 0.042, 0.056, 0.36, 0.78);
-    lens = Material(1.0, 0.39, 0.065, 0.2, 0.0, 5.5);
-    x = -12.0;
-    z = 3.0;
-    mesh.frustum(x, 3.4, z, 2.15, 2.0, 1.6, iron);
-    mesh.frustum(x, 5.0, z, 1.9, 1.62, 3.0, white);
-    mesh.frustum(x, 8.0, z, 1.62, 1.43, 2.0, red);
-    mesh.frustum(x, 10.0, z, 1.43, 1.15, 3.0, white);
-    mesh.frustum(x, 13.0, z, 1.2, 1.85, 0.47, iron);
-    mesh.frustum(x, 13.47, z, 1.85, 1.85, 0.15, red);
-    mesh.frustum(x, 13.62, z, 1.1, 1.1, 1.6, lens);
-    mesh.frustum(x, 15.22, z, 1.5, 0.16, 0.96, red);
-    mesh.frustum(x, 16.18, z, 0.09, 0.05, 1.3, iron);
-    for k in range(12) {
-        a = k * math.pi / 6.0;
-        mesh.frustum(
-            x + 1.12 * math.cos(a),
-            13.6,
-            z + 1.12 * math.sin(a),
-            0.055,
-            0.055,
-            1.65,
-            iron,
-            5,
-        );
-        mesh.frustum(
-            x + 1.78 * math.cos(a),
-            13.6,
-            z + 1.78 * math.sin(a),
-            0.035,
-            0.035,
-            0.7,
-            iron,
-            5,
-        );
-    }
-    mesh.frustum(x, 14.28, z, 1.81, 1.81, 0.035, iron, 24, False);
-}
-
 impl wave(
     x: f32,
     z: f32,
@@ -397,7 +355,7 @@ impl model(name: str) -> Mesh {
     } elif name == "Headland" {
         terrain(mesh);
     } elif name == "Lighthouse" {
-        tower(mesh);
+        mesh = import_gltf(LIGHTHOUSE);
     } elif name == "Sailboat" {
         mesh = launch();
     } else {
@@ -416,15 +374,24 @@ impl Flight.landscape(gpu: FrameGraph, assets: str) {
         source = "impl/beacon.boat.impl.jac"
             if name == "Sailboat"
             else "impl/beacon.coast.impl.jac";
+        origin = "glTF · lighthouse.glb" if name == "Lighthouse" else "Generated";
         bank = pack;
         if bank is not None {
             mesh = bank.load(name);
             length = bank.compressed[name];
-            self.assets.append(mesh_item(name, mesh, source, "Cooked", length));
+            self.assets.append(
+                mesh_item(
+                    name,
+                    mesh,
+                    source,
+                    "Cooked glTF" if name == "Lighthouse" else "Cooked",
+                    length,
+                ),
+            );
             return mesh;
         }
         mesh = model(name);
-        self.assets.append(mesh_item(name, mesh, source, "Generated"));
+        self.assets.append(mesh_item(name, mesh, source, origin));
         return mesh;
     }
     try {
