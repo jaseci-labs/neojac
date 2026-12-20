@@ -718,6 +718,47 @@ bound on the distance each vertex can move from the uploaded mesh. The GPU
 tests batches independently against the camera and the light. A bound that
 is too small can clip the motion or its shadow at the edge of the image.
 
+#### Playing spatial audio
+
+Import `Mixer` and `Sound` from `engine.audio`. Before opening the device,
+load mono samples in the range −1 to 1 with `mix.clip(samples, rate)` or use
+`mix.wave(data)` for WAV bytes. WAV channels are averaged to mono. For a
+standalone program, `embed` from `jaclang.comptime` puts the file in the build.
+
+```jac
+mix = Mixer(voices=8);
+try {
+    bell = mix.wave(embed("sound/harbor.wav"));
+    if mix.listen() {
+        source = Sound(4.0, 2.0, 6.0, radius=3.0, gain=0.4, room=0.25);
+        mix.play(0, bell, source);
+        while gpu.poll() {
+            mix.x = camera.x;
+            mix.y = camera.y;
+            mix.z = camera.z;
+            mix.yaw = camera.yaw;
+            mix.place(0, source);
+            gpu.frame(camera.parameters(gpu, sun));
+        }
+    }
+} finally {
+    mix.close();
+}
+```
+
+The default sample rate is 48 kHz. Only one mixer may open the device.
+`listen()` returns false if it cannot open it. Submit controls from one
+thread. Each voice has a zero-based slot. Use `repeat=True` for a loop.
+`place` keeps the playhead. Gain falls with inverse distance outside the
+radius. Set `occlusion` from 0 to 1 to attenuate and filter the source,
+`room` from 0 to 1 for reflections and `pitch` from 1/16 to 16 to change
+playback speed. Call `stop(slot)` for one voice or `reset()` at a timeline
+cut to clear all voices and reflections together.
+
+For offline review, leave the device closed. `mix.render(frames)` advances
+the same mixer and returns interleaved left and right f32 samples. Render
+regularly as you submit commands. The 4,096-event queue raises an error if full.
+
 ### Connecting a game
 
 The app card runs ordinary apps too. Inspection needs a browser game that publishes

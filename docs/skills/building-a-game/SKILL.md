@@ -34,6 +34,9 @@ same poses on each device with the built program's `--capture` option.
 Use `engine.play.Clock` to advance simulation independently of rendering
 and `Tape` to replay inputs. Verify the final state after rewinding through
 a checkpoint. Render comparisons offscreen with `present=False`.
+For [spatial audio](../../toolchain/code.md#playing-spatial-audio), update
+the listener from the active camera. Reset the mixer on seek and keep
+offscreen comparisons silent. Test placement with offline stereo samples.
 
 For live scene inspection in a browser space, follow
 [Connecting a game](../../toolchain/code.md#connecting-a-game) and the Greywake
