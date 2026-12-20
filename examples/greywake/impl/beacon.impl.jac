@@ -430,13 +430,19 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
             "previous depth.",
         "Diffuse bounce": "Gather light from nearby surfaces. Reproject previous HDR "
             "color along the motion vectors and reject hidden surfaces.",
-        "Point lights": "The lighthouse lantern and keeper’s door cast warm light onto "
-            "nearby surfaces. One indexed quad per light adds radiance to the direct "
-            "and diffuse passes.",
+        "Point lights": "Warm light spills out onto the lantern gallery.",
+        "Lamp 1 visibility": "Cull casters around the keeper’s door for all six "
+            "directions.",
+        "Lamp 1": "The porch light tests each surface against the nearest blocker in "
+            "the direction from the door.",
         "Lighting": "Directional light, reflected sky and coastal haze in linear HDR.",
         "Tone mapping": "Mix light scattered by the lens before filmic exposure and "
             "display encoding.",
     };
+    for axis in ["+X", "-X", "+Y", "-Y", "+Z", "-Z"] {
+        notes[f"Lamp 1 shadow {axis}"] = f"Record the depth of surfaces seen from the "
+            f"porch light facing {axis}.";
+    }
     for level in range(4) {
         divisor = 2 << level;
         notes[f"Bloom {divisor}x"] = f"Filter linear HDR radiance at 1/{divisor} "

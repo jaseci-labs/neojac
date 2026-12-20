@@ -39,8 +39,9 @@ measuring a release build on the target GPU.
 For an indexed 3D scene, use the native **beacon** app in
 [`examples/greywake`](../../../examples/greywake/README.md#beacon-sound).
 Build a mesh with linear colors and normals. Use `PointLight` for local
-illumination and inspect **Point lights** in World to check the instance
-count. Verify light reach and color transfer with bloom disabled first.
+illumination. Inspect **Point lights** in World for the unshadowed batch.
+Use `shadow_size=256` for a light that needs shadows. Inspect the six
+**Lamp 1 shadow** passes and check their cost in Builds. Verify light reach and color transfer with bloom disabled first.
 Schedule deformation kernels in
 `deferred` before the shadow and surface passes. Include each deformation’s
 maximum displacement so culling covers the animated geometry. For a rigged

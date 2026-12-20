@@ -861,8 +861,18 @@ For local lighting, pass a list of `PointLight` objects from
 places a warm light at (0, 2, 3) with six world units of reach. The last
 three values are linear red, green and blue intensities. Light falls off
 with the square of distance and fades to zero at the boundary. Set
-`radius` to limit intensity close to the source. The lights are unshadowed
-and contribute to direct light, diffuse bounce and bloom on both backends.
+`radius` to limit intensity close to the source. Both backends include local
+light in direct shading, diffuse bounce and bloom.
+
+By default all point lights share one instanced draw. For a light that
+must cast shadows in every direction, set `shadow_size=256` on the
+`PointLight`. The size is the resolution of one square face, from 16
+to 4096 pixels. Set zero to disable shadows. Each shadowed lamp uses
+one visibility pass, six depth passes and one lighting draw. Allow for
+these in the 64-pass frame budget. Casters within the first 0.1% of
+the light’s reach along a face axis are clipped. In Studio select
+**Lamp 1 visibility** to inspect culling and **Lamp 1 shadow +X** to
+inspect the map looking along the positive X axis.
 
 For temporal reconstruction, create one `Temporal()` from `engine.deferred`
 per view. Pass it as the third argument to `camera.parameters` once per
