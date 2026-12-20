@@ -1,5 +1,4 @@
 """The islands, beacon and shipping channel for play and inspection."""
-import math;
 import from webgpu { renderer_info }
 
 obj Harbor {
@@ -84,5 +83,6 @@ obj Harbor {
     def describe -> list[any];
     def layers;
     def pose -> any;
+    def valid_pose(p: any) -> bool;
     def restore(p: any);
 }

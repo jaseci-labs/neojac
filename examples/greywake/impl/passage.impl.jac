@@ -181,24 +181,30 @@ impl Screening.command(msg: any) {
         self.seek(int(value));
     } elif msg.op == "home" {
         self.seek(0);
-    } elif msg.op == "pose" and value and window.Number.isSafeInteger(value.tick) {
+    } elif msg.op == "pose"
+        and value
+        and window.Number.isSafeInteger(getattr(value, "tick", None))
+    {
         self.seek(int(value.tick));
     } elif msg.op == "capture" {
         self.draw(self.tick, True);
         self.still = self.player.canvas.toDataURL("image/png");
     } elif msg.op == "compare" and value {
         canvas: any = self.player.canvas;
-        if window.Number.isSafeInteger(value.tick)
+        camera: any = getattr(value, "camera", None);
+        size: any = getattr(value, "size", None);
+        if window.Number.isSafeInteger(getattr(value, "tick", None))
             and 0 <= value.tick < self.player.length
-            and value.time == value.tick
-            and value.camera
-            and value.camera.mode == "Dolly"
-            and value.camera.tick == value.tick
-            and value.layer == "Lit"
+            and getattr(value, "time", None) == value.tick
+            and camera
+            and getattr(camera, "mode", None) == "Dolly"
+            and getattr(camera, "tick", None) == value.tick
+            and getattr(value, "layer", None) == "Lit"
             and not getattr(value, "isolated", False)
-            and window.Array.isArray(value.size)
-            and value.size[0] == canvas.width
-            and value.size[1] == canvas.height
+            and window.Array.isArray(size)
+            and size.length == 2
+            and size[0] == canvas.width
+            and size[1] == canvas.height
         {
             self.draw(int(value.tick), True);
             self.matched = {

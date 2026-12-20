@@ -16,16 +16,23 @@ impl Harbor.pose -> any {
     };
 }
 
+impl Harbor.valid_pose(p: any) -> bool {
+    if not p {
+        return False;
+    }
+    center: any = getattr(p, "center", None);
+    return getattr(p, "mode", None) in ["Orbit", "Player", "Map", "Fly", "Dolly"]
+        and Array.isArray(center)
+        and center.length == 3
+        and all([window.Number.isFinite(v) for v in center])
+        and all([
+            window.Number.isFinite(getattr(p, key, None))
+            for key in ["distance", "pitch", "azimuth"]
+        ]);
+}
+
 impl Harbor.restore(p: any) {
-    if p
-        and p["mode"] in ["Orbit", "Player", "Map", "Fly", "Dolly"]
-        and Array.isArray(p["center"])
-        and p["center"].length == 3
-        and all([math.isfinite(v) for v in p["center"]])
-        and math.isfinite(p["distance"])
-        and math.isfinite(p["pitch"])
-        and math.isfinite(p["azimuth"])
-    {
+    if self.valid_pose(p) {
         self.aim.fromArray(p["center"]);
         self.radius = Math.max(2, Math.min(180, p["distance"]));
         self.pitch = p["pitch"];

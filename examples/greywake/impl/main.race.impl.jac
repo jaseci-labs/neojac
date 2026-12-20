@@ -314,12 +314,12 @@ impl Helm.valid_crew(crew: any) -> bool {
     }
     for lane in crew {
         if not lane
-            or not isinstance(lane.index, int)
+            or not isinstance(getattr(lane, "index", None), int)
             or lane.index != Math.floor(lane.index)
             or lane.index < 0
             or lane.index > 3
-            or not self.valid_log(lane.inputs)
-            or not isinstance(lane.tick, int)
+            or not self.valid_log(getattr(lane, "inputs", None))
+            or not isinstance(getattr(lane, "tick", None), int)
             or lane.tick < 0
             or lane.tick > len(lane.inputs)
             or lane.tick != Math.floor(lane.tick)
