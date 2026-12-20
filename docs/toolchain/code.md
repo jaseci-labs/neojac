@@ -729,6 +729,12 @@ set zero for storage buffers. Set one holds just that pass’s sampled
 images, in first-use order starting at zero. Studio displays the graph
 IDs on both backends.
 
+Bind a fixed scalar such as `reach: f32` with
+`Port("reach", "constant", values=[f32(0.6)])`. The value becomes part
+of the shader and consumes no uniform word. For a tensor constant,
+supply one value per component. Use a uniform for values that change
+between frames.
+
 For a dependent texture read, give the Jac fragment kernel a
 `tensor[f32, _, 2]` output such as `projected`. Bind that parameter with
 `Port("projected", "coordinates")` and bind the image with
