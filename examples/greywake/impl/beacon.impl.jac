@@ -421,6 +421,8 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
             "from the sun’s view.",
         "World bounce": "Gather reflected sunlight from nearby surfaces, including "
             "sources outside the camera view.",
+        "Contact shadows": "Trace a short ray toward the sun for fine shading at the "
+            "feet of visible objects.",
         "Sun shadows": "Depth from the moving sun over the headland.",
         "Previous positions": "Save vertex positions before waves, light bands and "
             "boats move.",

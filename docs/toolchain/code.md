@@ -724,7 +724,9 @@ vertical clip coordinate so the same scene stays upright on both devices.
 
 The graph can name 256 textures. Each fragment stage can sample up to
 16 distinct textures, counting a virtual texture as two. Reading the
-same image at several offsets costs one binding. Vulkan uses descriptor
+same image at several offsets or distinct coordinates costs one binding.
+A `fraction` port requires all reads from that slot to use the same
+coordinates and displacement. Vulkan uses descriptor
 set zero for storage buffers. Set one holds just that pass’s sampled
 images, in first-use order starting at zero. Studio displays the graph
 IDs on both backends.
@@ -864,6 +866,15 @@ inner map. Set `Sun.radius` to cover the scene and `shadow_size` in
 `r16f` distance and a depth attachment. For custom passes, allocate
 `span = gpu.index(vertex_count, mesh.indices)` once per mesh and use
 `indices=span` on all draws in that frame plan.
+
+Set `contact_length` in `deferred` to the length of a short ray toward the
+sun in world units. Zero disables contact shadows. **Contact shadows**
+checks six projected points against the visible surface positions, fading
+at the screen boundary and toward the end of the ray. It writes a single
+`r16f` mask in slot 23 at the surface resolution. **Lighting** uses the
+darker of this result and the directional shadow maps for direct sunlight.
+Use a short distance for fine details. Offscreen and hidden blockers are
+absent from this pass and long rays can miss thin objects.
 
 **Lighting** writes the directly shaded view plus the diffuse and emitted
 radiance and projected pixel area in slots 17 and 18. **Diffuse bounce**

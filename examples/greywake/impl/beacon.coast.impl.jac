@@ -568,6 +568,7 @@ impl Flight.landscape(gpu: FrameGraph, assets: str) {
         modifiers=modifiers,
         texture=SurfaceMap(start_uv, ROCK_GRID),
         reflective_size=256,
+        contact_length=0.6,
         lights=[
             PointLight(-12.0, 14.73, -3.0, 6.0, 14.0, 6.72, 1.568, radius=1.1),
             PointLight(-9.15, 6.15, -3.46, 3.8, 2.5, 1.3, 0.425, radius=0.35),

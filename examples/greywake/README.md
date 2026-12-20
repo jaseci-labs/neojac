@@ -161,6 +161,8 @@ the shadow detail per metre. Inspect
 Select **Point lights** to inspect the two instances that illuminate the
 lantern gallery and keeper’s door. Each uses one quad and fades to zero at
 the edge of its range.
+**Contact shadows** checks for nearby surfaces along a 0.6 m ray toward
+the sun. Look at the base of the lighthouse and the trees in **Beacon**.
 **Reflected sunlight** draws the sunlit coast into a 256 × 256 map.
 Select **World bounce** to see how the camera view samples it for light
 from nearby surfaces, including those just outside the frame.

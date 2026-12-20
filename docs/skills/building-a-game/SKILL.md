@@ -50,7 +50,9 @@ with the rendered mesh after seeking between keys and returning to the
 original frame. Check that parent indices, clip time and weights match.
 Inspect the attachment formats in World. Check **Near shadows** against **Sun shadows**
 as a caster crosses the inner map boundary. Test small camera moves with
-a fixed light to catch shimmer. Use `Camera.bloom = 0.0` when testing
+a fixed light to catch shimmer. For **Contact shadows**, check that a
+small raised object darkens the floor opposite the sun, that turning
+the sun moves the shadow and that hiding the object clears it. Use `Camera.bloom = 0.0` when testing
 whether a material change stays within a particular surface. Restore the
 lens settings for the final capture. To verify diffuse bounce, place an
 emissive panel beside a neutral floor. Hide the panel and check that
