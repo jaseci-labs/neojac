@@ -57,8 +57,13 @@ stage a two-component input named `uv` and a four-component parameter
 bound by `Port("albedo", "texture", 4, uv="uv")`. Reading `albedo[i, 0]`
 returns the red component sampled at that fragment’s interpolated UV.
 Imported textures in slots 4 through 19 use linear filtering and repeat
-addressing. Offscreen targets share these slots and use nearest sampling
-with clamped coordinates.
+addressing. Offscreen targets share these slots and clamp at the edge.
+They use nearest sampling unless you pass `linear=True` to `gpu.target`.
+
+Use `offset=(-1, 0)` on a texture port to sample one texel to the left.
+Bind several ports to the same texture and UV input with different offsets
+for spatial filters. Components range from −8 to 7. Use offsets with
+regular texture samples. Gathers and virtual pages have their own addressing.
 
 To read one component across the four nearest texels, pass `gather=0`
 for red, 1 for green, 2 for blue or 3 for alpha on a texture port. The

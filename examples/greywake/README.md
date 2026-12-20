@@ -149,7 +149,9 @@ wave. **Near visibility** tests the tighter region around the camera.
 and indices. The near map gives the cockpit and nearby trees four times
 the shadow detail per metre. Inspect
 **Indirect batches** for the number tested. The visible count stays on the GPU. **Lighting** reads four surface textures and writes linear HDR.
-**Tone mapping** prepares the final image for the display. **Builds**
+Inspect **Bloom 2x** through **Bloom 16x** for the filtered light around
+the lantern and the bright reflections in the channel. **Tone mapping**
+combines the four scales and prepares the image for the display. **Builds**
 reports the GPU time for each pass when timestamps are available.
 
 In **Assets**, select **Headland** and click **Frame** for a close view of

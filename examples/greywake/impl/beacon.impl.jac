@@ -400,8 +400,14 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         "Geometry": "Base color, metal, world position, normals, roughness and "
             "visibility.",
         "Lighting": "Directional light, reflected sky and coastal haze in linear HDR.",
-        "Tone mapping": "Filmic exposure and display encoding.",
+        "Tone mapping": "Mix light scattered by the lens before filmic exposure and "
+            "display encoding.",
     };
+    for level in range(4) {
+        divisor = 2 << level;
+        notes[f"Bloom {divisor}x"] = f"Filter linear HDR radiance at 1/{divisor} "
+            f"resolution for lens bloom.";
+    }
     packet: dict[str, any] = {
         "name": "Greywake",
         "world": "Beacon Sound",

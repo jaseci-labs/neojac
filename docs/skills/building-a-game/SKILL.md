@@ -42,7 +42,9 @@ Build a mesh with linear colors and normals. Schedule deformation kernels in
 maximum displacement so culling covers the animated geometry. Inspect the
 attachment formats in World. Check **Near shadows** against **Sun shadows**
 as a caster crosses the inner map boundary. Test small camera moves with
-a fixed light to catch shimmer. Check saved views from more than one camera position and capture the
+a fixed light to catch shimmer. Use `Camera.bloom = 0.0` when testing
+whether a material change stays within a particular surface. Restore the
+lens settings for the final capture. Check saved views from more than one camera position and capture the
 same poses on each device with the built program's `--capture` option.
 Use `engine.play.Clock` to advance simulation independently of rendering
 and `Tape` to replay inputs. Verify the final state after rewinding through

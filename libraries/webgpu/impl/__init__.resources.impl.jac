@@ -27,7 +27,11 @@ impl WebGPU.target(spec: any) {
             });
             slot = spec.first + k;
             self.views[slot] = image.createView();
-            self.filters[slot] = self.device.createSampler();
+            filtering = "linear" if spec.linear else "nearest";
+            self.filters[slot] = self.device.createSampler({
+                "magFilter": filtering,
+                "minFilter": filtering,
+            });
             color["view"] = self.views[slot];
         }
         colors.append(color);

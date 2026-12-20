@@ -787,6 +787,13 @@ inner map. Set `Sun.radius` to cover the scene and `shadow_size` in
 `span = gpu.index(vertex_count, mesh.indices)` once per mesh and use
 `indices=span` on all draws in that frame plan.
 
+The deferred renderer filters linear HDR light at half, quarter, eighth
+and sixteenth resolution. `Camera.bloom` is the fraction of light spread
+by this filter before tone mapping. The default is 0.06. Set it to zero
+to inspect a material without light from adjacent pixels. The four
+intermediate targets occupy slots 13 through 16. Inspect their dimensions
+and texture offsets in **World**.
+
 To animate vertices before drawing, pass a list of `(name, count, shader,
 max_displacement)` tuples as `modifiers`. Use a conservative world-space
 bound on the distance each vertex can move from the uploaded mesh. The GPU
