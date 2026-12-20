@@ -724,6 +724,27 @@ Use a storage port's `first` argument to update a section of the mesh.
 In Greywake, **Signal bands** uses a compact array of band attributes to
 update emission and color just for the checkpoint vertices.
 
+#### Moving a mesh along a route
+
+Use `engine.navigation.NavMesh(points, indices)` for a planar navigation
+surface. Give it finite (x, z) pairs and three indices per triangle.
+Adjacent triangles share vertex indices. Build the surface with clearance
+for the moving object's footprint. `route(start, goal)` searches connected
+faces and pulls a path through their shared edges. It returns an empty
+list for unreachable or off-mesh destinations. To close faces temporarily,
+pass `blocked=mesh.overlap(center, radius)`. The closure applies only to
+that query. Expand the radius by the moving object's clearance as needed.
+
+In the deferred renderer, `rigid(name, mesh, part, attributes, travel)`
+appends a local-space part to the scene and returns a modifier. Give it
+a conservative upper bound on the translation length. It accounts for
+rotation separately. Upload the completed attribute list as triples to
+binding 3. Each frame, merge `Transform.parameters(name)` into the frame
+values. The transform uses a translation and an (x, y, z, w) quaternion.
+`parent.compose(child)` places a child relative to its parent. Use
+`blend` to interpolate poses. Greywake's **Windward** pass demonstrates
+how to follow a water route and orient a moving hull.
+
 #### Scrubbing a native sequence
 
 Create an `engine.animation.Track` with strictly increasing times and a list

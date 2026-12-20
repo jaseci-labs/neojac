@@ -34,6 +34,10 @@ all four components of its color.
 To bind a region of a larger buffer, use a zero-based start row such as
 `Port("dust", "storage", 0, first=128)`. Kernel row zero then refers to
 buffer row 128. The full invocation range must fit every binding.
+Read-only ports of equal width can share a binding with different offsets.
+A writable port needs exclusive access to its binding within a stage.
+Set a uniform port’s `key` to use a different name in the frame values,
+for example when two parts use the same shader with independent poses.
 For a full-screen triangle, `Port("triangle", "fullscreen")` supplies the
 three two-component corners without an uploaded vertex buffer. Draw
 three vertices with triangle topology.

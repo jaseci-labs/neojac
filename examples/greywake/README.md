@@ -118,6 +118,13 @@ wave. **Sun shadows** and **Geometry** read the same positions. Inspect
 **Tone mapping** prepares the final image for the display. **Builds**
 reports the GPU time for each pass when timestamps are available.
 
+Select **Windward** in the outliner and click **Frame**, or choose the
+**Cutter** camera. The boat follows a closed course on a navigation mesh
+built from the seabed. Its hull samples the same four waves as the water.
+The Windward pass rotates the hull and the sails from their original
+coordinates, so jumping to another tick works without replaying each
+wave. **Home** returns to the approach view.
+
 In **Sequence**, choose **Play sequence** for a 12-second dolly from
 the waterline to the lantern and out over the channel. Drag the playhead,
 step a frame or select a track to inspect its subject. This freezes the
