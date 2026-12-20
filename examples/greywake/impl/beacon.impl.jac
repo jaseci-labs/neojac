@@ -312,7 +312,10 @@ impl Flight.draw(gpu: FrameGraph, present: bool = True) {
     values["cleared"] = float(len(self.race.hits));
     values.update(self.patrol.pose(elapsed).parameters("Windward"));
     duel = self.duel;
-    hidden: set[str] = set();
+    trees = self.trees;
+    hidden: set[str] = trees.update(gpu, self.camera, not present or not gpu.frames)
+        if trees is not None
+        else set();
     if self.rival_radius > 0.0 {
         rival = duel.pose() if duel is not None else Transform();
         if duel is None or not duel.visible(self.camera, rival, self.rival_radius) {
@@ -381,6 +384,18 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         "rules": "impl/beacon.impl.jac",
         "selection": self.selected,
     };
+    trees = self.trees;
+    if trees is not None {
+        packet["pages"] = trees.stats();
+        for item in self.assets {
+            name = str(item["name"]);
+            if name in self.groves {
+                item["residency"] = "Resident"
+                    if name in trees.resident
+                    else ("Loading" if name in trees.stream.jobs else "Proxy only");
+            }
+        }
+    }
     duel = self.duel;
     if duel is not None {
         packet["network"] = duel.info();
@@ -398,7 +413,9 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
     if self.comparison is not None {
         request: any = self.comparison;
         self.comparison = None;
-        other = Flight(patrol=self.patrol, rival_radius=self.rival_radius);
+        other = Flight(
+            patrol=self.patrol, rival_radius=self.rival_radius, trees=self.trees
+        );
         other.load(request["inputs"], int(request["tick"]));
         other.tour.tick = int(request["time"]);
         other.command("pose", request["camera"]);
@@ -408,6 +425,9 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
             "triangles": view.stats()["triangles"],
             "target": other.race.objective(),
         };
+        if trees is not None {
+            trees.update(view.gpu, self.camera, True);
+        }
     }
     return packet;
 }
@@ -517,8 +537,8 @@ impl options(args: list[str]) -> Options {
 
 impl export_frames(flags: Options) {
     gpu = FrameGraph(1280, 720);
+    flight = Flight();
     try {
-        flight = Flight();
         flight.landscape(gpu, flags.assets);
         if flags.sequence {
             prefix = flags.sequence;
@@ -544,6 +564,9 @@ impl export_frames(flags: Options) {
             return;
         }
     } finally {
+        if flight.trees is not None {
+            flight.trees.close();
+        }
         gpu.close();
     }
 }
@@ -612,6 +635,9 @@ impl run {
     } finally {
         if flight.duel is not None {
             flight.duel.close();
+        }
+        if flight.trees is not None {
+            flight.trees.close();
         }
         flight.audio.close();
         view.close();

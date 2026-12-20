@@ -296,7 +296,7 @@ impl model(name: str) -> Mesh {
 impl Flight.landscape(gpu: FrameGraph, assets: str) {
     self.groves = forest();
     details: list[Detail] = [];
-    pack = MeshPack(assets) if assets else None;
+    pack = MeshStream(assets, 16777216) if assets else None;
     def part(name: str) -> Mesh {
         source = "impl/beacon.boat.impl.jac"
             if name == "Sailboat"
@@ -306,7 +306,6 @@ impl Flight.landscape(gpu: FrameGraph, assets: str) {
             mesh = bank.load(name);
             length = bank.compressed[name];
             self.assets.append(mesh_item(name, mesh, source, "Cooked", length));
-            bank.release(name);
             return mesh;
         }
         mesh = model(name);
@@ -319,40 +318,51 @@ impl Flight.landscape(gpu: FrameGraph, assets: str) {
         mesh.extend(part("Headland"));
         mesh.extend(part("Lighthouse"));
         cutter = part("Sailboat");
+        trees = Landscape(pack, TREE_RANGE, 3.0, 120, 156, "Forest")
+            if pack is not None
+            else None;
+        self.trees = trees;
         for (name, cell) in self.groves.items() {
-            packed = 0;
-            if pack is not None {
-                near = pack.load(name);
+            center = cell.center();
+            source = "impl/beacon.coast.impl.jac";
+            if pack is not None and trees is not None {
                 far = pack.load(name + "-far");
                 packed = pack.compressed[name] + pack.compressed[name + "-far"];
-                pack.release(name);
-                pack.release(name + "-far");
+                (rows_high, indices_high) = pack.shapes[name];
+                details.append(trees.proxy(mesh, name, center, far));
+                info = mesh_item(
+                    name,
+                    far,
+                    source,
+                    "Cooked",
+                    packed,
+                    streamed=(rows_high, indices_high, TREE_RANGE),
+                );
             } else {
                 near = cell.model(False);
                 far = cell.model(True);
+                indices_high = len(near.indices);
+                details.extend(mesh.levels(center, [(0.0, near), (TREE_RANGE, far)]));
+                info = mesh_item(
+                    name, near, source, "Generated", alternatives=[(TREE_RANGE, far)]
+                );
             }
-            center = cell.center();
-            details.extend(mesh.levels(center, [(0.0, near), (TREE_RANGE, far)]));
-            info = mesh_item(
-                name,
-                near,
-                "impl/beacon.coast.impl.jac",
-                "Cooked" if packed else "Generated",
-                packed,
-                alternatives=[(TREE_RANGE, far)],
-            );
             info["kind"] = "Grove";
             info["region"] = "Forest";
             info["position"] = [center[0], center[1], center[2]];
             info["behavior"] = f"{len(cell.trees)} pines. Both views select "
-                f"{len(near.indices) // 3} triangles up close and "
-                f"{len(far.indices) // 3} at {TREE_RANGE} m and beyond.";
+                f"{indices_high // 3} triangles up close and {len(far.indices) // 3} "
+                f"at {TREE_RANGE} m and beyond.";
             self.assets.append(info);
         }
-    } finally {
+        if trees is not None {
+            details.extend(trees.reserve(mesh));
+        }
+    } except Exception {
         if pack is not None {
             pack.close();
         }
+        raise;
     }
     first = len(mesh.points) // 4;
     bands: list[f32] = [];

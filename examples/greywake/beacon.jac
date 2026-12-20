@@ -1,7 +1,8 @@
 """Fly the Greywake headland, a coastal landscape illuminated by a low sun."""
 import from engine.deferred { Mesh, Material, Camera, Sun, deferred, rigid, Detail }
 import from engine.studio { Inspector, mesh_item }
-import from engine.assets { MeshPack, cook }
+import from engine.assets { MeshStream, cook }
+import from engine.world { Landscape }
 import from engine.render { FrameGraph }
 import from accel { kernel, tensor }
 import from engine.shader { shader, Port, saturate }
@@ -196,6 +197,7 @@ obj Flight {
         ),
         assets: list[dict[str, any]] = [],
         groves: dict[str, Grove] = {},
+        trees: Landscape | None = None,
         duel: Duel | None = None,
         rival_radius: float = 0.0,
         selected: str = "Lighting",
