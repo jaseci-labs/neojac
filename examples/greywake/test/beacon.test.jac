@@ -141,3 +141,17 @@ test "Step cannot advance a full input tape" {
     flight.command("step", None);
     assert "step" not in flight.commands();
 }
+
+test "The cutter navigates a closed circuit with room for the hull" {
+    patrol = Patrol();
+    patrol.chart();
+    assert patrol.position(0.0) == patrol.position(patrol.total);
+    for i in range(int(patrol.total * 4)) {
+        (x, z) = patrol.position(i * 0.25);
+        for j in range(12) {
+            angle = math.pi * j / 6.0;
+            assert coast_height(x + 1.7 * math.cos(angle), z + 1.7 * math.sin(angle))
+                < -0.3;
+        }
+    }
+}

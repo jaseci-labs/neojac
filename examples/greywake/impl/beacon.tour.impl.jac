@@ -28,6 +28,7 @@ impl Tour.tracks -> list[dict[str, any]] {
             "start": int(self.path.times[3]),
             "end": self.end(),
         },
+        {"name": "Windward", "id": "Windward", "start": 0, "end": self.end()},
         {"name": "Gate lights", "id": "Signal bands", "start": 0, "end": self.end()},
     ];
 }

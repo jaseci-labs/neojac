@@ -82,7 +82,7 @@ impl Flight.command(op: str, value: any) {
         self.mode = str(value)
             if op == "camera"
             else (
-                ("Channel" if self.selected == "Swell" else "Beacon")
+                {"Windward": "Cutter", "Swell": "Channel"}.get(self.selected, "Beacon")
                     if op == "frame"
                     else "Approach"
             );
@@ -95,7 +95,7 @@ impl Flight.command(op: str, value: any) {
                 }
             }
         }
-        if self.mode == "Cockpit" {
+        if self.mode in ["Cockpit", "Cutter"] {
             self.follow();
         } elif self.mode == "Beacon" {
             self.camera = Camera(-4.0, 12.0, -6.0, yaw=-0.72, pitch=0.065);
@@ -106,7 +106,14 @@ impl Flight.command(op: str, value: any) {
         }
     } elif op == "pose"
         and isinstance(value, dict)
-        and value.get("mode") in ["Approach", "Beacon", "Channel", "Cockpit", "Dolly"]
+        and value.get("mode") in [
+            "Approach",
+            "Beacon",
+            "Channel",
+            "Cockpit",
+            "Dolly",
+            "Cutter",
+        ]
         and all([
             isinstance(value.get(k), int) or isinstance(value.get(k), float)
             for k in ["x", "y", "z", "yaw", "pitch", "zoom"]
@@ -117,7 +124,7 @@ impl Flight.command(op: str, value: any) {
             self.race.begin("Paused");
         }
         self.mode = "Approach"
-            if value["mode"] in ["Cockpit", "Dolly"]
+            if value["mode"] in ["Cockpit", "Dolly", "Cutter"]
             else str(value["mode"]);
         self.camera.x = float(value["x"]);
         self.camera.y = float(value["y"]);
@@ -181,7 +188,7 @@ impl Flight.update(gpu: FrameGraph, ns: int) {
     if self.mode == "Dolly" {
         return;
     }
-    if self.mode == "Cockpit" {
+    if self.mode in ["Cockpit", "Cutter"] {
         self.follow();
         if steps > 0 and self.audio.online {
             self.chime(previous);
@@ -245,6 +252,16 @@ impl Flight.follow {
     if self.mode == "Cockpit" {
         b = self.race.ship;
         self.camera = Camera(b.x, b.y, b.z, pitch=-0.045, fov=1.13);
+    } elif self.mode == "Cutter" {
+        vessel = self.patrol.pose(self.moment() / self.race.clock.hz);
+        m = vessel.matrix();
+        yaw = math.atan2(m[2], m[10]) - 1.08;
+        x = vessel.x - 7.2 * math.sin(yaw);
+        z = vessel.z - 7.2 * math.cos(yaw);
+        y = max(2.5, coast_height(x, z) + 1.5);
+        self.camera = Camera(
+            x, y, z, yaw=yaw, pitch=math.atan2(1.7 - y, 7.2), fov=0.88
+        );
     }
 }
 
@@ -254,6 +271,7 @@ impl Flight.draw(gpu: FrameGraph, present: bool = True) {
     values = self.camera.parameters(gpu, self.sun);
     values["phase"] = elapsed;
     values["cleared"] = float(len(self.race.hits));
+    values.update(self.patrol.pose(elapsed).parameters("Windward"));
     gpu.frame(values, present=present);
 }
 
@@ -263,6 +281,9 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
             "the GPU.",
         "Signal bands": "Cyan light sweeps around the next hoop. Amber lies ahead and "
             "green marks completed gates.",
+        "Windward": f"A sailing cutter follows a {round(self.patrol.total, 1)} m route "
+            f"through {self.patrol.faces} navigable triangles. Its attitude follows "
+            f"the waves.",
         "Camera visibility": "The view frustum selects batches of up to 64 triangles "
             "for Geometry.",
         "Sun visibility": "The shadow volume selects casters independently of the "
@@ -277,12 +298,18 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         "name": "Greywake",
         "world": "Beacon Sound",
         "items": [
-            view.pipeline(task, "impl/beacon.coast.impl.jac", notes[task.name])
+            view.pipeline(
+                task,
+                "impl/beacon.boat.impl.jac"
+                    if task.name == "Windward"
+                    else "impl/beacon.coast.impl.jac",
+                notes[task.name],
+            )
             for task in view.gpu.passes
         ] + [gate.item() for gate in self.race.course],
         "commands": self.commands(),
         "camera": self.pose(),
-        "cameras": ["Approach", "Beacon", "Channel", "Cockpit", "Dolly"],
+        "cameras": ["Approach", "Beacon", "Channel", "Cockpit", "Dolly", "Cutter"],
         "layer": "Lit",
         "layers": ["Lit"],
         "tracks": self.tour.tracks(),
@@ -308,7 +335,7 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
     if self.comparison is not None {
         request: any = self.comparison;
         self.comparison = None;
-        other = Flight();
+        other = Flight(patrol=self.patrol);
         other.load(request["inputs"], int(request["tick"]));
         other.tour.tick = int(request["time"]);
         other.command("pose", request["camera"]);
@@ -339,7 +366,7 @@ impl export_frames {
     gpu = FrameGraph(1280, 720);
     try {
         flight = Flight();
-        landscape(gpu, flight.race.course);
+        landscape(gpu, flight.race.course, flight.patrol);
         if "--sequence" in sys.argv {
             idx = sys.argv.index("--sequence");
             if len(sys.argv) != idx + 5 {
@@ -394,7 +421,7 @@ impl run {
     gpu = view.gpu;
     flight = Flight();
     try {
-        landscape(gpu, flight.race.course);
+        landscape(gpu, flight.race.course, flight.patrol);
         def state -> dict[str, any] {
             return flight.state(view);
         }

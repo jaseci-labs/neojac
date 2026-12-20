@@ -1,11 +1,12 @@
 """Fly the Greywake headland, a coastal landscape illuminated by a low sun."""
-import from engine.deferred { Mesh, Material, Camera, Sun, deferred }
+import from engine.deferred { Mesh, Material, Camera, Sun, deferred, rigid }
 import from engine.studio { Inspector }
 import from engine.render { FrameGraph }
 import from accel { kernel, tensor }
 import from engine.shader { shader, Port, saturate }
 import from engine.play { Clock, Tape }
-import from engine.animation { Track }
+import from engine.animation { Track, Transform }
+import from engine.navigation { NavMesh, Point }
 import from engine.physics { Body }
 import from jaclang.comptime { embed }
 import from engine.audio { Mixer, Sound }
@@ -19,7 +20,22 @@ def coast_height(x: float, z: float) -> float;
 def terrain(mesh: Mesh);
 def ocean(mesh: Mesh);
 def tower(mesh: Mesh);
-def landscape(gpu: FrameGraph, course: list[Hoop]);
+def landscape(gpu: FrameGraph, course: list[Hoop], patrol: Patrol);
+def waterline(x: f32, z: f32, phase: f32) -> f32;
+def launch -> Mesh;
+def sail(mesh: Mesh, width: float, height: float, main: bool);
+
+obj Patrol {
+    has waypoints: list[Point] = [],
+        lengths: list[float] = [],
+        total: float = 0.0,
+        extent: float = 0.0,
+        faces: int = 0;
+    def chart;
+    def position(along: float) -> Point;
+    def pose(seconds: float) -> Transform;
+}
+
 def signal(
     i: int,
     points: tensor[f32, _, 4],
@@ -107,6 +123,7 @@ obj Flight {
         last_y: float = 0.0,
         race: Trial = Trial(),
         tour: Tour = Tour(),
+        patrol: Patrol = Patrol(),
         space: bool = False,
         enter: bool = False,
         last_title: str = "",

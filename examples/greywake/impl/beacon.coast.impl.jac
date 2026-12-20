@@ -150,6 +150,18 @@ impl tower(mesh: Mesh) {
     mesh.frustum(x, 14.28, z, 1.81, 1.81, 0.035, iron, 24, False);
 }
 
+impl waterline(x: f32, z: f32, phase: f32) -> f32 {
+    a = f32(0.31) * x + f32(0.82) * z - phase * f32(2.933);
+    b = f32(-1.19) * x + f32(1.72) * z - phase * f32(4.529);
+    c = f32(3.07) * x + f32(2.32) * z - phase * f32(6.144);
+    d = f32(-3.42) * x + f32(6.95) * z - phase * f32(8.717);
+    h = f32(0.13) * math.sin(a)
+        + f32(0.052) * math.sin(b)
+        + f32(0.032) * math.sin(c)
+        + f32(0.018) * math.sin(d);
+    return h;
+}
+
 impl swell(
     i: int,
     points: tensor[f32, _, 4],
@@ -163,10 +175,7 @@ impl swell(
     b = f32(-1.19) * x + f32(1.72) * z - phase * f32(4.529);
     c = f32(3.07) * x + f32(2.32) * z - phase * f32(6.144);
     d = f32(-3.42) * x + f32(6.95) * z - phase * f32(8.717);
-    h = f32(0.13) * math.sin(a)
-        + f32(0.052) * math.sin(b)
-        + f32(0.032) * math.sin(c)
-        + f32(0.018) * math.sin(d);
+    h = waterline(x, z, phase);
     points[i, 1] = h;
     normals[i, 0] = -f32(0.0403) * math.cos(a)
         + f32(0.06188) * math.cos(b)
@@ -216,7 +225,7 @@ impl signal(
         + pulse * f32(4.6);
 }
 
-impl landscape(gpu: FrameGraph, course: list[Hoop]) {
+impl landscape(gpu: FrameGraph, course: list[Hoop], patrol: Patrol) {
     mesh = Mesh();
     ocean(mesh);
     rows = len(mesh.points) // 4;
@@ -227,6 +236,9 @@ impl landscape(gpu: FrameGraph, course: list[Hoop]) {
     for (ordinal, gate) in enumerate(course) {
         gate.build(mesh, ordinal, bands);
     }
+    hoops = len(bands) // 3;
+    patrol.chart();
+    boat = rigid("Windward", mesh, launch(), bands, patrol.extent);
     gpu.upload(3, 3, bands);
     lights = shader(
         "compute",
@@ -254,7 +266,8 @@ impl landscape(gpu: FrameGraph, course: list[Hoop]) {
         mesh,
         modifiers=[
             ("Swell", rows, waves, 0.232),
-            ("Signal bands", len(bands) // 3, lights, 0.0),
+            ("Signal bands", hoops, lights, 0.0),
+            boat,
         ],
     );
 }
