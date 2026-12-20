@@ -19,7 +19,7 @@ import from engine.world { Hierarchy, Landscape, Clipmap }
 import from engine.render { FrameGraph, FramePlan, WebGraph, VirtualTexture }
 import from accel { kernel, tensor }
 import from engine.shader { shader, Port, saturate, PageGrid }
-import from engine.play { Clock, Tape }
+import from engine.play { Clock, Tape, ActionMap }
 import from engine.animation { Track, Transform, Clip, Skeleton }
 import from engine.navigation { NavMesh, Point }
 import from engine.physics { Body }
@@ -278,8 +278,43 @@ obj Flight {
         race: Trial = Trial(),
         tour: Tour = Tour(),
         patrol: Patrol = Patrol(),
-        space: bool = False,
-        enter: bool = False,
+        controls: ActionMap = ActionMap(
+            keys={
+                257: "launch",
+                32: "pause",
+                82: "home",
+                76: "leave",
+                65: "left",
+                68: "right",
+                81: "descend",
+                69: "climb",
+                87: "forward",
+                83: "reverse",
+                340: "boost",
+                262: "pan right",
+                263: "pan left",
+                265: "tilt up",
+                264: "tilt down",
+            },
+            buttons={
+                0: "launch",
+                4: "descend",
+                5: "climb",
+                8: "home",
+                9: "pause",
+                10: "boost",
+                12: "forward",
+                13: "reverse",
+                14: "left",
+                15: "right",
+            },
+            sticks={
+                0: ("left", "right"),
+                1: ("forward", "reverse"),
+                2: ("pan left", "pan right"),
+                3: ("tilt up", "tilt down"),
+            },
+        ),
         last_title: str = "",
         take: bool = False,
         audio: Mixer = Mixer(voices=4),
@@ -303,6 +338,7 @@ obj Flight {
     def source(name: str) -> str;
     def draw(gpu: FrameGraph, present: bool = True);
     def state(view: Inspector) -> dict[str, any];
+    def thrust -> int;
     def update(gpu: FrameGraph, ns: int);
 }
 

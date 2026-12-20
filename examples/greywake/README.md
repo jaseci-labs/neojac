@@ -122,6 +122,13 @@ Drag to look around or use the arrow keys. Fly with **WASD**, use **Q/E**
 to descend or climb and hold **Shift** for speed. **Space** pauses the
 sun and waves. **R** returns to the approach. **Esc** closes the window.
 
+With the flight window focused, use a standard gamepad's left stick to
+move, right stick to look and bumpers to descend or climb. Press the
+left stick for speed. The bottom face button starts a cockpit run.
+Use **Start** to pause or resume and the left center button to return
+to the approach. In the cockpit, the left stick or directional pad and
+the bumpers control thrust. Replay uses the same recording as keyboard flight.
+
 Choose **Channel** for the waterline or **Beacon** for the lantern. Save a
 view, move and recall it to restore your position, direction and lens.
 Moving off a preset or framing a grove or gate switches the selector

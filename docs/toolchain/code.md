@@ -854,6 +854,20 @@ and its argument. Call it on the window thread, once per frame after
 `gpu.poll()`. Leave the loop if either returns false. Close the inspector
 and the graph when the loop ends.
 
+For native input, import `ActionMap` from `engine.play` and bind GLFW
+key codes, standard gamepad buttons and stick axes. For example,
+`actions = ActionMap({32: "jump"}, {0: "jump"}, {0: ("left", "right")})`.
+Call `gpu.controls(actions)` once after polling. Use `actions.pressed("jump")`
+for a new press and `actions.axis("left", "right")` for signed travel.
+A stick's travel beyond `dead_zone` (default 0.18) scales to full range.
+
+`gpu.gamepad()` reads the first mapped controller in the focused window,
+or returns `None`. Pass the joystick index to `gamepad(index)` or
+`controls(actions, index)` to address a particular device. The snapshot
+contains a bit mask of standard browser button indices, left and right
+stick x/y pairs in `axes`, and `left_trigger` and `right_trigger` in [0, 1].
+See `examples/greywake/beacon.jac` for flight bindings.
+
 A Studio launch connects the game over the app's local window channel. The desktop
 can embed the surface on X11 and Win32. A browser uses a separate native window
 on the machine running the game. Vulkan draws directly into the game surface.

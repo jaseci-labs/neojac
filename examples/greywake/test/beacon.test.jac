@@ -10,6 +10,18 @@ test "A camera bookmark restores its flight position and lens" {
     assert flight.pose() == saved;
 }
 
+test "The cockpit packs remapped controls into the same recording" {
+    flight = Flight();
+    flight.mode = "Cockpit";
+    flight.controls.sample({87, 65, 69});
+    assert flight.thrust() == 24;
+    flight.controls.keys[90] = "forward";
+    flight.controls.sample({90, 65, 69});
+    assert flight.thrust() == 24;
+    flight.mode = "Free";
+    assert flight.thrust() == 13;
+}
+
 test "The channel pilot clears every hoop in order" {
     race = Trial();
     race.begin("Pilot");

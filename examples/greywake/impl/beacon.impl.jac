@@ -208,13 +208,25 @@ impl Flight.command(op: str, value: any) {
     }
 }
 
+impl Flight.thrust -> int {
+    if self.mode != "Cockpit" {
+        return 13;
+    }
+    return 13
+        + round(self.controls.axis("left", "right"))
+        + 3 * round(self.controls.axis("descend", "climb"))
+        + 9 * round(self.controls.axis("reverse", "forward"));
+}
+
 impl Flight.update(gpu: FrameGraph, ns: int) {
     dt = min(0.1, ns / 1000000000);
     race = self.race;
-    if self.duel is not None and gpu.key(76) {
+    actions = self.controls;
+    gpu.controls(actions);
+    if self.duel is not None and actions.pressed("leave") {
         self.command("leave", None);
     }
-    if self.duel is None and gpu.key(257) and not self.enter {
+    if self.duel is None and actions.pressed("launch") {
         self.audio.reset();
         self.leave_tour();
         race.tape.clear();
@@ -222,25 +234,17 @@ impl Flight.update(gpu: FrameGraph, ns: int) {
         race.begin("Live");
         self.mode = "Cockpit";
     }
-    self.enter = gpu.key(257);
-    if gpu.key(82) {
+    if actions.pressed("home") {
         self.command("home", None);
     }
-    if gpu.key(32) and not self.space {
+    if actions.pressed("pause") {
         resume = "Sequence" if self.mode == "Dolly" else "Live";
         self.command("play", resume if race.mode == "Paused" else "Paused");
     }
-    self.space = gpu.key(32);
     previous = len(race.hits);
     steps = 0;
     duel = self.duel;
-    controls = 13;
-    if self.mode == "Cockpit" {
-        controls += int(gpu.key(68))
-            - int(gpu.key(65))
-            + 3 * (int(gpu.key(69)) - int(gpu.key(81)))
-            + 9 * (int(gpu.key(87)) - int(gpu.key(83)));
-    }
+    controls = self.thrust();
     if duel is not None {
         before = race.tape.tick;
         duel.update(race, controls, ns);
@@ -291,16 +295,16 @@ impl Flight.update(gpu: FrameGraph, ns: int) {
     self.dragging = gpu.button(0);
     self.last_x = x;
     self.last_y = y;
-    c.yaw += dt * (int(gpu.key(262)) - int(gpu.key(263)));
-    c.pitch += dt * (int(gpu.key(265)) - int(gpu.key(264)));
+    c.yaw += dt * actions.axis("pan left", "pan right");
+    c.pitch += dt * actions.axis("tilt down", "tilt up");
     c.pitch = min(1.52, max(-1.52, c.pitch));
     c.fov = min(1.8, max(0.33, c.fov));
-    speed = dt * (21.0 if gpu.key(340) else 7.5);
-    ahead = speed * (int(gpu.key(87)) - int(gpu.key(83)));
-    side = speed * (int(gpu.key(68)) - int(gpu.key(65)));
+    speed = dt * (21.0 if "boost" in actions.active else 7.5);
+    ahead = speed * actions.axis("reverse", "forward");
+    side = speed * actions.axis("left", "right");
     c.x += ahead * math.sin(c.yaw) + side * math.cos(c.yaw);
     c.z += ahead * math.cos(c.yaw) - side * math.sin(c.yaw);
-    c.y += speed * (int(gpu.key(69)) - int(gpu.key(81)));
+    c.y += speed * actions.axis("descend", "climb");
     c.x = max(-96.0, min(96.0, c.x));
     c.z = max(-60.0, min(115.0, c.z));
     c.y = max(0.6, max(coast_height(c.x, c.z) + 1.25, min(56.0, c.y)));
