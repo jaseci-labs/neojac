@@ -67,6 +67,13 @@ Imported textures in slots 4 through 259 use linear filtering and repeat
 addressing. A single fragment stage can sample up to 16 distinct images. Offscreen targets share these slots and clamp at the edge.
 They use nearest sampling unless you pass `linear=True` to `gpu.target`.
 
+For a texture array, pass a nonempty list of equal-sized images to
+`gpu.texture(4, images)`. Each layer gets its own mip chain. Give the
+fragment shader a scalar input with `Port("sheet", "input", 1)` and
+sample with `Port("albedo", "texture", 4, uv="uv", layer="sheet")`.
+Supply the same zero-based layer number at all three corners of a triangle.
+Studio shows the layer count and the name of the selector in the binding.
+
 Use `offset=(-1, 0)` on a texture port to sample one texel to the left.
 Bind several ports to the same texture and UV input with different offsets
 for spatial filters. Components range from −8 to 7. Use offsets with

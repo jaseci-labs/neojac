@@ -145,28 +145,38 @@ struct Quad {
 
 impl WebGPU.downsample(image: any, sampler: any, pipeline: any) {
     encoder: any = self.device.createCommandEncoder();
-    source: any = image.createView({"mipLevelCount": 1});
-    for k in range(1, image.mipLevelCount) {
-        target: any = image.createView({"baseMipLevel": k, "mipLevelCount": 1});
-        draw: any = encoder.beginRenderPass({
-            "colorAttachments": [
-                {"view": target, "loadOp": "clear", "storeOp": "store"},
-            ],
-        });
-        draw.setPipeline(pipeline);
-        draw.setBindGroup(
-            0,
-            self.device.createBindGroup({
-                "layout": pipeline.getBindGroupLayout(0),
-                "entries": [
-                    {"binding": 0, "resource": source},
-                    {"binding": 1, "resource": sampler},
+    for layer in range(image.depthOrArrayLayers) {
+        view: any = {
+            "dimension": "2d",
+            "baseArrayLayer": layer,
+            "arrayLayerCount": 1,
+            "baseMipLevel": 0,
+            "mipLevelCount": 1,
+        };
+        source: any = image.createView(view);
+        for k in range(1, image.mipLevelCount) {
+            view["baseMipLevel"] = k;
+            target: any = image.createView(view);
+            draw: any = encoder.beginRenderPass({
+                "colorAttachments": [
+                    {"view": target, "loadOp": "clear", "storeOp": "store"},
                 ],
-            }),
-        );
-        draw.draw(3);
-        draw.end();
-        source = target;
+            });
+            draw.setPipeline(pipeline);
+            draw.setBindGroup(
+                0,
+                self.device.createBindGroup({
+                    "layout": pipeline.getBindGroupLayout(0),
+                    "entries": [
+                        {"binding": 0, "resource": source},
+                        {"binding": 1, "resource": sampler},
+                    ],
+                }),
+            );
+            draw.draw(3);
+            draw.end();
+            source = target;
+        }
     }
     self.device.queue.submit([encoder.finish()]);
 }
@@ -206,8 +216,8 @@ impl WebGPU.images {
             self.device.queue.writeTexture(
                 {"texture": image},
                 pixels,
-                {"bytesPerRow": tex.width * 4},
-                [tex.width, tex.height],
+                {"bytesPerRow": tex.width * 4, "rowsPerImage": tex.height},
+                [tex.width, tex.height, max(1, tex.planes)],
             );
             if tex.levels > 1 {
                 if fmt not in pipelines {

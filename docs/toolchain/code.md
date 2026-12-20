@@ -742,6 +742,11 @@ for linear data such as material masks. For generated pixels, construct
 `Image(width, height, rgba)` from the same module. Use `picture.png()`
 to encode an sRGB preview.
 
+To sample several equal-sized images through one binding, pass a list
+of images to `gpu.texture`. Set `layer` on the texture port to the name
+of a scalar fragment input. Supply a constant integer index per triangle.
+Both renderers generate mip levels separately for each layer.
+
 The graph can name 256 textures. Each fragment stage can sample up to
 16 distinct textures, counting a virtual texture as two. Reading the
 same image at several offsets or distinct coordinates costs one binding.
