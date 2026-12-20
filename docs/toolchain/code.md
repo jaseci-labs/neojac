@@ -1111,6 +1111,11 @@ darker of this result and the directional shadow maps for direct sunlight.
 Use a short distance for fine details. Offscreen and hidden blockers are
 absent from this pass and long rays can miss thin objects.
 
+**Surface** stores linear base color and metallic weight in a half-float
+attachment. This keeps dark colors through the lighting pass, including
+emissive materials with color values below one 8-bit step. Budget 32 bytes
+per surface pixel for the four color attachments, plus depth.
+
 **Lighting** writes the directly shaded view plus the diffuse and emitted
 radiance and projected pixel area in slots 17 and 18. **Diffuse bounce**
 gathers light from eight surrounding patches using their surface normals
