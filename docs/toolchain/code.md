@@ -787,7 +787,11 @@ shadow passes. Its buffers stay allocated and compute passes still run.
 Use `engine.assets.MeshStream(path, limit)` for background reads. Its
 worker owns the archive. `limit` counts uncompressed bytes, including
 completed jobs until collection. `request(name)` queues a mesh once and
-returns false if the queue budget is full. `collect(name)` returns
+returns false if the queue budget is full. Pass `max_jobs` to cap the
+number of outstanding reads. Lowering the cap preserves queued work and
+blocks new requests until enough results are collected. The landscape
+uses `land.batch` for this cap during interactive frames, with a default
+of four reads. `collect(name)` returns
 `None` while the read is pending. Use `load(name)` for synchronous
 startup loads and call `close()` on exit to join the worker.
 
