@@ -32,7 +32,7 @@ impl WebGPU.pipeline(task: any, index: int) {
             if n in entries {
                 continue;
             }
-            if b.role == "storage" and (b.reads or b.writes) {
+            if b.role in ["storage", "instance"] and (b.reads or b.writes) {
                 entries[n] = {"buffer": self.resources[n]};
             } elif b.role == "bounds" {
                 entries[n] = {
@@ -67,11 +67,16 @@ impl WebGPU.pipeline(task: any, index: int) {
             for fmt in target.formats {
                 color: dict[str, any] = {"format": TARGETS[fmt]};
                 if task.blend != "opaque" {
+                    if task.blend == "add-rgb" {
+                        color["writeMask"] = 7;
+                    }
                     color["blend"] = {
                         "color": {
-                            "srcFactor": "src-alpha",
+                            "srcFactor": "one"
+                                if task.blend == "add-rgb"
+                                else "src-alpha",
                             "dstFactor": "one"
-                                if task.blend == "add"
+                                if task.blend in ["add", "add-rgb"]
                                 else "one-minus-src-alpha",
                         },
                         "alpha": {
@@ -98,7 +103,7 @@ impl WebGPU.pipeline(task: any, index: int) {
         };
         pipeline = await device.createRenderPipelineAsync(layout);
         if task.topology == "triangles" {
-            self.triangles += (task.indices or task.count) // 3;
+            self.triangles += (task.indices or task.count) // 3 * task.instances;
         }
     }
     self.pipelines.append(pipeline);
@@ -229,11 +234,11 @@ impl WebGPU.frame(
                     }
                     self.draws += stop - first;
                 } else {
-                    render.drawIndexed(task.indices, 1, task.first);
+                    render.drawIndexed(task.indices, task.instances, task.first);
                     self.draws += 1;
                 }
             } else {
-                render.draw(task.count);
+                render.draw(task.count, task.instances);
                 self.draws += 1;
             }
         }

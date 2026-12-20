@@ -2,6 +2,7 @@
 import from engine.deferred {
     Mesh,
     Material,
+    PointLight,
     Camera,
     Temporal,
     Sun,

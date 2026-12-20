@@ -419,6 +419,9 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
             "previous depth.",
         "Diffuse bounce": "Gather light from nearby surfaces. Reproject previous HDR "
             "color along the motion vectors and reject hidden surfaces.",
+        "Point lights": "The lighthouse lantern and keeper’s door cast warm light onto "
+            "nearby surfaces. One indexed quad per light adds radiance to the direct "
+            "and diffuse passes.",
         "Lighting": "Directional light, reflected sky and coastal haze in linear HDR.",
         "Tone mapping": "Mix light scattered by the lens before filmic exposure and "
             "display encoding.",

@@ -38,7 +38,10 @@ measuring a release build on the target GPU.
 
 For an indexed 3D scene, use the native **beacon** app in
 [`examples/greywake`](../../../examples/greywake/README.md#beacon-sound).
-Build a mesh with linear colors and normals. Schedule deformation kernels in
+Build a mesh with linear colors and normals. Use `PointLight` for local
+illumination and inspect **Point lights** in World to check the instance
+count. Verify light reach and color transfer with bloom disabled first.
+Schedule deformation kernels in
 `deferred` before the shadow and surface passes. Include each deformation’s
 maximum displacement so culling covers the animated geometry. Inspect the
 attachment formats in World. Check **Near shadows** against **Sun shadows**

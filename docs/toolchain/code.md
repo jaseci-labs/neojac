@@ -719,6 +719,13 @@ vertical clip coordinate so the same scene stays upright on both devices.
 | 20–35 | Sampler for texture binding plus 16. |
 | 36 | A 128-byte uniform buffer. Word zero is the unsigned row count. Each scalar port occupies its numbered word as a 32-bit float. |
 
+For repeated geometry, pass `instances=n` to `draw`. A vertex port with
+role `instance` reads one row per copy. A `storage` port reads one row
+per vertex. Both can share an allocation with the same row width and
+different `first` offsets. Direct draws may use indices. Visibility
+draws own the instance count and choose zero or one per batch.
+In Studio, select a draw to inspect the instance count and its bindings.
+
 Dispatch enough workgroups to cover the rows, rounding up. The compute stage
 checks the last group against the count. A visibility kernel writes the instance
 count in the five-word indexed indirect draw record for each row.
@@ -791,6 +798,15 @@ Call `deferred(gpu, mesh)` once and pass `camera.parameters(gpu, sun)` to
 `gpu.frame` each frame. A camera at zero yaw looks along positive Z, with
 positive Y up. Angles are in radians. Geometry outside the sun's orthographic
 volume receives direct light without shadows.
+
+For local lighting, pass a list of `PointLight` objects from
+`engine.deferred` when building the plan. For example,
+`deferred(gpu, mesh, lights=[PointLight(0.0, 2.0, 3.0, 6.0, 8.0, 3.0, 1.0)])`
+places a warm light at (0, 2, 3) with six world units of reach. The last
+three values are linear red, green and blue intensities. Light falls off
+with the square of distance and fades to zero at the boundary. Set
+`radius` to limit intensity close to the source. The lights are unshadowed
+and contribute to direct light, diffuse bounce and bloom on both backends.
 
 For temporal reconstruction, create one `Temporal()` from `engine.deferred`
 per view. Pass it as the third argument to `camera.parameters` once per
