@@ -355,6 +355,7 @@ impl Flight.draw(gpu: FrameGraph, present: bool = True) {
     hidden: set[str] = trees.update(gpu, self.camera, not present or not gpu.frames)
         if trees is not None
         else set();
+    self.focus_rock(not present or not gpu.frames);
     hidden.update(self.omitted(gpu.height));
     if self.rival_radius > 0.0 {
         rival = duel.pose() if duel is not None else Transform();
@@ -462,6 +463,7 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
             patrol=self.patrol,
             rival_radius=self.rival_radius,
             trees=self.trees,
+            rocks=self.rocks,
             canopy=self.canopy,
         );
         other.load(request["inputs"], int(request["tick"]));
@@ -476,14 +478,18 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         if trees is not None {
             trees.update(view.gpu, self.camera, True);
         }
+        self.focus_rock(True);
     }
     if trees is not None {
         packet["pages"] = trees.stats();
     }
     hidden = self.omitted(view.gpu.height);
+    rock = self.rocks;
     for item in self.assets {
         name = str(item["name"]);
-        if name in self.woodland {
+        if name == "Headland" and rock is not None {
+            item["texturePages"] = rock.stats();
+        } elif name in self.woodland {
             item["residency"] = "Individual groves" if name in hidden else "Combined";
         } elif name in self.groves {
             if "Forest/" + name in hidden {

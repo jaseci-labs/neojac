@@ -431,6 +431,7 @@ impl Flight.landscape(gpu: FrameGraph, assets: str) {
         mesh = part("Ocean");
         rows = len(mesh.points) // 4;
         mesh.extend(part("Headland"));
+        land_end = len(mesh.points) // 4;
         mesh.extend(part("Lighthouse"));
         cutter = part("Sailboat");
         trees = Landscape(pack, TREE_RANGE, TREE_LEAD, "Forest")
@@ -545,6 +546,20 @@ impl Flight.landscape(gpu: FrameGraph, assets: str) {
             f32(coast_height(x, z)),
         ]);
     }
+    start_uv = len(bands) // 3;
+    bands.extend([f32(0)] * (3 * rows));
+    for i in range(rows, land_end) {
+        bands.extend([
+            mesh.points[i * 4] / f32(ROCK_SPAN) + f32(0.5),
+            mesh.points[i * 4 + 2] / f32(ROCK_SPAN) + f32(0.5),
+            f32(1),
+        ]);
+    }
+    bands.extend([f32(0)] * (3 * (len(mesh.points) // 4 - land_end)));
+    rock = VirtualTexture(
+        gpu, 10, ROCK_GRID, stone_tile(ROCK_GRID.levels() - 1, 0, 0), False
+    );
+    self.rocks = Clipmap(rock, stone_tile, 2);
     gpu.upload(3, 3, bands);
     lights = shader(
         "compute",
@@ -576,5 +591,11 @@ impl Flight.landscape(gpu: FrameGraph, assets: str) {
     if self.duel is not None {
         modifiers.append(opponent);
     }
-    deferred(gpu, mesh, details=details, modifiers=modifiers);
+    deferred(
+        gpu,
+        mesh,
+        details=details,
+        modifiers=modifiers,
+        texture=SurfaceMap(start_uv, ROCK_GRID),
+    );
 }

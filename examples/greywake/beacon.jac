@@ -1,11 +1,20 @@
 """Fly the Greywake headland, a coastal landscape illuminated by a low sun."""
-import from engine.deferred { Mesh, Material, Camera, Sun, deferred, rigid, Detail }
+import from engine.deferred {
+    Mesh,
+    Material,
+    Camera,
+    Sun,
+    deferred,
+    rigid,
+    Detail,
+    SurfaceMap,
+}
 import from engine.studio { Inspector, mesh_item }
 import from engine.assets { MeshStream, cook, partition }
-import from engine.world { Hierarchy, Landscape }
-import from engine.render { FrameGraph }
+import from engine.world { Hierarchy, Landscape, Clipmap }
+import from engine.render { FrameGraph, VirtualTexture }
 import from accel { kernel, tensor }
-import from engine.shader { shader, Port, saturate }
+import from engine.shader { shader, Port, saturate, PageGrid }
 import from engine.play { Clock, Tape }
 import from engine.animation { Track, Transform }
 import from engine.navigation { NavMesh, Point }
@@ -23,10 +32,14 @@ comptime BELL: bytes = embed("sound/harbor.wav");
 
 def coast_height(x: float, z: float) -> float;
 def grid_coordinate(index: int, core: int, step: float, growth: float) -> float;
+def stone_hash(x: int, y: int, mask: int) -> int;
+def stone_tile(level: int, x: int, y: int) -> bytes;
 def terrain(mesh: Mesh);
 def ocean(mesh: Mesh);
 def tower(mesh: Mesh);
-glob SEA_CELLS: int = 448,
+glob ROCK_GRID: PageGrid = PageGrid(128, 64, 101),
+     ROCK_SPAN: float = 256.0,
+     SEA_CELLS: int = 448,
      PARTS: list[str] = ["Ocean", "Headland", "Lighthouse", "Sailboat"],
      TREE_RANGE: float = 48.0,
      TREE_LEAD: float = 3.0,
@@ -231,6 +244,7 @@ obj Flight {
         woodland: dict[str, Stand] = {},
         canopy: Hierarchy = Hierarchy(),
         trees: Landscape | None = None,
+        rocks: Clipmap | None = None,
         duel: Duel | None = None,
         rival_radius: float = 0.0,
         selected: str = "Lighting",
@@ -249,6 +263,7 @@ obj Flight {
         bell: int = -1,
         comparison: any = None;
     def landscape(gpu: FrameGraph, assets: str);
+    def focus_rock(settle: bool);
     def valid(frames: any) -> bool;
     def load(frames: any, tick: int);
     def commands -> list[str];

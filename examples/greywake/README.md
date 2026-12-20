@@ -146,6 +146,13 @@ wave. **Sun shadows** and **Geometry** read the same positions. Inspect
 **Tone mapping** prepares the final image for the display. **Builds**
 reports the GPU time for each pass when timestamps are available.
 
+In **Assets**, select **Headland** to inspect the 8192 × 8192 stone and
+soil texture. Its 101 physical pages hold the terrain around the camera
+at eight scales. The finest tiles cover two meters each. Move along the
+shore to see the resident, pending, loaded and evicted counts change.
+During flight, up to four new tiles arrive each frame. Captures finish
+loading the requested view before reading its pixels.
+
 Select **Windward** in the outliner and click **Frame**, or choose the
 **Cutter** camera. The boat follows a closed course on a navigation mesh
 built from the seabed. Its hull samples the same twelve waves as the water.

@@ -430,3 +430,16 @@ test "The ocean removes waves beyond the local sampling limit" {
         and normals[1, 0] == f32(0)
         and normals[1, 2] == f32(0);
 }
+
+test "The stone texture repeats across the final tile without a filtering seam" {
+    size = ROCK_GRID.interior;
+    stride = 4 * (size + 2);
+    for level in range(ROCK_GRID.levels()) {
+        first = stone_tile(level, 0, 0);
+        last = stone_tile(level, (ROCK_GRID.tiles >> level) - 1, 0);
+        for i in range(size + 2) {
+            at = i * stride;
+            assert first[at:at + 8] == last[at + stride - 8:at + stride];
+        }
+    }
+}
