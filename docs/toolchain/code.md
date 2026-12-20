@@ -918,6 +918,17 @@ Call `deferred(gpu, mesh)` once and pass `camera.parameters(gpu, sun)` to
 positive Y up. Angles are in radians. Geometry outside the sun's orthographic
 volume receives direct light without shadows.
 
+To paint a mesh, put same-sized sRGB `Image` objects in `mesh.images`.
+Supply one `(u, v, layer)` triple per vertex in the flat `mesh.mapping`
+list of `f32` values. UVs start at the top left and repeat. All three
+corners of a triangle must select the same zero-based layer. Use -1 for
+plain vertex colors. The renderer multiplies the linear base color by
+the sampled RGB and treats the surface as opaque. Reflected sunlight
+uses the same material. `mesh.extend` rebases layers and shares repeated
+references to the same image. Use either these images or a `SurfaceMap`
+for the scene. Landscape paging accepts static vertex-colored parts.
+For streamed terrain detail, apply a virtual texture to the scene.
+
 The **Atmosphere** pass computes a daylight sky in linear HDR. The
 lighting pass samples the same sky for distant haze and reflections.
 `Sun.aerosol_depth` controls the vertical optical depth of airborne
@@ -1070,10 +1081,11 @@ Open a `MeshPack(path, budget=67108864)` in a loading phase. Call
 `pack.load(name)` for a shared mesh. Loading a new entry reads it
 synchronously and evicts the least recently used entries until it fits.
 The budget charges the larger of the inflated entry and the decoded
-payload, including the 28-byte header, 32 bytes per adaptive detail range,
+payload, including the 40-byte header, 32 bytes per adaptive detail range,
 48 bytes per static vertex or 80 per skinned vertex, four bytes per index
 and one byte per batch. Skinned meshes add four unsigned 32-bit joint IDs
-and four normalized float32 weights to each vertex.
+and four normalized float32 weights to each vertex. A textured mesh adds
+12 bytes per vertex and four bytes per image pixel across all layers.
 It excludes decoder scratch space, runtime containers, caller references
 and GPU allocations. A single entry larger than the budget is rejected.
 Use `pack.release(name)` to drop a cached reference and `pack.close()` in
@@ -1084,7 +1096,7 @@ and call `mesh.extend(part)` for each part. This rebases the triangle indices.
 For the Assets panel, add `engine.studio.mesh_item(name, mesh, source_file,
 "Cooked", pack.compressed[name])` to the snapshot items before combining
 parts. Give each item a unique name. The panel reports the vertex and
-triangle counts, index and attribute buffer cost, compressed payload,
+triangle counts, index, vertex and decoded image cost, compressed payload,
 and the first twelve distinct vertex materials converted to sRGB for
 display. They describe the mesh before any animation or shader writes.
 
@@ -1093,7 +1105,7 @@ display. They describe the mesh before any animation or shader writes.
 Use `partition(mesh, max_error=1.5)` on a static mesh to build adaptive
 geometry. The limit is in world units. The simplifier groups nearby
 meshlets, keeps patch borders fixed and estimates the error of progressively
-simpler triangle sets using position, normal and material data. Levels
+simpler triangle sets using positions, normals, UVs and material data. Levels
 reuse the same vertices. All their indices occupy memory. Use the default
 `max_error=0.0` to build meshlets at the original detail only.
 
@@ -1104,7 +1116,7 @@ The estimate describes the source geometry. Use a fixed topology for
 surfaces that deform independently of that shape. Assigning a named
 section or distance range to a mesh keeps its internal patch selection.
 
-Rebuild cooked meshes for the NJMS version 4 layout. **Assets** reports
+Rebuild cooked meshes for the NJMS version 5 layout. **Assets** reports
 stored triangles and the counts at the two extremes of patch selection.
 The number actually visible also depends on the view and culling.
 
@@ -1250,8 +1262,8 @@ that query. Expand the radius by the moving object's clearance as needed.
 In the deferred renderer, `rigid(name, mesh, part, attributes, travel)`
 appends a local-space part to the scene and returns a modifier. Give it
 a conservative upper bound on the translation length. It accounts for
-rotation separately. Upload the completed attribute list as triples to
-binding 3. Each frame, merge `Transform.parameters(name)` into the frame
+rotation separately. Pass the completed list to
+`deferred(gpu, mesh, attributes=attributes, modifiers=modifiers)`. Each frame, merge `Transform.parameters(name)` into the frame
 values. The transform uses a translation and an (x, y, z, w) quaternion.
 `parent.compose(child)` places a child relative to its parent. Use
 `blend` to interpolate poses. Greywake uses this rigid path for the rival.
@@ -1318,7 +1330,8 @@ one. Pass a world transform as the second argument to `rig.palette` to
 place the entire object.
 
 Call `arm = skin("Arm", mesh, part, attributes, rig.palette(rig.rest), travel)`
-from `engine.deferred` before uploading the packed triples to binding 3.
+from `engine.deferred` and pass `attributes=attributes` to `deferred`.
+The renderer uploads the triples and any mesh UVs together at binding 3.
 Include `arm.modifier` in the deferred modifiers. Bound the length of
 every joint translation after inverse bind and world placement with
 `travel`. The compute pass blends positions and normals before camera

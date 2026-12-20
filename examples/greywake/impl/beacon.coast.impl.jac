@@ -530,7 +530,6 @@ impl Flight.landscape(gpu: FramePlan, assets: str) {
         gpu, 10, ROCK_GRID, stone_tile(ROCK_GRID.levels() - 1, 0, 0), False
     );
     self.rocks = Clipmap(rock, stone_tile, 2);
-    gpu.upload(3, 3, bands);
     lights = shader(
         "compute",
         kernel(signal).code("portable"),
@@ -567,6 +566,7 @@ impl Flight.landscape(gpu: FramePlan, assets: str) {
         details=details,
         modifiers=modifiers,
         texture=SurfaceMap(start_uv, ROCK_GRID),
+        attributes=bands,
         reflective_size=256,
         contact_length=0.6,
         lights=[
