@@ -47,6 +47,13 @@ Imported textures in slots 4 through 11 use linear filtering and repeat
 addressing. Offscreen targets share these slots and use nearest sampling
 with clamped coordinates.
 
+To read one component across the four nearest texels, pass `gather=0`
+for red, 1 for green, 2 for blue or 3 for alpha on a texture port. The
+result is ordered lower left, lower right, upper right, upper left with
+V increasing down. A two-component `fraction` port at the same binding
+gives the horizontal and vertical weights between texel centers. The
+deferred renderer uses this pair for percentage-closer shadow filtering.
+
 Use `gpu.target("Surface", 4, ["rgba8", "rgba16f"], width, height, depth=True)`
 to allocate two outputs and a depth buffer. Draw to `target="Surface"` with
 `depth="write"` and fragment colors at locations 0 and 1. Keep each target's
