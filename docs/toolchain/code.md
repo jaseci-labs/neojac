@@ -649,7 +649,9 @@ For the [Beacon Sound tour](https://github.com/jaseci-labs/neojac/blob/main/exam
 choose **Studio → passage → Run**. The browser uses WebGPU to render
 the same coast and camera path. In **Sequence**, scrub to tick 420,
 inspect **Windward** and save a take. Move to the waterline at tick 120
-and compare the saved view. While a take is open, the detail panel
+and compare the saved view. Saving or comparing an image accumulates
+four samples at a fixed camera pose, as in the native sequence export.
+While a take is open, the detail panel
 shows the selected object's saved properties. Choose **Return to live**
 to resume inspection at the waterline. Select **Mooring** at tick 45
 to inspect the buoy's velocity, spin and rotation. The native game runs

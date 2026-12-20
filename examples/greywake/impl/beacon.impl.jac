@@ -404,7 +404,7 @@ impl Flight.draw(gpu: FrameGraph, present: bool = True) {
     if not present {
         self.history.reset();
     }
-    for sample in range(1 if present else 4) {
+    for sample in range(1 if present else STILL_SAMPLES) {
         values.update(self.camera.parameters(gpu, self.sun, self.history));
         gpu.frame(
             values,

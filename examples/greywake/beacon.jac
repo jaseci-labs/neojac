@@ -42,7 +42,8 @@ def stone_hash(x: int, y: int, mask: int) -> int;
 def stone_tile(level: int, x: int, y: int) -> bytes;
 def terrain(mesh: Mesh);
 def ocean(mesh: Mesh);
-glob ROCK_GRID: PageGrid = PageGrid(128, 64, 101),
+glob STILL_SAMPLES: int = 4,
+     ROCK_GRID: PageGrid = PageGrid(128, 64, 101),
      ROCK_SPAN: float = 256.0,
      SEA_CELLS: int = 448,
      PARTS: list[str] = ["Ocean", "Headland", "Lighthouse", "Sailboat", "Buoy"],

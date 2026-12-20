@@ -114,6 +114,20 @@ impl Screening.seek(tick: int) {
     self.tick = min(self.player.length - 1, max(0, tick));
 }
 
+impl Screening.capture(tick: int) -> str {
+    (values, hidden) = self.player.sample(tick);
+    first = True;
+    for changes in self.player.plan.metadata.stills[tick] {
+        for change in changes {
+            values[change[0]] = change[1];
+        }
+        self.player.frame(values, hidden, reset_history=first);
+        first = False;
+    }
+    self.previous = tick;
+    return self.player.canvas.toDataURL("image/png");
+}
+
 impl Screening.draw(tick: int, cut: bool, measure: bool = False) {
     start: float = window.performance.now();
     series = self.completions;
@@ -202,8 +216,7 @@ impl Screening.command(msg: any) {
     {
         self.seek(int(value.tick));
     } elif msg.op == "capture" {
-        self.draw(self.tick, True);
-        self.still = self.player.canvas.toDataURL("image/png");
+        self.still = self.capture(self.tick);
     } elif msg.op == "compare" and value {
         canvas: any = self.player.canvas;
         camera: any = getattr(value, "camera", None);
@@ -221,9 +234,8 @@ impl Screening.command(msg: any) {
             and size[0] == canvas.width
             and size[1] == canvas.height
         {
-            self.draw(int(value.tick), True);
             self.matched = {
-                "capture": canvas.toDataURL("image/png"),
+                "capture": self.capture(int(value.tick)),
                 "triangles": self.player.triangles,
                 "target": "Beacon Sound",
             };

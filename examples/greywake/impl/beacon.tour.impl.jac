@@ -66,17 +66,33 @@ impl record_tour -> bytes {
     gpu = WebGraph(1280, 720);
     flight = Flight();
     flight.landscape(gpu, "");
+    stills: list[list[list[tuple[str, float]]]] = [];
     for tick in range(flight.tour.end() + 1) {
         eye = flight.tour.sample(tick);
         flight.camera = eye;
         flight.focus_rock(True);
         values = flight.animate(gpu);
-        values.update(eye.parameters(gpu, flight.sun, flight.history));
+        moving = eye.parameters(gpu, flight.sun, flight.history);
+        values.update(moving);
+        history = Temporal();
+        changes: list[list[tuple[str, float]]] = [];
+        previous = moving;
+        for sample in range(STILL_SAMPLES) {
+            pose = eye.parameters(gpu, flight.sun, history);
+            changes.append([
+                (name, value)
+                for (name, value) in pose.items()
+                if value != previous[name]
+            ]);
+            previous = pose;
+        }
+        stills.append(changes);
         gpu.keyframe(values, flight.omitted(gpu.height));
     }
     return gpu.pack({
         "fps": flight.race.clock.hz,
         "tracks": flight.tour.tracks(),
+        "stills": stills,
         "notes": flight.directions(),
         "sources": {task.name: flight.source(task.name) for task in gpu.passes},
         "assets": flight.assets,

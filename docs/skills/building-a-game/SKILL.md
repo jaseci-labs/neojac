@@ -37,7 +37,8 @@ compressed file size and decoded size separately. Set `max_plan_bytes`
 before opening the plan when targeting a smaller device. Seek away from
 a saved frame and render it again with history reset. Check that the
 images match and that comparison preserves the current playhead.
-Compare native and browser stills at the same resolution. In Builds,
+Compare native and browser stills at the same resolution, with matching
+camera history and subpixel sample positions. In Builds,
 record requested buffer and texture bytes, frame interval p95, completion
 p95 and GPU p95 separately. Restart the tour for a fresh timing window.
 The [Greywake example](../../../examples/greywake/README.md#beacon-sound-tour)

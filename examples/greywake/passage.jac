@@ -24,6 +24,7 @@ obj Screening {
     def controls;
     def key(event: any);
     def frame(now: float);
+    def capture(tick: int) -> str;
     def draw(tick: int, cut: bool, measure: bool = False);
     def play(mode: str);
     def seek(tick: int);
