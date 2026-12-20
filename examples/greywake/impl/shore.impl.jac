@@ -12,14 +12,7 @@ impl Harbor.open {
     device: any = await adapter.requestDevice({
         "requiredFeatures": ["timestamp-query"] if timed else [],
     });
-    info: any = adapter.info;
-    self.graphics = {
-        "api": "WebGPU",
-        "adapter": info.description
-            or " ".join([info.vendor, info.architecture]).strip()
-            or "Browser adapter",
-        "fallback": getattr(info, "isFallbackAdapter", None),
-    };
+    self.graphics = renderer_info(adapter, device);
     options: any = {
         "antialias": True,
         "alpha": False,

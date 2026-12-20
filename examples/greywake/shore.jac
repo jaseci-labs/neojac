@@ -1,5 +1,6 @@
 """The islands, beacon and shipping channel for play and inspection."""
 import math;
+import from webgpu { renderer_info }
 
 obj Harbor {
     has trip: Voyage,

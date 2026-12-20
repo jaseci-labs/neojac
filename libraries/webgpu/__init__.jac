@@ -5,6 +5,8 @@ glob TARGETS: dict[str, str] = {
     "r16f": "r16float",
 };
 
+def renderer_info(adapter: any, device: any) -> dict[str, any];
+
 obj:pub WebGPU {
     has canvas: any,
         device: any = None,

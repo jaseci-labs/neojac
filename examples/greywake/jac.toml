@@ -3,6 +3,7 @@ name = "greywake"
 exclude = ["three/*", "physics/*"]
 
 [packages]
+webgpu = { path = "../../libraries/webgpu" }
 gameview = { path = "../../libraries/gameview" }
 
 [spaces.web]

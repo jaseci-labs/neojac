@@ -38,8 +38,31 @@ impl WebGPU.measure(labels: list[str]) {
     );
 }
 
+impl renderer_info(adapter: any, device: any) -> dict[str, any] {
+    info: any = adapter.info;
+    limits: dict[str, list[int]] = {};
+    for name in [
+        "maxTextureDimension2D",
+        "maxTextureArrayLayers",
+        "maxStorageBufferBindingSize",
+        "maxBufferSize",
+        "maxComputeWorkgroupsPerDimension",
+    ] {
+        limits[name] = [getattr(device.limits, name), getattr(adapter.limits, name)];
+    }
+    return {
+        "api": "WebGPU",
+        "adapter": info.description
+            or " ".join([info.vendor, info.architecture]).strip()
+            or "Browser adapter",
+        "fallback": getattr(info, "isFallbackAdapter", None),
+        "limits": limits,
+    };
+}
+
 impl WebGPU.stats -> dict[str, any] {
-    info: any = self.adapter.info;
+    renderer = renderer_info(self.adapter, self.device);
+    renderer["passes"] = self.timings;
     times = sorted(self.durations);
     return {
         "triangles": self.triangles,
@@ -52,13 +75,6 @@ impl WebGPU.stats -> dict[str, any] {
         }
             if self.timestamps
             else None,
-        "renderer": {
-            "api": "WebGPU",
-            "adapter": info.description
-                or " ".join([info.vendor, info.architecture]).strip()
-                or "Browser adapter",
-            "fallback": getattr(info, "isFallbackAdapter", None),
-            "passes": self.timings,
-        },
+        "renderer": renderer,
     };
 }

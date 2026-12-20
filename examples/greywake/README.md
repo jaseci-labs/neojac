@@ -77,6 +77,8 @@ index storage, material types and surface properties for the selected model.
 
 **Builds** shows the WebGPU adapter and measures frame intervals. If the
 adapter offers `timestamp-query`, it also shows GPU render time. Each measurement retains up to 240 samples.
+Compare **Device** and **Adapter** under **WebGPU limits** to see which
+texture and buffer sizes the browser granted this run.
 Starting a run clears the timing history. GPU samples arrive asynchronously.
 The frame budget uses the 60 Hz simulation target.
 

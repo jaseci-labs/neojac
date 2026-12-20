@@ -764,6 +764,13 @@ Open **Builds** to see the adapter, submitted draw calls, candidate
 triangles, buffers and frame time. GPU timing is optional. One measurement
 covers each compute dispatch or group of draws to a single render target.
 
+The **WebGPU limits** table in **Builds** compares the active **Device**
+with the **Adapter** ceiling reported by the browser. Check the texture
+edge and array layer limits before increasing atlas dimensions. The
+storage binding limit applies to one bound range. The buffer size limit
+applies to the whole allocation. The table shows exact bytes for limits
+that fall between whole MiB. Groups per axis limits a compute dispatch.
+
 To embed the player in a browser space, declare the `webgpu` package
 and import `WebGPU` from it. Serve `WebGraph.pack()` as a binary file.
 Construct `player = WebGPU(canvas)` and call `await player.open(data)`
