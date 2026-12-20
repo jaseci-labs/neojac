@@ -880,8 +880,8 @@ Open a `MeshPack(path, budget=67108864)` in a loading phase. Call
 `pack.load(name)` for a shared mesh. Loading a new entry reads it
 synchronously and evicts the least recently used entries until it fits.
 The budget charges the larger of the inflated entry and the decoded
-payload, including the 20-byte header, 48 bytes per vertex, four bytes per
-index and one byte per batch.
+payload, including the 24-byte header, 32 bytes per adaptive detail range,
+48 bytes per vertex, four bytes per index and one byte per batch.
 It excludes decoder scratch space, runtime containers, caller references
 and GPU allocations. A single entry larger than the budget is rejected.
 Use `pack.release(name)` to drop a cached reference and `pack.close()` in
@@ -897,6 +897,24 @@ and the first twelve distinct vertex materials converted to sRGB for
 display. They describe the mesh before any animation or shader writes.
 
 #### Selecting detail on the GPU
+
+Use `partition(mesh, max_error=1.5)` on a static mesh to build adaptive
+geometry. The limit is in world units. The simplifier groups nearby
+meshlets, keeps patch borders fixed and estimates the error of progressively
+simpler triangle sets using position, normal and material data. Levels
+reuse the same vertices. All their indices occupy memory. Use the default
+`max_error=0.0` to build meshlets at the original detail only.
+
+Both shadow views and the camera choose detail independently for each
+patch using the same lens, distance to the patch bound and output height.
+`Camera.detail_pixels` defaults to one pixel. Reduce it for finer detail.
+The estimate describes the source geometry. Use a fixed topology for
+surfaces that deform independently of that shape. Assigning a named
+section or distance range to a mesh keeps its internal patch selection.
+
+Rebuild cooked meshes for the NJMS version 3 layout. **Assets** reports
+stored triangles and the counts at the two extremes of patch selection.
+The number actually visible also depends on the view and culling.
 
 For a group of objects with a common world-space pivot, provide meshes in
 order of increasing camera distance. Start at zero. For example,

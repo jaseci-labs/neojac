@@ -165,7 +165,12 @@ the lantern and the bright reflections in the channel. **Tone mapping**
 combines the four scales and prepares the image for the display. **Builds**
 reports the GPU time for each pass when timestamps are available.
 
-In **Assets**, select **Headland** and click **Frame** for a close view of
+In **Assets**, select **Headland** to inspect **Adaptive geometry**. The coastline shares its vertices across
+detail levels. Each patch keeps its border and switches triangles as
+you fly. **Stored triangles** includes every alternative. **Full detail**
+and **Coarsest** describe the two extremes before culling.
+
+Click **Frame** for a close view of
 the 8192 × 8192 stone and soil texture. Its 101 physical pages hold the terrain around the camera
 at eight scales. The finest tiles cover two meters each. Move along the
 shore to see the resident, pending, loaded and evicted counts change.

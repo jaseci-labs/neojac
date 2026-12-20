@@ -65,6 +65,9 @@ and reserve two batches per index page, including the last partial page
 of each mesh. Leave order-sensitive triangles in their authored order.
 For [multiple levels of detail](../../toolchain/code.md#selecting-detail-on-the-gpu),
 check the geometry and shadow at the exact transition and from both sides.
+For adaptive static geometry, partition with a positive `max_error`
+before cooking. Inspect **Adaptive geometry** in Assets. Compare patch
+edges at different zoom levels and match the cooked and source views.
 Verify that the combined buffer cost fits the device budget. For
 [hierarchical detail](../../toolchain/code.md#combining-distant-objects),
 check both zoom and distance. Verify that parent geometry never overlaps

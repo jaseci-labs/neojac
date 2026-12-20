@@ -361,7 +361,7 @@ impl model(name: str) -> Mesh {
     } else {
         raise KeyError(name);
     }
-    partition(mesh);
+    partition(mesh, max_error=1.5 if name == "Headland" else 0.0);
     return mesh;
 }
 
