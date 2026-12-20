@@ -976,6 +976,9 @@ vertex-colored parts and can use this scene-wide virtual mapping.
 
 The **Atmosphere** pass computes a daylight sky in linear HDR. The
 lighting pass samples the same sky for distant haze and reflections.
+A smooth nonmetal surface reflects more sky at grazing angles. This
+Fresnel response depends on the view direction and the surface normal.
+The sun direction determines which part of the sky is bright.
 `Sun.aerosol_depth` controls the vertical optical depth of airborne
 particles from 0 to 2. The default is 0.035. Increase it to spread
 more light around the sun. `Sun.haze` controls local fog per unit of
