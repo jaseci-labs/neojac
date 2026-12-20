@@ -128,6 +128,7 @@ impl WebGPU.prepare(data: any) {
         "uncapturederror", lambda (event: any) { self.error = event.error.message; }
     );
     self.context = self.canvas.getContext("webgpu");
+    error: any = None;
     self.device.pushErrorScope("validation");
     try {
         self.context.configure({
@@ -153,9 +154,9 @@ impl WebGPU.prepare(data: any) {
             await self.pipeline(task, k);
         }
     } finally {
-        error: any = await self.device.popErrorScope();
-        if error {
-            raise ValueError(error.message);
-        }
+        error = await self.device.popErrorScope();
+    }
+    if error {
+        raise ValueError(error.message);
     }
 }

@@ -791,7 +791,8 @@ limit error names the requested and available values.
 
 Use `player.stats()` for the rendering fields of a GameView snapshot.
 Supply frame history and frame time from your animation loop. Handle
-errors from opening the scene and check `player.error` for device loss
+errors from opening the scene. A shader compilation failure names the pass,
+stage, line and column in the generated WGSL. Check `player.error` for device loss
 even while paused. Call `player.close()` when leaving a scene. Create
 a fresh player to reopen a scene. WebGPU requires HTTPS or localhost.
 
