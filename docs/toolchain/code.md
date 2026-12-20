@@ -724,6 +724,23 @@ Use a storage port's `first` argument to update a section of the mesh.
 In Greywake, **Signal bands** uses a compact array of band attributes to
 update emission and color just for the checkpoint vertices.
 
+#### Scrubbing a native sequence
+
+Create an `engine.animation.Track` with strictly increasing times and a list
+of equally sized vectors. For instance, `Track([0.0, 60.0], [[1.0], [0.0]],
+"linear").sample(15.0)` returns `[0.75]`. The default `cubic` mode uses
+neighboring keys and their timestamps to interpolate smoothly. Use `step`
+for cuts and `rotation` for shortest-arc interpolation of four-component
+quaternions. Sampling outside the interval holds the nearest endpoint.
+
+Use **Sequence** for animation and **Playtest** for input replay. Advertise
+`time` and `play` in the inspection commands. Return `length` and `time`
+in ticks, and one entry per track with `name`, item `id`, `start` and `end`.
+A `time` command seeks the animation. A `play` command with value `Sequence`
+starts it. Keep a separate clock and preserve the game camera while
+scrubbing. When comparing a take, restore both the recorded simulation
+`tick` and the animation `time`. Greywake’s native dolly shows this pattern.
+
 #### Playing spatial audio
 
 Import `Mixer` and `Sound` from `engine.audio`. Before opening the device,

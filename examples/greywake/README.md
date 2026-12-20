@@ -117,6 +117,19 @@ wave. **Sun shadows** and **Geometry** read the same positions. Inspect
 **Tone mapping** prepares the final image for the display. **Builds**
 reports the GPU time for each pass when timestamps are available.
 
+In **Sequence**, choose **Play sequence** for a 12-second dolly from
+the waterline to the lantern and out over the channel. Drag the playhead,
+step a frame or select a track to inspect its subject. This freezes the
+flight recording. Resume in **Playtest** to return to the previous camera.
+The built app can render the dolly without opening a window or an audio
+device. Give `--sequence` the filename prefix, first tick, last tick
+(inclusive) and stride. This example writes one PNG per second.
+
+```sh
+neojac build beacon --program --release -o build/beacon
+build/beacon --sequence harbor- 0 720 60
+```
+
 To capture the three initial views without flying, run the built program
 with a filename prefix. The following commands write `coast-Approach.png`,
 `coast-Beacon.png` and `coast-Channel.png` in the current directory.
