@@ -7,12 +7,22 @@ glob TARGETS: dict[str, str] = {
 
 def renderer_info(adapter: any, device: any) -> dict[str, any];
 
+obj Scratch {
+    has targets: set[str] = set(),
+        elements: int = 0,
+        commands: int = 0,
+        indices: any = None,
+        draws: any = None,
+        owner: int = -1;
+}
+
 obj Compacted {
-    has indices: any,
-        draws: any,
-        group: any,
+    has scratch: Scratch,
+        runs: list[tuple[str, int, int]],
+        table: any,
         x: int,
-        y: int;
+        y: int,
+        group: any = None;
 }
 
 obj:pub WebGPU {
@@ -46,6 +56,7 @@ obj:pub WebGPU {
         indirect: dict[int, any] = {},
         compactor: any = None,
         compact: dict[int, Compacted] = {},
+        consumers: dict[str, list[int]] = {},
         bundles: dict[int, list[list[tuple[str, int, any]]]] = {},
         index: any = None,
         error: str = "",
@@ -84,7 +95,9 @@ obj:pub WebGPU {
     ) -> dict[str, any];
     def bind(pipeline: any, entries: dict[int, any]);
     def visibility_shader -> any;
-    def prepare_visibility(task: any, blocks: list[int]) -> Compacted;
+    def plan_visibility;
+    def prepare_visibility(task: any, scratch: Scratch) -> Compacted;
+    def pack_visible(encoder: any, target: str, timed: bool, labels: list[str]);
     def record(index: int, task: any);
     def seek_tiles(tick: int);
     def sample(tick: int) -> tuple[dict[str, float], set[str]];

@@ -849,10 +849,11 @@ records these draws as WebGPU render bundles at startup. Hiding a
 section skips its bundles in every pass, including shadow maps.
 The GPU selects visible clusters and detail levels. Within each section,
 a compute dispatch packs visible indices in their original order. Up to
-32 consecutive batches share one indirect draw. The player allocates
-four bytes per candidate index per visibility view, plus 28 bytes per
-group of up to 32 batches. Passes sharing visibility share those buffers.
-The visibility timing includes packing. **Draw calls** counts submitted
+32 consecutive batches share one indirect draw. Views in separate render passes reuse the same temporary
+index and command buffers. Views drawn into one target need independent
+storage. Budget four bytes per candidate index and 20 bytes per group
+in each temporary buffer pair, plus eight bytes per group per view.
+**Pack** timings include index compaction before a render pass. **Draw calls** counts submitted
 groups, including empty groups. **Candidate triangles** describes the
 input before visibility testing. Use
 `player.tile(index, x, y, width, height, rgba, level, plane)` with an

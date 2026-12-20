@@ -60,33 +60,136 @@ fn pack(@builtin(workgroup_id) group: vec3u,
     });
 }
 
-impl WebGPU.prepare_visibility(task: any, blocks: list[int]) -> Compacted {
+impl WebGPU.plan_visibility {
+    views: dict[int, list[str]] = {};
+    first: dict[int, any] = {};
+    for task in self.plan.passes {
+        view: int = task.indirect;
+        if view < 0 {
+            continue;
+        }
+        if view not in views {
+            views[view] = [];
+            first[view] = task;
+        }
+        if task.target not in views[view] {
+            views[view].append(task.target);
+            if task.target not in self.consumers {
+                self.consumers[task.target] = [];
+            }
+            self.consumers[task.target].append(view);
+        }
+    }
+    slots: list[Scratch] = [];
+    for (view, targets) in views.items() {
+        slot = 0;
+        while slot < len(slots)
+            and any([name in slots[slot].targets for name in targets])
+        {
+            slot += 1;
+        }
+        if slot == len(slots) {
+            slots.append(Scratch());
+        }
+        scratch = slots[slot];
+        scratch.targets.update(targets);
+        self.compact[view] = self.prepare_visibility(first[view], scratch);
+    }
+    usage: any = window.GPUBufferUsage;
+    for bank in slots {
+        bank.indices = self.device.createBuffer({
+            "size": 4 * bank.elements,
+            "usage": usage.STORAGE | usage.INDEX,
+        });
+        bank.draws = self.device.createBuffer({
+            "size": 20 * bank.commands,
+            "usage": usage.STORAGE | usage.INDIRECT,
+        });
+    }
+    for (index, output) in self.compact.items() {
+        buffers: list[any] = [
+            output.table,
+            self.indirect[index],
+            self.index,
+            output.scratch.indices,
+            output.scratch.draws,
+        ];
+        output.group = self.device.createBindGroup({
+            "layout": self.compactor.getBindGroupLayout(0),
+            "entries": [
+                {"binding": k, "resource": {"buffer": buf}}
+                for (k, buf) in enumerate(buffers)
+            ],
+        });
+    }
+}
+
+impl WebGPU.prepare_visibility(task: any, scratch: Scratch) -> Compacted {
+    spans: list[tuple[str, int, int]] = [];
+    first = 0;
+    for section in task.sections {
+        if first < section.first {
+            spans.append(("", first, section.first));
+        }
+        spans.append((section.name, section.first, section.end));
+        first = section.end;
+    }
+    stop: int = self.plan.passes[task.indirect].count;
+    if first < stop {
+        spans.append(("", first, stop));
+    }
+    blocks: list[int] = [];
+    runs: list[tuple[str, int, int]] = [];
+    for (label, start, end) in spans {
+        base = len(blocks) // 2;
+        for at in range(start, end, 32) {
+            blocks.extend([at, min(at + 32, end)]);
+        }
+        runs.append((label, base, len(blocks) // 2));
+    }
     count = len(blocks) // 2;
     if count < 1 or task.indices * 4 > self.index.size {
         raise ValueError("Invalid indexed visibility range");
     }
+    scratch.elements = max(scratch.elements, task.indices);
+    scratch.commands = max(scratch.commands, count);
     usage: any = window.GPUBufferUsage;
-    def storage(size: int, flags: int) -> any {
-        return self.device.createBuffer({"size": size, "usage": usage.STORAGE | flags});
-    }
-    table: any = storage(8 * count, usage.COPY_DST);
-    self.device.queue.writeBuffer(table, 0, new(window.Uint32Array, blocks));
-    indices: any = storage(4 * task.indices, usage.INDEX);
-    draws: any = storage(20 * count, usage.INDIRECT);
-    buffers: list[any] = [
-        table,
-        self.indirect[task.indirect],
-        self.index,
-        indices,
-        draws,
-    ];
-    group: any = self.device.createBindGroup({
-        "layout": self.compactor.getBindGroupLayout(0),
-        "entries": [
-            {"binding": k, "resource": {"buffer": buf}}
-            for (k, buf) in enumerate(buffers)
-        ],
+    table: any = self.device.createBuffer({
+        "size": 8 * count,
+        "usage": usage.STORAGE | usage.COPY_DST,
     });
+    self.device.queue.writeBuffer(table, 0, new(window.Uint32Array, blocks));
     x = min(count, self.device.limits.maxComputeWorkgroupsPerDimension);
-    return Compacted(indices, draws, group, x, (count + x - 1) // x);
+    return Compacted(scratch, runs, table, x, (count + x - 1) // x);
+}
+
+impl WebGPU.pack_visible(encoder: any, target: str, timed: bool, labels: list[str]) {
+    work: any = None;
+    for view in self.consumers[target] {
+        output = self.compact[view];
+        if output.scratch.owner == view {
+            continue;
+        }
+        if work is None {
+            name = f"Pack · {target}";
+            desc: dict[str, any] = {"label": name};
+            if timed {
+                pos = len(labels) * 2;
+                labels.append(name);
+                desc["timestampWrites"] = {
+                    "querySet": self.timestamps,
+                    "beginningOfPassWriteIndex": pos,
+                    "endOfPassWriteIndex": pos + 1,
+                };
+            }
+            work = encoder.beginComputePass(desc);
+            work.setPipeline(self.compactor);
+        }
+        work.setBindGroup(0, output.group);
+        work.dispatchWorkgroups(output.x, output.y);
+        output.scratch.owner = view;
+    }
+    if work is not None {
+        work.end();
+    }
 }

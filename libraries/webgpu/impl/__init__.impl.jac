@@ -208,7 +208,7 @@ impl WebGPU.prepare(data: any) {
         "requiredFeatures": ["timestamp-query"] if timed else [],
     });
     if timed {
-        count = self.plan.passes.length * 2;
+        count = self.plan.passes.length * 4;
         self.timestamps = self.device.createQuerySet({
             "type": "timestamp",
             "count": count,

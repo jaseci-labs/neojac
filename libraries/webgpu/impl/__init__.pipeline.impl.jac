@@ -55,6 +55,7 @@ impl WebGPU.compile {
             raise ValueError(f"WebGPU index compaction failed. {last.reason}");
         }
         self.compactor = last.value;
+        self.plan_visibility();
     }
     for (index, slot) in enumerate(slots) {
         result: any = results[slot];
@@ -220,31 +221,6 @@ impl WebGPU.record(index: int, task: any) {
             break;
         }
     }
-    spans: list[tuple[str, int, int]] = [];
-    first = 0;
-    for section in task.sections {
-        if first < section.first {
-            spans.append(("", first, section.first));
-        }
-        spans.append((section.name, section.first, section.end));
-        first = section.end;
-    }
-    stop: int = self.plan.passes[task.indirect].count;
-    if first < stop {
-        spans.append(("", first, stop));
-    }
-    blocks: list[int] = [];
-    runs: list[tuple[str, int, int]] = [];
-    for (label, start, end) in spans {
-        base = len(blocks) // 2;
-        for at in range(start, end, 32) {
-            blocks.extend([at, min(at + 32, end)]);
-        }
-        runs.append((label, base, len(blocks) // 2));
-    }
-    if task.indirect not in self.compact {
-        self.compact[task.indirect] = self.prepare_visibility(task, blocks);
-    }
     output = self.compact[task.indirect];
     pair: list[list[tuple[str, int, any]]] = [];
     for (parity, group) in enumerate(self.groups[index]) {
@@ -253,15 +229,15 @@ impl WebGPU.record(index: int, task: any) {
             break;
         }
         batches: list[tuple[str, int, any]] = [];
-        for (label, start, end) in runs {
+        for (label, start, end) in output.runs {
             bundle: any = self.device.createRenderBundleEncoder(spec);
             bundle.setPipeline(self.pipelines[index]);
             if group {
                 bundle.setBindGroup(0, group);
             }
-            bundle.setIndexBuffer(output.indices, "uint32");
+            bundle.setIndexBuffer(output.scratch.indices, "uint32");
             for j in range(start, end) {
-                bundle.drawIndexedIndirect(output.draws, 20 * j);
+                bundle.drawIndexedIndirect(output.scratch.draws, 20 * j);
             }
             batches.append((label, end - start, bundle.finish()));
         }
@@ -343,11 +319,8 @@ impl WebGPU.frame(
             work.setPipeline(self.pipelines[k]);
             work.setBindGroup(0, self.groups[k][self.parity]);
             work.dispatchWorkgroups(task.groups);
-            if k in self.compact {
-                output = self.compact[k];
-                work.setPipeline(self.compactor);
-                work.setBindGroup(0, output.group);
-                work.dispatchWorkgroups(output.x, output.y);
+            if k in self.compact and self.compact[k].scratch.owner == k {
+                self.compact[k].scratch.owner = -1;
             }
             work.end();
         } else {
@@ -356,6 +329,9 @@ impl WebGPU.frame(
                     render.end();
                 }
                 current = task.target;
+                if current in self.consumers {
+                    self.pack_visible(encoder, current, timed, labels);
+                }
                 desc: dict[str, any] = (
                     self.alternates[current]
                         if self.parity and current in self.alternates
