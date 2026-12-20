@@ -345,6 +345,12 @@ checks `held: &(T | None)`, raises on `None` and returns `held` preserves
 a frozen input. An ordinary writable input stays writable at its source,
 so returning that call as `imm` raises E1311.
 
+The same rule applies to a read-only method returning `&T` on a frozen
+receiver. For example, `rows.item_ref(i)` can supply an `imm Row` when
+the method returns `&self.items[i]`. Every possible override must also
+borrow from the receiver. If one can return a separate writable argument,
+Jac rejects the conversion to `imm` with E1311.
+
 A method called dynamically on an `any` receiver could change it.
 If the receiver came from a frozen value, Jac rejects the call with
 E1309. This includes items read from a generic field stored as
