@@ -1,4 +1,5 @@
 """Play a cooked Jac frame plan on a browser WebGPU device."""
+glob QUERY_LIMIT: int = 4096;
 glob TARGETS: dict[str, str] = {
     "rgba8": "rgba8unorm",
     "rgba16f": "rgba16float",
@@ -64,7 +65,7 @@ obj:pub WebGPU {
         unsupported: bool = False,
         triangles: int = 0,
         draws: int = 0,
-        timestamps: any = None,
+        timestamps: list[any] = [],
         resolve: any = None,
         reader: any = None,
         busy: bool = False,
@@ -76,6 +77,7 @@ obj:pub WebGPU {
     def stats -> dict[str, any];
     async def batch_counts(view: str) -> list[int];
     def reset_timings;
+    def stamp(labels: list[str], name: str) -> dict[str, any];
     def measure(labels: list[str]);
 
     def allocate_buffer(options: any) -> any;

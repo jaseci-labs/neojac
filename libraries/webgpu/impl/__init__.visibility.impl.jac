@@ -174,13 +174,7 @@ impl WebGPU.pack_visible(encoder: any, target: str, timed: bool, labels: list[st
             name = f"Pack · {target}";
             desc: dict[str, any] = {"label": name};
             if timed {
-                pos = len(labels) * 2;
-                labels.append(name);
-                desc["timestampWrites"] = {
-                    "querySet": self.timestamps,
-                    "beginningOfPassWriteIndex": pos,
-                    "endOfPassWriteIndex": pos + 1,
-                };
+                desc["timestampWrites"] = self.stamp(labels, name);
             }
             work = encoder.beginComputePass(desc);
             work.setPipeline(self.compactor);

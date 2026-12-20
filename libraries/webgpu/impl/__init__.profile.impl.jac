@@ -34,6 +34,17 @@ impl WebGPU.reset_timings {
     self.timings = [];
 }
 
+impl WebGPU.stamp(labels: list[str], name: str) -> dict[str, any] {
+    start = len(labels) * 2;
+    pos = start % QUERY_LIMIT;
+    labels.append(name);
+    return {
+        "querySet": self.timestamps[start // QUERY_LIMIT],
+        "beginningOfPassWriteIndex": pos,
+        "endOfPassWriteIndex": pos + 1,
+    };
+}
+
 impl WebGPU.measure(labels: list[str]) {
     series = self.durations;
     self.busy = True;

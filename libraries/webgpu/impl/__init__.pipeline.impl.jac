@@ -270,7 +270,7 @@ impl WebGPU.frame(
     render: any = None;
     current = "";
     self.draws = 0;
-    timed = self.timestamps is not None and not self.busy;
+    timed = bool(self.timestamps) and not self.busy;
     labels: list[str] = [];
     recorded: dict[int, list[bool]] = {};
     self.reused.clear();
@@ -312,13 +312,7 @@ impl WebGPU.frame(
             }
             compute: dict[str, any] = {"label": task.name};
             if timed {
-                slot = len(labels) * 2;
-                labels.append(task.name);
-                compute["timestampWrites"] = {
-                    "querySet": self.timestamps,
-                    "beginningOfPassWriteIndex": slot,
-                    "endOfPassWriteIndex": slot + 1,
-                };
+                compute["timestampWrites"] = self.stamp(labels, task.name);
             }
             work: any = encoder.beginComputePass(compute);
             work.setPipeline(self.pipelines[k]);
@@ -343,13 +337,7 @@ impl WebGPU.frame(
                         else self.targets[current]
                 ).copy();
                 if timed {
-                    pos = len(labels) * 2;
-                    labels.append(current);
-                    desc["timestampWrites"] = {
-                        "querySet": self.timestamps,
-                        "beginningOfPassWriteIndex": pos,
-                        "endOfPassWriteIndex": pos + 1,
-                    };
+                    desc["timestampWrites"] = self.stamp(labels, current);
                 }
                 if current == "display" {
                     desc["colorAttachments"][0]["view"] = self.context.getCurrentTexture().createView();
@@ -385,7 +373,16 @@ impl WebGPU.frame(
     }
     render.end();
     if timed {
-        encoder.resolveQuerySet(self.timestamps, 0, 2 * len(labels), self.resolve, 0);
+        count = 2 * len(labels);
+        for start in range(0, count, QUERY_LIMIT) {
+            encoder.resolveQuerySet(
+                self.timestamps[start // QUERY_LIMIT],
+                0,
+                min(count - start, QUERY_LIMIT),
+                self.resolve,
+                8 * start,
+            );
+        }
         encoder.copyBufferToBuffer(self.resolve, 0, self.reader, 0, 16 * len(labels));
     }
     self.device.queue.submit([encoder.finish()]);

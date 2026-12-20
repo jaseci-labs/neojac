@@ -207,22 +207,6 @@ impl WebGPU.prepare(data: any) {
         "requiredLimits": self.requirements(),
         "requiredFeatures": ["timestamp-query"] if timed else [],
     });
-    if timed {
-        count = self.plan.passes.length * 4;
-        self.timestamps = self.device.createQuerySet({
-            "type": "timestamp",
-            "count": count,
-        });
-        self.resolve = self.allocate_buffer({
-            "size": count * 8,
-            "usage": window.GPUBufferUsage.QUERY_RESOLVE
-                | window.GPUBufferUsage.COPY_SRC,
-        });
-        self.reader = self.allocate_buffer({
-            "size": count * 8,
-            "usage": window.GPUBufferUsage.MAP_READ | window.GPUBufferUsage.COPY_DST,
-        });
-    }
     self.device.lost.then(
         lambda (event: any) {
             if event.reason != "destroyed" {
@@ -261,6 +245,27 @@ impl WebGPU.prepare(data: any) {
             self.target(spec);
         }
         await self.compile();
+        if timed {
+            count = 2 * (self.plan.passes.length + len(self.consumers));
+            for start in range(0, count, QUERY_LIMIT) {
+                self.timestamps.append(
+                    self.device.createQuerySet({
+                        "type": "timestamp",
+                        "count": min(count - start, QUERY_LIMIT),
+                    }),
+                );
+            }
+            self.resolve = self.allocate_buffer({
+                "size": count * 8,
+                "usage": window.GPUBufferUsage.QUERY_RESOLVE
+                    | window.GPUBufferUsage.COPY_SRC,
+            });
+            self.reader = self.allocate_buffer({
+                "size": count * 8,
+                "usage": window.GPUBufferUsage.MAP_READ
+                    | window.GPUBufferUsage.COPY_DST,
+            });
+        }
     } finally {
         error = await self.device.popErrorScope();
     }

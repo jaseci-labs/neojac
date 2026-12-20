@@ -723,6 +723,8 @@ Draw to `target="Left"` and `target="Right"`, then sample slot 4
 using a texture port with a scalar layer selector. Layer numbers follow
 the order of the names, starting at zero. Finish every layer before
 sampling. Array targets use one pass per layer and cannot use history.
+Keep the layer count within the device’s array texture limit on every
+target platform.
 
 To read the last frame in a shader, give a render target a separate
 range of texture slots. For example,
@@ -873,7 +875,9 @@ readings. If only the interval is high, check the display refresh rate and
 browser scheduling. Completion includes preparation, earlier work still
 in the queue and the browser’s callback delay. Display and compositor
 latency fall outside this measurement. GPU time adds the durations
-of measured passes. **Replay** starts a fresh sample window.
+of measured passes. For frames with more than 2,048 timed passes,
+WebGPU combines results from multiple query sets in submission order.
+**Replay** starts a fresh sample window.
 Use `player.reset_timings()` to start a new GPU timing window in your
 own player. Late results from the previous window are discarded.
 
@@ -1078,8 +1082,9 @@ By default all point lights share one instanced draw. For a light that
 must cast shadows in every direction, set `shadow_size=256` on the
 `PointLight`. The size is the resolution of one square face, from 16
 to 4096 pixels. Set zero to disable shadows. Each shadowed lamp uses
-one visibility pass, six depth passes and one lighting draw. Allow for
-these in the 64-pass frame budget. Casters within the first 0.1% of
+one visibility pass, six depth passes and one lighting draw. The frame
+graph grows as you add passes. Check the GPU time and texture memory
+cost of shadowed lamps in **Builds**. Casters within the first 0.1% of
 the light’s reach along a face axis are clipped. In Studio select
 **Lamp 1 visibility** to inspect culling and **Lamp 1 shadow +X** to
 inspect the map looking along the positive X axis.
