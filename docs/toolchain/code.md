@@ -784,7 +784,10 @@ Construct `player = WebGPU(canvas)` and call `await player.open(data)`
 with the downloaded ArrayBuffer. The player sets the canvas resolution
 from the display target. Use CSS to fit the canvas to its container.
 Call `player.frame(values)` in the animation callback. Pass a set of
-section names as `hidden` to omit their indirect draws. Use
+section names as `hidden` to omit their indirect draws. The player
+records these draws as WebGPU render bundles at startup. Hiding a
+section skips its bundles in every pass, including shadow maps.
+The GPU still selects visible clusters and detail levels each frame. Use
 `player.tile(index, x, y, width, height, rgba, level, plane)` with an
 RGBA8 typed array to update a writable atlas before the next frame.
 Ordinary textures generate their mip chain at load time.

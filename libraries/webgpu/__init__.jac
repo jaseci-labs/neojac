@@ -28,6 +28,7 @@ obj:pub WebGPU {
         uniform: list[any] = [],
         params: list[any] = [],
         indirect: dict[int, any] = {},
+        bundles: dict[int, list[list[tuple[str, int, any]]]] = {},
         index: any = None,
         error: str = "",
         unsupported: bool = False,
@@ -63,6 +64,7 @@ obj:pub WebGPU {
         task: any, index: int, modules: list[any], entries: dict[int, any]
     ) -> dict[str, any];
     def bind(pipeline: any, entries: dict[int, any]);
+    def record(index: int, task: any);
     def frame(
         values: dict[str, float],
         hidden: set[str] | None = None,

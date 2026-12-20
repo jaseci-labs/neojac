@@ -52,6 +52,10 @@ impl WebGPU.compile {
             raise ValueError(f"{self.plan.passes[index].name} {result.reason}");
         }
         self.bind(result.value, resources[index]);
+        task: any = self.plan.passes[index];
+        if task.indices and task.indirect >= 0 {
+            self.record(index, task);
+        }
     }
     self.preparation = {
         "ms": window.performance.now() - start,
@@ -193,6 +197,54 @@ impl WebGPU.bind(pipeline: any, entries: dict[int, any]) {
     self.groups.append(pair);
 }
 
+impl WebGPU.record(index: int, task: any) {
+    spec: dict[str, any] = {"label": task.name};
+    for target in self.plan.targets {
+        if target.name == task.target {
+            spec["colorFormats"] = [TARGETS[fmt] for fmt in target.formats];
+            if target.depth {
+                spec["depthStencilFormat"] = "depth32float";
+            }
+            break;
+        }
+    }
+    spans: list[tuple[str, int, int]] = [];
+    first = 0;
+    for section in task.sections {
+        if first < section.first {
+            spans.append(("", first, section.first));
+        }
+        spans.append((section.name, section.first, section.end));
+        first = section.end;
+    }
+    stop: int = self.plan.passes[task.indirect].count;
+    if first < stop {
+        spans.append(("", first, stop));
+    }
+    pair: list[list[tuple[str, int, any]]] = [];
+    for (parity, group) in enumerate(self.groups[index]) {
+        if parity and group is self.groups[index][0] {
+            pair.append(pair[0]);
+            break;
+        }
+        batches: list[tuple[str, int, any]] = [];
+        for (label, start, end) in spans {
+            bundle: any = self.device.createRenderBundleEncoder(spec);
+            bundle.setPipeline(self.pipelines[index]);
+            if group {
+                bundle.setBindGroup(0, group);
+            }
+            bundle.setIndexBuffer(self.index, "uint32");
+            for j in range(start, end) {
+                bundle.drawIndexedIndirect(self.indirect[task.indirect], 20 * j);
+            }
+            batches.append((label, end - start, bundle.finish()));
+        }
+        pair.append(batches);
+    }
+    self.bundles[index] = pair;
+}
+
 impl WebGPU.frame(
     values: dict[str, float],
     hidden: set[str] | None = None,
@@ -268,39 +320,31 @@ impl WebGPU.frame(
                 }
                 render = encoder.beginRenderPass(desc);
             }
+            if k in self.bundles {
+                active: list[any] = [];
+                for (label, count, bundle) in self.bundles[k][self.parity] {
+                    if label and hidden and label in hidden {
+                        continue;
+                    }
+                    active.append(bundle);
+                    self.draws += count;
+                }
+                if active {
+                    render.executeBundles(active);
+                }
+                continue;
+            }
             render.setPipeline(self.pipelines[k]);
             if self.groups[k][self.parity] {
                 render.setBindGroup(0, self.groups[k][self.parity]);
             }
             if task.indices {
                 render.setIndexBuffer(self.index, "uint32");
-                if task.indirect >= 0 {
-                    first = 0;
-                    commands: any = self.indirect[task.indirect];
-                    if hidden {
-                        for section in task.sections {
-                            if section.name in hidden {
-                                for j in range(first, section.first) {
-                                    render.drawIndexedIndirect(commands, 20 * j);
-                                }
-                                self.draws += section.first - first;
-                                first = section.end;
-                            }
-                        }
-                    }
-                    stop: int = self.plan.passes[task.indirect].count;
-                    for j in range(first, stop) {
-                        render.drawIndexedIndirect(commands, 20 * j);
-                    }
-                    self.draws += stop - first;
-                } else {
-                    render.drawIndexed(task.indices, task.instances, task.first);
-                    self.draws += 1;
-                }
+                render.drawIndexed(task.indices, task.instances, task.first);
             } else {
                 render.draw(task.count, task.instances);
-                self.draws += 1;
             }
+            self.draws += 1;
         }
     }
     render.end();
