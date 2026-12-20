@@ -293,6 +293,7 @@ impl Grove.model(far: bool) -> Mesh {
             );
         }
     }
+    partition(mesh);
     return mesh;
 }
 
@@ -314,10 +315,11 @@ impl model(name: str) -> Mesh {
     } elif name == "Lighthouse" {
         tower(mesh);
     } elif name == "Sailboat" {
-        return launch();
+        mesh = launch();
     } else {
         raise KeyError(name);
     }
+    partition(mesh);
     return mesh;
 }
 
@@ -364,7 +366,7 @@ impl Flight.landscape(gpu: FrameGraph, assets: str) {
                     source,
                     "Cooked",
                     packed,
-                    streamed=(rows_high, indices_high, TREE_RANGE),
+                    streamed=(rows_high, indices_high, pack.batches[name], TREE_RANGE),
                 );
             } else {
                 near = cell.model(False);

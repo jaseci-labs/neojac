@@ -37,7 +37,10 @@ a checkpoint. Render comparisons offscreen with `present=False`.
 For [cooked meshes](../../toolchain/code.md#cooking-and-loading-meshes),
 capture matching frames from generated and packed assets. Compare them on
 each target. Inspect mesh sizes and swatches in Assets, and budget for the
-largest decoded entry and any caller-held references.
+largest decoded entry and any caller-held references. Partition opaque
+parts before creating detail ranges. Inspect batches per level in Assets
+and reserve two batches per index page, including the last partial page
+of each mesh. Leave order-sensitive triangles in their authored order.
 For [multiple levels of detail](../../toolchain/code.md#selecting-detail-on-the-gpu),
 check the geometry and shadow at the exact transition and from both sides.
 Verify that the combined buffer cost fits the device budget.

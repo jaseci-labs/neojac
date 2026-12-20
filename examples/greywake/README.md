@@ -176,7 +176,8 @@ build/beacon --capture coast-
 
 Build the native program as above, then run it with the following arguments
 to store the ocean, headland, lighthouse, sailboat and pine groves as
-compressed meshes.
+compressed meshes. Each part groups nearby triangles into meshlets
+of up to 64 vertices and 64 triangles for camera and shadow culling.
 Cooking runs without a window, GPU or audio device.
 
 ```sh
@@ -197,15 +198,15 @@ Select **Sailboat** and click **Frame** to follow the cutter.
 Search for **Pines** in **Assets**. Each grove combines trees in one
 12-metre cell. Frame a grove and fly away from it to see the change in
 detail. At 48 metres from its center, the camera and shadow passes both
-switch to the simpler trees. The triangle counts for each level are shown
-separately. Expand a color to see which other groves use it.
+switch to the simpler trees. Assets shows the triangle count and number of
+draw batches at each level. Expand a color to see which other groves use it.
 
 The generated scene keeps both levels in memory. With `--assets`, the
 simpler trees stay loaded and the game requests detail within 51 metres.
 The extra three metres give the worker time to read each mesh before the
 switch. A camera jump may briefly show the simpler trees. Capture and
 offline rendering wait for detail. Rebuild older packs with `--cook` to
-include the mesh dimensions in the directory.
+include the meshlet boundaries and the compressed index sequences.
 
 In Assets, **Detail mesh** reports **Proxy only**, **Loading** or
 **Resident**. **All levels** counts the full uncompressed mesh data.

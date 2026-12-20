@@ -336,8 +336,9 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         "Windward": f"A sailing cutter follows a {round(self.patrol.total, 1)} m route "
             f"through {self.patrol.faces} navigable triangles. Its attitude follows "
             f"the waves.",
-        "Camera visibility": f"The view frustum selects batches of up to 64 triangles. "
-            f"{len(self.groves)} groves switch detail at {TREE_RANGE} m in both views.",
+        "Camera visibility": f"Meshlets group up to 64 nearby triangles and 64 "
+            f"vertices. {len(self.groves)} groves switch detail at {TREE_RANGE} m in "
+            f"both views.",
         "Sun visibility": "The shadow volume selects casters independently of the "
             "camera.",
         "Sun shadows": "Depth from the moving sun over the headland.",

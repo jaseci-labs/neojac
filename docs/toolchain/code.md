@@ -730,10 +730,25 @@ update emission and color just for the checkpoint vertices.
 
 #### Cooking and loading meshes
 
+Call `engine.assets.partition(mesh)` on an individual opaque part to
+group nearby triangles into meshlets. It reorders the indices in place.
+Each meshlet has at most 64 vertices and 64 triangles. Vertex order,
+normals and materials stay intact, so a deformation kernel can keep
+using the same vertex IDs. Partition each level before assembling a
+scene or defining draw ranges. Keep the original ordering for surfaces
+where triangle order matters, including intentional depth ties.
+
+`mesh.layout()` returns the number of indices in each draw batch. A
+meshlet feeds one indexed indirect command per view. Without partitioning,
+the renderer groups consecutive triangles in batches of up to 64.
+The camera and sun each test the bounds of every batch.
+
 Use `engine.assets.cook(path, meshes)` to write a ZIP of named meshes from
 a dictionary. Names accept letters A–Z and a–z, digits, dashes and underscores.
 Each independently compressed entry stores little-endian float32 position,
-normal and material data with 32-bit triangle indices. Cooking sorts names,
+normal and material data, losslessly delta-coded 32-bit indices and
+one byte per batch recording its triangle count. The pack accepts
+up to 2³⁰ vertices per mesh. Cooking sorts names,
 uses fixed timestamps and replaces the previous pack only after a successful
 write. Build packs on a little-endian machine and load them on little-endian
 targets. The ZIP directory includes each entry’s mesh header. Rebuild
@@ -744,7 +759,9 @@ when it reads the entry.
 Open a `MeshPack(path, budget=67108864)` in a loading phase. Call
 `pack.load(name)` for a shared mesh. Loading a new entry reads it
 synchronously and evicts the least recently used entries until it fits.
-The budget counts uncompressed entry bytes, including the 16-byte header.
+The budget charges the larger of the inflated entry and the decoded
+payload, including the 20-byte header, 48 bytes per vertex, four bytes per
+index and one byte per batch.
 It excludes decoder scratch space, runtime containers, caller references
 and GPU allocations. A single entry larger than the budget is rejected.
 Use `pack.release(name)` to drop a cached reference and `pack.close()` in
@@ -785,7 +802,7 @@ shadow passes. Its buffers stay allocated and compute passes still run.
 #### Streaming a landscape
 
 Use `engine.assets.MeshStream(path, limit)` for background reads. Its
-worker owns the archive. `limit` counts uncompressed bytes, including
+worker owns the archive. `limit` uses the same byte accounting as `MeshPack`, including
 completed jobs until collection. `request(name)` queues a mesh once and
 returns false if the queue budget is full. Pass `max_jobs` to cap the
 number of outstanding reads. Lowering the cap preserves queued work and
@@ -798,8 +815,12 @@ startup loads and call `close()` on exit to join the worker.
 For a deferred scene, create an `engine.world.Landscape` with the stream,
 switch distance, prefetch distance beyond the switch, vertex and index
 page counts and a unique prefix. Each vertex page holds 256 vertices.
-Each index page holds 384 indices in each of the two draws. Size the
-pool for nearby objects and include the partially filled last pages.
+Each index page holds two batches, up to 384 indices per view.
+Reserve `(stream.batches[name] + 1) // 2` index pages per nearby mesh.
+For an inspection item with only the proxy loaded, pass
+`streamed=(vertex_count, index_count, batch_count, switch_distance)`
+to `mesh_item` with the fine mesh’s counts from `stream.shapes` and
+`stream.batches`. Studio shows triangle and batch counts at each distance.
 
 1. For each fine mesh in the pack, append the range returned by
    `land.proxy(scene, name, center, distant_mesh)` to the detail list.

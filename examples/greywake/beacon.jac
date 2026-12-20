@@ -1,7 +1,7 @@
 """Fly the Greywake headland, a coastal landscape illuminated by a low sun."""
 import from engine.deferred { Mesh, Material, Camera, Sun, deferred, rigid, Detail }
 import from engine.studio { Inspector, mesh_item }
-import from engine.assets { MeshStream, cook }
+import from engine.assets { MeshStream, cook, partition }
 import from engine.world { Landscape }
 import from engine.render { FrameGraph }
 import from accel { kernel, tensor }
