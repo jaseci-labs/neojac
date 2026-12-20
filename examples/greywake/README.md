@@ -146,8 +146,8 @@ wave. **Sun shadows** and **Geometry** read the same positions. Inspect
 **Tone mapping** prepares the final image for the display. **Builds**
 reports the GPU time for each pass when timestamps are available.
 
-In **Assets**, select **Headland** to inspect the 8192 × 8192 stone and
-soil texture. Its 101 physical pages hold the terrain around the camera
+In **Assets**, select **Headland** and click **Frame** for a close view of
+the 8192 × 8192 stone and soil texture. Its 101 physical pages hold the terrain around the camera
 at eight scales. The finest tiles cover two meters each. Move along the
 shore to see the resident, pending, loaded and evicted counts change.
 During flight, up to four new tiles arrive each frame. Captures finish

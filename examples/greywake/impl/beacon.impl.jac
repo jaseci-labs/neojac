@@ -127,12 +127,22 @@ impl Flight.command(op: str, value: any) {
                     "Sailboat": "Cutter",
                     "Swell": "Channel",
                     "Ocean": "Channel",
-                    "Headland": "Approach",
                 }.get(self.selected, "Beacon")
                     if op == "frame"
                     else "Approach"
             );
         if op == "frame" {
+            if self.selected == "Headland" {
+                self.mode = "Free";
+                self.camera = Camera(
+                    -8.0,
+                    max(5.7, coast_height(-8.0, -0.5) + 1.25),
+                    -0.5,
+                    yaw=-0.48,
+                    pitch=-0.3,
+                );
+                return;
+            }
             if self.selected in self.woodland {
                 self.mode = "Free";
                 island = Grove(self.selected);
