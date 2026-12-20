@@ -346,6 +346,7 @@ impl WebGPU.tile(
 }
 
 impl WebGPU.close {
+    self.submitted = False;
     self.samples = None;
     self.pages = [];
     if self.context {

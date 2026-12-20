@@ -42,6 +42,7 @@ obj:pub WebGPU {
         flipped: dict[int, any] = {},
         alternates: dict[str, dict[str, any]] = {},
         parity: int = 0,
+        submitted: bool = False,
         retained: dict[int, list[bool]] = {},
         reused: set[str] = set(),
         filters: dict[int, any] = {},
@@ -73,6 +74,7 @@ obj:pub WebGPU {
         texture_bytes: int = 0,
         max_plan_bytes: int = 536870912;
     def stats -> dict[str, any];
+    async def batch_counts(view: str) -> list[int];
     def reset_timings;
     def measure(labels: list[str]);
 

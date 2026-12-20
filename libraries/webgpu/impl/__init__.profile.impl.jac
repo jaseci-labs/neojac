@@ -1,3 +1,34 @@
+impl WebGPU.batch_counts(view: str) -> list[int] {
+    if not self.submitted {
+        raise ValueError("no completed frame");
+    }
+    for (k, task) in enumerate(self.plan.passes) {
+        if task.name != view or k not in self.indirect {
+            continue;
+        }
+        source: any = self.indirect[k];
+        usage: any = window.GPUBufferUsage;
+        buffer: any = self.device.createBuffer({
+            "size": source.size,
+            "usage": usage.COPY_DST | usage.MAP_READ,
+        });
+        try {
+            encoder: any = self.device.createCommandEncoder();
+            encoder.copyBufferToBuffer(source, 0, buffer, 0, source.size);
+            self.device.queue.submit([encoder.finish()]);
+            await buffer.mapAsync(window.GPUMapMode.READ);
+            words: any = new(window.Uint32Array, buffer.getMappedRange());
+            return [
+                int(words[i]) * int(words[i + 1])
+                for i in range(0, words.length, 5)
+            ];
+        } finally {
+            buffer.destroy();
+        }
+    }
+    raise ValueError(f"expected a visibility pass, found {view}");
+}
+
 impl WebGPU.reset_timings {
     self.durations = [];
     self.timings = [];

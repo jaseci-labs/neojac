@@ -119,7 +119,8 @@ impl WebGPU.layout(
                 entries[n] = {"buffer": self.bounds[task.bounds]};
             } elif b.role == "visibility" {
                 self.indirect[index] = self.buffer(
-                    task.draws, window.GPUBufferUsage.STORAGE
+                    task.draws,
+                    window.GPUBufferUsage.STORAGE | window.GPUBufferUsage.COPY_SRC,
                 );
                 entries[n] = {"buffer": self.indirect[index]};
             } elif b.role == "texture" {
@@ -388,6 +389,7 @@ impl WebGPU.frame(
         encoder.copyBufferToBuffer(self.resolve, 0, self.reader, 0, 16 * len(labels));
     }
     self.device.queue.submit([encoder.finish()]);
+    self.submitted = True;
     self.retained.update(recorded);
     self.parity = 1 - self.parity;
     if timed {

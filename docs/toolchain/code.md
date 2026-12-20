@@ -798,6 +798,15 @@ different `first` offsets. Direct draws may use indices. Visibility
 draws own the instance count and choose zero or one per batch.
 In Studio, select a draw to inspect the instance count and its bindings.
 
+To inspect a completed culling pass, call
+`graph.batch_counts("Camera visibility")` on a native frame graph or
+`await player.batch_counts("Camera visibility")` on WebGPU. Use the name
+of the compute pass. Each entry is the index count accepted by the GPU
+for that batch, zero when rejected. These counts precede section hiding
+and draw compaction. Read them when inspecting a frame. Reading back GPU
+commands every frame can stall playback. The requested memory counters
+cover the frame plan and exclude this temporary inspection readback.
+
 Dispatch enough workgroups to cover the rows, rounding up. The compute stage
 checks the last group against the count. A visibility kernel writes the instance
 count in the five-word indexed indirect draw record for each row.
