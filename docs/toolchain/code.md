@@ -1120,6 +1120,12 @@ parts. Give each item a unique name. The panel reports the vertex and
 triangle counts, index, vertex and decoded image cost, compressed payload,
 and the first twelve distinct vertex materials converted to sRGB for
 display. They describe the mesh before any animation or shader writes.
+For painted meshes, **Base color maps** shows the total decoded RGBA
+cost and an opaque sRGB preview of each layer used by those materials.
+Match the layer number to the **Base color** row beside a material.
+Layers are local to this asset. Studio counts a shared image once across
+its detail levels. Prepare each mesh item at load time and reuse it in
+subsequent snapshots.
 
 #### Selecting detail on the GPU
 

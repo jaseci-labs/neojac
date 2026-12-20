@@ -308,7 +308,9 @@ proportional to the base color. Use static meshes without morph targets.
 dictionary of buffer and image URI strings mapped to their bytes.
 
 In **Assets**, select **Lighthouse** to inspect its source, vertex count,
-buffer size and material colors. **Frame** takes you to the lantern.
+buffer size and material colors. Scroll to **Base color maps** to see
+the limewash texture. Match **Layer 0** to its materials below.
+**Frame** takes you to the lantern.
 Select **Sailboat** and click **Frame** to follow the cutter.
 
 Search for **Pines** in **Assets**. Each grove combines trees in one
