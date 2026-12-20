@@ -285,3 +285,29 @@ test "A silent pilot loses queued thrust as well as the held control" {
         listener.close();
     }
 }
+
+test "Race results give a trailing pilot thirty seconds after the first finish" {
+    assert race_end([], [1, 2, 3, 451]) == 2251;
+    assert race_end([1, 2, 3, 452], [1, 2, 3, 451]) == 452;
+    assert race_end([1, 2, 3, 35900], []) == 36000;
+}
+
+test "Race results discard any predicted finish beyond the time limit" {
+    race = Trial();
+    race.tape.frames = [13] * 2260;
+    duel = Duel(Prediction(race.tape, confirmed=2250), False);
+    packet = REPLY.pack(b"GWS1", 1, 2251, 0)
+        + Flyer(2251, race.ship, []).encode()
+        + Flyer(451, race.ship, [135, 239, 342, 451]).encode()
+        + bytes([13]);
+    duel.apply(race, packet, 1);
+    assert duel.phase == "Finished" and race.tape.tick == 2251;
+    assert len(race.tape.frames) == 2251 and duel.target(race) == "Time up · 0/4 gates";
+}
+
+test "Race results identify ties from confirmed splits" {
+    race = Trial(hits=[135, 239, 342, 451]);
+    duel = Duel(Prediction(race.tape), False, phase="Finished");
+    duel.rival.hits = [136, 240, 343, 451];
+    assert duel.target(race) == "Tie · 7.52 s";
+}

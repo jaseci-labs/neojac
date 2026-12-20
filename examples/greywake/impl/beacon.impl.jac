@@ -215,12 +215,10 @@ impl Flight.update(gpu: FrameGraph, ns: int) {
     title = f"Greywake   •   {race.mode}   •   {race.objective()}   •   Enter New "
         f"run    WASD Fly    Q E Height    Space Pause";
     if duel is not None {
-        title = f"Greywake   •   P{duel.lane}   •   {duel.phase}   •   "
-            f"{race.objective()}   •   Rival {len(duel.rival.hits)}/4   •   "
-            f"{duel.latency} ms   •   L Leave race";
-        if duel.phase == "Countdown" {
-            title += f"   •   Start in {(-duel.tick + 59) // 60}";
-        }
+        role = f"P{duel.lane}   •   " if duel.lane else "";
+        title = f"Greywake   •   {role}{duel.phase}   •   {duel.target(race)}   •   "
+            f"Rival {len(duel.rival.hits)}/4   •   {duel.latency} ms   •   L Leave "
+            f"race";
     }
     if title != self.last_title {
         gpu.title(title);
@@ -389,13 +387,7 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         packet["tracks"] = [];
         packet["cameras"] = ["Approach", "Beacon", "Channel", "Cockpit", "Cutter"];
         packet["scenario"] = "";
-        if duel.phase == "Lobby" {
-            packet["target"] = "Waiting for a second pilot"
-                if duel.lane
-                else "Connecting";
-        } elif duel.phase == "Countdown" {
-            packet["target"] = f"Start in {(-duel.tick + 59) // 60}";
-        }
+        packet["target"] = duel.target(self.race);
     }
     if self.take {
         self.take = False;

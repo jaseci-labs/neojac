@@ -172,10 +172,12 @@ obj Duel {
     def update(race: Trial, controls: int, ns: int);
     def visible(camera: Camera, pose: Transform, radius: float) -> bool;
     def pose -> Transform;
+    def target(race: Trial) -> str;
     def info -> dict[str, any];
     def close;
 }
 
+def race_end(a: list[int], b: list[int]) -> int;
 def host(address: str, port: int);
 def serve_race(listener: Listener);
 def glider -> Mesh;

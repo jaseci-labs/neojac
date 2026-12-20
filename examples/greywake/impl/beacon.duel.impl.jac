@@ -91,6 +91,14 @@ impl Lane.publish(number: int, tick: int, other: Lane) {
     self.sent = a.tape.tick;
 }
 
+impl race_end(a: list[int], b: list[int]) -> int {
+    finishes = [splits[-1] for splits in [a, b] if len(splits) == 4];
+    if len(finishes) == 2 {
+        return max(finishes);
+    }
+    return min(36000, finishes[0] + 1800) if finishes else 36000;
+}
+
 impl host(address: str, port: int) {
     listener = Listener(port, address, 2);
     try {
@@ -105,6 +113,7 @@ impl serve_race(listener: Listener) {
     lanes: list[Lane] = [];
     try {
         tick = -181;
+        finish = 36000;
         start = 0;
         publish = 0;
         while True {
@@ -132,17 +141,17 @@ impl serve_race(listener: Listener) {
             }
             if start {
                 expected = min(36000, (now - start) * 60 // 1000000000);
-                while tick < expected {
+                while tick < expected and tick < finish {
                     tick += 1;
                     if tick > 0 {
                         for lane in lanes {
                             lane.step(seconds);
                         }
+                        finish = race_end(lanes[0].trial.hits, lanes[1].trial.hits);
                     }
                 }
             }
-            finished = len(lanes) == 2
-                and all([not lane.trial.can_advance() for lane in lanes]);
+            finished = tick == finish;
             if now >= publish or finished {
                 for (i, lane) in enumerate(lanes) {
                     lane.publish(
@@ -221,10 +230,11 @@ impl Duel.apply(race: Trial, packet: bytes, now: int) {
     race.ship = local_state.body;
     race.hits = local_state.hits;
     race.tape.seek(local_state.tick);
-    if len(local_state.hits) == len(race.course) {
+    done = tick >= race_end(local_state.hits, rival.hits);
+    if done or len(local_state.hits) == len(race.course) {
         race.tape.frames = race.tape.frames[:local_state.tick];
     }
-    if tick == 36000 or (len(local_state.hits) == 4 and len(rival.hits) == 4) {
+    if done {
         self.phase = "Finished";
     } elif tick == -181 {
         self.phase = "Lobby";
@@ -307,6 +317,42 @@ impl Duel.pose -> Transform {
     return Transform.euler(
         pose[0], pose[1], pose[2], 0.0, -pose[4] * 0.04, -pose[3] * 0.08
     );
+}
+
+impl Duel.target(race: Trial) -> str {
+    if self.phase == "Lobby" {
+        return "Waiting for a second pilot" if self.lane else "Connecting";
+    }
+    if self.phase == "Countdown" {
+        return f"Start in {(-self.tick + 59) // 60}";
+    }
+    mine = race.hits;
+    theirs = self.rival.hits;
+    if self.phase == "Finished" {
+        if len(mine) < 4 {
+            return f"Time up · {len(mine)}/4 gates";
+        }
+        verdict = "Won";
+        if len(theirs) == 4 {
+            if mine[-1] == theirs[-1] {
+                verdict = "Tie";
+            } elif mine[-1] > theirs[-1] {
+                verdict = "Second";
+            }
+        }
+        return f"{verdict} · {round(mine[-1] / race.clock.hz, 2)} s";
+    }
+    if self.phase == "Racing"
+        and len(mine) == 4
+        and mine[-1] > self.prediction.confirmed
+    {
+        return "Confirming finish";
+    }
+    if self.phase == "Racing" and (len(mine) == 4 or len(theirs) == 4) {
+        seconds = (race_end(mine, theirs) - self.tick + 59) // 60;
+        return f"{race.objective()} · {seconds} s left";
+    }
+    return race.objective();
 }
 
 impl Duel.info -> dict[str, any] {
