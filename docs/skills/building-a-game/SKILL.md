@@ -79,7 +79,9 @@ additional passes with the actual animated scene.
 For sunlit mist use `fog=Fog(distance=105.0, density=0.0038)` in
 `deferred`. Check the air in a shadow, then hide the caster without
 moving the camera. Compare distant silhouettes and nearby objects. Read
-the five fog timings under **Builds**. Decrease `Sun.haze` if the
+fog timings under **Builds**. For a local light check **Fog point lights**
+or **Fog lamp 1** in World. With the sun off, place a blocker between
+the lamp and mist, then hide it and compare the same camera. Decrease `Sun.haze` if the
 combined extinction washes out distant landmarks.
 
 For dense opaque scenes, try `occlusion=True` in `deferred`. Inspect

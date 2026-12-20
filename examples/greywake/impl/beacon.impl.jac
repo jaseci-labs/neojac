@@ -458,6 +458,10 @@ impl Flight.directions -> dict[str, str] {
             "and angle from the sun. Water reflects the same sky.",
         "Fog scattering": "Sunlight and sky enter a layer of mist over the water. The "
             "sun map shadows the mist behind cliffs and the lighthouse.",
+        "Fog point lights": "The beacon lights the mist within six metres of the "
+            "lantern.",
+        "Fog lamp 1": "The keeper’s porch light reaches the mist where the six lamp "
+            "shadow maps show a clear path.",
         "Volumetric fog": "Follow each view ray to the visible surface or 105 m. "
             "Compare the mist at water level with the view from the lantern.",
         "Lighting": "Directional light, reflected sky and coastal haze in linear HDR.",

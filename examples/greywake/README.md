@@ -234,7 +234,9 @@ can cost more than the saved shading.
 In **World**, select **Atmosphere** to inspect the 192 × 108 sky table.
 Switch to **Channel** to see the low sun reflected across the waves.
 Select **Fog scattering** to inspect the 64 slices of mist above the
-water. The lighthouse and cliffs interrupt the sunlight. Follow the
+water. The lighthouse and cliffs interrupt the sunlight. In **Beacon**,
+inspect **Fog point lights** for the glow around the lantern. **Fog lamp 1**
+uses the six shadow maps at the keeper’s door. Follow the
 three **Fog integration** passes to **Volumetric fog**. Compare the
 waterline with the view from the lantern. The mist thins with altitude,
 and the effect stops at the visible surface or 105 m, whichever is closer.

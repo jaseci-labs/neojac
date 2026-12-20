@@ -1085,7 +1085,10 @@ to 4096 pixels. Set zero to disable shadows. Each shadowed lamp uses
 one visibility pass, six depth passes and one lighting draw. The frame
 graph grows as you add passes. Check the GPU time and texture memory
 cost of shadowed lamps in **Builds**. Casters within the first 0.1% of
-the light’s reach along a face axis are clipped. In Studio select
+the light’s reach along a face axis are clipped. The maps store raw face
+depth. To avoid self-shadowing, surfaces offset the lookup along their
+normal according to slope and texel size. Mist uses the cell diagonal
+to smooth the transition across a shadow boundary. In Studio select
 **Lamp 1 visibility** to inspect culling and **Lamp 1 shadow +X** to
 inspect the map looking along the positive X axis.
 
@@ -1170,15 +1173,18 @@ Use 0 for isotropic scattering. The accepted range is −0.95 to 0.95.
 adding mist or set it to zero to examine the volume alone.
 
 In **World**, inspect **Fog scattering** for sunlight filtered by the
-wide shadow map and ambient light estimated from the zenith. This is
-single scattering. Local lamps and multiple scattering are outside this
-pass. The camera grid has 64 depth slices spaced more closely near the
-eye. **Fog integration 4**, **16** and **64** combine scattered light
+wide shadow map and ambient light estimated from the zenith.
+**Fog point lights** adds the unshadowed lamps in one instanced draw.
+**Fog lamp 1** and subsequent draws use each shadowed lamp’s six depth
+maps to estimate how much of a cell receives light. They add light
+without changing extinction. The camera grid has 64 depth slices spaced
+more closely near the eye. The volume models single scattering. **Fog integration 4**, **16** and **64** combine scattered light
 and opacity front to back. **Volumetric fog** samples the result at the
 visible surface or the end of the volume for the sky, before bloom and
 tone mapping. Thin shafts can be smaller than a grid cell.
 
-Budget five passes and texture slots 75–79. At 1280 × 720, the four
+Budget five passes and texture slots 75–79, plus the local light draws
+in the first pass. At 1280 × 720, the four
 80 × 45 × 64 grids and the full-size result use about 14.1 MiB together.
 Cells span 16 surface pixels per axis, coarsened as needed to keep the
 slice stack at most 8192 rows tall.
