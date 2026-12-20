@@ -241,3 +241,30 @@ test "The rival cannot obscure the view from inside its wings" {
     camera.z -= 2.0;
     assert duel.visible(camera, duel.pose(), 0.8);
 }
+
+test "Leaving a race restores the last confirmed flight for solo replay" {
+    flight = Flight();
+    race = flight.race;
+    duel = Duel(Prediction(race.tape), False);
+    flight.duel = duel;
+    assert "leave" in flight.commands() and "play" not in flight.commands();
+    race.advance(22);
+    race.advance(22);
+    duel.prediction.commit(0, [13]);
+    flight.command("leave", None);
+    assert flight.duel is None
+        and race.mode == "Paused"
+        and "play" in flight.commands();
+    assert race.tape.frames == [13] and race.tape.tick == 1 and race.ship.z == -30.0;
+    flight.command("play", "Replay");
+    assert race.tape.tick == 0 and race.mode == "Replay";
+}
+
+test "A lost server cannot add predicted inputs to the flight recording" {
+    flight = Flight();
+    race = flight.race;
+    flight.duel = Duel(Prediction(race.tape), False, phase="Disconnected");
+    race.advance(22);
+    flight.command("leave", None);
+    assert race.tape.tick == 0 and race.tape.frames == [];
+}

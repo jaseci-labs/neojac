@@ -14,7 +14,7 @@ impl Flight.load(frames: any, tick: int) {
 
 impl Flight.commands -> list[str] {
     if self.duel is not None {
-        return ["select", "camera", "pose", "home", "frame"];
+        return ["select", "camera", "pose", "home", "frame", "leave"];
     }
     return [
         "select",
@@ -38,7 +38,13 @@ impl Flight.command(op: str, value: any) {
     {
         return;
     }
-    if op == "capture" {
+    duel = self.duel;
+    if op == "leave" and duel is not None {
+        duel.close();
+        self.duel = None;
+        tick = duel.prediction.confirmed;
+        self.load(self.race.tape.frames[:tick], tick);
+    } elif op == "capture" {
         self.take = True;
     } elif op == "recording" and self.valid(value) {
         self.load(value, 0);
@@ -157,6 +163,9 @@ impl Flight.command(op: str, value: any) {
 impl Flight.update(gpu: FrameGraph, ns: int) {
     dt = min(0.1, ns / 1000000000);
     race = self.race;
+    if self.duel is not None and gpu.key(76) {
+        self.command("leave", None);
+    }
     if self.duel is None and gpu.key(257) and not self.enter {
         self.audio.reset();
         self.leave_tour();
@@ -208,7 +217,7 @@ impl Flight.update(gpu: FrameGraph, ns: int) {
     if duel is not None {
         title = f"Greywake   •   P{duel.lane}   •   {duel.phase}   •   "
             f"{race.objective()}   •   Rival {len(duel.rival.hits)}/4   •   "
-            f"{duel.latency} ms";
+            f"{duel.latency} ms   •   L Leave race";
         if duel.phase == "Countdown" {
             title += f"   •   Start in {(-duel.tick + 59) // 60}";
         }
@@ -380,7 +389,11 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         packet["tracks"] = [];
         packet["cameras"] = ["Approach", "Beacon", "Channel", "Cockpit", "Cutter"];
         packet["scenario"] = "";
-        if duel.phase == "Countdown" {
+        if duel.phase == "Lobby" {
+            packet["target"] = "Waiting for a second pilot"
+                if duel.lane
+                else "Connecting";
+        } elif duel.phase == "Countdown" {
             packet["target"] = f"Start in {(-duel.tick + 59) // 60}";
         }
     }
