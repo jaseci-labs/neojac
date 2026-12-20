@@ -925,9 +925,14 @@ corners of a triangle must select the same zero-based layer. Use -1 for
 plain vertex colors. The renderer multiplies the linear base color by
 the sampled RGB and treats the surface as opaque. Reflected sunlight
 uses the same material. `mesh.extend` rebases layers and shares repeated
-references to the same image. Use either these images or a `SurfaceMap`
-for the scene. Landscape paging accepts static vertex-colored parts.
-For streamed terrain detail, apply a virtual texture to the scene.
+references to the same image. Use `SurfaceMap(first, pages)` to layer a repeating
+detail texture over the scene. Bind it at slot 10 and pass
+`attributes=` to `deferred`. Starting at triple `first`, supply one
+`(u, v, coverage)` per vertex. Set coverage to zero to leave an object
+unchanged. The detail map multiplies the surface color according to
+coverage and texture alpha. Omit `pages` for an ordinary texture or give
+the `PageGrid` of a virtual texture. Landscape paging accepts static
+vertex-colored parts and can use this scene-wide virtual mapping.
 
 The **Atmosphere** pass computes a daylight sky in linear HDR. The
 lighting pass samples the same sky for distant haze and reflections.

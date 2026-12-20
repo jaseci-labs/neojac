@@ -96,7 +96,7 @@ The frame budget uses the 60 Hz simulation target.
 Choose **Studio → passage → Run** in a WebGPU browser. The tour follows the
 native flight's dolly through the channel, up to the lantern and out over
 the bay. The browser renders the scene at 1280 × 720 from the same geometry,
-light and animation inputs as the native flight. It downloads about 52 MB
+light and animation inputs as the native flight. It downloads about 58 MB
 at startup. Playback and seeking run locally.
 
 In **Sequence**, drag to 7 seconds (tick 420) and select **Windward** to
@@ -289,17 +289,21 @@ Use `--assets` with the absolute path of the pack in the **beacon** arguments
 field to inspect it in Studio. With this option, missing or invalid entries
 stop loading. Without a pack, the game builds procedural meshes and imports
 the embedded lighthouse at startup. Rebuild the game and cook a new pack
-after editing the geometry or skin weights. Rebuild older packs for the
-new joint data.
+after editing geometry, skin weights or textures. Rebuild older packs
+for the NJMS 5 layout.
 
 The lighthouse lives in `models/lighthouse.glb`. Edit it in a glTF authoring
 tool and export a self-contained glTF 2.0 binary. The static mesh importer
 uses the default scene, applies node transforms, and converts forward from
-−Z to +Z. Use opaque metallic-roughness factors and vertex colors. Keep
-the emissive color proportional to the base color on luminous surfaces.
-Image maps, skinned nodes and morph targets require separate processing.
+−Z to +Z. The masonry uses an embedded 512 × 512 PNG shared across
+the limewash, red paint, stone and limestone. Follow the **Lantern rise**
+track in **passage** to see the mortar lines up close. In **beacon**, switch
+between **Beacon** and **Approach** to check the same texture at a distance.
+Use opaque metallic-roughness factors with optional base color maps
+of the same size. Keep luminous surfaces untextured with emission
+proportional to the base color. Use static meshes without morph targets.
 `engine.assets.import_gltf` also accepts a JSON document as bytes with a
-dictionary of buffer URI strings mapped to their bytes.
+dictionary of buffer and image URI strings mapped to their bytes.
 
 In **Assets**, select **Lighthouse** to inspect its source, vertex count,
 buffer size and material colors. **Frame** takes you to the lantern.
