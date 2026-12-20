@@ -17,7 +17,8 @@ For a page of forms, lists and buttons use `pages-and-components` instead, and f
 ## For a Game Studio project
 
 For browser games, target WebGPU. Use the **greywake** time trial to check
-adapter diagnostics, input, captures and replay in Studio. Verify on HTTPS or
+adapter diagnostics, input, captures and replay in Studio. Test key release after moving focus,
+simultaneous touch inputs and gamepad disconnects. Verify on HTTPS or
 localhost. Report unsupported devices and software adapters separately. Use
 the [same portable Jac shader](../../toolchain/code.md#sharing-jac-shaders-between-vulkan-and-webgpu)
 for WGSL and SPIR-V when targeting both. Compare buffer results and captures

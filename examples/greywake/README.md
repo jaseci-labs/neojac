@@ -17,6 +17,14 @@ or HTTPS. If your desktop webview cannot open a WebGPU device, run
 - Drag to orbit. Scroll to zoom, click to select and press **F** to frame.
 - **W/S** control the throttle and **A/D** steer. The arrow keys work too.
   **Space** starts or pauses the run. **R** rewinds.
+- On a touch screen, hold **↑** or **↓** with your right thumb and
+  steer with **←** or **→** on the left. Tap **Play** or **Pause** to
+  toggle the race and **↺** to rewind. Touch the scene to show the
+  controls again after using a keyboard or controller.
+- With the game focused, press a button on a standard gamepad. Use the left
+  stick or directional pad to sail. The right and left triggers also give
+  forward and reverse thrust. **Start** pauses or resumes and the left
+  center button rewinds. Pause and rewind are solo controls.
 - In Studio, choose **Fly** to move the camera with WASD. Choose **Dolly**
   to see the camera track or **Map** to inspect the course from above.
 - In **Playtest**, choose **Harbor approach** for the automatic pilot.

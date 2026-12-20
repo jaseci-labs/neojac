@@ -17,19 +17,32 @@ impl start {
         basin.open();
         trip = Voyage(basin=basin);
         trip.record();
-        controls = ActionMap({
-            "KeyW": "ahead",
-            "ArrowUp": "ahead",
-            "KeyS": "astern",
-            "ArrowDown": "astern",
-            "KeyA": "left",
-            "ArrowLeft": "left",
-            "KeyD": "right",
-            "ArrowRight": "right",
-            "KeyR": "reset",
-            "KeyF": "frame",
-            "Space": "pause",
-        });
+        controls = ActionMap(
+            {
+                "KeyW": "ahead",
+                "ArrowUp": "ahead",
+                "KeyS": "astern",
+                "ArrowDown": "astern",
+                "KeyA": "left",
+                "ArrowLeft": "left",
+                "KeyD": "right",
+                "ArrowRight": "right",
+                "KeyR": "reset",
+                "KeyF": "frame",
+                "Space": "pause",
+            },
+            buttons=[
+                (6, "astern"),
+                (7, "ahead"),
+                (8, "reset"),
+                (9, "pause"),
+                (12, "ahead"),
+                (13, "astern"),
+                (14, "left"),
+                (15, "right"),
+            ],
+            sticks=[(0, "left", "right"), (1, "ahead", "astern")],
+        );
         helm = Helm(world=Harbor(trip=trip, api=t), link=link, controls=controls);
         await helm.world.open(lambda (message: str) { link.fail(message); });
         helm.setup();
@@ -47,6 +60,30 @@ impl start {
 
 impl Helm.setup {
     self.races();
+    self.wheel = <div id="helm" aria-label="Boat controls">
+        <div id="steering">
+            <button data-drive="left" aria-label="Steer left">←</button>
+            <button data-drive="right" aria-label="Steer right">→</button>
+        </div>
+        <div id="throttle">
+            <button data-drive="ahead" aria-label="Forward">↑</button>
+            <button data-drive="astern" aria-label="Reverse">↓</button>
+        </div>
+        <div id="helm-tools">
+            <button
+                aria-label="Rewind"
+                onClick={lambda { self.action("reset"); }}
+            >↺</button>
+            <button
+                id="helm-play"
+                onClick={lambda { self.action("pause"); }}
+            >Play</button>
+        </div>
+    </div>;
+    document.getElementById("root").append(self.wheel);
+    if window.matchMedia("(pointer: coarse)").matches {
+        self.input_mode("Arrows");
+    }
     self.bell = document.createElement("audio");
     self.bell.src = new(
         URL, "static/web.files/sound/harbor.wav", document.baseURI
@@ -64,6 +101,7 @@ impl Helm.setup {
         "pointermove",
         "pointerup",
         "pointercancel",
+        "lostpointercapture",
         "keydown",
         "keyup",
         "blur",
@@ -82,6 +120,12 @@ impl Helm.resize {
         self.world.renderer.setSize(window.innerWidth, window.innerHeight, False);
         self.dirty = True;
     }
+}
+
+impl Helm.input_mode(label: str) {
+    self.prompt = label;
+    document.getElementById("root").classList.toggle("handheld", label == "Arrows");
+    self.dirty = True;
 }
 
 impl Helm.action(name: str) {
@@ -110,26 +154,46 @@ impl Helm.event(e: any) {
     if e.type in ["keydown", "keyup"] {
         name = self.controls.key(e);
         if name {
+            self.input_mode("WASD");
             self.action(name);
         }
         return;
     }
+    if e.type == "pointerdown" and e.pointerType == "touch" {
+        self.input_mode("Arrows");
+    }
     if e.target is not window and self.panel.contains(e.target) {
+        return;
+    }
+    if e.target is not window and self.wheel.contains(e.target) {
+        if e.type != "wheel" and e.target.hasAttribute("data-drive") {
+            if e.type == "pointerdown" {
+                e.preventDefault();
+                e.target.setPointerCapture(e.pointerId);
+            }
+            press = self.controls.pointer(e, e.target.dataset.drive);
+            if press {
+                self.action(press);
+            }
+        }
         return;
     }
     if e.type == "wheel" {
         w.view = "Orbit";
         w.radius = Math.min(156, Math.max(2, w.radius * Math.exp(e.deltaY * 0.0013)));
-    } elif e.type == "pointerdown" {
+    } elif e.type == "pointerdown" and not self.drag {
         e.target.setPointerCapture(e.pointerId);
         self.drag = {
+            "id": e.pointerId,
             "x": e.clientX,
             "y": e.clientY,
             "a": w.azimuth,
             "p": w.pitch,
             "moved": False,
         };
-    } elif self.drag and e.type == "pointermove" {
+    } elif not self.drag or e.pointerId != self.drag["id"] {
+        return;
+    } elif e.type == "pointermove" {
         dx = e.clientX - self.drag["x"];
         dy = e.clientY - self.drag["y"];
         if Math.hypot(dx, dy) > 3 {
@@ -140,7 +204,7 @@ impl Helm.event(e: any) {
             w.azimuth = self.drag["a"] - dx * 0.007;
             w.pitch = Math.max(-0.04, Math.min(1.52, self.drag["p"] + dy * 0.006));
         }
-    } elif self.drag and e.type in ["pointerup", "pointercancel"] {
+    } elif e.type in ["pointerup", "pointercancel", "lostpointercapture"] {
         if not self.drag["moved"] and e.type == "pointerup" {
             w.select_at(
                 2 * e.clientX / window.innerWidth - 1,
@@ -266,10 +330,46 @@ impl Helm.seek(tick: int) {
     self.world.ticks = self.world.trip.tick;
 }
 
+impl Helm.pad {
+    if not self.gamepads or not document.hasFocus() {
+        return;
+    }
+    api: any = window.navigator;
+    if not getattr(api, "getGamepads", None) {
+        self.gamepads = False;
+        return;
+    }
+    pads: any = None;
+    try {
+        pads = api.getGamepads();
+    } except Exception as error {
+        if getattr(error, "name", "") != "SecurityError" {
+            raise error;
+        }
+        self.gamepads = False;
+        return;
+    }
+    if not self.controls.sampled and not any(pads) {
+        return;
+    }
+    actions = self.controls.poll(pads);
+    if actions {
+        self.input_mode("Left stick");
+        if "reset" in actions {
+            self.action("reset");
+        } elif "pause" in actions {
+            self.action("pause");
+        } else {
+            self.action(actions[0]);
+        }
+    }
+}
+
 impl Helm.frame(now: float) {
     if self.world.lost {
         return;
     }
+    self.pad();
     elapsed = now - self.last if self.last > 0 else 0.0;
     self.last = now;
     if not self.fleet and self.world.view == "Fly" and self.controls.active {
@@ -299,13 +399,23 @@ impl Helm.frame(now: float) {
     if self.dirty {
         self.world.draw();
         p = self.world.trip;
+        document.getElementById("helm-tools").hidden = self.fleet is not None;
+        document.getElementById("helm-play").textContent = "Play"
+            if self.mode == "Paused"
+            else "Pause";
         self.hud.textContent = f"Docked  ·  {Math.round(p.tick * 100 / 60) / 100} s  "
-            f"·  Space to sail again"
+            f"·  {self.prompt} to sail again"
             if p.won
             else (
-                f"{p.target()}  ·  {Math.round(p.speed * 3.6)} km/h  ·  WASD to steer"
+                f"{p.target()}  ·  {Math.round(p.speed * 3.6)} km/h  ·  {self.prompt} "
+                f"to steer"
                     if self.world.view == "Player"
-                    else "Drag to orbit   ·   Scroll to zoom   ·   WASD to sail"
+                    else (
+                        "Drag to orbit  ·  Arrows to sail"
+                            if self.prompt == "Arrows"
+                            else f"Drag to orbit   ·   Scroll to zoom   ·   "
+                                f"{self.prompt} to sail"
+                    )
             );
         self.hud.hidden = self.link.host != "" and self.world.view != "Player";
         self.dirty = False;

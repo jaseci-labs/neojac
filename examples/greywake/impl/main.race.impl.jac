@@ -149,7 +149,9 @@ impl Helm.receive(room: Fleet, packet: Packet) {
         return;
     }
     if room.phase == "Countdown" {
-        self.show_race(f"Starting in {Math.ceil(-packet.tick / 60)} · WASD to steer");
+        self.show_race(
+            f"Starting in {Math.ceil(-packet.tick / 60)} · {self.prompt} to steer"
+        );
         return;
     }
     if not room.streams {

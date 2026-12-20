@@ -2,8 +2,13 @@
 
 obj ActionMap {
     has bindings: dict[str, str],
-        active: dict[str, str] = {};
+        buttons: list[tuple[int, str]] = [],
+        sticks: list[tuple[int, str, str]] = [],
+        active: dict[str, str] = {},
+        sampled: dict[str, str] = {};
+    def poll(pads: any) -> list[str];
     def key(e: any) -> str;
+    def pointer(e: any, action: str) -> str;
     def axis(negative: str, positive: str) -> int;
     def clear;
 }

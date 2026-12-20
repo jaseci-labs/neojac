@@ -1405,6 +1405,17 @@ released inside a text field still stop the action. Read
 `actions.axis("astern", "ahead")` at each simulation step for −1, 0 or 1.
 Call `actions.clear()` when the window loses focus.
 
+Use `buttons=[(7, "ahead")]` and `sticks=[(0, "left", "right")]` in
+the same map to bind [standard gamepads](https://www.w3.org/TR/gamepad/#remapping).
+In the focused game, call `actions.poll(window.navigator.getGamepads())`
+once per frame when available. It returns newly pressed actions, releases
+disconnected devices and keeps a held input from restarting a paused game
+after `clear()`. Stick directions engage at 0.5 and release at 0.35.
+For touch controls, capture each pointer on press and pass its down, up,
+cancel and lost-capture events to `actions.pointer(event, "ahead")`.
+Each pointer releases independently. Record the resulting axes once per
+simulation tick so a replay works across devices.
+
 If loading fails or the device is lost, call `link.fail(message)` with
 the diagnostic you want users to see. It works even before `listen`.
 Studio shows **Game error**, stops sending scene commands and includes
