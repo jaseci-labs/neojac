@@ -2,25 +2,26 @@ impl start {
     try {
         t: any = await js_import(
             new(
-                URL, "static/web.files/three/three.module.min.js", document.baseURI
+                URL, "static/web.files/three/three.webgpu.min.js", document.baseURI
             ).href,
             None,
         );
         r: any = await js_import(
             new(URL, "static/web.files/physics/rapier.mjs", document.baseURI).href, None
         );
-        await r["init"]();
+        await r.`init();
         basin = Basin(engine=r);
         basin.open();
         trip = Voyage(basin=basin);
         trip.record();
         helm = Helm(world=Harbor(trip=trip, api=t));
+        await helm.world.open();
         helm.setup();
     } except Exception as e {
         box: any = document.createElement("div");
         box.id = "failure";
-        box.textContent = f"Greywake could not start. This game requires WebGL 2 and "
-            f"WebAssembly.\n"
+        box.textContent = f"Greywake could not start. Use a WebGPU browser with "
+            f"hardware acceleration and WebAssembly over HTTPS or localhost.\n"
             f"{e}";
         document.getElementById("root").append(box);
         console.error(e);
@@ -28,7 +29,6 @@ impl start {
 }
 
 impl Helm.setup {
-    self.world.open();
     self.keys = new(Set);
     self.races();
     self.bell = document.createElement("audio");
@@ -273,6 +273,9 @@ impl Helm.seek(tick: int) {
 }
 
 impl Helm.frame(now: float) {
+    if self.world.lost {
+        return;
+    }
     elapsed = now - self.last if self.last > 0 else 0.0;
     self.last = now;
     if not self.fleet and self.world.view == "Fly" and self.keys.size > 0 {

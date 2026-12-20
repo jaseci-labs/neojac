@@ -119,7 +119,7 @@ impl Harbor.draw {
     self.physics();
     self.glide(seconds);
     self.beam.rotation.y = seconds * Math.PI / 8;
-    self.water.material.uniforms.seconds.value = seconds;
+    self.seconds.value = seconds;
     for i in range(len(p.route)) {
         buoy: any = self.items.get(f"mark{i}");
         ring: any = buoy.children[buoy.children.length - 1];

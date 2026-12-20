@@ -156,8 +156,9 @@ impl Helm.snapshot -> any {
         "checkpoints": len(p.saves),
         "stats": {
             "gpu": w.profile(),
+            "renderer": w.graphics,
             "triangles": r.render.triangles,
-            "draws": r.render.calls,
+            "draws": r.render.drawCalls,
             "geometry": r.memory.geometries,
             "samples": len(times),
             "history": self.samples,
@@ -239,7 +240,7 @@ impl Helm.compare(take: any) {
             "proposal": candidate,
             "capture": candidate["capture"],
             "triangles": w.renderer.info.render.triangles,
-            "draws": w.renderer.info.render.calls,
+            "draws": w.renderer.info.render.drawCalls,
             "target": w.trip.target(),
             "tick": w.trip.tick,
         };

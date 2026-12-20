@@ -9,7 +9,9 @@ lighthouse dock. The timer starts when you sail. A bell marks each crossing.
 
 Open this directory with `neojac desktop .`. Turn on **Settings → Workspaces →
 Game Studio**, choose **Studio**, then **Run**. For a standalone browser game
-run `neojac dev greywake`. WebGL 2 and WebAssembly are required.
+run `neojac dev greywake`. Use a WebGPU browser with WebAssembly on localhost
+or HTTPS. If your desktop webview cannot open a WebGPU device, run
+`neojac code` and open its local URL in a WebGPU browser to use Studio.
 
 - Drag to orbit. Scroll to zoom, click to select and press **F** to frame.
 - **W/S** control the throttle and **A/D** steer. The arrow keys work too.
@@ -23,9 +25,10 @@ run `neojac dev greywake`. WebGL 2 and WebAssembly are required.
 - Capture a take, select it and choose **Compare with current** to reproduce
   the view against the running game. The comparison restores the live run.
 
-The game is written in Jac. The browser renderer uses the two Three.js ES
-modules under `three/`, distributed with their license. The water and sky
-shaders, geometry and synthesized bell belong to this example.
+The game is written in Jac. The browser renderer uses the WebGPU backend
+from Three.js. See `three/VENDORED` for the exact build and `three/LICENSE`
+for the license. The WGSL water and sky shaders, geometry and synthesized
+bell belong to this example.
 
 ## World and collision inspection
 
@@ -71,8 +74,8 @@ ticks 9 and 27 to compare the upstroke and downstroke. The inspector reports
 the four joint angles from the skinned mesh. **Assets** shows vertex and
 index storage, material types and surface properties for the selected model.
 
-**Builds** measures frame intervals and, where the WebGL timer extension is
-available, GPU render time. Each measurement retains up to 240 samples.
+**Builds** shows the WebGPU adapter and measures frame intervals. If the
+adapter offers `timestamp-query`, it also shows GPU render time. Each measurement retains up to 240 samples.
 Starting a run clears the timing history. GPU samples arrive asynchronously.
 The frame budget uses the 60 Hz simulation target.
 

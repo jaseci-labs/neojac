@@ -7,9 +7,13 @@ obj Harbor {
         gull: any = None,
         wings: any = None,
         motion: any = None,
-        timer: any = None,
+        seconds: any = None,
+        graphics: any = None,
+        lost: bool = False,
         samples: list[float] = [],
-        pending: list[any] = [],
+        epoch: int = 0,
+        pending: bool = False,
+        frames: int = 0,
         renderer: any = None,
         scene: any = None,
         camera: any = None,
@@ -39,7 +43,7 @@ obj Harbor {
         ticks: int = 0,
         isolated: bool = False;
 
-    def open;
+    async def open;
     def group(
         id: str,
         title: str,
@@ -72,7 +76,7 @@ obj Harbor {
     def flight;
     def glide(seconds: float);
     def render;
-    def flush;
+    def measure;
     def reset;
     def profile -> any;
     def describe -> list[any];

@@ -642,7 +642,10 @@ to rewind the flight. Capture a take, change the camera and choose
 **Compare with current** to reproduce the recorded view offscreen. In **World**,
 select **Lighting** to follow its sampled textures back to **Surface**.
 
-For the time trial, choose **Studio → greywake → Run**. It needs WebGL 2 and WebAssembly.
+For the time trial, choose **Studio → greywake → Run**. It needs WebGPU and WebAssembly
+on localhost or HTTPS. If the desktop webview lacks WebGPU, open the address from
+`neojac code` in a WebGPU browser. **Builds** identifies the adapter and tells you when
+the device lacks timestamp queries.
 Wait for **North Reach** to appear. The player steers a launch through three buoys to
 the harbor. The same running app stays open across all six screens.
 
