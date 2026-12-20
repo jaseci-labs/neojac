@@ -385,17 +385,6 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         "selection": self.selected,
     };
     trees = self.trees;
-    if trees is not None {
-        packet["pages"] = trees.stats();
-        for item in self.assets {
-            name = str(item["name"]);
-            if name in self.groves {
-                item["residency"] = "Resident"
-                    if name in trees.resident
-                    else ("Loading" if name in trees.stream.jobs else "Proxy only");
-            }
-        }
-    }
     duel = self.duel;
     if duel is not None {
         packet["network"] = duel.info();
@@ -427,6 +416,17 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         };
         if trees is not None {
             trees.update(view.gpu, self.camera, True);
+        }
+    }
+    if trees is not None {
+        packet["pages"] = trees.stats();
+        for item in self.assets {
+            name = str(item["name"]);
+            if name in self.groves {
+                item["residency"] = "Resident"
+                    if name in trees.resident
+                    else ("Loading" if name in trees.stream.jobs else "Proxy only");
+            }
         }
     }
     return packet;
