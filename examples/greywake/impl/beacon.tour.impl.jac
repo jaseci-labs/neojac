@@ -28,6 +28,7 @@ impl Tour.tracks -> list[dict[str, any]] {
             "start": int(self.path.times[3]),
             "end": self.end(),
         },
+        {"name": "Channel buoy", "id": "Mooring", "start": 0, "end": self.end()},
         {"name": "Windward", "id": "Windward", "start": 0, "end": self.end()},
         {"name": "Gate lights", "id": "Signal bands", "start": 0, "end": self.end()},
     ];
@@ -79,5 +80,6 @@ impl record_tour -> bytes {
         "notes": flight.directions(),
         "sources": {task.name: flight.source(task.name) for task in gpu.passes},
         "assets": flight.assets,
+        "mooring": [state.inspect() for state in flight.buoy.states],
     });
 }

@@ -23,6 +23,7 @@ import from engine.play { Clock, Tape, ActionMap }
 import from engine.animation { Track, Transform, Clip, Skeleton }
 import from engine.navigation { NavMesh, Point }
 import from engine.physics { Body }
+import from engine.dynamics { World, Shape, Motion }
 import from jaclang.comptime { embed }
 import from engine.audio { Mixer, Sound }
 import from engine.network { Channel, Listener, connect, Prediction, Snapshots }
@@ -44,7 +45,7 @@ def ocean(mesh: Mesh);
 glob ROCK_GRID: PageGrid = PageGrid(128, 64, 101),
      ROCK_SPAN: float = 256.0,
      SEA_CELLS: int = 448,
-     PARTS: list[str] = ["Ocean", "Headland", "Lighthouse", "Sailboat"],
+     PARTS: list[str] = ["Ocean", "Headland", "Lighthouse", "Sailboat", "Buoy"],
      TREE_RANGE: float = 48.0,
      TREE_LEAD: float = 3.0,
      CANOPY_PIXELS: float = 14.0;
@@ -94,6 +95,15 @@ def wave(
 def spectrum(x: f32, z: f32, t: f32, sx: f32, sz: f32, h: f32, dx: f32, dz: f32) -> f32;
 def waterline(x: f32, z: f32, phase: f32) -> f32;
 def launch -> Mesh;
+def marker -> Mesh;
+
+obj Mooring {
+    has scene: World = World(capacity=1),
+        body: int = 0,
+        states: list[Motion] = [];
+    def sample(tick: int, hz: int) -> Motion;
+}
+
 def sail(
     mesh: Mesh,
     weights: list[list[tuple[int, float]]],
@@ -278,6 +288,7 @@ obj Flight {
         race: Trial = Trial(),
         tour: Tour = Tour(),
         patrol: Patrol = Patrol(),
+        buoy: Mooring = Mooring(),
         controls: ActionMap = ActionMap(
             keys={
                 257: "launch",

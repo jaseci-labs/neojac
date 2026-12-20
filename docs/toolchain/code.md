@@ -649,8 +649,11 @@ For the [Beacon Sound tour](https://github.com/jaseci-labs/neojac/blob/main/exam
 choose **Studio → passage → Run**. The browser uses WebGPU to render
 the same coast and camera path. In **Sequence**, scrub to tick 420,
 inspect **Windward** and save a take. Move to the waterline at tick 120
-and compare the saved view. Choose **Return to live** to resume inspection
-at the waterline.
+and compare the saved view. While a take is open, the detail panel
+shows the selected object's saved properties. Choose **Return to live**
+to resume inspection at the waterline. Select **Mooring** at tick 45
+to inspect the buoy's velocity, spin and rotation. The native game runs
+the solver. The browser samples the recorded poses for the same ticks.
 
 For the time trial, choose **Studio → greywake → Run**. It needs WebGPU and WebAssembly
 on localhost or HTTPS. If the desktop webview lacks WebGPU, open the address from
@@ -1298,7 +1301,8 @@ with entry {
 }
 ```
 
-A box takes half extents. A capsule takes its radius and the half height of
+A box takes half extents. A cylinder takes a radius and half height.
+A capsule takes its radius and the half height of
 the cylinder along Y. Positive mass creates a dynamic body. Set
 `continuous=True` on fast projectiles to sweep through the tick. Zero mass
 creates a fixed collider. For moving platforms use `kinematic=True` with
@@ -1309,7 +1313,8 @@ for one tick or an instantaneous impulse. The optional third argument to
 
 Run one `tick(dt)` per fixed clock step. Use `state(key)` to read the pose,
 velocity, spin and awake flag. Merge `pose.parameters(name)` into the
-frame for a rigid mesh. `remove(key)` retires that key for the rest of
+frame for a rigid mesh. Attach `state(key).inspect()` as the item’s
+`motion` field to show the state in Studio. `remove(key)` retires that key for the rest of
 the world's lifetime. Size `capacity` for the peak concurrent body count.
 
 Each body has a 15-bit group and mask. A pair collides when each mask

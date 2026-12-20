@@ -358,6 +358,8 @@ impl model(name: str) -> Mesh {
         mesh = import_gltf(LIGHTHOUSE);
     } elif name == "Sailboat" {
         mesh = launch();
+    } elif name == "Buoy" {
+        mesh = marker();
     } else {
         raise KeyError(name);
     }
@@ -373,7 +375,9 @@ impl Flight.landscape(gpu: FramePlan, assets: str) {
     def part(name: str) -> Mesh {
         source = "impl/beacon.boat.impl.jac"
             if name == "Sailboat"
-            else "impl/beacon.coast.impl.jac";
+            else "impl/beacon.mooring.impl.jac"
+                if name == "Buoy"
+                else "impl/beacon.coast.impl.jac";
         origin = "glTF · lighthouse.glb" if name == "Lighthouse" else "Generated";
         bank = pack;
         if bank is not None {
@@ -401,6 +405,7 @@ impl Flight.landscape(gpu: FramePlan, assets: str) {
         land_end = len(mesh.points) // 4;
         mesh.extend(part("Lighthouse"));
         cutter = part("Sailboat");
+        buoy = part("Buoy");
         trees = Landscape(pack, TREE_RANGE, TREE_LEAD, "Forest")
             if pack is not None
             else None;
@@ -485,6 +490,7 @@ impl Flight.landscape(gpu: FramePlan, assets: str) {
         "Windward", mesh, cutter, bands, self.patrol.palette(0.0), self.patrol.extent
     );
     self.patrol.sails = boat;
+    mooring = rigid("Mooring", mesh, buoy, bands, 24.0);
     if self.duel is not None {
         rival = glider();
         self.rival_radius = max([
@@ -556,6 +562,7 @@ impl Flight.landscape(gpu: FramePlan, assets: str) {
         ("Swell", rows, waves, 0.232),
         ("Signal bands", hoops, lights, 0.0),
         boat.modifier,
+        mooring,
     ];
     if self.duel is not None {
         modifiers.append(opponent);

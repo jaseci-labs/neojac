@@ -465,3 +465,23 @@ test "The stone texture repeats across the final tile without a filtering seam" 
         }
     }
 }
+
+test "The moored buoy stays afloat through the tour" {
+    mooring = Mooring();
+    mooring.sample(720, 60);
+    for (tick, state) in enumerate(mooring.states) {
+        p = state.pose;
+        height = float(waterline(f32(p.x), f32(p.z), f32(tick / 60)));
+        assert abs(p.y - height) < 0.32
+            and p.matrix()[5] > 0.8, f"{tick} {p.y} {height}";
+    }
+}
+
+test "Scrubbing the moored buoy restores exact body state" {
+    mooring = Mooring();
+    first = mooring.sample(80, 60).inspect();
+    last = mooring.sample(240, 60).inspect();
+    assert first != last;
+    assert mooring.sample(80, 60).inspect() == first;
+    assert mooring.sample(240, 60).inspect() == last;
+}

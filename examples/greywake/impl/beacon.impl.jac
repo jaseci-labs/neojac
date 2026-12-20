@@ -137,6 +137,13 @@ impl Flight.command(op: str, value: any) {
                     else "Approach"
             );
         if op == "frame" {
+            if self.selected in ["Mooring", "Buoy"] {
+                self.mode = "Free";
+                self.camera = Camera(
+                    1.18, 1.07, -24.05, yaw=-0.26, pitch=0.05, fov=1.0
+                );
+                return;
+            }
             if self.selected == "Headland" {
                 self.mode = "Free";
                 self.camera = Camera(
@@ -368,6 +375,8 @@ impl Flight.animate(gpu: FramePlan) -> dict[str, float] {
     values: dict[str, float] = {};
     values["phase"] = elapsed;
     values["cleared"] = float(len(self.race.hits));
+    motion = self.buoy.sample(self.moment(), self.race.clock.hz);
+    values.update(motion.pose.parameters("Mooring"));
     sails = self.patrol.sails;
     if sails is None {
         raise RuntimeError("expected a rigged cutter before drawing");
@@ -408,6 +417,9 @@ impl Flight.draw(gpu: FrameGraph, present: bool = True) {
 
 impl Flight.directions -> dict[str, str] {
     notes = {
+        "Mooring": "A tether holds the channel marker while the water lifts its "
+            "submerged hull. The solver samples the same twelve waves as the sea "
+            "surface.",
         "Rival": "An interpolated opponent from the authoritative server flight.",
         "Swell": "Twelve waves break along the shore and filter to the local mesh "
             "spacing on the GPU.",
@@ -463,6 +475,9 @@ impl Flight.directions -> dict[str, str] {
 }
 
 impl Flight.source(name: str) -> str {
+    if name == "Mooring" {
+        return "impl/beacon.mooring.impl.jac";
+    }
     if name == "Windward" {
         return "impl/beacon.boat.impl.jac";
     }
@@ -520,6 +535,11 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
     );
     items: list[dict[str, any]] = packet["items"];
     for item in items {
+        if item["id"] in ["Mooring", "Buoy"] {
+            item["motion"] = self.buoy.sample(
+                self.moment(), self.race.clock.hz
+            ).inspect();
+        }
         if item["id"] in ["Windward", "Sailboat"] {
             item["rig"] = rig;
         }
@@ -551,6 +571,7 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         self.comparison = None;
         other = Flight(
             patrol=self.patrol,
+            buoy=self.buoy,
             rival_radius=self.rival_radius,
             trees=self.trees,
             rocks=self.rocks,

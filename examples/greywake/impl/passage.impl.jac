@@ -215,6 +215,11 @@ impl Screening.command(msg: any) {
 
 impl Screening.snapshot -> any {
     meta: any = self.player.plan.metadata;
+    for item in self.items {
+        if item.id in ["Mooring", "Buoy"] {
+            item.motion = meta.mooring[max(0, self.previous)];
+        }
+    }
     stats = self.player.stats();
     times = sorted(self.history);
     stats["history"] = self.history;

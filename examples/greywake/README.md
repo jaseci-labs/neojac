@@ -237,6 +237,13 @@ shore to see the resident, pending, loaded and evicted counts change.
 During flight, up to four new tiles arrive each frame. Captures finish
 loading the requested view before reading its pixels.
 
+Select **Mooring** in the outliner and click **Frame** to inspect the
+red channel buoy. Its cylindrical float displaces water under a plane
+sampled from the ocean shader’s twelve waves. A spring limits its distance
+from the anchor. Open **Sequence**, pause at tick 45 and inspect the
+position, velocity and spin under **Rigid body**. The WebGPU tour has
+the same **Channel buoy** track and the recorded state at each tick.
+
 Select **Windward** in the outliner and click **Frame**, or choose the
 **Cutter** camera. The boat follows a closed course on a navigation mesh
 built from the seabed. Its hull samples the same twelve waves as the water.
