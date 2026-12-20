@@ -311,3 +311,8 @@ test "Race results identify ties from confirmed splits" {
     duel.rival.hits = [136, 240, 343, 451];
     assert duel.target(race) == "Tie · 7.52 s";
 }
+
+test "Race results report cleared gates on timeout instead of the next target" {
+    race = Trial(hits=[135]);
+    assert race.result([135, 239, 342, 451]) == "Time up · 1/4 gates";
+}

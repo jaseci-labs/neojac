@@ -163,7 +163,8 @@ impl serve_race(listener: Listener) {
             if finished {
                 for (i, lane) in enumerate(lanes) {
                     print(
-                        f"P{i + 1} {lane.trial.objective()} {lane.trial.hits}",
+                        f"P{i + 1} {lane.trial.result(lanes[1 - i].trial.hits)} "
+                        f"{lane.trial.hits}",
                         flush=True,
                     );
                 }
@@ -319,6 +320,22 @@ impl Duel.pose -> Transform {
     );
 }
 
+impl Trial.result(theirs: list[int]) -> str {
+    mine = self.hits;
+    if len(mine) < 4 {
+        return f"Time up · {len(mine)}/4 gates";
+    }
+    verdict = "Won";
+    if len(theirs) == 4 {
+        if mine[-1] == theirs[-1] {
+            verdict = "Tie";
+        } elif mine[-1] > theirs[-1] {
+            verdict = "Second";
+        }
+    }
+    return f"{verdict} · {round(mine[-1] / self.clock.hz, 2)} s";
+}
+
 impl Duel.target(race: Trial) -> str {
     if self.phase == "Lobby" {
         return "Waiting for a second pilot" if self.lane else "Connecting";
@@ -329,18 +346,7 @@ impl Duel.target(race: Trial) -> str {
     mine = race.hits;
     theirs = self.rival.hits;
     if self.phase == "Finished" {
-        if len(mine) < 4 {
-            return f"Time up · {len(mine)}/4 gates";
-        }
-        verdict = "Won";
-        if len(theirs) == 4 {
-            if mine[-1] == theirs[-1] {
-                verdict = "Tie";
-            } elif mine[-1] > theirs[-1] {
-                verdict = "Second";
-            }
-        }
-        return f"{verdict} · {round(mine[-1] / race.clock.hz, 2)} s";
+        return race.result(theirs);
     }
     if self.phase == "Racing"
         and len(mine) == 4

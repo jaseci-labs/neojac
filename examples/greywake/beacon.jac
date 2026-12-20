@@ -106,6 +106,7 @@ obj Trial {
     def seek(tick: int);
     def begin(mode: str);
     def objective -> str;
+    def result(theirs: list[int]) -> str;
     def path -> list[dict[str, any]];
 }
 
