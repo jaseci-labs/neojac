@@ -68,13 +68,29 @@ impl WebGPU.target(spec: any) {
                     | window.GPUTextureUsage.TEXTURE_BINDING,
             };
             slot = spec.first + k;
-            self.views[slot] = self.device.createTexture(options).createView();
-            filtering = "linear" if spec.linear else "nearest";
-            self.filters[slot] = self.device.createSampler({
-                "magFilter": filtering,
-                "minFilter": filtering,
-            });
-            color["view"] = self.views[slot];
+            if not spec.layer {
+                if spec.layers {
+                    options["size"] = [spec.width, spec.height, spec.layers];
+                    self.layered[slot] = self.device.createTexture(options);
+                    self.views[slot] = self.layered[slot].createView({
+                        "dimension": "2d-array",
+                    });
+                } else {
+                    self.views[slot] = self.device.createTexture(options).createView();
+                }
+                filtering = "linear" if spec.linear else "nearest";
+                self.filters[slot] = self.device.createSampler({
+                    "magFilter": filtering,
+                    "minFilter": filtering,
+                });
+            }
+            color["view"] = self.layered[slot].createView({
+                "dimension": "2d",
+                "baseArrayLayer": spec.layer,
+                "arrayLayerCount": 1,
+            })
+                if spec.layers
+                else self.views[slot];
             if spec.previous >= 0 {
                 other = spec.previous + k;
                 self.views[other] = self.device.createTexture(options).createView();

@@ -20,6 +20,7 @@ obj:pub WebGPU {
         stride: int = 0,
         resources: dict[int, any] = {},
         views: dict[int, any] = {},
+        layered: dict[int, any] = {},
         flipped: dict[int, any] = {},
         alternates: dict[str, dict[str, any]] = {},
         parity: int = 0,

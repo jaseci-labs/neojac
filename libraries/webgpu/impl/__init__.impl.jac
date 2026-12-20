@@ -74,6 +74,7 @@ impl WebGPU.requirements -> dict[str, int] {
     }
     for target in self.plan.targets {
         dimension = max(dimension, max(target.width, target.height));
+        layers = max(layers, target.layers);
     }
     for stream in self.plan.buffers {
         storage = max(storage, self.plan.sizes[stream.data]);
@@ -107,8 +108,8 @@ impl WebGPU.requirements -> dict[str, int] {
 
 impl WebGPU.unpack(data: any) -> any {
     reader: any = new(window.DataView, data);
-    if reader.byteLength < 12 or reader.getUint32(0) != 0x4e4a5739 {
-        raise ValueError("Expected an NJW9 frame plan");
+    if reader.byteLength < 12 or reader.getUint32(0) != 0x4e4a5741 {
+        raise ValueError("Expected an NJWA frame plan");
     }
     length: int = reader.getUint32(4, True);
     total: int = reader.getUint32(8, True);

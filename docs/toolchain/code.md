@@ -714,6 +714,14 @@ of the initial buffers, textures, page uploads, targets, indices, indirect
 draw records, programs and pass order. Per-frame uniform values are supplied
 by the player. Rebuild the pack after changing shaders or geometry.
 
+To draw into separate layers of one texture, name each layer.
+`plan.target(["Left", "Right"], 4, ["rgba8"], 512, 512, depth=True)`
+allocates one color array at slot 4 and independent depth attachments.
+Draw to `target="Left"` and `target="Right"`, then sample slot 4
+using a texture port with a scalar layer selector. Layer numbers follow
+the order of the names, starting at zero. Finish every layer before
+sampling. Array targets use one pass per layer and cannot use history.
+
 To read the last frame in a shader, give a render target a separate
 range of texture slots. For example,
 `plan.target("Trail", 4, ["rgba16f"], width, height, previous=5)`
@@ -804,7 +812,7 @@ and bindings when opening a frame plan. The module count covers distinct
 WGSL sources. Two passes can share a pipeline if they use the same shaders
 and render state, even with different targets or uniform values. The
 browser prepares independent pipelines concurrently before the first
-frame. Rebuild saved plans with `WebGraph.pack()` for the NJW9 format.
+frame. Rebuild saved plans with `WebGraph.pack()` for the NJWA format.
 The packer stores identical binary chunks once and compresses the plan
 with DEFLATE. The browser needs `DecompressionStream`. The player checks
 the advertised size before allocating the output and verifies the length
