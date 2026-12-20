@@ -310,6 +310,12 @@ caller keeps this guarantee through `next`, a loop variable and a closure
 that captures the variable. A fallback in `next(rows, fallback)` must also
 be immutable or safe to freeze.
 
+A comprehension keeps the same guarantee. Given `rows` of type
+`Iterator[imm Buffer]`, `[row.n for row in rows]` produces a list of
+numbers that you can edit. Collecting the rows themselves gives you
+references to the original frozen buffers. Mutating one through the list
+or a dictionary is E1309.
+
 An `Iterator[Buffer]` promises writable buffers. Both `yield` and `yield from`
 reject a frozen buffer in that position. You can still yield copied values
 such as the integers of an immutable list.
