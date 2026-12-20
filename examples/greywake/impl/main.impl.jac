@@ -1,4 +1,7 @@
 impl start {
+    link = GameView(
+        window, new(URL, document.referrer).origin if document.referrer else ""
+    );
     try {
         t: any = await js_import(
             new(
@@ -14,8 +17,8 @@ impl start {
         basin.open();
         trip = Voyage(basin=basin);
         trip.record();
-        helm = Helm(world=Harbor(trip=trip, api=t));
-        await helm.world.open();
+        helm = Helm(world=Harbor(trip=trip, api=t), link=link);
+        await helm.world.open(lambda (message: str) { link.fail(message); });
         helm.setup();
     } except Exception as e {
         box: any = document.createElement("div");
@@ -23,6 +26,7 @@ impl start {
         box.textContent = f"Greywake could not start. Use a WebGPU browser with "
             f"hardware acceleration and WebAssembly over HTTPS or localhost.\n"
             f"{e}";
+        link.fail(box.textContent);
         document.getElementById("root").append(box);
         console.error(e);
     }
@@ -35,13 +39,10 @@ impl Helm.setup {
     self.bell.src = new(
         URL, "static/web.files/sound/harbor.wav", document.baseURI
     ).href;
-    self.link = GameView(
-        browser=window,
-        origin=new(URL, document.referrer).origin if document.referrer else "",
+    self.link.listen(
         describe=lambda -> any { return self.snapshot(); },
         command=lambda (msg: any) { self.handle(msg); },
     );
-    self.link.listen();
     self.hud = document.createElement("div");
     self.hud.id = "course";
     document.getElementById("root").append(self.hud);

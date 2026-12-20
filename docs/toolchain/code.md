@@ -1306,10 +1306,12 @@ its scene. The `gameview` library in `libraries/gameview` connects a game to the
 that launched it. Add the library as a [path package](packages.md#jac-packages).
 See `examples/greywake/main.jac` and its implementation for the complete connection.
 
-1. Import `GameView` from `gameview`, construct it with `browser=window`, the
-   parent's `origin` from the referrer (empty when unavailable) and `describe`
-   and `command` callbacks. Retain the instance and call `listen()` once. Call `publish()` after
-   local selection changes. The viewer also polls while visible.
+1. Import `GameView` from `gameview`. Before loading the game, construct
+   `link = GameView(window, origin)` with the parent’s origin from the
+   referrer (empty when unavailable). Once ready, call
+   `link.listen(describe, command)` with the two callbacks. Call
+   `link.publish()` after local selection changes. The viewer also polls
+   while visible.
 2. Return plain, serializable values from `describe`. Include the game and world names,
    items with stable ids, the selection, cameras, layers, supported commands, simulation
    tick and rate, sequence length and tracks, events, objectives and frame statistics.
@@ -1318,6 +1320,12 @@ See `examples/greywake/main.jac` and its implementation for the complete connect
    Capture a JPEG or PNG and the input log only on request. For comparison, render from the
    supplied take and restore the live state. The host checks the source window,
    origin, channel and message order. It matches a capture to the request that asked for it.
+
+If loading fails or the device is lost, call `link.fail(message)` with
+the diagnostic you want users to see. It works even before `listen`.
+Studio shows **Game error**, stops sending scene commands and includes
+the message in **Ask agent** and `studio.failure`. Restart the game with
+a new link to inspect it again.
 
 An agent can use the viewer's `discover` and `observe` operations to read the available
 controls and `studio.snapshot`. With Follow enabled, `studio.screen` changes screens,

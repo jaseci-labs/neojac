@@ -1,4 +1,5 @@
-impl failure(error: any) {
+impl failure(link: GameView, error: any) {
+    link.fail(str(error));
     document.getElementById(
         "root"
     ).textContent = f"Perihelion could not continue. {error}";
@@ -6,6 +7,9 @@ impl failure(error: any) {
 }
 
 impl start {
+    link = GameView(
+        window, new(URL, document.referrer).origin if document.referrer else ""
+    );
     root_el: any = document.getElementById("root");
     root_el.textContent = "Preparing 1,000,003 particles…";
     canvas: any = document.createElement("canvas");
@@ -19,10 +23,10 @@ impl start {
         data: any = await response.arrayBuffer();
         await gpu.open(data);
         root_el.replaceChildren(canvas);
-        sky = Observatory(gpu, Camera());
+        sky = Observatory(gpu, Camera(), link);
         sky.launch();
     } except Exception as error {
-        failure(error);
+        failure(link, error);
     }
 }
 
@@ -34,13 +38,10 @@ impl Observatory.launch {
         item.behavior = details[item.name];
         self.items.append(item);
     }
-    self.link = GameView(
-        browser=window,
-        origin=new(URL, document.referrer).origin if document.referrer else "",
+    self.link.listen(
         describe=lambda -> any { return self.snapshot(); },
         command=lambda (msg: any) { self.command(msg); },
     );
-    self.link.listen();
     for name in [
         "keydown",
         "keyup",
@@ -136,7 +137,7 @@ impl Observatory.frame(now: float) {
         window.requestAnimationFrame(lambda (stamp: float) { self.frame(stamp); });
     } except Exception as error {
         self.gpu.close();
-        failure(error);
+        failure(self.link, error);
     }
 }
 

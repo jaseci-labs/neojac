@@ -1,4 +1,4 @@
-impl Harbor.open {
+impl Harbor.open(failure: any) {
     t: any = self.api;
     gpu: any = getattr(window.navigator, "gpu", None);
     if not gpu {
@@ -27,6 +27,7 @@ impl Harbor.open {
         box.id = "failure";
         box.textContent = f"WebGPU device lost. Restart Greywake to reconnect.\n"
             f"{event.message}";
+        failure(box.textContent);
         document.getElementById("root").replaceChildren(box);
     };
     await self.renderer.`init();

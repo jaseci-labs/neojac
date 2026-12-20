@@ -6,8 +6,8 @@ import "./night.css";
 obj Observatory {
     has gpu: WebGPU,
         camera: Camera,
+        link: GameView,
         items: list[any] = [],
-        link: any = None,
         keys: set[int] = set(),
         dragging: bool = False,
         x: float = 0.0,
@@ -23,7 +23,7 @@ obj Observatory {
     def snapshot -> any;
 }
 
-def failure(error: any);
+def failure(link: GameView, error: any);
 async def start;
 
 with entry {

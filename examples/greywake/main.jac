@@ -23,7 +23,7 @@ obj Fleet {
 
 obj Helm {
     has world: Harbor,
-        link: any = None,
+        link: GameView,
         keys: any = None,
         mode: str = "Paused",
         fleet: Fleet | None = None,

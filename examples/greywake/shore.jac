@@ -45,7 +45,7 @@ obj Harbor {
         ticks: int = 0,
         isolated: bool = False;
 
-    async def open;
+    async def open(failure: any);
     def group(
         id: str,
         title: str,
