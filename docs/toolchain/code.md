@@ -981,8 +981,10 @@ the light’s reach along a face axis are clipped. In Studio select
 **Lamp 1 visibility** to inspect culling and **Lamp 1 shadow +X** to
 inspect the map looking along the positive X axis.
 
-The renderer retains fixed visibility results and shadow faces when
-their inputs stay unchanged. Hiding a section or updating vertex rows
+The renderer retains visibility results and directional and local shadow
+maps while their inputs stay unchanged. It compares the uniform values
+each pass actually receives. A change to a culling parameter also
+refreshes each map that uses its draw list. Hiding a section or updating vertex rows
 refreshes the affected maps. Updating visibility bounds also reruns
 culling. If a simulation writes to the positions buffer, the renderer
 redraws the faces every frame. Hover over **Reused passes** in **Builds**

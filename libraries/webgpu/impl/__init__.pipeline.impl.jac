@@ -274,20 +274,31 @@ impl WebGPU.frame(
     recorded: dict[int, list[bool]] = {};
     self.reused.clear();
     for (k, task) in enumerate(self.plan.passes) {
+        params: any = self.params[k];
+        changed = False;
+        for port in task.uniforms {
+            before: any = params[port.slot];
+            params[port.slot] = values[port.name];
+            if not window.Object.is(before, params[port.slot]) {
+                changed = True;
+            }
+        }
         if task.reusable {
+            if changed {
+                self.retained.pop(k, None);
+            }
             mask = [
                 hidden is not None and section.name in hidden
                 for section in task.sections
             ];
-            if k in self.retained and mask == self.retained[k] {
+            if k in self.retained
+                and mask == self.retained[k]
+                and (task.groups or self.plan.passes[task.indirect].name in self.reused)
+            {
                 self.reused.add(task.name);
                 continue;
             }
             recorded[k] = mask;
-        }
-        params: any = self.params[k];
-        for port in task.uniforms {
-            params[port.slot] = values[port.name];
         }
         if task.groups or task.uniforms.length {
             self.device.queue.writeBuffer(self.uniform[k], 0, params);
