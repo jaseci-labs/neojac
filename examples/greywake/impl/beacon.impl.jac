@@ -108,11 +108,17 @@ impl Flight.update(gpu: FrameGraph, ns: int) {
                 + 3 * (int(gpu.key(69)) - int(gpu.key(81)))
                 + 9 * (int(gpu.key(87)) - int(gpu.key(83)));
         }
-        for i in range(race.clock.advance(ns)) {
+        previous = len(race.hits);
+        steps = race.clock.advance(ns);
+        for i in range(steps) {
             race.advance(controls);
             if race.mode == "Paused" {
                 break;
             }
+        }
+        if steps > 0 and self.audio.online {
+            self.follow();
+            self.chime(previous);
         }
     }
     title = f"Greywake   •   {race.mode}   •   {race.objective()}   •   Enter New "
@@ -147,6 +153,32 @@ impl Flight.update(gpu: FrameGraph, ns: int) {
     c.x = max(-48.0, min(48.0, c.x));
     c.z = max(-33.0, min(71.0, c.z));
     c.y = max(0.6, max(coast_height(c.x, c.z) + 1.25, min(56.0, c.y)));
+}
+
+impl Flight.chime(previous: int) {
+    self.audio.x = self.camera.x;
+    self.audio.y = self.camera.y;
+    self.audio.z = self.camera.z;
+    self.audio.yaw = self.camera.yaw;
+    for (i, tick) in enumerate(self.race.hits) {
+        if self.race.tape.tick - tick < 2 * self.race.clock.hz {
+            gate = self.race.course[i];
+            source = Sound(
+                gate.x,
+                gate.y,
+                gate.z,
+                gain=0.27,
+                radius=3.0,
+                room=0.32,
+                pitch=[1.0, 1.25, 1.5, 2.0][i],
+            );
+            if i >= previous {
+                self.audio.play(i, self.bell, source);
+            } else {
+                self.audio.place(i, source);
+            }
+        }
+    }
 }
 
 impl Flight.follow {
@@ -259,8 +291,8 @@ impl run {
         "Reset",
     );
     gpu = view.gpu;
+    flight = Flight();
     try {
-        flight = Flight();
         landscape(gpu, flight.race.course);
         def state -> dict[str, any] {
             return flight.state(view);
@@ -280,6 +312,15 @@ impl run {
             print(gpu.adapter, gpu.allocated(), gpu.timings());
             return;
         }
+        if "--mute" not in sys.argv {
+            flight.bell = flight.audio.wave(BELL);
+            if not flight.audio.listen() {
+                print(
+                    "Audio device unavailable. Checkpoint sounds disabled.",
+                    file=sys.stderr,
+                );
+            }
+        }
         last = time.perf_counter_ns();
         while gpu.poll() and not gpu.key(256) {
             now = time.perf_counter_ns();
@@ -292,6 +333,7 @@ impl run {
         }
         gpu.finish();
     } finally {
+        flight.audio.close();
         view.close();
         gpu.close();
     }

@@ -6,9 +6,13 @@ import from accel { kernel, tensor }
 import from engine.shader { shader, Port, saturate }
 import from engine.play { Clock, Tape }
 import from engine.physics { Body }
+import from jaclang.comptime { embed }
+import from engine.audio { Mixer, Sound }
 import math;
 import time;
 import sys;
+
+comptime BELL: bytes = embed("sound/harbor.wav");
 
 def coast_height(x: float, z: float) -> float;
 def terrain(mesh: Mesh);
@@ -75,12 +79,15 @@ obj Flight {
         enter: bool = False,
         last_title: str = "",
         take: bool = False,
+        audio: Mixer = Mixer(voices=4),
+        bell: int = -1,
         comparison: any = None;
     def valid(frames: any) -> bool;
     def load(frames: any, tick: int);
     def command(op: str, value: any);
     def pose -> dict[str, any];
     def follow;
+    def chime(previous: int);
     def draw(gpu: FrameGraph, present: bool = True);
     def state(view: Inspector) -> dict[str, any];
     def update(gpu: FrameGraph, ns: int);

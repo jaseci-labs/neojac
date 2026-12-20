@@ -45,3 +45,20 @@ test "Loading a take rejects invalid flight controls without losing the run" {
     flight.command("recording", [27]);
     assert flight.race.tape.frames == [13] and flight.race.tape.tick == 1;
 }
+
+test "The harbor bell sounds from the hoop behind the pilot after crossing" {
+    flight = Flight();
+    flight.bell = flight.audio.wave(BELL);
+    flight.mode = "Cockpit";
+    flight.race.begin("Pilot");
+    for i in range(180) {
+        flight.race.advance(13);
+        if flight.race.hits {
+            break;
+        }
+    }
+    flight.follow();
+    flight.chime(0);
+    samples = flight.audio.render(4096);
+    assert max(samples) > f32(0.001);
+}
