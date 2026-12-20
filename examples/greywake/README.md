@@ -170,7 +170,8 @@ where they face another surface on screen.
 Inspect **Bloom 2x** through **Bloom 16x** for the filtered light around
 the lantern and the bright reflections in the channel. **Tone mapping**
 combines the four scales and prepares the image for the display. **Builds**
-reports the GPU time for each pass when timestamps are available.
+charts the GPU time for each pass when timestamps are available. **World**
+shows just the most expensive pass in the latest sample.
 
 In **Assets**, select **Headland** to inspect **Adaptive geometry**. The coastline shares its vertices across
 detail levels. Each patch keeps its border and switches triangles as

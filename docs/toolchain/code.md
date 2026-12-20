@@ -629,8 +629,11 @@ a project to you.
 
 For a native scene, open `examples/perihelion` and choose **Studio → Run**.
 Select **Orbit** in the outliner to inspect the compute dispatch. **Accretion disk**
-reads the same storage binding to draw the particles. **World** shows the latest
-GPU time for each pass. **Builds** includes frame history and the driver number.
+reads the same storage binding to draw the particles. **World** names the costliest
+GPU pass in the latest sample. Open **Builds** for frame history, the driver number
+and all GPU pass times in render order. The longest bar fills the track and is
+highlighted. A zero is a measured value. **No timestamp** means the device
+did not report a duration for that pass.
 Choose **Polar** to look down on the disk. In **Playtest**, pause and step once
 to advance the orbits by 1/60 second. This scene has no recorded timeline.
 
