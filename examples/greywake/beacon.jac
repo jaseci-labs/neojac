@@ -264,6 +264,8 @@ def host(address: str, port: int);
 def serve_race(listener: Listener);
 def glider -> Mesh;
 
+def valid_camera(value: any) -> bool;
+
 def preset(name: str) -> Camera;
 
 obj Flight {

@@ -12,6 +12,27 @@ impl Flight.load(frames: any, tick: int) {
     self.follow();
 }
 
+impl valid_camera(value: any) -> bool {
+    return isinstance(value, dict)
+        and value.get("mode") in [
+            "Free",
+            "Approach",
+            "Beacon",
+            "Channel",
+            "Cockpit",
+            "Dolly",
+            "Cutter",
+        ]
+        and all([
+            (isinstance(value.get(k), int) or isinstance(value.get(k), float))
+                and math.isfinite(float(f32(value[k])))
+            for k in ["x", "y", "z", "yaw", "pitch", "zoom"]
+        ])
+        and float(value["zoom"]) > 0.0
+        and 0.0 < float(f32(1.0 / float(value["zoom"]))) < math.pi
+        and value.get("roll", 0.0) == 0.0;
+}
+
 impl preset(name: str) -> Camera {
     if name == "Beacon" {
         return Camera(-4.0, 12.0, -6.0, yaw=-0.72, pitch=0.065);
@@ -71,7 +92,12 @@ impl Flight.command(op: str, value: any) {
         and self.valid(value.get("inputs"))
         and isinstance(value.get("tick"), int)
         and 0 <= int(value["tick"]) <= len(value["inputs"])
-        and isinstance(value.get("camera"), dict)
+        and valid_camera(value.get("camera"))
+        and value.get("layer") == "Lit"
+        and value.get("isolated", False) == False
+        and isinstance(value.get("size"), list)
+        and len(value["size"]) == 2
+        and all([isinstance(n, int) and n > 0 for n in value["size"]])
         and isinstance(value.get("time"), int)
         and 0 <= int(value["time"]) <= self.race.tape.capacity
         and (
@@ -194,23 +220,7 @@ impl Flight.command(op: str, value: any) {
         } elif self.mode != "Free" {
             self.camera = preset(self.mode);
         }
-    } elif op == "pose"
-        and isinstance(value, dict)
-        and value.get("mode") in [
-            "Free",
-            "Approach",
-            "Beacon",
-            "Channel",
-            "Cockpit",
-            "Dolly",
-            "Cutter",
-        ]
-        and all([
-            isinstance(value.get(k), int) or isinstance(value.get(k), float)
-            for k in ["x", "y", "z", "yaw", "pitch", "zoom"]
-        ])
-        and float(value["zoom"]) > 0.0
-    {
+    } elif op == "pose" and valid_camera(value) {
         if self.race.mode == "Sequence" {
             self.race.begin("Paused");
         }
@@ -605,9 +615,9 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         packet["capture"] = view.image();
         packet["inputs"] = self.race.tape.frames;
     }
-    if self.comparison is not None {
-        request: any = self.comparison;
-        self.comparison = None;
+    request: any = self.comparison;
+    self.comparison = None;
+    if request is not None and request["size"] == [view.gpu.width, view.gpu.height] {
         other = Flight(
             patrol=self.patrol,
             buoy=self.buoy,

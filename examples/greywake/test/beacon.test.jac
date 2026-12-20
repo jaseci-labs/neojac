@@ -10,6 +10,68 @@ test "A camera bookmark restores its flight position and lens" {
     assert flight.pose() == saved;
 }
 
+def take_request(flight: Flight) -> dict[str, any] {
+    return {
+        "inputs": flight.race.tape.frames,
+        "camera": flight.pose(),
+        "tick": flight.race.tape.tick,
+        "time": flight.moment(),
+        "size": [1280, 720],
+        "layer": "Lit",
+        "isolated": False,
+    };
+}
+
+test "Take comparison rejects an incomplete view" {
+    flight = Flight();
+    flight.command("time", 420);
+    request = take_request(flight);
+    request["camera"].pop("pitch");
+    flight.command("compare", request);
+    assert flight.comparison is None;
+}
+
+test "Take comparison rejects an invalid field of view" {
+    flight = Flight();
+    request = take_request(flight);
+    request["camera"]["zoom"] = 0.25;
+    flight.command("compare", request);
+    assert flight.comparison is None;
+}
+
+test "Take comparison rejects a mismatched sequence time" {
+    flight = Flight();
+    flight.cue(420.25, False);
+    request = take_request(flight);
+    request["time"] = 421;
+    flight.command("compare", request);
+    assert flight.comparison is None;
+}
+
+test "Take comparison preserves the fractional sample" {
+    flight = Flight();
+    flight.cue(420.25, False);
+    request = take_request(flight);
+    flight.command("compare", request);
+    assert flight.comparison["camera"]["sequence"] == 420.25;
+}
+
+test "Take comparison accepts a paused flight outside the sequence" {
+    flight = Flight();
+    flight.command("step", None);
+    request = take_request(flight);
+    flight.command("compare", request);
+    assert flight.comparison is not None;
+}
+
+test "Take comparison rejects a different shading layer" {
+    flight = Flight();
+    request = take_request(flight);
+    request["layer"] = "Normals";
+    flight.command("compare", request);
+    assert flight.comparison is None;
+}
+
 test "The cockpit packs remapped controls into the same recording" {
     flight = Flight();
     flight.mode = "Cockpit";
