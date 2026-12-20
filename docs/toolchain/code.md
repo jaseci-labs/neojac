@@ -1095,7 +1095,36 @@ Each joint has a name, a parent index and a local bind transform.
 Use -1 for a root. Parents come first. Give `Mesh.bind` a list in vertex
 order with one to four (joint index, weight) pairs per vertex. The weights
 are normalized when bound and travel with the mesh through cooking.
-Use a fixed mesh topology. The glTF importer currently accepts static meshes.
+Use a fixed mesh topology.
+
+To bring in a rigged model, pass GLB or glTF 2.0 bytes to
+`engine.assets.import_actor`. For a glTF with sidecar buffers, supply a
+second argument mapping each buffer URI to its bytes. Choose a zero-based
+`skin` and `scene` to select a particular rig. By default you get the first
+skin in the document and the default scene. For static scenes use
+`engine.assets.import_gltf` to get a `Mesh`.
+
+```jac
+with open("pilot.glb", "rb") as source {
+    pilot = import_actor(source.read());
+}
+part = pilot.mesh;
+rig = pilot.rig;
+pose = rig.sample(pilot.clips["Walk"], seconds);
+palette = rig.palette(pose);
+```
+
+Export triangle geometry with opaque metallic-roughness factors or
+vertex colors. Bake scale into the mesh, leave the joint transforms
+rigid and limit each vertex to four influences. Image textures, Draco
+and morph targets are unsupported here. The importer maps joint indices
+into parent order, keeps helper ancestors and applies the file’s inverse
+bind matrices. Missing inverse binds are identities. Inspect `rig.names`
+and `pilot.clips` for the assigned names. Translation and rotation tracks
+retain linear, stepped or cubic spline interpolation. The `budget` argument
+defaults to 256 MiB of decoded numeric data. It excludes the source,
+parser and container overhead. Cooking `part` preserves the skin weights.
+Keep the rig and clips available to the game separately.
 
 For example, a hinge one unit above a base can swing a two-part mesh.
 
@@ -1115,7 +1144,7 @@ palette = rig.palette(rig.blend(rig.rest, pose, strength));
 ```
 
 `Clip` accepts translation and rotation tracks by joint name. A missing
-channel uses the bind transform. Sample at the simulation time in seconds.
+channel uses the local rest transform. Sample at the simulation time in seconds.
 Clips loop by default. Blend in local space with a strength from zero to
 one. Pass a world transform as the second argument to `rig.palette` to
 place the entire object.
@@ -1141,7 +1170,10 @@ of equally sized vectors. For instance, `Track([0.0, 60.0], [[1.0], [0.0]],
 "linear").sample(15.0)` returns `[0.75]`. The default `cubic` mode uses
 neighboring keys and their timestamps to interpolate smoothly. Use `step`
 for cuts and `rotation` for shortest-arc interpolation of four-component
-quaternions. Sampling outside the interval holds the nearest endpoint.
+quaternions. Use `rotation_step` to hold a rotation until the next key.
+For authored splines, give a cubic or rotation track `tangents`, one pair
+of incoming and outgoing derivatives per key in units per second.
+Sampling outside the interval holds the nearest endpoint.
 
 Use **Sequence** for animation and **Playtest** for input replay. Advertise
 `time` and `play` in the inspection commands. Return `length` and `time`

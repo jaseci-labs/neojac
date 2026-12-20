@@ -91,6 +91,10 @@ a headless server and two clients on loopback. Compare authoritative
 checkpoint ticks with both clients. Check the lobby, disconnect during a
 run and use **Leave race** to replay confirmed input. Hide absent actors
 in both the camera and shadow passes and check the cockpit at close range.
+For a [skinned model](../../toolchain/code.md#skeletal-animation), load the
+selected glTF skin with `engine.assets.import_actor`. Inspect the parent
+order, then check a pose between keys against the source animation.
+Compare positions, normals and the previous pose on Vulkan and WebGPU.
 For [sequences](../../toolchain/code.md#scrubbing-a-native-sequence), use
 `engine.animation.Track` with an independent clock. Check that a frame
 exported offline matches its Studio take at the same tick.
