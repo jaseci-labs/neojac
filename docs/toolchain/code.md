@@ -726,6 +726,13 @@ set zero for storage buffers. Set one holds just that pass’s sampled
 images, in first-use order starting at zero. Studio displays the graph
 IDs on both backends.
 
+For a dependent texture read, give the Jac fragment kernel a
+`tensor[f32, _, 2]` output such as `projected`. Bind that parameter with
+`Port("projected", "coordinates")` and bind the image with
+`Port("reflection", "texture", 20, uv="projected")`. Write both components
+of `projected[i]` once before the first read of `reflection[i]`. They can
+depend on any earlier sample. These coordinates stay inside the shader.
+
 For repeated geometry, pass `instances=n` to `draw`. A vertex port with
 role `instance` reads one row per copy. A `storage` port reads one row
 per vertex. Both can share an allocation with the same row width and
