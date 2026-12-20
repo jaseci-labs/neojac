@@ -12,6 +12,23 @@ impl Flight.load(frames: any, tick: int) {
     self.follow();
 }
 
+impl Flight.commands -> list[str] {
+    return [
+        "select",
+        "play",
+        "capture",
+        "recording",
+        "compare",
+        "seek",
+        "time",
+        "home",
+        "frame",
+        "camera",
+        "pose",
+    ]
+        + (["step"] if self.race.can_advance() else []);
+}
+
 impl Flight.command(op: str, value: any) {
     if op == "capture" {
         self.take = True;
@@ -51,7 +68,7 @@ impl Flight.command(op: str, value: any) {
         self.audio.reset();
         self.race.seek(int(value));
         self.follow();
-    } elif op == "step" {
+    } elif op == "step" and self.race.can_advance() {
         self.leave_tour();
         self.race.begin("Paused");
         self.race.advance(13);
@@ -263,20 +280,7 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
             view.pipeline(task, "impl/beacon.coast.impl.jac", notes[task.name])
             for task in view.gpu.passes
         ] + [gate.item() for gate in self.race.course],
-        "commands": [
-            "select",
-            "play",
-            "capture",
-            "recording",
-            "compare",
-            "seek",
-            "time",
-            "step",
-            "home",
-            "frame",
-            "camera",
-            "pose",
-        ],
+        "commands": self.commands(),
         "camera": self.pose(),
         "cameras": ["Approach", "Beacon", "Channel", "Cockpit", "Dolly"],
         "layer": "Lit",

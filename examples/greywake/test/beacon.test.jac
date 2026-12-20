@@ -123,3 +123,21 @@ test "Returning from the sequence retains a fractional flight tick" {
     flight.command("play", "Live");
     assert flight.race.clock.advance(9000000) == 1;
 }
+
+test "Step is unavailable at the finish until the flight rewinds" {
+    flight = Flight();
+    flight.command("play", "Pilot");
+    for i in range(500) {
+        flight.race.advance(13);
+    }
+    assert "step" not in flight.commands();
+    flight.command("seek", flight.race.hits[0]);
+    assert "step" in flight.commands();
+}
+
+test "Step cannot advance a full input tape" {
+    flight = Flight();
+    flight.race.tape.capacity = 1;
+    flight.command("step", None);
+    assert "step" not in flight.commands();
+}

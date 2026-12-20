@@ -74,8 +74,12 @@ impl Trial.auto_input -> int {
         + 3 * (int(dy > 0.04) - int(dy < -0.04));
 }
 
+impl Trial.can_advance -> bool {
+    return len(self.hits) < len(self.course) and self.tape.tick < self.tape.capacity;
+}
+
 impl Trial.advance(input_frame: int) {
-    if len(self.hits) == len(self.course) or self.tape.tick == self.tape.capacity {
+    if not self.can_advance() {
         self.mode = "Paused";
         return;
     }
@@ -95,7 +99,7 @@ impl Trial.advance(input_frame: int) {
         self.tape.record(move);
         self.move(move);
     }
-    if len(self.hits) == len(self.course) or self.tape.tick == self.tape.capacity {
+    if not self.can_advance() {
         self.mode = "Paused";
     }
 }
@@ -113,15 +117,7 @@ impl Trial.seek(tick: int) {
 }
 
 impl Trial.begin(mode: str) {
-    if mode == "Pilot"
-        or (
-            mode == "Live"
-            and (
-                self.tape.tick >= self.tape.capacity
-                or len(self.hits) == len(self.course)
-            )
-        )
-    {
+    if mode == "Pilot" or (mode == "Live" and not self.can_advance()) {
         self.tape.clear();
         self.seek(0);
     } elif mode == "Replay" and self.tape.tick == len(self.tape.frames) {

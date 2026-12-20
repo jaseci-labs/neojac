@@ -102,7 +102,8 @@ Use **R** to leave the cockpit for inspection.
 In **Playtest**, choose **Fly the channel** to run the pilot. Click a split
 in **Gameplay** to rewind, then replay or resume flying. The flight records
 up to ten minutes of input. Live input after rewinding replaces the future.
-**Step** follows recorded input while it is available.
+**Step** follows recorded input while it is available. At the finish or
+the recording limit, rewind before stepping again.
 
 **Capture** keeps the camera, inputs and frame. Click the thumbnail and
 choose **Compare with current**. Drag the wipe to compare the saved PNG

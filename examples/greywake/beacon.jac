@@ -60,6 +60,7 @@ obj Trial {
         mode: str = "Live";
     def move(input_frame: int);
     def auto_input -> int;
+    def can_advance -> bool;
     def advance(input_frame: int);
     def seek(tick: int);
     def begin(mode: str);
@@ -115,6 +116,7 @@ obj Flight {
         comparison: any = None;
     def valid(frames: any) -> bool;
     def load(frames: any, tick: int);
+    def commands -> list[str];
     def command(op: str, value: any);
     def cue(tick: int, play: bool);
     def leave_tour;
