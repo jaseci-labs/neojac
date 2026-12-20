@@ -677,7 +677,9 @@ the draft and send it when ready. Use **Swarm** to follow several sessions. Movi
 camera yourself or choosing a control pauses automatic guidance for the current turn.
 
 Studio keeps the last eight takes in memory. Export a take before closing the page.
-Its JSON includes the image, scene data and recorded inputs. For an isolated change,
+Its JSON includes the image, scene data and any recorded inputs.
+A camera sequence can be imported without player inputs. Games with
+input replay require one input per recorded tick. For an isolated change,
 use **Worktree** in a Git project, run the same game there and **Import take**. Choose
 **Compare with current** to replay the saved inputs at the original tick, camera and
 resolution. Drag the split across the two images. Choose **Request changes** to draft a message with both images, or **Keep
