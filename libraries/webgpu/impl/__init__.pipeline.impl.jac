@@ -79,13 +79,12 @@ impl WebGPU.compile {
 impl WebGPU.layout(
     task: any, index: int, modules: list[any], entries: dict[int, any]
 ) -> dict[str, any] {
-    device: any = self.device;
     compute = task.groups > 0;
     layout: dict[str, any] = {"label": task.name, "layout": "auto"};
     uniforms: any = None;
     params: any = None;
     if compute or task.uniforms.length {
-        uniforms = device.createBuffer({
+        uniforms = self.allocate_buffer({
             "size": 128,
             "usage": window.GPUBufferUsage.UNIFORM | window.GPUBufferUsage.COPY_DST,
         });

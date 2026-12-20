@@ -1,6 +1,33 @@
+impl WebGPU.allocate_buffer(options: any) -> any {
+    resource: any = self.device.createBuffer(options);
+    self.buffer_bytes += resource.size;
+    return resource;
+}
+
+impl WebGPU.allocate_texture(options: any) -> any {
+    image: any = self.device.createTexture(options);
+    stride = {
+        "rgba8unorm": 4,
+        "rgba8unorm-srgb": 4,
+        "rgba16float": 8,
+        "r16float": 2,
+        "depth32float": 4,
+    }[image.format];
+    for level in range(image.mipLevelCount) {
+        width = max(1, image.width >> level);
+        height = max(1, image.height >> level);
+        self.texture_bytes += width
+            * height
+            * image.depthOrArrayLayers
+            * stride
+            * image.sampleCount;
+    }
+    return image;
+}
+
 impl WebGPU.buffer(chunk: int, usage: int) -> any {
     bytes_in: any = self.chunks[chunk];
-    buf: any = self.device.createBuffer({
+    buf: any = self.allocate_buffer({
         "size": bytes_in.byteLength,
         "usage": usage | window.GPUBufferUsage.COPY_DST,
     });
@@ -71,12 +98,12 @@ impl WebGPU.target(spec: any) {
             if not spec.layer {
                 if spec.layers {
                     options["size"] = [spec.width, spec.height, spec.layers];
-                    self.layered[slot] = self.device.createTexture(options);
+                    self.layered[slot] = self.allocate_texture(options);
                     self.views[slot] = self.layered[slot].createView({
                         "dimension": "2d-array",
                     });
                 } else {
-                    self.views[slot] = self.device.createTexture(options).createView();
+                    self.views[slot] = self.allocate_texture(options).createView();
                 }
                 filtering = "linear" if spec.linear else "nearest";
                 self.filters[slot] = self.device.createSampler({
@@ -93,7 +120,7 @@ impl WebGPU.target(spec: any) {
                 else self.views[slot];
             if spec.previous >= 0 {
                 other = spec.previous + k;
-                self.views[other] = self.device.createTexture(options).createView();
+                self.views[other] = self.allocate_texture(options).createView();
                 self.filters[other] = self.filters[slot];
                 self.flipped[other] = self.views[slot];
                 self.flipped[slot] = self.views[other];
@@ -109,7 +136,7 @@ impl WebGPU.target(spec: any) {
     }
     desc: dict[str, any] = {"colorAttachments": colors};
     if spec.depth {
-        depth: any = self.device.createTexture({
+        depth: any = self.allocate_texture({
             "size": extent,
             "format": "depth32float",
             "usage": window.GPUTextureUsage.RENDER_ATTACHMENT,
@@ -208,7 +235,7 @@ impl WebGPU.images {
         if pixels.byteLength and tex.levels > 1 {
             usage |= window.GPUTextureUsage.RENDER_ATTACHMENT;
         }
-        image: any = self.device.createTexture({
+        image: any = self.allocate_texture({
             "size": [tex.width, tex.height, max(1, tex.planes)],
             "mipLevelCount": tex.levels,
             "format": fmt,

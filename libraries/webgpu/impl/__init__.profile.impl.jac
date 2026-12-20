@@ -62,6 +62,7 @@ impl renderer_info(adapter: any, device: any) -> dict[str, any] {
 
 impl WebGPU.stats -> dict[str, any] {
     renderer = renderer_info(self.adapter, self.device);
+    renderer["memory"] = {"buffers": self.buffer_bytes, "textures": self.texture_bytes};
     renderer["passes"] = self.timings;
     renderer["reused"] = sorted(self.reused);
     renderer["preparation"] = self.preparation;

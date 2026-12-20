@@ -69,10 +69,14 @@ obj:pub WebGPU {
         busy: bool = False,
         durations: list[float] = [],
         timings: list[any] = [],
+        buffer_bytes: int = 0,
+        texture_bytes: int = 0,
         max_plan_bytes: int = 536870912;
     def stats -> dict[str, any];
     def measure(labels: list[str]);
 
+    def allocate_buffer(options: any) -> any;
+    def allocate_texture(options: any) -> any;
     def buffer(chunk: int, usage: int) -> any;
     def minifier(fmt: str) -> any;
     def downsample(image: any, sampler: any, pipeline: any);

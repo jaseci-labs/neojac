@@ -805,6 +805,14 @@ Open **Builds** to see the adapter, submitted draw calls, candidate
 triangles, buffers and frame time. GPU timing is optional. One measurement
 covers each compute dispatch or group of draws to a single render target.
 
+**Requested GPU memory** totals the buffers and textures allocated by
+the frame plan. In **Builds**, check **Buffer bytes** for geometry,
+uniforms, culling scratch and timing readback. **Texture bytes** includes
+every mip level, array layer, depth attachment and history image. Views
+and reused buffers count once. This is the requested payload size.
+It excludes the browser canvas, driver overhead, alignment, shader code
+and other costs the browser manages. Actual device residency can differ.
+
 The **WebGPU limits** table in **Builds** compares the active **Device**
 with the **Adapter** ceiling reported by the browser. Check the texture
 edge and array layer limits before increasing atlas dimensions. The

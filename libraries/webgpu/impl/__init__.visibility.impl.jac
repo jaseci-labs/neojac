@@ -97,11 +97,11 @@ impl WebGPU.plan_visibility {
     }
     usage: any = window.GPUBufferUsage;
     for bank in slots {
-        bank.indices = self.device.createBuffer({
+        bank.indices = self.allocate_buffer({
             "size": 4 * bank.elements,
             "usage": usage.STORAGE | usage.INDEX,
         });
-        bank.draws = self.device.createBuffer({
+        bank.draws = self.allocate_buffer({
             "size": 20 * bank.commands,
             "usage": usage.STORAGE | usage.INDIRECT,
         });
@@ -154,7 +154,7 @@ impl WebGPU.prepare_visibility(task: any, scratch: Scratch) -> Compacted {
     scratch.elements = max(scratch.elements, task.indices);
     scratch.commands = max(scratch.commands, count);
     usage: any = window.GPUBufferUsage;
-    table: any = self.device.createBuffer({
+    table: any = self.allocate_buffer({
         "size": 8 * count,
         "usage": usage.STORAGE | usage.COPY_DST,
     });

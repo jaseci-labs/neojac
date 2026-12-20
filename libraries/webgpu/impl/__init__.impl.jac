@@ -213,12 +213,12 @@ impl WebGPU.prepare(data: any) {
             "type": "timestamp",
             "count": count,
         });
-        self.resolve = self.device.createBuffer({
+        self.resolve = self.allocate_buffer({
             "size": count * 8,
             "usage": window.GPUBufferUsage.QUERY_RESOLVE
                 | window.GPUBufferUsage.COPY_SRC,
         });
-        self.reader = self.device.createBuffer({
+        self.reader = self.allocate_buffer({
             "size": count * 8,
             "usage": window.GPUBufferUsage.MAP_READ | window.GPUBufferUsage.COPY_DST,
         });
