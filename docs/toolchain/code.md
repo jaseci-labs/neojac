@@ -1163,6 +1163,19 @@ of the four matrix columns for every joint before starting the next
 column. Inspect **Windward** in Greywake to see the hull and two sails
 share a single dispatch.
 
+To expose a pose in Studio, set the inspected item's `rig` field to the
+result of `engine.studio.joint_state(rig, pose, name, time, duration)`.
+Use the same blended local pose and clip time as the displayed frame.
+The inspector shows the clip playhead in seconds, each joint’s parent,
+local XYZ position and axis-angle rotation in degrees. A single-axis
+rotation shows a signed angle. Other rotations show a unit axis followed
+by the angle.
+
+In a web game, send `rig` as an object with `clip`, `time`, `duration`
+and `joints`. In parent order, provide each joint’s `name`, `parent`
+(index or -1), `position` (three numbers) and `rotation` (a unit XYZW
+quaternion). Omit `rig` for objects without joints.
+
 #### Scrubbing a native sequence
 
 Create an `engine.animation.Track` with strictly increasing times and a list

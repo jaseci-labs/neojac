@@ -13,7 +13,7 @@ import from engine.deferred {
     Detail,
     SurfaceMap,
 }
-import from engine.studio { Inspector, mesh_item }
+import from engine.studio { Inspector, mesh_item, joint_state }
 import from engine.assets { MeshStream, cook, partition, import_gltf }
 import from engine.world { Hierarchy, Landscape, Clipmap }
 import from engine.render { FrameGraph, VirtualTexture }
@@ -117,6 +117,7 @@ obj Patrol {
             ("Jib", 0, Transform(0.0, 0.74, 0.0)),
         ]),
         trim: Clip = trim_clip();
+    def local_pose(seconds: float) -> list[Transform];
     def palette(seconds: float) -> list[f32];
     def chart;
     def position(along: float) -> Point;

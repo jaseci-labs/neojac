@@ -15,12 +15,14 @@ impl trim_clip -> Clip {
     );
 }
 
-impl Patrol.palette(seconds: float) -> list[f32] {
+impl Patrol.local_pose(seconds: float) -> list[Transform] {
     local = self.rig.sample(self.trim, seconds);
     strength = 0.76 + 0.24 * math.sin(seconds * 0.8);
-    return self.rig.palette(
-        self.rig.blend(self.rig.rest, local, strength), self.pose(seconds)
-    );
+    return self.rig.blend(self.rig.rest, local, strength);
+}
+
+impl Patrol.palette(seconds: float) -> list[f32] {
+    return self.rig.palette(self.local_pose(seconds), self.pose(seconds));
 }
 
 impl Patrol.chart {

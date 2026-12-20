@@ -7,6 +7,7 @@ obj Harbor {
         gull: any = None,
         wings: any = None,
         motion: any = None,
+        wingbeat: any = None,
         seconds: any = None,
         graphics: any = None,
         lost: bool = False,

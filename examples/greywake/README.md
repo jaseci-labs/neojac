@@ -71,7 +71,8 @@ and start `build/greywake`. Open the displayed address to play.
 
 Choose **Sequence → Wingbeat**, then **Frame** and **Isolate**. Scrub between
 ticks 9 and 27 to compare the upstroke and downstroke. The inspector reports
-the four joint angles from the skinned mesh. **Assets** shows vertex and
+the four joints of the skinned mesh under **Local pose**. Compare the
+left wing with its tip and watch the signed rotation about Z change. **Assets** shows vertex and
 index storage, material types and surface properties for the selected model.
 
 **Builds** shows the WebGPU adapter and measures frame intervals. If the
@@ -186,7 +187,10 @@ built from the seabed. Its hull samples the same twelve waves as the water.
 Beyond the harbor, the ocean mesh filters out wavelengths shorter than twice
 the local vertex spacing. The seabed shapes foam and color along the shore.
 The Windward pass skins the hull, main and jib in one GPU dispatch.
-The two sails trim independently on an eight-second clip. Vertex weights
+Under **Local pose**, check each sail’s parent, pivot and signed rotation
+about Y. Select **Windward** in **Sequence** and compare ticks 108 and
+258. The main and jib turn independently while both pivots stay fixed.
+The trim clip lasts eight seconds. Vertex weights
 keep them attached at the mast. The hull follows the water. Pose sampling
 uses the selected tick, so jumping to another tick works without replaying
 each wave. **Home** returns to the approach view.

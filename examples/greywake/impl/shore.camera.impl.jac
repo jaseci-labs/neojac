@@ -212,15 +212,22 @@ impl Harbor.describe -> list[any] {
             "materials": mats,
             "buffers": storage,
             "finishes": finishes,
-            "rig": [
-                {
-                    "name": bone.name,
-                    "angle": Math.round(bone.rotation.z * 180 / Math.PI),
-                }
-                for bone in self.wings.skeleton.bones
-            ]
+            "rig": {
+                "clip": self.wingbeat.getClip().name,
+                "time": self.wingbeat.time,
+                "duration": self.wingbeat.getClip().duration,
+                "joints": [
+                    {
+                        "name": bone.name,
+                        "parent": self.wings.skeleton.bones.indexOf(bone.parent),
+                        "position": bone.position.toArray(),
+                        "rotation": bone.quaternion.toArray(),
+                    }
+                    for bone in self.wings.skeleton.bones
+                ],
+            }
                 if item is self.gull
-                else [],
+                else None,
             "file": "impl/shore.flight.impl.jac"
                 if item is self.gull
                 else "impl/shore.stream.impl.jac"

@@ -482,6 +482,21 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         "rules": "impl/beacon.impl.jac",
         "selection": self.selected,
     };
+    patrol = self.patrol;
+    seconds = self.moment() / self.race.clock.hz;
+    rig = joint_state(
+        patrol.rig,
+        patrol.local_pose(seconds),
+        "Sail trim",
+        seconds % patrol.trim.duration,
+        patrol.trim.duration,
+    );
+    items: list[dict[str, any]] = packet["items"];
+    for item in items {
+        if item["id"] in ["Windward", "Sailboat"] {
+            item["rig"] = rig;
+        }
+    }
     trees = self.trees;
     duel = self.duel;
     if duel is not None {

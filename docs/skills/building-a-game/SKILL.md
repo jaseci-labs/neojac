@@ -45,7 +45,9 @@ Schedule deformation kernels in
 `deferred` before the shadow and surface passes. Include each deformation’s
 maximum displacement so culling covers the animated geometry. For a rigged
 mesh, follow the [skeletal animation guide](../../toolchain/code.md#skeletal-animation).
-Check the bind pose, joints, weights and a saved frame after seeking.
+Expose the local pose with `engine.studio.joint_state`. Compare the inspector
+with the rendered mesh after seeking between keys and returning to the
+original frame. Check that parent indices, clip time and weights match.
 Inspect the attachment formats in World. Check **Near shadows** against **Sun shadows**
 as a caster crosses the inner map boundary. Test small camera moves with
 a fixed light to catch shimmer. Use `Camera.bloom = 0.0` when testing
