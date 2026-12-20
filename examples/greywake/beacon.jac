@@ -26,7 +26,8 @@ def grid_coordinate(index: int, core: int, step: float, growth: float) -> float;
 def terrain(mesh: Mesh);
 def ocean(mesh: Mesh);
 def tower(mesh: Mesh);
-glob PARTS: list[str] = ["Ocean", "Headland", "Lighthouse", "Sailboat"],
+glob SEA_CELLS: int = 448,
+     PARTS: list[str] = ["Ocean", "Headland", "Lighthouse", "Sailboat"],
      TREE_RANGE: float = 48.0,
      TREE_LEAD: float = 3.0,
      CANOPY_PIXELS: float = 14.0;
@@ -59,6 +60,21 @@ def stands(groves: dict[str, Grove]) -> dict[str, Stand];
 def forest -> dict[str, Grove];
 def bake(path: str);
 def model(name: str) -> Mesh;
+def wave(
+    x: f32,
+    z: f32,
+    t: f32,
+    sx: f32,
+    sz: f32,
+    h: f32,
+    dx: f32,
+    dz: f32,
+    kx: f32,
+    kz: f32,
+    amplitude: f32,
+    initial: f32,
+) -> f32;
+def spectrum(x: f32, z: f32, t: f32, sx: f32, sz: f32, h: f32, dx: f32, dz: f32) -> f32;
 def waterline(x: f32, z: f32, phase: f32) -> f32;
 def launch -> Mesh;
 def sail(mesh: Mesh, width: float, height: float, main: bool);
@@ -87,6 +103,7 @@ def swell(
     points: tensor[f32, _, 4],
     normals: tensor[f32, _, 4],
     colors: tensor[f32, _, 4],
+    bed: tensor[f32, _, 3],
     phase: f32,
 );
 

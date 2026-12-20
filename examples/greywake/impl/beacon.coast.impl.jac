@@ -82,11 +82,17 @@ impl terrain(mesh: Mesh) {
 
 impl ocean(mesh: Mesh) {
     water = Material(0.012, 0.138, 0.169, 0.205, 0.12);
-    size = 448;
+    size = SEA_CELLS;
+    axis: list[float] = [];
+    for i in range(-size // 2, size // 2 + 1) {
+        extra = max(0, abs(i) - 192);
+        distance = 0.3125 * (min(192, abs(i)) + 4.0 * (1.25 ** extra - 1.0));
+        axis.append(distance if i >= 0 else -distance);
+    }
     for j in range(size + 1) {
-        z = 23.0 + grid_coordinate(j - size // 2, 192, 0.3125, 0.053);
+        z = 23.0 + axis[j];
         for i in range(size + 1) {
-            x = grid_coordinate(i - size // 2, 192, 0.3125, 0.053);
+            x = axis[i];
             n = mesh.vertex(x, 0.0, z, 0.0, 1.0, 0.0, water);
             if i and j {
                 mesh.triangle(n - size - 2, n - 1, n);
@@ -138,16 +144,49 @@ impl tower(mesh: Mesh) {
     mesh.frustum(x, 14.28, z, 1.81, 1.81, 0.035, iron, 24, False);
 }
 
+impl wave(
+    x: f32,
+    z: f32,
+    t: f32,
+    sx: f32,
+    sz: f32,
+    h: f32,
+    dx: f32,
+    dz: f32,
+    kx: f32,
+    kz: f32,
+    amplitude: f32,
+    initial: f32,
+) -> f32 {
+    k = math.sqrt(kx * kx + kz * kz);
+    frequency = math.sqrt(f32(9.81) * k);
+    angle = kx * x + kz * z - frequency * t + initial;
+    sampling = max(sx, sz) * k;
+    weight = saturate((f32(3.141593) - sampling) * f32(0.8));
+    return amplitude
+        * weight
+        * (h * math.sin(angle) + (kx * dx + kz * dz) * math.cos(angle));
+}
+
+impl spectrum(
+    x: f32, z: f32, t: f32, sx: f32, sz: f32, h: f32, dx: f32, dz: f32
+) -> f32 {
+    return wave(x, z, t, sx, sz, h, dx, dz, f32(0.24), f32(0.55), f32(0.034), f32(1.51))
+        + wave(x, z, t, sx, sz, h, dx, dz, f32(-0.19), f32(0.83), f32(0.032), f32(0.14))
+        + wave(x, z, t, sx, sz, h, dx, dz, f32(0.51), f32(0.74), f32(0.027), f32(3.8))
+        + wave(x, z, t, sx, sz, h, dx, dz, f32(0.04), f32(1.16), f32(0.022), f32(5.3))
+        + wave(x, z, t, sx, sz, h, dx, dz, f32(-1.02), f32(1.18), f32(0.021), f32(2.55))
+        + wave(x, z, t, sx, sz, h, dx, dz, f32(0.56), f32(1.98), f32(0.018), f32(0.73))
+        + wave(x, z, t, sx, sz, h, dx, dz, f32(1.77), f32(1.28), f32(0.016), f32(4.36))
+        + wave(x, z, t, sx, sz, h, dx, dz, f32(-1.42), f32(2.36), f32(0.015), f32(2.11))
+        + wave(x, z, t, sx, sz, h, dx, dz, f32(1.19), f32(3.28), f32(0.014), f32(5.94))
+        + wave(x, z, t, sx, sz, h, dx, dz, f32(-3.62), f32(1.58), f32(0.012), f32(3.17))
+        + wave(x, z, t, sx, sz, h, dx, dz, f32(2.84), f32(4.39), f32(0.011), f32(1.05))
+        + wave(x, z, t, sx, sz, h, dx, dz, f32(-1.51), f32(5.8), f32(0.01), f32(5.69));
+}
+
 impl waterline(x: f32, z: f32, phase: f32) -> f32 {
-    a = f32(0.31) * x + f32(0.82) * z - phase * f32(2.933);
-    b = f32(-1.19) * x + f32(1.72) * z - phase * f32(4.529);
-    c = f32(3.07) * x + f32(2.32) * z - phase * f32(6.144);
-    d = f32(-3.42) * x + f32(6.95) * z - phase * f32(8.717);
-    h = f32(0.13) * math.sin(a)
-        + f32(0.052) * math.sin(b)
-        + f32(0.032) * math.sin(c)
-        + f32(0.018) * math.sin(d);
-    return h;
+    return spectrum(x, z, phase, f32(0.3125), f32(0.3125), f32(1), f32(0), f32(0));
 }
 
 impl swell(
@@ -155,33 +194,30 @@ impl swell(
     points: tensor[f32, _, 4],
     normals: tensor[f32, _, 4],
     colors: tensor[f32, _, 4],
+    bed: tensor[f32, _, 3],
     phase: f32,
 ) {
     x = points[i, 0];
     z = points[i, 2];
-    a = f32(0.31) * x + f32(0.82) * z - phase * f32(2.933);
-    b = f32(-1.19) * x + f32(1.72) * z - phase * f32(4.529);
-    c = f32(3.07) * x + f32(2.32) * z - phase * f32(6.144);
-    d = f32(-3.42) * x + f32(6.95) * z - phase * f32(8.717);
-    h = waterline(x, z, phase);
+    sx = bed[i, 0];
+    sz = bed[i, 1];
+    h = spectrum(x, z, phase, sx, sz, f32(1), f32(0), f32(0));
+    dx = spectrum(x, z, phase, sx, sz, f32(0), f32(1), f32(0));
+    dz = spectrum(x, z, phase, sx, sz, f32(0), f32(0), f32(1));
     points[i, 1] = h;
-    normals[i, 0] = -f32(0.0403) * math.cos(a)
-        + f32(0.06188) * math.cos(b)
-        - f32(0.09824) * math.cos(c)
-        + f32(0.06156) * math.cos(d);
+    normals[i, 0] = -dx;
     normals[i, 1] = f32(1);
-    normals[i, 2] = -f32(0.1066) * math.cos(a)
-        - f32(0.08944) * math.cos(b)
-        - f32(0.07424) * math.cos(c)
-        - f32(0.1251) * math.cos(d);
-    span = max(abs(x), abs(z - f32(23)));
-    attenuation = saturate((f32(170) - span) / f32(110));
-    normals[i, 0] = normals[i, 0] * attenuation;
-    normals[i, 2] = normals[i, 2] * attenuation;
-    froth = saturate((h - f32(0.183)) * f32(16)) * attenuation;
-    colors[i, 0] = f32(0.006) + froth * f32(0.41);
-    colors[i, 1] = f32(0.093) + h * f32(0.25) + froth * f32(0.53);
-    colors[i, 2] = f32(0.114) + h * f32(0.18) + froth * f32(0.49);
+    normals[i, 2] = -dz;
+    depth = h - bed[i, 2];
+    shelf = saturate(f32(1) - depth * f32(0.52));
+    runup = saturate(f32(1) - depth * f32(2.4));
+    crest = saturate((h - f32(0.107)) * f32(19));
+    froth = saturate(runup * (f32(0.58) + dz * f32(2)) + crest * crest);
+    unresolved = saturate((max(sx, sz) - f32(0.3125)) * f32(0.5));
+    normals[i, 3] = f32(0.187) + froth * f32(0.45) + unresolved * f32(0.12);
+    colors[i, 0] = f32(0.005) + shelf * f32(0.029) + froth * f32(0.52);
+    colors[i, 1] = f32(0.074) + h * f32(0.26) + shelf * f32(0.155) + froth * f32(0.56);
+    colors[i, 2] = f32(0.114) + h * f32(0.17) + shelf * f32(0.11) + froth * f32(0.51);
 }
 
 impl signal(
@@ -488,6 +524,27 @@ impl Flight.landscape(gpu: FrameGraph, assets: str) {
         opponent = rigid("Rival", mesh, rival, bands, 68.0);
         details.append(mesh.section(start, "Rival"));
     }
+    bed_start = len(bands) // 3;
+    stride = SEA_CELLS + 1;
+    if rows != stride * stride {
+        raise ValueError("Ocean grid dimensions differ from the cooked coast");
+    }
+    spacing = [
+        max([
+            abs(mesh.points[4 * i] - mesh.points[4 * j])
+            for j in [max(0, i - 1), min(i + 1, SEA_CELLS)]
+        ])
+        for i in range(stride)
+    ];
+    for i in range(rows) {
+        x = float(mesh.points[4 * i]);
+        z = float(mesh.points[4 * i + 2]);
+        bands.extend([
+            spacing[i % stride],
+            spacing[i // stride],
+            f32(coast_height(x, z)),
+        ]);
+    }
     gpu.upload(3, 3, bands);
     lights = shader(
         "compute",
@@ -507,6 +564,7 @@ impl Flight.landscape(gpu: FrameGraph, assets: str) {
             Port("points", "storage", 0),
             Port("normals", "storage", 1),
             Port("colors", "storage", 2),
+            Port("bed", "storage", 3, first=bed_start),
             Port("phase", "uniform", 1),
         ],
     );

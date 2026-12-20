@@ -369,8 +369,8 @@ impl Flight.draw(gpu: FrameGraph, present: bool = True) {
 impl Flight.state(view: Inspector) -> dict[str, any] {
     notes = {
         "Rival": "An interpolated opponent from the authoritative server flight.",
-        "Swell": "Four directional waves update the ocean surface and its normals on "
-            "the GPU.",
+        "Swell": "Twelve waves break along the shore and filter to the local mesh "
+            "spacing on the GPU.",
         "Signal bands": "Cyan light sweeps around the next hoop. Amber lies ahead and "
             "green marks completed gates.",
         "Windward": f"A sailing cutter follows a {round(self.patrol.total, 1)} m route "

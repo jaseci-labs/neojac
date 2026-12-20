@@ -148,7 +148,9 @@ reports the GPU time for each pass when timestamps are available.
 
 Select **Windward** in the outliner and click **Frame**, or choose the
 **Cutter** camera. The boat follows a closed course on a navigation mesh
-built from the seabed. Its hull samples the same four waves as the water.
+built from the seabed. Its hull samples the same twelve waves as the water.
+Beyond the harbor, the ocean mesh filters out wavelengths shorter than twice
+the local vertex spacing. The seabed shapes foam and color along the shore.
 The Windward pass rotates the hull and the sails from their original
 coordinates, so jumping to another tick works without replaying each
 wave. **Home** returns to the approach view.

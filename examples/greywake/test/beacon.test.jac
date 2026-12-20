@@ -411,3 +411,22 @@ test "Framing a combined canopy exposes its individual groves" {
         assert name in flight.omitted(720);
     }
 }
+
+test "The ocean removes waves beyond the local sampling limit" {
+    points = tensor[f32, _, 4](shape=(2, 4));
+    normals = tensor[f32, _, 4](shape=(2, 4));
+    colors = tensor[f32, _, 4](shape=(2, 4));
+    bed = tensor[f32, _, 3](shape=(2, 3));
+    for i in range(2) {
+        points[i, 0] = f32(-2.0);
+        points[i, 2] = f32(6.0);
+        bed[i, 0] = f32(0.3125) if i == 0 else f32(20);
+        bed[i, 1] = f32(0.3125);
+        bed[i, 2] = f32(-4);
+    }
+    kernel(swell).run(2, points, normals, colors, bed, f32(1));
+    assert abs(points[0, 1] - waterline(f32(-2), f32(6), f32(1))) < f32(0.00001);
+    assert points[1, 1] == f32(0)
+        and normals[1, 0] == f32(0)
+        and normals[1, 2] == f32(0);
+}
