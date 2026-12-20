@@ -635,7 +635,7 @@ Choose **Polar** to look down on the disk. In **Playtest**, pause and step once
 to advance the orbits by 1/60 second. This scene has no recorded timeline.
 
 In `examples/greywake`, choose **Studio → beacon → Run** for the native
-[Beacon Sound flight](../../examples/greywake/README.md#beacon-sound).
+[Beacon Sound flight](https://github.com/jaseci-labs/neojac/blob/main/examples/greywake/README.md#beacon-sound).
 Pick **Channel** and pause in **Playtest** to inspect a wave. Choose
 **Fly the channel** to run the pilot, then click a split in **Gameplay**
 to rewind the flight. Capture a take, change the camera and choose
@@ -707,7 +707,7 @@ a PNG from the GPU without swapping the live display. Include the recorded
 inputs only on request. For comparison, replay them in an independent game
 state and render its camera at the requested tick.
 
-See [Perihelion](../../examples/perihelion/README.md) for the native controls
+See [Perihelion](https://github.com/jaseci-labs/neojac/blob/main/examples/perihelion/README.md) for the native controls
 and shader interface. For a lit mesh, see `engine.deferred` in Greywake's
 `beacon.jac` and `impl/beacon.coast.impl.jac`. Supply positions, normals and
 linear base colors with `Mesh.vertex`, then connect indices with `Mesh.triangle`.
@@ -832,7 +832,7 @@ completed frame. A negative time means no measurement is available.
 
 #### Hosting a native race
 
-[Beacon Sound](../../examples/greywake/README.md#beacon-sound) shows how to
+[Beacon Sound](https://github.com/jaseci-labs/neojac/blob/main/examples/greywake/README.md#beacon-sound) shows how to
 run two clients against one headless server. The example uses trusted TCP
 peers. It has no authentication or encryption.
 
