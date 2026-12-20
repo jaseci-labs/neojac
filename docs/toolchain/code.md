@@ -855,6 +855,15 @@ Call `deferred(gpu, mesh)` once and pass `camera.parameters(gpu, sun)` to
 positive Y up. Angles are in radians. Geometry outside the sun's orthographic
 volume receives direct light without shadows.
 
+The **Atmosphere** pass computes a daylight sky in linear HDR. The
+lighting pass samples the same sky for distant haze and reflections.
+`Sun.aerosol_depth` controls the vertical optical depth of airborne
+particles from 0 to 2. The default is 0.035. Increase it to spread
+more light around the sun. `Sun.haze` controls local fog per unit of
+distance. The sky uses single scattering for a ground-level observer.
+The light color and power remain art controls. For a metallic mirror
+test, start with low roughness, zero bloom and no local fog.
+
 For local lighting, pass a list of `PointLight` objects from
 `engine.deferred` when building the plan. For example,
 `deferred(gpu, mesh, lights=[PointLight(0.0, 2.0, 3.0, 6.0, 8.0, 3.0, 1.0)])`

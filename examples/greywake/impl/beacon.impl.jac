@@ -435,6 +435,8 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
             "directions.",
         "Lamp 1": "The porch light tests each surface against the nearest blocker in "
             "the direction from the door.",
+        "Atmosphere": "Integrate molecular and aerosol scattering by view elevation "
+            "and angle from the sun. Water reflects the same sky.",
         "Lighting": "Directional light, reflected sky and coastal haze in linear HDR.",
         "Tone mapping": "Mix light scattered by the lens before filmic exposure and "
             "display encoding.",

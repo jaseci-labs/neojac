@@ -259,6 +259,7 @@ obj Flight {
             green=0.67,
             blue=0.365,
             haze=0.005,
+            aerosol_depth=0.018,
             radius=82.0,
         ),
         assets: list[dict[str, any]] = [],

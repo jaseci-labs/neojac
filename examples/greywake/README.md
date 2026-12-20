@@ -160,6 +160,9 @@ wave. **Near visibility** tests the tighter region around the camera.
 and indices. The near map gives the cockpit and nearby trees four times
 the shadow detail per metre. Inspect
 **Indirect batches** for the number tested. The visible count stays on the GPU. **Lighting** reads four surface textures and writes linear HDR.
+In **World**, select **Atmosphere** to inspect the 192 × 108 sky table.
+Switch to **Channel** to see the low sun reflected across the waves.
+The scene uses `aerosol_depth=0.018` to keep distant gates readable.
 Select **Point lights** for the lantern gallery and **Lamp 1** for
 the keeper’s door. **Lamp 1 visibility** finds nearby shadow casters.
 The six **Lamp 1 shadow** passes record the view from the porch light
