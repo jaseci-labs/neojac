@@ -99,6 +99,31 @@ the hoop as you fly away. Rewinding clears the sound. Use `--mute` on the
 built program to play without opening an audio device.
 Use **R** to leave the cockpit for inspection.
 
+To fly against a second pilot, build the program and start a dedicated
+server. Use three terminals on the same computer for this example.
+
+```sh
+neojac build beacon --program --release -o build/beacon
+build/beacon --host 127.0.0.1 49060
+```
+
+Run `build/beacon --join 127.0.0.1 49060` in each of the other two
+terminals, or enter `--join 127.0.0.1 49060` in the Studio app arguments
+for one player. Add `--pilot` to fly either lane automatically. The server
+hosts one race, needs no graphics device and exits when the race ends.
+Use trusted peers only. These connections have no authentication or encryption.
+
+A three-second countdown starts when both players are ready. **Playtest**
+shows the server and local ticks, the last input round trip and rival
+progress. The server scores each flight at 60 Hz. Equal finish ticks tie.
+The second pilot has 30 seconds to finish after the first, subject to the
+ten-minute limit. Leaving early ends the race for both players.
+
+Choose **Leave race** or press **L** to return to solo play. The game
+discards unconfirmed controls. You can now replay your own confirmed
+flight, including after a disconnect. The rival belongs to the live race
+and stays out of the recording.
+
 In **Playtest**, choose **Fly the channel** to run the pilot. Click a split
 in **Gameplay** to rewind, then replay or resume flying. The flight records
 up to ten minutes of input. Live input after rewinding replaces the future.

@@ -44,6 +44,11 @@ Verify that the combined buffer cost fits the device budget.
 For a [moving mesh](../../toolchain/code.md#moving-a-mesh-along-a-route),
 verify the route against the actual terrain, include hull clearance, and
 check cinematic camera clearance throughout the shot.
+For a [network race](../../toolchain/code.md#hosting-a-native-race), run
+a headless server and two clients on loopback. Compare authoritative
+checkpoint ticks with both clients. Check the lobby, disconnect during a
+run and use **Leave race** to replay confirmed input. Hide absent actors
+in both the camera and shadow passes and check the cockpit at close range.
 For [sequences](../../toolchain/code.md#scrubbing-a-native-sequence), use
 `engine.animation.Track` with an independent clock. Check that a frame
 exported offline matches its Studio take at the same tick.

@@ -773,6 +773,38 @@ index buffers. For inspection, pass `trees` to `mesh_item` with
 `alternatives=[(48.0, silhouettes)]`. Assets lists the triangle count
 at each distance. Expand a shared color to find other items that use it.
 
+For a part that can disappear, save `first = len(mesh.indices)` before
+appending its triangles. Then add `mesh.section(first, "Rival")` to the
+detail ranges. Pass `hidden={"Rival"}` to `FrameGraph.frame` whenever
+the part should be absent. This skips its draws in both the camera and
+shadow passes. Its buffers stay allocated and compute passes still run.
+
+#### Hosting a native race
+
+[Beacon Sound](../../examples/greywake/README.md#beacon-sound) shows how to
+run two clients against one headless server. The example uses trusted TCP
+peers. It has no authentication or encryption.
+
+Use `engine.network.Listener()` for a loopback server on an available
+port. Read `listener.port` and call `listener.accept()` each update until
+a channel arrives. The client calls `connect(address, port)` at startup.
+After connection, `Channel.send(payload)` and `Channel.poll()` are
+nonblocking. Poll in every update to flush pending sends and read a list
+of complete byte messages. Each message carries 1 to 65,536 bytes. A
+four-byte big-endian length precedes the payload. A send queue over
+256 KiB closes the connection. Check `closed` for a clean disconnect,
+handle connection errors and close channels and listeners on exit.
+
+Record predicted controls in an `engine.play.Tape`. Create a
+`Prediction(tape)` and pass each contiguous block of server inputs to
+`commit(first, frames)`. Restore the matching authoritative state, seek
+to `prediction.confirmed` and simulate the remaining recorded inputs
+again. For remote movement, push increasing server ticks and equal-width
+numeric vectors into `Snapshots`. Sample a few ticks behind to interpolate.
+Studio shows the `network` clocks and peers in Playtest. Advertise the
+`leave` command to enable **Leave race**. On leave, close the channel
+and trim the recording to confirmed inputs before enabling Replay.
+
 #### Moving a mesh along a route
 
 Use `engine.navigation.NavMesh(points, indices)` for a planar navigation
