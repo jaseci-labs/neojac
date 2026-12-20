@@ -751,6 +751,12 @@ a fresh player to reopen a scene. WebGPU requires HTTPS or localhost.
 
 ### Connecting a native viewport
 
+Install a Vulkan 1.1 driver with graphics and compute support. On macOS,
+install the [Vulkan SDK](https://vulkan.lunarg.com/sdk/home#mac) with
+the Vulkan loader and MoltenVK. Launch the game and Studio from an
+environment where the loader can find the MoltenVK driver. This also
+applies to offscreen captures. Browser games use WebGPU.
+
 `engine.studio.Inspector(width, height, title)` opens a Vulkan window. Its
 `gpu` field is the frame graph. Give `Inspector.poll` the elapsed seconds,
 a callback returning a scene snapshot and a callback handling an operation

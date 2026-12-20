@@ -29,6 +29,7 @@ If the adapter lacks timestamp queries, keep frame timing visible.
 
 For a native GPU game, start with `examples/perihelion` and
 [Connecting a native viewport](../../toolchain/code.md#connecting-a-native-viewport).
+On macOS verify the Vulkan loader and MoltenVK are installed before testing.
 Keep simulation buffers on the device across compute and draw passes. Inspect the
 bindings and per-pass timings in Studio. Advertise only commands the game can
 execute. Verify both standalone play and the desktop viewport, including pause,
