@@ -475,7 +475,7 @@ pages/index.jac:4:38: error[E1217]: 'items' is state, and append changes it in p
 
 In an unbound `native` space, and in a program with no archwire, a JSX element is a `Markup`: HTML text,
 made once, as the element is evaluated. A function that returns one is a page or a part of one,
-and a server sends it as it is ([A path of its own](server.md#a-path-of-its-own-restspec)).
+and a server sends it as it is ([Paths of their own](routes.md)).
 `Markup` and `unsafe_html` are known there without an import.
 
 ```jac

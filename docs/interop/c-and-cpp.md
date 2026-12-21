@@ -41,7 +41,7 @@ and its link. A program built with them is an ordinary native program for its ta
   runs on. `-std=c++23` with `<format>` and `<filesystem>` works on every target but
   `wasm32-wasi`, which no C++ runtime is built for.
 - WebAssembly has no shared libraries. C for a module that something else links, a
-  [wasm space](../apps/hosts.md#wasm) among them, is compiled with `-c` and archived with
+  [wasm space](../apps/wasm.md) among them, is compiled with `-c` and archived with
   `neojac ar`: `neojac cc -target wasm32-wasi -c tally.c -o tally.o`, then
   `neojac ar rcs libtally.a tally.o`. What wasi-libc emulates and WASI lacks (signals, `mmap`,
   `getpid`, process clocks) is declared once the source asks for it, as wasi-libc's headers say:

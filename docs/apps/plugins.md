@@ -317,7 +317,7 @@ path = "/var/lib/api/accounts.db"
 - **They are the fields of a class the abstraction's contract declares,** which its `jac.toml`
   names as `settings`: `auth`'s are `auth.contract.AuthSettings`'s. `auth` is the one abstraction
   with settings of its own in this neojac
-  ([Serving a space](server.md#the-accounts-plugin) has them).
+  ([The accounts plugin](accounts.md) has them).
 - **Every plugin of the abstraction is given them:** its class derives from that class beside the
   interface (`obj Accounts(Auth, AuthSettings)`), so they are fields of every plugin, and the
   plugin reads them as it reads its own (`self.registration`). The program makes the plugin with
@@ -346,7 +346,7 @@ Giving one a value in `jac.toml` is E1053.
 | Plugin | Carries out | Its settings |
 |---|---|---|
 | `sqlite` | `store`: a space's graph, as rows in a SQLite file, which the programs of one machine may keep together | `path`, the file: `graph.db` in the app's data directory |
-| `accounts` | `auth`: accounts of a username and a password, and their sessions, in a SQLite file; signing in through GitHub and through Google, where the program runs with an OAuth client's ID and secret; and addresses checked and passwords set again by mailed links, where the app sends mail | `path`, `rounds`, the username rule and the sign-in limits, beside `auth`'s own ([Serving a space](server.md#the-accounts-plugin)) |
+| `accounts` | `auth`: accounts of a username and a password, and their sessions, in a SQLite file; signing in through GitHub and through Google, where the program runs with an OAuth client's ID and secret; and addresses checked and passwords set again by mailed links, where the app sends mail | `path`, `rounds`, the username rule and the sign-in limits, beside `auth`'s own ([The accounts plugin](accounts.md)) |
 | `http` | `transport`: requests over HTTP, a call's reply as JSON and a stream's events as they are made, and the server that answers them | `client_header`, the header a gateway in front of it writes each request's client address into ([Serving a space](server.md#the-address-a-caller-calls-from)); `origins`, the origins of the pages of other origins that may call the app ([Serving a space](server.md#pages-of-other-origins)) |
 | `anthropic` | `llm`: a model behind Anthropic's Messages API | `model`, `address`, `timeout`, `retries`, `rates`, and the secret `key` ([Asking a model: `llm`](../language/llm.md#the-model-plugins)) |
 | `openai` | `llm`: a model behind an OpenAI-compatible Chat Completions API: OpenAI's, or another provider's or a local server's that speaks it | `model`, `address`, `timeout`, `retries`, `rates`, and the secret `key` ([Asking a model: `llm`](../language/llm.md#the-model-plugins)) |
@@ -354,7 +354,7 @@ Giving one a value in `jac.toml` is E1053.
 | `loop_schedule` | Checks all scheduled functions on one timer in the listening loop | `tick`, a positive interval in seconds, defaults to `0.25` |
 | `memory_limits` | `limits`: uses counted in the program's memory | `sweep_at`, how many actors' uses are kept before those whose window has passed are let go: `1024` |
 | `local_files` | `files`: each file's bytes in a file of the app's data directory, and what is known of each in a SQLite file beside them, which the programs of one machine may keep together | `path`, the directory: `files` in the app's data directory ([Files](files.md#where-files-are-kept)) |
-| `smtp` | `mail`: each letter handed to an SMTP server. With no server, or no sender, the app sends no mail | `host`, `port`, `sender`, `user`, `starttls`, and the secret `password` ([Serving a space](server.md#the-mail-an-app-sends)) |
+| `smtp` | `mail`: each letter handed to an SMTP server. With no server, or no sender, the app sends no mail | `host`, `port`, `sender`, `user`, `starttls`, and the secret `password` ([The accounts plugin](accounts.md#the-mail-an-app-sends)) |
 | `react` | `ui`: React, with React Router's file routes. A browser space's standard | None |
 | `preact` | `ui`: Preact | None |
 | `solid` | `ui`: Solid, whose state is fine-grained | None |
@@ -518,7 +518,7 @@ so only a plugin of `auth` declares it.
   adds settings of its own, which are the plugin's beside its own: `rounds`, the username rule
   (`username`, `username_rule`) and the sign-in limits (`login_per_user`, `login_per_client`,
   `register_per_client`, `limit_seconds`). `accounts` adds `path`
-  ([Serving a space](server.md#the-accounts-plugin)).
+  ([The accounts plugin](accounts.md)).
 - **A `Book` is seventeen methods, each one step done whole:** a session by its token's hash,
   one begun and one ended, an account found by its username or email, one made unless either is
   taken, the user an identity of another service names (as it is known, and made where it is

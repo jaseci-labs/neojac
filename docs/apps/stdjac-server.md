@@ -40,13 +40,13 @@ A built-in word that is imported, or one of those imported from a module of stdj
 
 | Name | Signature | Does |
 |---|---|---|
-| `restspec` | `@restspec(method: HTTPMethod, path: str, produces: str \| None = None, envelope: bool \| None = None, headers: dict[str, str] \| None = None)` | Serves the function at `path` for requests of `method`, its parameters given by the query and a JSON body: a `Markup` as HTML, anything else in the JSON envelope, unless `produces` and `envelope` say otherwise ([A path of its own](server.md#a-path-of-its-own-restspec)) |
+| `restspec` | `@restspec(method: HTTPMethod, path: str, produces: str \| None = None, envelope: bool \| None = None, headers: dict[str, str] \| None = None)` | Serves the function at `path` for requests of `method`, its parameters given by the query and a JSON body: a `Markup` as HTML, anything else in the JSON envelope, unless `produces` and `envelope` say otherwise ([Paths of their own](routes.md)) |
 | `HTTPMethod` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` | A `@restspec` route's method |
 | `schedule` | `@schedule(interval: float)` | A server runs the function, one of no parameters, every `interval` seconds, the first time as it starts |
 | `limit` | `@limit(uses: int, per: float)` | A caller may call the endpoint `uses` times in each `per` seconds |
 | `consume_limit` | `consume_limit(scope: str, actor: str, limit: int, seconds: int) -> int` | Counts a use of `scope` by `actor`: 0 while it is within `limit` uses in `seconds`, else the seconds to wait |
 | `caller` | `caller() -> str` | Who the call being answered is from, as the app's `auth` plugin named them: `""` for a call from no one, and outside a call, as in a scheduled function, a job and the entry's code ([Serving a space](server.md#who-is-calling)). In a native or a cpython space; a module of another host that imports it is E5090 |
-| `address_checked` | `address_checked() -> bool` | Whether the app may take the caller's address to be theirs: checked, vouched for by another service, or an app that checks none ([Serving a space](server.md#checked-addresses-and-new-passwords)) |
+| `address_checked` | `address_checked() -> bool` | Whether the app may take the caller's address to be theirs: checked, vouched for by another service, or an app that checks none ([Signing in](signing-in.md#checked-addresses-and-new-passwords)) |
 | `job` | `@job` | The function, one of its input and a `JobNote`, runs apart: `flow f(x)` starts it |
 | `JobNote` | `Callable[[str, str], None]` | What a job says how it goes with: `note(phase, text)` |
 | `Job` | `Job[R]`: `done() -> bool`, `notes() -> list[tuple[str, str]]` | A job started, whose result is an `R`: `wait j` gives it |
@@ -56,7 +56,7 @@ A built-in word that is imported, or one of those imported from a module of stdj
 running server: who they run for, what they see of the graph, and what goes wrong.
 
 A decorator's arguments are compile-time values, by position or by keyword, and are checked as
-the program compiles ([Serving a space](server.md#a-path-of-its-own-restspec)).
+the program compiles ([Paths of their own](routes.md)).
 
 State the calls of a server share is guarded with `threading.Lock`
 ([threading](../library/threading.md)): a server answers its calls at once, each on a thread of
@@ -70,7 +70,7 @@ class conforms to it, and a program never names it.
 
 | Interface | Contract | Methods |
 |---|---|---|
-| `Auth` | `auth.contract` | `open(host: dyn AuthHost)`; `caller(headers: dict[str, str]) -> str \| None`, who a request's caller is; `asks(headers) -> SignIn`, what signing in takes; `answer(action: str, given: dict[str, str], client: str) -> Session`, a caller signed in, or `Rejected`; `leave(headers)`, a session ended; and the three steps of signing in a program that shows no page ([Serving a space](server.md#a-program-that-shows-no-page)), each `Rejected` by a plugin that signs none in: `device(client: str) -> DeviceSignIn`, one begun; `device_answer(headers, code: str, allow: bool)`, the answer of a request's caller for the program showing `code`; `device_session(secret: str) -> Session \| None`, the program's session, once, and `None` while no one has answered; `checked(user: str) -> bool`, whether the account's address is checked, and `mails() -> bool`, whether the plugin mails links at all; and the steps of the links it mails ([Serving a space](server.md#checked-addresses-and-new-passwords)), each `Rejected` by a plugin that mails none: `mail_check(headers, address: str)`, a link that checks a request's caller's address mailed to it (`address` is the one an account with none gives itself); `check(token: str, client: str)`, the address the link was mailed to checked; `forgot(name: str, client: str)`, a link that sets a new password mailed to the account `name` names, answered the same whether or not there is one; `reset(token: str, password: str, client: str) -> Session`, the password set and the caller signed in |
+| `Auth` | `auth.contract` | `open(host: dyn AuthHost)`; `caller(headers: dict[str, str]) -> str \| None`, who a request's caller is; `asks(headers) -> SignIn`, what signing in takes; `answer(action: str, given: dict[str, str], client: str) -> Session`, a caller signed in, or `Rejected`; `leave(headers)`, a session ended; and the three steps of signing in a program that shows no page ([Signing in](signing-in.md#a-program-that-shows-no-page)), each `Rejected` by a plugin that signs none in: `device(client: str) -> DeviceSignIn`, one begun; `device_answer(headers, code: str, allow: bool)`, the answer of a request's caller for the program showing `code`; `device_session(secret: str) -> Session \| None`, the program's session, once, and `None` while no one has answered; `checked(user: str) -> bool`, whether the account's address is checked, and `mails() -> bool`, whether the plugin mails links at all; and the steps of the links it mails ([Signing in](signing-in.md#checked-addresses-and-new-passwords)), each `Rejected` by a plugin that mails none: `mail_check(headers, address: str)`, a link that checks a request's caller's address mailed to it (`address` is the one an account with none gives itself); `check(token: str, client: str)`, the address the link was mailed to checked; `forgot(name: str, client: str)`, a link that sets a new password mailed to the account `name` names, answered the same whether or not there is one; `reset(token: str, password: str, client: str) -> Session`, the password set and the caller signed in |
 | `Limits` | `limits.contract` | `open(host: dyn Host)`; `consume(scope: str, actor: str, limit: int, seconds: int) -> int` |
 | `Mailer` | `mail.contract` | `open(host: dyn Host)`; `sends() -> bool`, whether it sends mail at all; `send(to: str, subject: str, text: str)`, a letter of plain text sent once, or `MailNotSent` |
 | `Scheduler` | `schedule.contract` | `open(host: dyn Host)`; `start(work: list[Scheduled], on_loop: Callable[[Callable[[], None]], None])`: run each of `work` when it is due, from now on |
@@ -238,6 +238,6 @@ sign-in, a mailed link, the way back from another service), written in Jac on th
 plugin with its style in a `.css` file. stdjac's archwire and `jac.toml` declare it as any
 library declares a space of its own, and every app whose program serves carries it inside its
 program ([A package's browser spaces](archwire.md#a-packages-browser-spaces),
-[The sign-in pages](server.md#the-sign-in-pages)). `auth_route` answers the auth's own routes and
+[The sign-in pages](signing-in.md#the-sign-in-pages)). `auth_route` answers the auth's own routes and
 leaves every other `GET` under `/__jac/auth/` to the app's page serving, which answers it from
 that space.

@@ -249,7 +249,7 @@ kill $API_PID
    desktop app (one that runs a browser space, or whose program calls `show()`) builds an
    installer instead: `neojac docs installing`. One with menus of its own, several windows or
    files dropped on them opens `webwindow` windows from its own `entry`, and so keeps no graph:
-   `neojac docs hosts`, "Desktop apps".
+   `neojac docs desktop app`.
 
 ## What a correct result looks like
 
@@ -279,8 +279,10 @@ kill $API_PID
 
 ## Where to look things up
 
-- `neojac docs apps/server`: endpoints, replies, streams, calls at once, signing in, `@restspec`,
-  `@limit`, `@schedule`, `@job`.
+- `neojac docs apps/server`: endpoints, replies, streams, calls at once, `@limit`, `@schedule`,
+  `@job`.
+- `neojac docs apps/signing-in`: `sign_in()` and the auth routes; `neojac docs accounts`: the
+  standard plugin's settings; `neojac docs apps/routes`: `@restspec` paths.
 - `neojac docs plugins`: what carries the graph, the callers, the requests and the model.
 - `neojac docs apps/data`: whose `root`, `root.shared`, `allroots()`, `jobj`, `commit()`, `--fresh`.
 - `neojac docs apps/building`: commands, artifacts, several arrangements of an app in one

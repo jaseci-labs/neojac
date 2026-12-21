@@ -86,7 +86,7 @@ builds a program, and takes its options:
 | `--cpu`, `--memory`, `--gui`, `--monitor` | As a program's build takes them |
 | `--emit-ir <file>` | Also write the program's LLVM IR. One app's |
 | `--explain` | Say what each program of the app the build made, what it took from the store, and why: a block for each, headed `build <program> <out>`, after the paths of what it built ([The store](../toolchain/store.md#a-projects-and-an-apps-report)) |
-| `--program` | Build a [desktop app](hosts.md#desktop-apps) as its program, the artifact an app with no window has, and nothing its platform installs. With `-o`, the program is written there |
+| `--program` | Build a [desktop app](desktop.md) as its program, the artifact an app with no window has, and nothing its platform installs. With `-o`, the program is written there |
 | `--with-program <file>` | Build what a desktop app's platform installs with that file as its program: one `--program` made, and what was done to it since ([A build given its program and its version](installing.md#a-build-given-its-program-and-its-version)) |
 | `--app-version <version>` | The version of what a desktop app's platform installs, in place of `jac.toml`'s |
 
@@ -179,7 +179,7 @@ where the call needs one and `x-jac-key` where it is the project's own.
 | The app | Its artifact |
 |---|---|
 | Native spaces and the pages they serve | `dist/<app>-<platform>`: one program, with every page it serves inside it |
-| A window: a [desktop app](hosts.md#desktop-apps) | What its platform installs: `dist/<app>-<platform>.deb` on Linux, `dist/<app>-<platform>-setup.exe` on Windows, `dist/<app>-<platform>.dmg` on macOS ([Installing a desktop app](installing.md)). Its program, with every page it shows inside it, is in `.jac/build/<app>/app-<platform>/`, where `neojac run` and `neojac dev` run it. `neojac build <app> --program` writes the program as the artifact, as the rows of an app with no window say, and no installable |
+| A window: a [desktop app](desktop.md) | What its platform installs: `dist/<app>-<platform>.deb` on Linux, `dist/<app>-<platform>-setup.exe` on Windows, `dist/<app>-<platform>.dmg` on macOS ([Installing a desktop app](installing.md)). Its program, with every page it shows inside it, is in `.jac/build/<app>/app-<platform>/`, where `neojac run` and `neojac dev` run it. `neojac build <app> --program` writes the program as the artifact, as the rows of an app with no window say, and no installable |
 | Native spaces that run a cpython or node space, or use npm or Python packages, or load shared libraries | `dist/<app>-<platform>/`: the program `<app>` and what it reads, beside it |
 | One node space | `dist/<app>/`: the launcher `<app>`, and in `@app/` its modules, Node and the project's npm packages |
 | One cpython space | `dist/<app>/`: the launcher `<app>`, and in `@app/` its code with the pages it serves, CPython and its home |
@@ -299,7 +299,7 @@ The app's user chooses from a page, with `jacUseArrangement(name)`
 
 A desktop app's server then ends, and its window closes and starts again in its own place as the
 arrangement chosen
-([Hosts](hosts.md#one-program-with-a-server-or-without)). An app with no window is the arrangement
+([Desktop apps](desktop.md#one-program-with-a-server-or-without)). An app with no window is the arrangement
 chosen the next time it starts.
 
 In an arrangement that does not run a space the program holds, here `api` as `default`:
@@ -484,7 +484,7 @@ Two more are for a tool that runs `neojac dev` and shows the app itself, as
 
 | Variable | Is |
 |---|---|
-| `JAC_DEV_FRAMED` | The tool that shows the program's windows, as `<port>:<token>`: every window the program opens, `show()`'s among them, is told to the tool in place of being opened on the desktop ([webwindow](../library/webwindow.md#shown-by-a-tool)) |
+| `JAC_DEV_FRAMED` | The tool that shows the program's windows, as `<port>:<token>`: every window the program opens, `show()`'s among them, is told to the tool in place of being opened on the desktop ([webwindow](../library/webwindow-tool.md)) |
 | `NEOJAC_DEV_TO` | A file `neojac dev` appends what it does to, a JSON object a line: `{"at": "building"}`, `{"at": "built", "changed": <bool>}` or `{"at": "failed"}` for each build, `{"at": "serving", "space": ..., "page": ..., "browses": <bool>, "lacks": [...]}` when a dev server starts, `{"at": "started", "listen": ...}` when the program does and `{"at": "ended", "status": <int>}` when it ends. `browses` is whether a browser shows the dev server's page: a browser space's always, and a phone app's where its bundler serves it to a browser too and the space has the packages that takes, which `lacks` names when it has not |
 
 ## Deployment values
@@ -546,7 +546,7 @@ local_users = true
 | `[apps.<app>]` | `profiles` | [Above](#several-arrangements-in-one-artifact) |
 | `[apps.<app>]` | A desktop app's `name`, `identifier`, `version`, `publisher`, `icon` and `command` | [Installing a desktop app](installing.md#what-names-the-app) |
 | `[apps.<app>.remote]` | A URL for each space the app reaches and does not run | [Crossings](crossings.md#where-the-other-space-is) |
-| `[apps.<app>.window]` | `title`, `width`, `height`, `min_width`, `min_height` | [Hosts](hosts.md#desktop-apps) |
+| `[apps.<app>.window]` | `title`, `width`, `height`, `min_width`, `min_height` | [Desktop apps](desktop.md) |
 | `[spaces.<space>]` | `base`, `npm`, `files` | [UI plugins and bundlers](ui-bindings.md#choosing-a-spaces-plugins), [Packages](../toolchain/packages.md#which-tree-a-spaces-imports-use) |
 | `[spaces.<space>.ui]`, `[spaces.<space>.bundler]` | The `ui` plugin and the `bundler` plugin a JavaScript space is built with, and the bundler's settings | [UI plugins and bundlers](ui-bindings.md#choosing-a-spaces-plugins) |
 | `[<abstraction>]`, `[<abstraction>.<plugin>]` | The plugin that carries out an abstraction (`store`, `auth`, `transport`, `llm`, `jobs`, `schedule`, `limits`, `files`, `mail`), the abstraction's own settings (`[auth] local_users`), and each listed plugin's settings | [Plugins](plugins.md) |

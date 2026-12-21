@@ -1,6 +1,6 @@
 ---
 description: A browser space's pages - routes from the files under pages/, a page's parameters, the layout and the entry's app, the HTML shell, @jac/runtime, calling the server and reading its streams, signing in, a desktop app's arrangement and local users, the files a page serves, npm packages and style sheets.
-keywords: page, pages, route, routes, layout, JsxPage, JsxLayout, @jac/runtime, reach, Link, Outlet, navigate, sign_in, sign_out, signed_in, signed_in_as, signed_in_name, signed_in_account, sign_in_asks, sign_in_with, finish_sign_in, forgot_password, mail_check, check_address, reset_password, device_sign_in, jacArrangement, jacUseArrangement, unsafe_html, files, font, browser space
+keywords: page, pages, route, routes, layout, JsxPage, JsxLayout, @jac/runtime, reach, Link, Outlet, navigate, jacArrangement, jacUseArrangement, unsafe_html, files, font, browser space
 ---
 # Pages
 
@@ -262,8 +262,8 @@ names from it as from any npm package: `import from "@jac/runtime" { Link, navig
 | `useLocation`, `useNavigate`, `useParams`, `useSearchParams` | React Router's hooks |
 | `useState`, `useEffect`, `useRef`, `useMemo`, `useCallback`, `useContext`, `createContext` | React's, for code that calls the library directly ([Components](components.md) says when) |
 | `unsafe_html(html)` | An element showing `html` as HTML, unescaped. Use only on HTML the project controls. In a native space the same word, known without an import, is a [`Markup`](components.md#jsx-in-a-native-space-markup) |
-| `sign_in`, `sign_out`, `signed_in`, `signed_in_as`, `signed_in_name`, `signed_in_account` | Signing in, below |
-| `sign_in_asks`, `sign_in_with`, `finish_sign_in`, `forgot_password`, `mail_check`, `check_address`, `reset_password`, `device_sign_in` | A page that draws its own sign-in form or answers a mailed link, [below](#a-pages-own-sign-in) |
+| `sign_in`, `sign_out`, `signed_in`, `signed_in_as`, `signed_in_name`, `signed_in_account` | Signing in, [below](#signing-in) and on [Signing in](signing-in.md#in-a-page) |
+| `sign_in_asks`, `sign_in_with`, `finish_sign_in`, `forgot_password`, `mail_check`, `check_address`, `reset_password`, `device_sign_in` | A page that draws its own sign-in form or answers a mailed link, [Signing in](signing-in.md#a-pages-own-sign-in) |
 | `jacArrangement`, `jacUseArrangement` | Which arrangement of its app the page is in, and choosing another, [below](#the-apps-arrangement) |
 | `reach` | Where a space's app is, and the token its calls carry, for a page served apart from it, [below](#a-page-served-apart-from-its-app) |
 | `RemoteError` and its subclasses | What a failed crossing raises ([Crossings](crossings.md)) |
@@ -328,165 +328,39 @@ def connect(address: str, granted: str) {
 
 ## Signing in
 
-A `:prot` function or walker needs a signed-in caller. A page says that it wants one, and
-names no way of signing in: the project's `auth` [plugin](plugins.md) says what signing in takes,
-and the functions of `@jac/runtime` carry it out. Each is awaited:
-
-| Function | Does |
-|---|---|
-| `await sign_in()` | Signs the caller in. It gives `True` once they are, at once for one signed in already, and `False` if they turned the form away |
-| `await sign_out()` | Ends the caller's session |
-| `await signed_in()` | Whether the caller is signed in |
-| `await signed_in_as()` | Who the caller is signed in as, or `""` |
-| `await signed_in_name()` | What the caller is called: the name the plugin gave as they signed in, where it has one (their login at the service they signed in through), else who they are; `""` for no one |
-| `await signed_in_account()` | `{user, name, checked, mails}` for the signed-in caller, `None` for no one: who they are, what they are called (as `signed_in_name()`), whether the app mails a link that checks an account's address (`mails`) and whether theirs is checked (`checked`) |
-
-A token the plugin no longer takes (the session ended or ran out) is forgotten as any of these
-asks who the caller is, so the page is signed in to no one.
+A `:prot` function or walker needs a signed-in caller. A page asks for one with
+`await sign_in()`, from `@jac/runtime`, and names no way of signing in: the project's `auth`
+[plugin](plugins.md) says what signing in takes, and the runtime shows its form over the page.
 
 <!-- example: not checked: a page is a module of a browser space, with JSX and crossings -->
 ```jac
-import from "@jac/runtime" { RemoteRejected, sign_in }
+import from "@jac/runtime" { sign_in }
 
 def:pub page -> JsxPage {
     has notes: list[str] = [];
-    has error: str = "";
-
-    async def load {
-        try {
-            notes = (await (root spawn MyNotes())).texts;
-        } except RemoteRejected as e {
-            error = e.detail;
-        }
-    }
 
     async def enter {
         if await sign_in() {
-            await (root spawn AddNote(text="first"));
-            await load();
+            notes = (await (root spawn MyNotes())).texts;
         }
-    }
-
-    async can with entry {
-        await load();
     }
 
     return <section>
         <button onClick={enter}>sign in</button>
-        <p>{error}</p>
         <ul>{[<li key={t}>{t}</li> for t in notes]}</ul>
     </section>;
 }
 ```
 
-Before signing in, `MyNotes` (a `walker:prot`) is refused and the page shows
-`This needs a signed-in caller.`; after, it lists the notes.
-
-What `sign_in()` shows is the plugin's:
-
-- **A form,** for a plugin that asks for something: the standard `accounts` plugin's has a
-  username, an email and a password, with `Sign in` and `Create account`
-  ([Serving a space](server.md#the-accounts-plugin)). It is shown over the page, says what the
-  plugin refused a try with, and goes when the caller is signed in or cancels. Where the plugin
-  mails a link that sets a password, it has `Forgot your password?` too, which asks for one for
-  the account the username names and says that it was mailed
-  ([Serving a space](server.md#checked-addresses-and-new-passwords)).
-- **A place to go,** for a plugin that signs callers in elsewhere, or for one of a form's
-  buttons that does (`Continue with GitHub`): the page leaves for it, and the caller comes back
-  signed in, to the page they left from.
-- **Nothing,** for a caller the plugin knows already.
-
-The form is the runtime's own, built of plain elements whatever the space's `ui` plugin, so one
-page works under every auth plugin. Its parts carry classes a project's style sheet styles:
-`jac-sign-in` (what covers the page), `jac-sign-in-form`, `jac-sign-in-field`,
-`jac-sign-in-input`, `jac-sign-in-error`, `jac-sign-in-told` (what it says in that place when
-nothing was refused), `jac-sign-in-actions`, `jac-sign-in-action`, `jac-sign-in-cancel` and
-`jac-sign-in-forgot`. Its own rules are written with `:where()`, so any rule of the project's
-wins over them, and are a style sheet the document adopts, so the form is styled under a
-Content-Security-Policy of `style-src 'self'` too ([jac.toml](../reference/jac-toml.md#a-spaces-headers)).
-
-The session's token is kept in the browser's `localStorage` (under `jac_token`) and sent with
-every crossing; the name the plugin gave with it is kept beside it (under `jac_name`).
-
-**On a phone** (a `hermes` space) the same call shows the same form, drawn by the `react_native`
-plugin with React Native's own views over the app: a field for each the plugin asks for, a button
-for each way of signing in that answers in place, `Forgot your password?` where the plugin mails
-such links (the link is opened in a browser), and Cancel. A way of signing in that leaves for
-a page (GitHub, Google) is not offered there: a page has no way back into the app. Where the plugin offers
-only such ways, `sign_in()` raises `RemoteRejected`.
-
-### A page's own sign-in
-
-A page that draws a sign-in form of its own (one that makes accounts first, say), or that a link
-the app mailed opens, does it with these functions of `@jac/runtime`. None hands the page a token:
-the session each makes is kept where `sign_in()` keeps it, and each refusal raises `RemoteRejected`
-with the plugin's reason (`RemoteUnavailable` where the app cannot be reached).
-
-| Function | Does |
-|---|---|
-| `await sign_in_asks()` | What signing in asks for: `{fields, actions, redirect, forgot}`. Each field has `name`, `label`, `secret` and `choices`; each action (a way of signing in) `name`, `label`, the fields it `needs`, and, for a way done at another service, its `redirect`; `redirect` is where to sign in for a plugin that asks nothing here; `forgot` names the field that names an account for `forgot_password`, `""` where the plugin mails no links. `None` when the plugin signs the caller in at once, without asking (a desktop app's own window), the session kept |
-| `await sign_in_with(action, given)` | Signs the caller in by `action`, one of `sign_in_asks()`'s, with `given`, a dict of each field it needs to what the caller wrote. An action done at another service leaves for it, and nothing after the call runs: the caller comes back signed in, to the page they left |
-| `await finish_sign_in()` | On the page another service sends the caller back to (the app's `/__jac/auth/<way>`): signs them in by what the service sent, in the address's query, with what the way kept as they left, and goes back to the page they left, a path of the page's own origin and no other. Nothing after it runs once it succeeds |
-| `await forgot_password(name)` | Asks for a link that sets a new password, mailed to the account `name` (a username or an address) names. Whether there is one is not said |
-| `await mail_check(address)` | Mails the signed-in caller a link that checks their account's address: to the one it has, or to `address` for an account with none (`""` otherwise) |
-| `await check_address(token)` | Checks an address by the token of the link mailed to it |
-| `await reset_password(token, password)` | Sets the password by the token of the mailed link: the account's other sessions end, and the caller is signed in to it |
-| `await device_sign_in(code, allow)` | Signs in the program showing `code` (`neojac login`) as the signed-in caller where `allow` is `True`, else turns it away |
-
-A mailed link carries its token in its fragment, `/__jac/auth/check#<token>`, which a browser sends
-to no server, so no log holds it; the page reads it from `location.hash` and passes it on.
-stdjac's own pages at `/__jac/auth/`, which every serving app carries, are written in Jac with
-these functions and nothing else ([The sign-in pages](server.md#the-sign-in-pages)).
-
-<!-- example: not checked: a page is a module of a browser space, with JSX -->
-```jac
-import from "@jac/runtime" { RemoteError, sign_in_asks, sign_in_with, signed_in_account }
-
-def:pub page -> JsxPage {
-    has who: str = "";
-    has said: str = "";
-    has asks: any = None;
-    has given: dict[str, str] = {};
-
-    async def load {
-        me = await signed_in_account();
-        if me is not None {
-            who = me.name;
-        } else {
-            asks = await sign_in_asks();
-        }
-    }
-
-    async def make_account {
-        try {
-            await sign_in_with([a for a in asks.actions if a.name == "register"][0], given);
-            await load();
-        } except RemoteError as e {
-            said = e.detail;
-        }
-    }
-
-    async can with entry {
-        await load();
-    }
-
-    if who != "" {
-        return <p>Signed in as {who}.</p>;
-    }
-    return <section>
-        <input onChange={lambda (e: any) { given["username"] = e.target.value; }} />
-        <input type="password" onChange={lambda (e: any) { given["password"] = e.target.value; }} />
-        <button onClick={make_account}>Make an account</button>
-        <p>{said}</p>
-    </section>;
-}
-```
+The other functions (`sign_out()`, `signed_in_account()`, a page's own form with
+`sign_in_with()`), what the form shows, how it is styled, and the routes they call are on
+[Signing in](signing-in.md) (`neojac docs apps/signing-in`).
 
 ## The app's arrangement
 
 A page asks the app that serves it which arrangement of the app it is in with two functions of
 `@jac/runtime`. They are for a desktop app
-([Hosts](hosts.md#one-program-with-a-server-or-without)), and each is awaited:
+([Desktop apps](desktop.md#one-program-with-a-server-or-without)), and each is awaited:
 
 | Function | Gives or does |
 |---|---|
@@ -527,10 +401,10 @@ def:pub page -> JsxPage {
 }
 ```
 
-Opened for the first time, the app of [Hosts](hosts.md#one-program-with-a-server-or-without) shows
+Opened for the first time, the app of [Desktop apps](desktop.md#one-program-with-a-server-or-without) shows
 the buttons `default` and `local`. `local` starts it again running its own server. Where the
 project's `accounts` plugin takes the people at the machine as its users
-([Hosts](hosts.md#local-users)), `sign_in()` asks who is there, by name and with no password, and
+([Desktop apps](desktop.md#local-users)), `sign_in()` asks who is there, by name and with no password, and
 knows them the next time; every `:prot` endpoint the page calls then runs for them, on their
 own root.
 
@@ -564,7 +438,7 @@ A file that is not listed is not served. A path that names nothing, or leads out
 is E5158. A policy the space's headers give says where such a file may come from, as it does for
 scripts and styles: `font-src 'self'` for a font, `img-src 'self'` for a picture. The program of
 a wasm space takes the same list as the files it starts with
-([Hosts](hosts.md#a-program-in-a-page)).
+([Wasm spaces](wasm.md#a-program-in-a-page)).
 
 ## npm packages and style sheets
 

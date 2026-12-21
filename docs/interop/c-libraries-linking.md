@@ -96,7 +96,7 @@ or on `PATH`.
 A WebAssembly module has no shared libraries, so on `wasm32-wasi` the library is an archive and
 the build links it into the module: its functions are the module's own, and nothing is found
 when the module runs. A build with no archive there stops and names the file. What the archive
-itself leaves undefined is, in a [wasm space](../apps/hosts.md#wasm), what the page that hosts
+itself leaves undefined is, in a [wasm space](../apps/wasm.md), what the page that hosts
 the module gives it.
 
 `vendor/tally.c`, built into a library with [`neojac cc`](c-and-cpp.md):

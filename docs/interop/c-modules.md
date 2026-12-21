@@ -3637,7 +3637,7 @@ freestanding C, compiled into it:
   once, for every neojac with the same Clang, every install of the toolchain and every copy of the
   project; a new neojac with the same Clang compiles no C again.
 - C modules build for every target [`neojac cc`](c-and-cpp.md) builds for. In a build for
-  `wasm32-wasi` (a [wasm space](../apps/hosts.md#wasm)) a module's C is compiled into the
+  `wasm32-wasi` (a [wasm space](../apps/wasm.md)) a module's C is compiled into the
   WebAssembly module and its archives are linked into it; what they leave undefined the page
   that hosts the module gives, by name. Two things of a module are refused there (E5090): C++,
   since no C++ runtime is built for the target, and `shared`, `prebuilt_shared` or `host`, since a

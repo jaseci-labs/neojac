@@ -53,7 +53,7 @@ Every other name a program uses of stdjac is imported from `stdjac` itself:
 | The kept graph | `jobj`, `remove`, `allroots`, `grant`, `AccessLevel`, `refresh_graph`, `commit`, `sweep`, `DataError`, and `StoreConflict`, what a write another's got ahead of raises | [Below](#the-kept-graph), and [An app's data](data.md) |
 | The server | `caller`, who the call being answered is from, and `JobFailed`, `consume_limit`, `address_checked`, `static_file`, `write_pages` | [The server's words](stdjac-server.md) |
 | Files | `FileError`, what a `File` made with a type that is none, or with bytes that are not its type's, raises | [Files](files.md) |
-| Crossings | The exceptions a failed crossing raises (`RemoteError`, `RemoteUnavailable`, `RemoteTimeout`, `RemoteRejected`, `RemoteDecodeError`, `RemoteFailed`), the `Request` a program that answers one itself is given, and the `Response` it answers with ([A path of its own](server.md#the-request-and-a-whole-reply)) | [Below](#crossings), and [Crossings](crossings.md) |
+| Crossings | The exceptions a failed crossing raises (`RemoteError`, `RemoteUnavailable`, `RemoteTimeout`, `RemoteRejected`, `RemoteDecodeError`, `RemoteFailed`), the `Request` a program that answers one itself is given, and the `Response` it answers with ([Paths of their own](routes.md#the-request-and-a-whole-reply)) | [Below](#crossings), and [Crossings](crossings.md) |
 | The codec | `encode`, `decode`, `CodecError`, `EncodeError`: values to JSON's values and back, by their types, as a crossing sends them | [Below](#the-codec) |
 | An app's program | `serve`, which serves the app until `stop_serving` ends it, and `show`, which shows its page in a window, served by a run of the program that runs as any run of it does | [Hosts](hosts.md#an-apps-program) |
 | The plan and the deployment values | `plan`, `keep_arrangement`, `remote_url`, `env_name`, `data_dir` | [Below](#the-plan) |
@@ -100,7 +100,7 @@ These are part of an app's program because of what the app is. A program never i
 | Module | Is |
 |---|---|
 | `stdjac.app` | What starts every app's program: asks the project's plugins for what carries it out, runs a job where the process was started for one, takes its address, starts the spaces of other hosts, opens the data and listens |
-| `stdjac.desktop` | A desktop app's window, which it shows with [`webwindow`](../library/webwindow.md) ([Hosts](hosts.md#desktop-apps)) |
+| `stdjac.desktop` | A desktop app's window, which it shows with [`webwindow`](../library/webwindow.md) ([Desktop apps](desktop.md)) |
 | `stdjac.cpython_space`, `stdjac.node_space` | Running a cpython or node space in a native app's process |
 | `stdjac.crossing` | What a crossing in a browser, hermes or node space is compiled to |
 | `stdjac.jsx` | The names JSX gives a JavaScript host's modules: `JsxElement`, `JsxPage`, `JsxLayout`, `Ref`, `new` ([Components](components.md)) |
@@ -161,7 +161,7 @@ which conforms to `transport.contract`'s `Transport`. It carries a `Request` and
 | `stop()` | `listen` asked to end, from any thread, also before it began: it takes no more requests, lets those being answered finish, for as long as the transport allows (`http`, 10 seconds), and returns |
 | `on_loop(work: Callable[[], None])` | That thread runs `work`, as soon as it turns |
 | `serving() -> bool` | Whether it listens |
-| `serves_paths() -> bool` | Whether a request it carries may ask for any path: a function's own ([`@restspec`](server.md#a-path-of-its-own-restspec)), a page and its files |
+| `serves_paths() -> bool` | Whether a request it carries may ask for any path: a function's own ([`@restspec`](routes.md)), a page and its files |
 
 - **An address is the transport's own to read.** `http` takes `http://host:port`; what an app's
   `[apps.<app>.remote]` and `JAC_REMOTE_<SPACE>` hold is handed to `send` as it is written.
