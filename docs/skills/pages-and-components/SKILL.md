@@ -31,7 +31,7 @@ File routes need the `react` plugin, the standard `ui` plugin of a browser space
 
 `dom` needs no npm package and no bundler (skip step 2). Write attributes by HTML's names
 (`class`, `for`, `onDblClick`): React's `className`, `htmlFor` and `onDoubleClick` are refused
-(E5273). Import style sheets from the entry. The rest: `neojac docs apps/ui-bindings` ("dom").
+(E5273). A component's body runs once there: it returns one expression, at its end, never from inside an `if` (E1222): `return <p>big</p> if count > 3 else <p>{count}</p>;`. Import style sheets from the entry. The rest: `neojac docs apps/ui-bindings` ("dom").
 Pages a library ships with it: `writing-a-plugin`.
 
 ## Steps

@@ -172,7 +172,9 @@ What each does of its own:
   the API's default fallback model.
 - **`openai`** asks for a reply that fits a schema in the API's strict mode,
   so the model fills in fields that have a default too. `effort` is sent as
-  `reasoning_effort`, which only a reasoning model takes.
+  `reasoning_effort`, which only a reasoning model takes, and which OpenAI's
+  `/chat/completions` refuses beside tools for some models (gpt-5.4-mini): leave
+  `effort` unset on a call with tools there.
 
 ## More than one model
 

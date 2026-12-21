@@ -147,6 +147,7 @@ From the project's root:
 
 ```sh
 neojac install         # once: the page's packages, by npm on neojac's Node
+neojac fmt --fix .     # moves the bodies above into impl/, as a project keeps them
 neojac run web         # build what changed, then start the app
 ```
 
