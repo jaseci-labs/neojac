@@ -24,7 +24,6 @@ impl llm(
     select: any = 1,
     intent: str = "",
     model: str = "",
-    approve: any = None,
 ) -> LLM {
     return LLM(
         max_tokens=max_tokens,
@@ -38,7 +37,6 @@ impl llm(
         select=select,
         intent=intent,
         model=model,
-        approve=approve,
     );
 }
 
@@ -330,7 +328,9 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
     }
 }
 
-impl LLM.delegate(call: ByCall, live: bool, worker: dyn Model, system: str) -> Iterator[ByEvent] {
+impl LLM.delegate(
+    call: ByCall, live: bool, worker: dyn Model, system: str
+) -> Iterator[ByEvent] {
     if len(self.tools) > 0 {
         raise ByError(call.name + ": a worker does not take the program's tools yet");
     }
@@ -338,12 +338,14 @@ impl LLM.delegate(call: ByCall, live: bool, worker: dyn Model, system: str) -> I
         raise ByError(call.name + ": a worker is not shown files yet");
     }
     if self.conversation is not None {
-        raise ByError(call.name + ": a worker keeps its own session; conversation= is for models");
+        raise ByError(
+            call.name + ": a worker keeps its own session; conversation= is for models"
+        );
     }
     prompt = json.dumps(call.args);
     if not live and call.result_schema is not None {
-        prompt += "\n\nWhen you are done, end your reply with only JSON that fits this schema:\n"
-            + json.dumps(call.result_schema);
+        prompt += "\n\nWhen you are done, end your reply with only JSON that fits this "
+            "schema:\n" + json.dumps(call.result_schema);
     }
     tries = 0;
     while True {
@@ -359,9 +361,14 @@ impl LLM.delegate(call: ByCall, live: bool, worker: dyn Model, system: str) -> I
                 live=live,
                 model=self.model,
                 effort=self.effort,
-                approve=self.approve,
+                owner=self.key,
+                resume=self.session,
+                approve=self.allow,
             ),
         ) {
+            if event.kind != ByEventKind.DONE {
+                self.saw(event);
+            }
             if event.kind == ByEventKind.DONE {
                 text = event.text;
                 ended = event.ended;
@@ -380,6 +387,9 @@ impl LLM.delegate(call: ByCall, live: bool, worker: dyn Model, system: str) -> I
         if live {
             yield ByEvent(kind=ByEventKind.DONE, text=text, ended=ended);
             return;
+        }
+        if ended == ByEnd.STOPPED {
+            raise ByError(call.name + ": the worker was stopped before it finished");
         }
         try {
             if ended == ByEnd.CUT {
@@ -403,6 +413,30 @@ impl LLM.delegate(call: ByCall, live: bool, worker: dyn Model, system: str) -> I
             prompt = "That didn't fit: " + str(e) + ". Reply with only the JSON.";
         }
     }
+}
+
+impl LLM.postinit {
+    self.key = uuid.uuid4().hex;
+}
+
+impl LLM.allow(ask: Approval) -> bool {
+    return False;
+}
+
+impl LLM.saw(event: ByEvent) {}
+
+impl LLM.stop {
+    model_of(self).stop(self.key);
+}
+
+impl LLM.reset {
+    model_of(self).forget(self.key);
+    self.session = "";
+}
+
+impl LLM.session_id -> str {
+    got = model_of(self).session_of(self.key);
+    return got if got != "" else self.session;
 }
 
 impl last_json(text: str) -> any {

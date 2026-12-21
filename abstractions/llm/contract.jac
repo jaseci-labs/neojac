@@ -129,6 +129,8 @@ obj Task {
         live: bool = False,
         model: str = "",
         effort: Effort = Effort.DEFAULT,
+        owner: str = "",
+        resume: str = "",
         approve: any = None;
 }
 
@@ -140,4 +142,10 @@ obj Model {
     def does_tasks -> bool;
 
     def work(task: Task) -> Iterator[ByEvent];
+
+    def stop(owner: str);
+
+    def forget(owner: str);
+
+    def session_of(owner: str) -> str;
 }

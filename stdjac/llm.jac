@@ -3,7 +3,9 @@ calls, with its usage reported."""
 
 import json;
 import time;
+import uuid;
 import from llm.contract {
+    Approval,
     ByEnd,
     ByError,
     ByEvent,
@@ -49,7 +51,11 @@ obj LLM(By, ByStreams, ByChooser) {
         select: any = 1,
         intent: str = "",
         model: str = "",
-        approve: any = None;
+        session: str = "";
+
+    has key: str postinit;
+
+    def postinit;
 
     def invoke(call: ByCall) -> any;
     def stream(call: ByCall) -> Iterator[ByEvent];
@@ -57,7 +63,14 @@ obj LLM(By, ByStreams, ByChooser) {
     def answer(call: ByCall, live: bool) -> Iterator[ByEvent];
     def run_tools(named: dict[str, ByTool], uses: list[Part]) -> list[tuple[Part, Shown
         | None]];
-    def delegate(call: ByCall, live: bool, worker: dyn Model, system: str) -> Iterator[ByEvent];
+    def delegate(
+        call: ByCall, live: bool, worker: dyn Model, system: str
+    ) -> Iterator[ByEvent];
+    def allow(ask: Approval) -> bool;
+    def saw(event: ByEvent);
+    def stop;
+    def reset;
+    def session_id -> str;
 }
 
 def llm(
@@ -72,7 +85,6 @@ def llm(
     select: any = 1,
     intent: str = "",
     model: str = "",
-    approve: any = None,
 ) -> LLM;
 def model_of(asker: LLM) -> dyn Model;
 def kind_most(kinds: dict[str, int], ctype: str) -> int;

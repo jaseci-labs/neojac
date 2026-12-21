@@ -26,5 +26,15 @@ impl Model.does_tasks -> bool {
 }
 
 impl Model.work(task: Task) -> Iterator[ByEvent] {
-    raise ByError(task.name + ": this model is asked in rounds, and does no whole task");
+    raise ByError(
+        task.name + ": this model is asked in rounds, and does no whole task"
+    );
+}
+
+impl Model.stop(owner: str) {}
+
+impl Model.forget(owner: str) {}
+
+impl Model.session_of(owner: str) -> str {
+    return "";
 }

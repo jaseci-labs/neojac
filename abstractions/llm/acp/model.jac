@@ -1,6 +1,9 @@
-"""An `llm` worker: a coding agent over the Agent Client Protocol, one warm session per class.
+"""An `llm` worker: a coding agent over the Agent Client Protocol, a session per `LLM`.
 
-Its updates become events, and what it asks before it acts is put to the program's `approve`.
+One agent program serves a class's tables. Each `LLM` object asking it gets a session
+of its own, which later tasks from that object continue. The agent's updates become
+events, what it asks before it acts is put to the object's `allow`, and what it reports
+spending becomes usage.
 """
 
 import json;
@@ -28,11 +31,22 @@ def chosen_agent -> list[str];
 def text_of(content: any) -> str;
 def pick_option(options: list[any], allow: bool) -> str;
 
+obj Session {
+    has id: str,
+        sent_system: bool = False,
+        events: any = None,
+        approve: any = None,
+        busy: any = None,
+        cost: float = 0.0,
+        model: str = "";
+}
+
 obj Acp(Model) {
     has command: list[str] = [],
         dir: str = "",
         mode: str = "default",
-        timeout: int = 600;
+        timeout: int = 600,
+        env: dict[str, str] = {};
 
     has proc: any postinit,
         lock: any postinit,
@@ -41,14 +55,15 @@ obj Acp(Model) {
         answers: dict[int, any] postinit,
         alive: bool postinit,
         tail: list[str] postinit,
-        session: str postinit,
-        sent_system: bool postinit,
-        events: any postinit,
-        approve: any postinit;
+        where: str postinit,
+        loads: bool postinit,
+        sessions: dict[str, Session] postinit,
+        owners: dict[str, str] postinit;
 
     def postinit;
     def open(host: dyn Host);
     def start;
+    def session_for(task: Task) -> Session;
     def send(method: str, params: dict[str, any]) -> int;
     def await_answer(n: int, secs: float) -> dict[str, any];
     def call(method: str, params: dict[str, any], secs: float) -> dict[str, any];
@@ -62,5 +77,8 @@ obj Acp(Model) {
     def ask(request: ModelRequest) -> Iterator[ByEvent];
     def does_tasks -> bool;
     def work(task: Task) -> Iterator[ByEvent];
+    def stop(owner: str);
+    def forget(owner: str);
+    def session_of(owner: str) -> str;
     def reads -> Reads;
 }
