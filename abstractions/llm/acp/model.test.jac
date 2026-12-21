@@ -217,6 +217,22 @@ test "a session is resumed by its id, and forgetting it starts a new one" {
     assert fresh.startswith("s2 turn 1,"), fresh;
 }
 
+test "after the agent dies, each owner's session is loaded again on its next task" {
+    a = fake_agent();
+    answer_of(a, task("x"));
+    answer_of(a, task("y"));
+    a.proc.kill();
+    a.proc.wait();
+    waited = 0;
+    while a.alive and waited < 100 {
+        time.sleep(0.05);
+        waited += 1;
+    }
+    back = answer_of(a, task("y"));
+    assert back.startswith("s2 turn 1,") and a.session_of("y") == "s2", back;
+    assert not back.startswith("s2 turn 1, 2 chars,"), back;
+}
+
 test "env from the plugin's table reaches the agent program" {
     a = fake_agent();
     assert answer_of(a, task("x", "ENV")) == "hi from env";

@@ -80,6 +80,7 @@ impl Acp.postinit {
     self.loads = False;
     self.sessions = {};
     self.owners = {};
+    self.lost = {};
 }
 
 impl Acp.open(host: dyn Host) {}
@@ -111,6 +112,7 @@ impl Acp.start {
         raise ByError("[llm acp] the agent did not start: " + str(e));
     }
     self.alive = True;
+    self.lost = {o: s.id for (o, s) in self.sessions.items()};
     self.sessions = {};
     self.owners = {};
     threading.Thread(target=self.read, daemon=True).start();
@@ -138,26 +140,27 @@ impl Acp.session_for(task: Task) -> Session {
         if task.owner in self.sessions {
             return self.sessions[task.owner];
         }
+        resume = task.resume or self.lost.pop(task.owner, "");
     }
-    if task.resume != "" {
+    if resume != "" {
         if not self.loads {
             raise ByError(task.name + ": this agent can't resume a session");
         }
         got = self.call(
             "session/load",
-            {"sessionId": task.resume, "cwd": self.where, "mcpServers": []},
+            {"sessionId": resume, "cwd": self.where, "mcpServers": []},
             120.0,
         );
         if "error" in got {
             raise ByError(
                 task.name
                     + ": the agent could not resume session "
-                    + task.resume
+                    + resume
                     + ": "
                     + str(got["error"].get("message", got["error"])),
             );
         }
-        sid = task.resume;
+        sid = resume;
         result = got.get("result") or {};
     } else {
         got = self.call("session/new", {"cwd": self.where, "mcpServers": []}, 60.0);

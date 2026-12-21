@@ -59,7 +59,8 @@ obj Acp(Model) {
         where: str postinit,
         loads: bool postinit,
         sessions: dict[str, Session] postinit,
-        owners: dict[str, str] postinit;
+        owners: dict[str, str] postinit,
+        lost: dict[str, str] postinit;
 
     def postinit;
     def open(host: dyn Host);
