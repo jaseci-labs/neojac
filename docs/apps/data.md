@@ -233,11 +233,11 @@ and `n: Note | None = jobj(id)` raises `TypeError: expected Note, found Tag`.
 | File | Holds |
 |---|---|
 | `graph.db` | The graph: one row per node and per edge, in SQLite. It is what the standard `store` plugin keeps: a project that binds another keeps its graph where that plugin does ([Plugins](plugins.md)) |
-| `accounts.db` | Accounts, sessions, and the links mailed to accounts' addresses, of the standard `auth` plugin ([Serving a space](server.md#the-accounts-plugin)) |
+| `accounts.db` | Accounts, sessions, and the links mailed to accounts' addresses, of the standard `auth` plugin ([The accounts plugin](accounts.md)) |
 | `jobs/` | The input and progress of running jobs |
 | `files/` | The files the app's nodes hold, and `files.db`, what is known of each. It is what the standard `files` plugin keeps, for an app whose nodes or endpoints hold a `File` ([Files](files.md)) |
 | `arrangement` | The arrangement its user chose, for an app whose artifact holds several ([Building apps](building.md#several-arrangements-in-one-artifact)) |
-| `local-user` | Who is using it now, for a desktop app with local users ([Hosts](hosts.md#local-users)) |
+| `local-user` | Who is using it now, for a desktop app with local users ([Desktop apps](desktop.md#local-users)) |
 
 They are in the app's **data directory**:
 

@@ -2413,7 +2413,7 @@ A program the card runs opens no window on the desktop. The card is told each wi
 program would open and draws it, so a desktop app is worked on where its code is, and one that
 runs on another machine ([hosted](#hosted-for-someone-elses-browser)) is shown at all. It is the
 same program, with nothing built for the card: a desktop app's `show()`, a program of your own
-that uses [`webwindow`](../library/webwindow.md#shown-by-a-tool), Neojac itself
+that uses [`webwindow`](../library/webwindow-tool.md), Neojac itself
 (`code --window` as the arguments of the app `neojac`, in neojac's own repository).
 
 - **A window is its title bar, its menu bar and its page.** The buttons at the title's right

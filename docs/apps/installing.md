@@ -4,7 +4,7 @@ keywords: installing an app, app setup program, app setup.exe, app bundle, Info.
 ---
 # Installing a desktop app
 
-`neojac build <app>` of a [desktop app](hosts.md#desktop-apps) writes what its platform installs,
+`neojac build <app>` of a [desktop app](desktop.md) writes what its platform installs,
 and that alone, in `dist/`:
 
 | Built for | `dist/` holds | A user installs it by |

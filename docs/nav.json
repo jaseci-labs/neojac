@@ -572,6 +572,10 @@
             {
               "title": "Windows that show pages",
               "page": "library/webwindow.md"
+            },
+            {
+              "title": "Windows shown by a tool",
+              "page": "library/webwindow-tool.md"
             }
           ]
         }
@@ -595,6 +599,18 @@
         {
           "title": "Serving a space",
           "page": "apps/server.md"
+        },
+        {
+          "title": "Paths of their own",
+          "page": "apps/routes.md"
+        },
+        {
+          "title": "Signing in",
+          "page": "apps/signing-in.md"
+        },
+        {
+          "title": "The accounts plugin",
+          "page": "apps/accounts.md"
         },
         {
           "title": "An app's data",
@@ -631,6 +647,18 @@
         {
           "title": "Hosts",
           "page": "apps/hosts.md"
+        },
+        {
+          "title": "Wasm spaces",
+          "page": "apps/wasm.md"
+        },
+        {
+          "title": "Desktop apps",
+          "page": "apps/desktop.md"
+        },
+        {
+          "title": "Where the language differs by host",
+          "page": "apps/host-differences.md"
         },
         {
           "title": "Bare programs",

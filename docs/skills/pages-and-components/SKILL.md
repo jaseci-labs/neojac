@@ -247,12 +247,13 @@ Close the browser session and stop any server you started unless the user wants 
 
 ## Where to look things up
 
-- `neojac docs apps/pages`: routes, `*rest`, layout, `@jac/runtime`, `sign_in`, style sheets.
+- `neojac docs apps/pages`: routes, `*rest`, layout, `@jac/runtime`, style sheets.
+- `neojac docs sign_in`: signing in from a page, a page's own form, the auth routes.
 - `neojac docs component`: JSX forms, keys, refs (`Ref`), hooks, rules under Solid.
 - `neojac docs form`: fields bound to state, events, handlers that await, `onChange` under Solid.
 - `neojac docs apps/ui-bindings`: a space's `ui` and `bundler` plugins (`[spaces.<space>.ui]`, `[spaces.<space>.bundler.vite]` `config`) and its `base`.
-- `neojac docs host`: wasm spaces a page calls, desktop apps, their arrangements and local users
-  (`jacArrangement`, `sign_in`).
+- `neojac docs wasm`: wasm spaces a page calls. `neojac docs desktop app`: desktop apps, their
+  arrangements and local users (`jacArrangement`).
 - `neojac docs apps/browser-js`: the browser's globals, what a dict becomes where it is handed to
   JavaScript, exporting to `window`, `math`, promises and `asyncio` (`sleep`, `create_task` from
   a callback), a frame loop and listeners as an effect, `JsNull`.

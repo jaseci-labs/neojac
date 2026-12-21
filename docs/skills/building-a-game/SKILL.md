@@ -319,10 +319,10 @@ with entry:__main__ {
 - This loop runs as it is in the page: `EndDrawing` waits there for the page's next frame.
   Never write a second loop, a frame callback or a different entry for the browser. A page of
   your own around the game (HTML beside the canvas, files the player gives) is a browser space
-  that starts this same program with `run_program`: `neojac docs hosts`, under "A program in a
+  that starts this same program with `run_program`: `neojac docs wasm`, under "A program in a
   page".
 - What the program writes in the page (a save, a best score) is in the page's memory, and gone
-  when the page loads again: the "Files" row under "A program in a page" in `neojac docs hosts`.
+  when the page loads again: the "Files" row under "A program in a page" in `neojac docs wasm`.
   To keep it, a page of your own keeps it (in `localStorage`, say) and gives it back in
   `run_program`'s `files`.
 - Read the keys in `main` into a small record of the game's own (`Pad`), so that `play` never

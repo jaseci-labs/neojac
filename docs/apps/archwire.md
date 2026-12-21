@@ -232,7 +232,7 @@ An `entry` decides what the program does when it starts:
 - **An app whose spaces have no `entry`** has the entry its declaration implies: it serves, its
   program listening for calls of its spaces' functions and walkers ([Serving a space](server.md)),
   or, when it runs a browser space, shows it in a window
-  ([Desktop apps](hosts.md#desktop-apps)).
+  ([Desktop apps](desktop.md)).
 - **A hermes space's `entry`** is the module whose `app` function is the phone app's root
   component.
 - **A browser space's `entry`** is optional. It is where the space's style sheets are imported, and
@@ -329,7 +329,7 @@ neither runs nor serves a space.
 An app that serves and runs nothing is neojac's server alone: `app page { serve site; }` is a
 program that serves the page. A `wasm` space under `serve` is a library its pages call, or, where
 it has an `entry`, a program: in a page neojac makes for it, or in the page of a browser space
-the app serves beside it ([A program in a page](hosts.md#a-program-in-a-page)).
+the app serves beside it ([A program in a page](wasm.md#a-program-in-a-page)).
 
 ## Packages
 
