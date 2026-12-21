@@ -109,11 +109,15 @@ def allow_all(a: Approval) -> bool {
 }
 
 def task(
-    owner: str, prompt: str = "{}", resume: str = "", approve: any = None
+    owner: str,
+    prompt: str = "{}",
+    resume: str = "",
+    approve: any = None,
+    system: str = "Be brief.",
 ) -> Task {
     return Task(
         name="t",
-        system="Be brief.",
+        system=system,
         prompt=prompt,
         owner=owner,
         resume=resume,
@@ -205,7 +209,8 @@ test "a session is resumed by its id, and forgetting it starts a new one" {
     a = fake_agent();
     answer_of(a, task("x"));
     back = answer_of(a, task("later", resume="s1"));
-    assert back.startswith("s1 turn 2, 2 chars,"), back;
+    assert back.startswith("s1 turn 2,"), back;
+    assert not back.startswith("s1 turn 2, 2 chars,"), back;
     assert a.session_of("later") == "s1";
     a.forget("x");
     fresh = answer_of(a, task("x"));
@@ -215,4 +220,44 @@ test "a session is resumed by its id, and forgetting it starts a new one" {
 test "env from the plugin's table reaches the agent program" {
     a = fake_agent();
     assert answer_of(a, task("x", "ENV")) == "hi from env";
+}
+
+test "tokens add up every model the agent reports using, or fall back to its usage" {
+    plain: dict[str, any] = {
+        "usage": {"inputTokens": 7, "outputTokens": 3, "cachedReadTokens": 2}
+    };
+    assert tokens_of(plain) == [7, 3, 2, 0];
+    both: dict[str, any] = {
+        "usage": {"inputTokens": 2, "outputTokens": 18},
+        "_meta": {
+            "quota": {
+                "model_usage": [
+                    {
+                        "model": "small",
+                        "token_count": {"inputTokens": 1271, "outputTokens": 15},
+                    },
+                    {
+                        "model": "big",
+                        "token_count": {
+                            "inputTokens": 2,
+                            "outputTokens": 18,
+                            "cachedInputTokens": 19356,
+                            "cachedWriteTokens": 11634,
+                        },
+                    },
+                ],
+            },
+        },
+    };
+    assert tokens_of(both) == [1273, 33, 19356, 11634], str(tokens_of(both));
+}
+
+test "a task with other instructions on the same session is told them" {
+    a = fake_agent();
+    answer_of(a, task("x", system="Name the capital."));
+    same = answer_of(a, task("x", system="Name the capital."));
+    other = answer_of(a, task("x", system="Shout the text."));
+    assert same.startswith("s1 turn 2, 2 chars,"), same;
+    assert other.startswith("s1 turn 3,"), other;
+    assert not other.startswith("s1 turn 3, 2 chars,"), other;
 }

@@ -46,6 +46,28 @@ impl pick_option(options: list[any], allow: bool) -> str {
     return "";
 }
 
+impl tokens_of(result: dict[str, any]) -> list[int] {
+    each = ((result.get("_meta") or {}).get("quota") or {}).get("model_usage");
+    if isinstance(each, list) and len(each) > 0 {
+        total = [0, 0, 0, 0];
+        for m in each {
+            c = (m.get("token_count") or {}) if isinstance(m, dict) else {};
+            total[0] += int(c.get("inputTokens", 0) or 0);
+            total[1] += int(c.get("outputTokens", 0) or 0);
+            total[2] += int(c.get("cachedInputTokens", 0) or 0);
+            total[3] += int(c.get("cachedWriteTokens", 0) or 0);
+        }
+        return total;
+    }
+    u = result.get("usage") or {};
+    return [
+        int(u.get("inputTokens", 0) or 0),
+        int(u.get("outputTokens", 0) or 0),
+        int(u.get("cachedReadTokens", 0) or 0),
+        int(u.get("cachedWriteTokens", 0) or 0),
+    ];
+}
+
 impl Acp.postinit {
     self.proc = None;
     self.lock = threading.Lock();
@@ -137,7 +159,6 @@ impl Acp.session_for(task: Task) -> Session {
         }
         sid = task.resume;
         result = got.get("result") or {};
-        sent = True;
     } else {
         got = self.call("session/new", {"cwd": self.where, "mcpServers": []}, 60.0);
         if "error" in got {
@@ -147,14 +168,13 @@ impl Acp.session_for(task: Task) -> Session {
         }
         result = got["result"];
         sid = str(result["sessionId"]);
-        sent = False;
     }
     modes = result.get("modes") or {};
     ids = [m.get("id") for m in modes.get("availableModes", [])];
     if self.mode != "" and self.mode in ids {
         self.call("session/set_mode", {"sessionId": sid, "modeId": self.mode}, 30.0);
     }
-    s = Session(id=sid, sent_system=sent, busy=threading.Lock());
+    s = Session(id=sid, busy=threading.Lock());
     with self.cond {
         self.sessions[task.owner] = s;
         self.owners[sid] = task.owner;
@@ -379,9 +399,9 @@ impl Acp.work(task: Task) -> Iterator[ByEvent] {
     s = self.session_for(task);
     with s.busy {
         said = task.prompt;
-        if not s.sent_system {
+        if s.told != task.system {
             said = task.system + "\n\nThe arguments, as JSON:\n" + said;
-            s.sent_system = True;
+            s.told = task.system;
         }
         q = queue.Queue();
         s.events = q;
@@ -444,14 +464,14 @@ impl Acp.work(task: Task) -> Iterator[ByEvent] {
         if why == "refusal" {
             raise ByError(task.name + ": the agent declined this task");
         }
-        u = result.get("usage") or {};
+        (read_in, wrote, cache_read, cache_write) = tokens_of(result);
         yield ByEvent(
             kind=ByEventKind.USAGE,
             usage=ByUsage(
-                input_tokens=int(u.get("inputTokens", 0) or 0),
-                output_tokens=int(u.get("outputTokens", 0) or 0),
-                cache_read_tokens=int(u.get("cachedReadTokens", 0) or 0),
-                cache_write_tokens=int(u.get("cachedWriteTokens", 0) or 0),
+                input_tokens=read_in,
+                output_tokens=wrote,
+                cache_read_tokens=cache_read,
+                cache_write_tokens=cache_write,
                 model=s.model if s.model != "" else task.model,
                 cost=round(s.cost - cost_before, 6) if s.cost > cost_before else None,
             ),

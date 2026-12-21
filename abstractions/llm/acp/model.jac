@@ -30,10 +30,11 @@ import from llm.contract {
 def chosen_agent -> list[str];
 def text_of(content: any) -> str;
 def pick_option(options: list[any], allow: bool) -> str;
+def tokens_of(result: dict[str, any]) -> list[int];
 
 obj Session {
     has id: str,
-        sent_system: bool = False,
+        told: str = "",
         events: any = None,
         approve: any = None,
         busy: any = None,
