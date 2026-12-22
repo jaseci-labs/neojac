@@ -152,7 +152,7 @@ graph import {
 - A subdirectory is a dotted path: `lib/money.jac` is `lib.money`, as in `lib.money ++> main { Price }`.
 - **A project is built by its apps.** The space `shelf` is the program `main.jac` starts, and the app `shelf` runs it: `neojac build` and `neojac run` take the app's name, never the module's path (E5153), and a project that declares no app has nothing to build (E5152). `neojac build shelf -o shelf --release` writes the program where `-o` says.
 
-**Layers.** `graph layers` places every module once (E2201, E2202). A project of four modules or fewer lists them at the top, as above, and has no layer (E2381). Up to ten modules may stand at the top; more need layers (E2380). A layer holds two to ten boxes. Count each child layer once and each matching module once, including those placed by `pkg.*`. Open the layer with a docstring whose summary is at most 120 characters. Projects of 5 to 16 modules can have layers only at the top (`neojac docs layer`).
+**Layers.** `graph layers` places every module once (E2201, E2202). A project of four modules or fewer lists them at the top, as above, and has no layer (E2381). Up to ten modules may stand at the top; more need layers (E2380). From five modules, group them in layers by what they are for (the server, the pages, a game's rules) even under ten: each level is one picture in `neojac arch`, and five or more boxes side by side draw as a tangle of crossing wires. A layer holds two to ten boxes. Count each child layer once and each matching module once, including those placed by `pkg.*`. Open the layer with a docstring whose summary is at most 120 characters. Projects of 5 to 16 modules can have layers only at the top (`neojac docs layer`).
 
 <!-- example: not checked: a graph layers block is valid only in a file named archwire.jac, beside the modules it groups -->
 ```jac
@@ -225,6 +225,7 @@ neojac check store.jac                # quiet: store's own tests are checked her
 neojac run shelf                      # build the app shelf, then run it
 neojac test                           # every module with tests under [test] directories
 neojac fmt --check .                  # quiet, status 0
+neojac arch                           # the boxes and wires: read it, each level should be one clear picture
 neojac git status --short             # after step 6: nothing, the work tree is committed
 ```
 

@@ -155,8 +155,8 @@ answer `{"ok": true, "data": {"user": "amy", "token": "...", "name": ""}}`: send
 5. **Add a program that calls the server** (a crossing). Give it a space with an `entry`, wire
    the server's names into it in `graph import`, and put the types both sides use in a module
    no space holds (`model.jac`, here `obj Summary { has count: int; has newest: str; }`, under
-   its docstring). Place each new module by its name at the top of `graph layers`
-   (`starting-a-project`, Wire the modules).
+   its docstring). Place each new module in `graph layers`: by its name at the top while the project has
+   four modules or fewer, and from five in layers by role (`starting-a-project`, Wire the modules).
 
 <!-- example: not checked: an archwire is one file of a project -->
 ```jac
@@ -262,6 +262,8 @@ kill $API_PID
   connection's own error: `failed: RemoteUnavailable <urlopen error [Errno 61] Connection refused>`
   on macOS (the number is the system's). Stop every server you start before you
   finish.
+- `neojac arch` draws each module or layer as a box and each wire as an arrow. A level that is a
+  tangle of crossing arrows wants its modules grouped in layers (`starting-a-project`, Wire the modules).
 
 ## Mistakes to expect
 

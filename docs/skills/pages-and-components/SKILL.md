@@ -36,14 +36,18 @@ Pages a library ships with it: `writing-a-plugin`.
 
 ## Steps
 
-1. **Add the browser space and serve it** in `archwire.jac`. Place each of its modules by its
-   name in `graph layers`, a page or a component you add later too, and wire each server
-   function a page calls into that page (`starting-a-project`, Wire the modules):
+1. **Add the browser space and serve it** in `archwire.jac`. Place its modules in one layer of
+   `graph layers`, a page or a component you add later too (`pages.*` and `ui.*` match them),
+   and wire each server function a page calls into that page. A wire from the server into the
+   layer needs the edge rule E2099 prints (`starting-a-project`, Wire the modules):
 
 <!-- example: not checked: an archwire is one file of a project -->
 ```jac
 graph layers {
-    svc | web | ui.counter | pages.index | pages.item | pages.layout;
+    """The site: where its page starts, its pages and the components they share."""
+    layer site { web | pages.* | ui.*; }
+
+    svc;
 }
 
 graph spaces {
@@ -54,6 +58,8 @@ graph spaces {
 }
 
 graph import {
+    edge Calls: svc --> site;
+
     svc ++> pages.index { greet, AddItem }
     ui.counter ++> pages.index { Counter }
 }

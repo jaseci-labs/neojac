@@ -498,7 +498,7 @@ changes no module and no line here.
 | E0116 | Something other than `entry`, patterns or a quoted item in a space |
 | E0117 | Something other than `run`, `serve` or `<space> has` in an app |
 | E2093 | The archwire has a syntax error; reported with the error itself |
-| E1226 | A host that is not one of the six |
+| E1226 | A host that is not one of the seven |
 | E1270 | A second `entry` in a space |
 | E1271 | A space or a package in a profile |
 | E1272 | An app serving a space that is not `browser` or `wasm` |
