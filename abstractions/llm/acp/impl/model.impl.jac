@@ -68,6 +68,83 @@ impl tokens_of(result: dict[str, any]) -> list[int] {
     ];
 }
 
+impl output_of(update: dict[str, any]) -> str {
+    raw = update.get("rawOutput");
+    if isinstance(raw, str) and raw != "" {
+        return raw;
+    }
+    said = text_of(update.get("content") or []);
+    if said != "" {
+        return said;
+    }
+    changed = [
+        "changed " + str(c.get("path", "a file"))
+        for c in update.get("content") or []
+        if isinstance(c, dict) and c.get("type") == "diff"
+    ];
+    if len(changed) > 0 {
+        return "\n".join(changed);
+    }
+    return json.dumps(raw) if raw is not None else str(update.get("status", ""));
+}
+
+impl option_of(options: list[any], category: str) -> dict[str, any] {
+    for o in options {
+        if isinstance(o, dict) and category in [o.get("category"), o.get("id")] {
+            return o;
+        }
+    }
+    return {};
+}
+
+impl choices_of(option: dict[str, any]) -> list[tuple[str, str]] {
+    out: list[tuple[str, str]] = [];
+    for c in option.get("options") or [] {
+        if not isinstance(c, dict) {
+            continue;
+        }
+        if isinstance(c.get("options"), list) {
+            out.extend(choices_of(c));
+        } elif "value" in c {
+            out.append((str(c["value"]), str(c.get("name", c["value"]))));
+        }
+    }
+    return out;
+}
+
+impl way_in(methods: list[any], key: bool) -> str {
+    for m in methods {
+        if not isinstance(m, dict) or m.get("type", "agent") != "agent" {
+            continue;
+        }
+        mid = str(m.get("id", ""));
+        words = (mid + " " + str(m.get("name", ""))).lower();
+        by_key = "api-key" in json.dumps(m.get("_meta", {}))
+            or "api-key" in mid
+            or "api_key" in mid;
+        skips = ["key", "vertex", "gateway", "token", "cached"];
+        other = any([w in words for w in skips]);
+        if by_key == key and (key or not other) and mid != "" {
+            return mid;
+        }
+    }
+    return "";
+}
+
+impl failure(who: str, reply: dict[str, any], ways: list[any]) -> ByError {
+    err = reply.get("error");
+    code = err.get("code") if isinstance(err, dict) else None;
+    said = str(err.get("message", err)) if isinstance(err, dict) else str(err);
+    low = said.lower();
+    signs = ["auth", "log in", "login", "sign in", "api key", "credential"];
+    if code == -32000 or any([w in low for w in signs]) {
+        out = NotSignedIn(who + ": the agent is not signed in: " + said);
+        out.way = way_in(ways, False);
+        return out;
+    }
+    return ByError(who + ": the agent failed: " + said);
+}
+
 impl Acp.postinit {
     self.proc = None;
     self.lock = threading.Lock();
@@ -78,6 +155,9 @@ impl Acp.postinit {
     self.tail = [];
     self.where = "";
     self.loads = False;
+    self.queues = False;
+    self.ways = [];
+    self.by_key = "";
     self.sessions = {};
     self.owners = {};
     self.lost = {};
@@ -89,12 +169,24 @@ impl Acp.does_tasks -> bool {
     return True;
 }
 
+impl Acp.ready {
+    with self.cond {
+        if self.proc is None or not self.alive {
+            self.start();
+        }
+    }
+}
+
 impl Acp.start {
     cmd = self.command if len(self.command) > 0 else chosen_agent();
     where = self.dir if self.dir != "" else tempfile.mkdtemp(prefix="neojac-acp-");
     self.where = os.path.abspath(os.path.expanduser(where));
     given: dict[str, str] = dict(os.environ);
     given.update(self.env);
+    found = shutil.which(cmd[0], path=given.get("PATH"));
+    if found is not None {
+        cmd = [found] + cmd[1:];
+    }
     try {
         self.proc = subprocess.Popen(
             cmd,
@@ -107,16 +199,18 @@ impl Acp.start {
             encoding="utf-8",
             errors="replace",
             bufsize=1,
+            creationflags=0x08000000 if sys.platform.startswith("win") else 0,
         );
     } except (OSError, ValueError) as e {
         raise ByError("[llm acp] the agent did not start: " + str(e));
     }
     self.alive = True;
-    self.lost = {o: s.id for (o, s) in self.sessions.items()};
+    self.tail = [];
+    self.lost.update({o: s.id for (o, s) in self.sessions.items()});
     self.sessions = {};
     self.owners = {};
-    threading.Thread(target=self.read, daemon=True).start();
-    threading.Thread(target=self.drain, daemon=True).start();
+    threading.Thread(target=self.read, args=(self.proc,), daemon=True).start();
+    threading.Thread(target=self.drain, args=(self.proc,), daemon=True).start();
     got = self.call(
         "initialize",
         {
@@ -131,8 +225,15 @@ impl Acp.start {
     if "error" in got {
         raise ByError("[llm acp] the agent did not start: " + self.why());
     }
-    offered = got.get("result", {}).get("agentCapabilities") or {};
+    hello = got.get("result") or {};
+    offered = hello.get("agentCapabilities") or {};
+    extra = (offered.get("_meta") or {}).get("claudeCode") or {};
     self.loads = bool(offered.get("loadSession", False));
+    self.queues = bool(offered.get("promptQueueing") or extra.get("promptQueueing"));
+    self.ways = hello.get("authMethods") or [];
+    if self.by_key != "" {
+        self.call("authenticate", {"methodId": self.by_key}, 60.0);
+    }
 }
 
 impl Acp.session_for(task: Task) -> Session {
@@ -140,49 +241,80 @@ impl Acp.session_for(task: Task) -> Session {
         if task.owner in self.sessions {
             return self.sessions[task.owner];
         }
-        resume = task.resume or self.lost.pop(task.owner, "");
+        before = self.lost.pop(task.owner, "") if self.loads else "";
     }
-    if resume != "" {
-        if not self.loads {
-            raise ByError(task.name + ": this agent can't resume a session");
-        }
+    if task.resume != "" and not self.loads {
+        raise ByError(task.name + ": this agent can't resume a session");
+    }
+    sid = task.resume or before;
+    got: dict[str, any] = {};
+    if sid != "" {
         got = self.call(
             "session/load",
-            {"sessionId": resume, "cwd": self.where, "mcpServers": []},
+            {"sessionId": sid, "cwd": self.where, "mcpServers": []},
             120.0,
         );
-        if "error" in got {
+        if "error" in got and task.resume != "" {
             raise ByError(
                 task.name
                     + ": the agent could not resume session "
-                    + resume
+                    + sid
                     + ": "
                     + str(got["error"].get("message", got["error"])),
             );
         }
-        sid = resume;
-        result = got.get("result") or {};
-    } else {
-        got = self.call("session/new", {"cwd": self.where, "mcpServers": []}, 60.0);
-        if "error" in got {
-            raise ByError(
-                "[llm acp] the agent opened no session: " + str(got["error"])
-            );
-        }
-        result = got["result"];
-        sid = str(result["sessionId"]);
     }
+    if sid == "" or "error" in got {
+        got = self.call("session/new", {"cwd": self.where, "mcpServers": []}, 120.0);
+        if "error" in got {
+            raise failure(task.name, got, self.ways);
+        }
+        sid = str(got["result"]["sessionId"]);
+    }
+    result = got.get("result") or {};
     modes = result.get("modes") or {};
     ids = [m.get("id") for m in modes.get("availableModes", [])];
     if self.mode != "" and self.mode in ids {
         self.call("session/set_mode", {"sessionId": sid, "modeId": self.mode}, 30.0);
     }
-    s = Session(id=sid, busy=threading.Lock());
+    s = Session(
+        id=sid, busy=threading.Lock(), options=result.get("configOptions") or []
+    );
     with self.cond {
         self.sessions[task.owner] = s;
         self.owners[sid] = task.owner;
     }
     return s;
+}
+
+impl Acp.tune(s: Session, task: Task) {
+    wants = [("model", task.model), ("thought_level", str(task.effort.value))];
+    for (category, want) in wants {
+        option = option_of(s.options, category);
+        if want == "" or option.get("currentValue") == want {
+            continue;
+        }
+        if category != "model" and want not in [c[0] for c in choices_of(option)] {
+            continue;
+        }
+        got = self.call(
+            "session/set_config_option",
+            {"sessionId": s.id, "configId": option.get("id", category), "value": want},
+            30.0,
+        );
+        if "error" in got {
+            raise ByError(
+                task.name
+                    + ": the agent did not take "
+                    + category
+                    + " "
+                    + want
+                    + ": "
+                    + str(got["error"].get("message", got["error"])),
+            );
+        }
+        s.options = (got.get("result") or {}).get("configOptions") or s.options;
+    }
 }
 
 impl Acp.write(msg: dict[str, any]) -> bool {
@@ -198,28 +330,37 @@ impl Acp.write(msg: dict[str, any]) -> bool {
     }
 }
 
-impl Acp.send(method: str, params: dict[str, any]) -> int {
-    with self.cond {
-        self.next_id += 1;
-        n = self.next_id;
-    }
+impl Acp.post(n: int, method: str, params: dict[str, any]) {
     if not self.write({"jsonrpc": "2.0", "id": n, "method": method, "params": params}) {
         with self.cond {
             self.answers[n] = {"error": {"code": -1, "message": self.why()}};
             self.cond.notify_all();
         }
     }
+}
+
+impl Acp.notify(method: str, params: dict[str, any]) -> bool {
+    return self.write({"jsonrpc": "2.0", "method": method, "params": params});
+}
+
+impl Acp.send(method: str, params: dict[str, any]) -> int {
+    with self.cond {
+        self.next_id += 1;
+        n = self.next_id;
+    }
+    self.post(n, method, params);
     return n;
 }
 
 impl Acp.await_answer(n: int, secs: float) -> dict[str, any] {
     end = time.time() + secs;
     with self.cond {
+        proc = self.proc;
         while n not in self.answers {
-            if not self.alive {
+            if not self.alive or self.proc is not proc {
                 return {"error": {"code": -1, "message": self.why()}};
             }
-            left = end - time.time();
+            left = end - time.time() if secs > 0 else 1.0;
             if left <= 0 {
                 return {"error": {"code": -2, "message": "no answer in time"}};
             }
@@ -229,13 +370,26 @@ impl Acp.await_answer(n: int, secs: float) -> dict[str, any] {
     }
 }
 
+impl Acp.answers_of(turn: Turn) -> list[dict[str, any]] {
+    got: list[dict[str, any]] = [];
+    while True {
+        got.append(self.await_answer(turn.asked[len(got)], float(self.timeout)));
+        with self.cond {
+            if len(got) == len(turn.asked) {
+                turn.open = False;
+                return got;
+            }
+        }
+    }
+}
+
 impl Acp.call(method: str, params: dict[str, any], secs: float) -> dict[str, any] {
     return self.await_answer(self.send(method, params), secs);
 }
 
-impl Acp.read {
+impl Acp.read(proc: any) {
     try {
-        for line in self.proc.stdout {
+        for line in proc.stdout {
             raw = line.strip();
             if raw == "" {
                 continue;
@@ -261,15 +415,23 @@ impl Acp.read {
             }
         }
     } except (OSError, ValueError) {}
+    try {
+        code = str(proc.wait(5));
+    } except subprocess.TimeoutExpired {
+        code = "none";
+    }
     with self.cond {
-        self.alive = False;
-        self.cond.notify_all();
+        if self.proc is proc {
+            self.tail = (self.tail + ["it quit (exit code " + code + ")"])[-8:];
+            self.alive = False;
+            self.cond.notify_all();
+        }
     }
 }
 
-impl Acp.drain {
+impl Acp.drain(proc: any) {
     try {
-        for line in self.proc.stderr {
+        for line in proc.stderr {
             raw = line.strip();
             if raw != "" {
                 self.tail = (self.tail + [raw[0:300]])[-8:];
@@ -299,6 +461,10 @@ impl Acp.update(params: dict[str, any]) {
         }
         return;
     }
+    if what == "config_option_update" {
+        s.options = u.get("configOptions") or s.options;
+        return;
+    }
     q = s.events;
     if q is None {
         return;
@@ -307,25 +473,8 @@ impl Acp.update(params: dict[str, any]) {
         q.put(ByEvent(kind=ByEventKind.TEXT, text=text_of(u.get("content"))));
     } elif what == "agent_thought_chunk" {
         q.put(ByEvent(kind=ByEventKind.THINKING, text=text_of(u.get("content"))));
-    } elif what == "tool_call" {
-        given = u.get("rawInput");
-        q.put(
-            ByEvent(
-                kind=ByEventKind.TOOL_CALL,
-                tool=str(u.get("title", "")),
-                call_id=str(u.get("toolCallId", "")),
-                args=given if isinstance(given, dict) else {},
-            ),
-        );
-    } elif what == "tool_call_update" and u.get("status") in ["completed", "failed"] {
-        q.put(
-            ByEvent(
-                kind=ByEventKind.TOOL_RESULT,
-                tool=str(u.get("title", "") or ""),
-                call_id=str(u.get("toolCallId", "")),
-                result=text_of(u.get("content") or []) or str(u.get("status")),
-            ),
-        );
+    } elif what in ["tool_call", "tool_call_update"] {
+        self.step(s, u);
     } elif what == "plan" {
         steps = [
             str(e.get("content", ""))
@@ -333,6 +482,49 @@ impl Acp.update(params: dict[str, any]) {
             if isinstance(e, dict)
         ];
         q.put(ByEvent(kind=ByEventKind.PLAN, text="\n".join(steps)));
+    }
+}
+
+impl Acp.step(s: Session, u: dict[str, any]) {
+    tid = str(u.get("toolCallId", ""));
+    if tid not in s.tools {
+        s.tools[tid] = Tool();
+    }
+    t = s.tools[tid];
+    t.name = str(u.get("name") or t.name);
+    t.kind = str(u.get("kind") or t.kind);
+    t.title = str(u.get("title") or t.title);
+    given = u.get("rawInput");
+    if isinstance(given, dict) and len(given) > 0 {
+        t.args = given;
+    }
+    status = str(u.get("status", ""));
+    done = status in ["completed", "failed"];
+    if not t.shown and (len(t.args) > 0 or done or status == "in_progress") {
+        t.shown = True;
+        s.events.put(
+            ByEvent(
+                kind=ByEventKind.TOOL_CALL,
+                text=t.title,
+                tool=t.name or t.title,
+                tool_kind=t.kind,
+                call_id=tid,
+                args=t.args,
+            ),
+        );
+    }
+    if done and not t.done {
+        t.done = True;
+        s.events.put(
+            ByEvent(
+                kind=ByEventKind.TOOL_RESULT,
+                tool=t.name or t.title,
+                tool_kind=t.kind,
+                call_id=tid,
+                result=output_of(u),
+                failed=status == "failed",
+            ),
+        );
     }
 }
 
@@ -351,12 +543,14 @@ impl Acp.answer(msg: dict[str, any]) {
         s = self.sessions.get(self.owners.get(str(p.get("sessionId", "")), ""));
     }
     t = p.get("toolCall") or {};
+    tid = str(t.get("toolCallId", ""));
+    known = s.tools.get(tid, Tool()) if s is not None else Tool();
     given = t.get("rawInput");
     asked = Approval(
-        tool=str(t.get("title", "")),
-        kind=str(t.get("kind", "")),
-        args=given if isinstance(given, dict) else {},
-        call_id=str(t.get("toolCallId", "")),
+        tool=str(t.get("title") or known.title),
+        kind=str(t.get("kind") or known.kind),
+        args=given if isinstance(given, dict) and len(given) > 0 else known.args,
+        call_id=tid,
     );
     allow = False;
     rule = s.approve if s is not None else None;
@@ -367,7 +561,11 @@ impl Acp.answer(msg: dict[str, any]) {
             self.tail = (self.tail + ["allow failed: " + str(e)])[-8:];
         }
     }
+    turn = s.turn if s is not None else None;
     picked = pick_option(p.get("options", []), allow);
+    if turn is not None and turn.stopping {
+        picked = "";
+    }
     outcome: dict[str, any] = {"outcome": "selected", "optionId": picked}
         if picked != ""
         else {"outcome": "cancelled"};
@@ -394,13 +592,10 @@ impl Acp.ask(request: ModelRequest) -> Iterator[ByEvent] {
 }
 
 impl Acp.work(task: Task) -> Iterator[ByEvent] {
-    with self.cond {
-        if self.proc is None or not self.alive {
-            self.start();
-        }
-    }
+    self.ready();
     s = self.session_for(task);
     with s.busy {
+        self.tune(s, task);
         said = task.prompt;
         if s.told != task.system {
             said = task.system + "\n\nThe arguments, as JSON:\n" + said;
@@ -410,64 +605,58 @@ impl Acp.work(task: Task) -> Iterator[ByEvent] {
         s.events = q;
         s.approve = task.approve;
         cost_before = s.cost;
-        n = self.send(
-            "session/prompt",
-            {"sessionId": s.id, "prompt": [{"type": "text", "text": said}]},
+        s.tools = {};
+        turn = Turn(
+            asked=[
+                self.send(
+                    "session/prompt",
+                    {"sessionId": s.id, "prompt": [{"type": "text", "text": said}]},
+                ),
+            ],
         );
+        s.turn = turn;
         finished = queue.Queue();
         threading.Thread(
             target=lambda {
-                finished.put(self.await_answer(n, float(self.timeout)));
+                finished.put(self.answers_of(turn));
+                q.put(None);
             },
             daemon=True,
         ).start();
         whole = "";
-        got: any = None;
+        replies: any = None;
         try {
-            while got is None {
-                try {
-                    event: ByEvent = q.get(timeout=0.2);
-                    if event.kind == ByEventKind.TEXT {
-                        whole += event.text;
-                    }
-                    yield event;
-                    continue;
-                } except queue.Empty {}
-                try {
-                    got = finished.get_nowait();
-                } except queue.Empty {}
-            }
-            while not q.empty() {
-                event: ByEvent = q.get();
+            while True {
+                got = q.get();
+                if got is None {
+                    break;
+                }
+                event: ByEvent = got;
                 if event.kind == ByEventKind.TEXT {
                     whole += event.text;
                 }
                 yield event;
             }
+            replies = finished.get();
         } finally {
             s.events = None;
             s.approve = None;
-            if got is None {
-                self.write({
-                    "jsonrpc": "2.0",
-                    "method": "session/cancel",
-                    "params": {"sessionId": s.id},
-                });
+            late = replies is not None
+                and (replies[-1].get("error") or {}).get("code") == -2;
+            if replies is None or late {
+                self.notify("session/cancel", {"sessionId": s.id});
             }
         }
-        if "error" in got {
-            raise ByError(
-                task.name
-                    + ": the agent failed: "
-                    + str(got["error"].get("message", got))
-            );
+        if "error" in replies[-1] {
+            raise failure(task.name, replies[-1], self.ways);
         }
-        result = got.get("result") or {};
+        result = replies[-1].get("result") or {};
         why = str(result.get("stopReason", "end_turn"));
-        if why == "refusal" {
-            raise ByError(task.name + ": the agent declined this task");
-        }
-        (read_in, wrote, cache_read, cache_write) = tokens_of(result);
+        spent = [tokens_of(r.get("result") or {}) for r in replies];
+        (read_in, wrote, cache_read, cache_write) = [
+            sum([each[i] for each in spent])
+            for i in range(4)
+        ];
         yield ByEvent(
             kind=ByEventKind.USAGE,
             usage=ByUsage(
@@ -479,6 +668,9 @@ impl Acp.work(task: Task) -> Iterator[ByEvent] {
                 cost=round(s.cost - cost_before, 6) if s.cost > cost_before else None,
             ),
         );
+        if why == "refusal" {
+            raise ByError(task.name + ": the agent declined this task");
+        }
         ended = ByEnd.ANSWERED;
         if why == "max_tokens" or why == "max_turn_requests" {
             ended = ByEnd.CUT;
@@ -489,21 +681,95 @@ impl Acp.work(task: Task) -> Iterator[ByEvent] {
     }
 }
 
+impl Acp.connect(task: Task) {
+    self.ready();
+    self.tune(self.session_for(task), task);
+}
+
+impl Acp.tell(owner: str, text: str) -> bool {
+    with self.cond {
+        s = self.sessions.get(owner);
+        turn = s.turn if s is not None else None;
+        if turn is None or not turn.open or turn.stopping or not self.queues {
+            return False;
+        }
+        self.next_id += 1;
+        n = self.next_id;
+        turn.asked.append(n);
+    }
+    said = [{"type": "text", "text": text}];
+    self.post(n, "session/prompt", {"sessionId": s.id, "prompt": said});
+    return True;
+}
+
 impl Acp.stop(owner: str) {
     with self.cond {
         s = self.sessions.get(owner);
+        turn = s.turn if s is not None else None;
+        if turn is None or not turn.open {
+            return;
+        }
+        turn.stopping = True;
     }
-    if s is not None {
-        self.write({
-            "jsonrpc": "2.0",
-            "method": "session/cancel",
-            "params": {"sessionId": s.id},
-        });
+    self.notify("session/cancel", {"sessionId": s.id});
+}
+
+impl Acp.close {
+    with self.cond {
+        proc = self.proc;
+        self.lost.update({o: s.id for (o, s) in self.sessions.items()});
+        self.sessions = {};
+        self.owners = {};
+        self.proc = None;
+        self.alive = False;
+        self.cond.notify_all();
     }
+    if proc is not None {
+        threading.Thread(target=self.end, args=(proc,), daemon=True).start();
+    }
+}
+
+impl Acp.end(proc: any) {
+    try {
+        proc.stdin.close();
+    } except (OSError, ValueError) {}
+    for ending in [None, proc.terminate, proc.kill] {
+        if ending is not None {
+            ending();
+        }
+        try {
+            proc.wait(3);
+            return;
+        } except subprocess.TimeoutExpired {}
+    }
+}
+
+impl Acp.models(owner: str) -> list[tuple[str, str]] {
+    with self.cond {
+        s = self.sessions.get(owner);
+    }
+    return choices_of(option_of(s.options, "model")) if s is not None else [];
+}
+
+impl Acp.sign_in(key: bool) -> bool {
+    self.ready();
+    way = way_in(self.ways, key);
+    if way == "" {
+        return False;
+    }
+    got = self.call("authenticate", {"methodId": way}, 60.0 if key else 600.0);
+    if "error" in got {
+        raise failure("sign_in", got, self.ways);
+    }
+    if key {
+        self.by_key = way;
+    }
+    return True;
 }
 
 impl Acp.forget(owner: str) {
     with self.cond {
+        self.lost.pop(owner, None);
         s = self.sessions.pop(owner, None);
         if s is not None {
             self.owners.pop(s.id, None);

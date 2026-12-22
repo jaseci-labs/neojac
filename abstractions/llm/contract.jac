@@ -95,12 +95,18 @@ obj ByEvent {
         call_id: str = "",
         args: dict[str, any] = {},
         result: str = "",
+        tool_kind: str = "",
+        failed: bool = False,
         usage: ByUsage | None = None,
         ended: ByEnd = ByEnd.ANSWERED,
         value: any = None;
 }
 
 obj ByError(Exception) {}
+
+obj NotSignedIn(ByError) {
+    has way: str = "";
+}
 
 obj ModelReply {
     has message: Message,
@@ -143,9 +149,19 @@ obj Model {
 
     def work(task: Task) -> Iterator[ByEvent];
 
+    def connect(task: Task);
+
+    def tell(owner: str, text: str) -> bool;
+
     def stop(owner: str);
 
     def forget(owner: str);
 
     def session_of(owner: str) -> str;
+
+    def models(owner: str) -> list[tuple[str, str]];
+
+    def sign_in(key: bool) -> bool;
+
+    def close;
 }

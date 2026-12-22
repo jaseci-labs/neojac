@@ -31,6 +31,12 @@ impl Model.work(task: Task) -> Iterator[ByEvent] {
     );
 }
 
+impl Model.connect(task: Task) {}
+
+impl Model.tell(owner: str, text: str) -> bool {
+    return False;
+}
+
 impl Model.stop(owner: str) {}
 
 impl Model.forget(owner: str) {}
@@ -38,3 +44,13 @@ impl Model.forget(owner: str) {}
 impl Model.session_of(owner: str) -> str {
     return "";
 }
+
+impl Model.models(owner: str) -> list[tuple[str, str]] {
+    return [];
+}
+
+impl Model.sign_in(key: bool) -> bool {
+    return False;
+}
+
+impl Model.close {}

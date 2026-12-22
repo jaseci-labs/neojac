@@ -342,7 +342,7 @@ impl LLM.delegate(
             call.name + ": a worker keeps its own session; conversation= is for models"
         );
     }
-    prompt = json.dumps(call.args);
+    prompt = json.dumps(call.args, ensure_ascii=False);
     if not live and call.result_schema is not None {
         prompt += "\n\nWhen you are done, end your reply with only JSON that fits this "
             "schema:\n" + json.dumps(call.result_schema);
@@ -425,8 +425,38 @@ impl LLM.allow(ask: Approval) -> bool {
 
 impl LLM.saw(event: ByEvent) {}
 
+impl LLM.connect {
+    model_of(self).connect(
+        Task(
+            name=type(self).__name__,
+            system="",
+            prompt="",
+            model=self.model,
+            effort=self.effort,
+            owner=self.key,
+            resume=self.session,
+        ),
+    );
+}
+
+impl LLM.tell(text: str) -> bool {
+    return model_of(self).tell(self.key, text);
+}
+
 impl LLM.stop {
     model_of(self).stop(self.key);
+}
+
+impl LLM.close {
+    model_of(self).close();
+}
+
+impl LLM.models -> list[tuple[str, str]] {
+    return model_of(self).models(self.key);
+}
+
+impl LLM.sign_in(key: bool = False) -> bool {
+    return model_of(self).sign_in(key);
 }
 
 impl LLM.reset {

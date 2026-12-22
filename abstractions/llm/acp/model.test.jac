@@ -2,7 +2,15 @@ import os;
 import threading;
 import time;
 import from common.contract { Host, Secret }
-import from llm.contract { Approval, ByEnd, ByEvent, ByEventKind, Task }
+import from llm.contract {
+    Approval,
+    ByEnd,
+    ByError,
+    ByEvent,
+    ByEventKind,
+    NotSignedIn,
+    Task,
+}
 
 glob FAKE = "import json, os, select, sys\n"
     "turns = {}\n"
@@ -13,15 +21,38 @@ glob FAKE = "import json, os, select, sys\n"
     "def note(sid, u):\n"
     "    send({'jsonrpc': '2.0', 'method': 'session/update', 'params': {'sessionId': "
     "sid, 'update': u}})\n"
+    "model = 'fast'\n"
+    "signed = 'FAKE_SIGNED_OUT' not in os.environ\n"
+    "def config():\n"
+    "    return [{'id': 'model', 'category': 'model', 'currentValue': model, "
+    "'options': [{'value': 'fast', 'name': 'Fast'}, {'name': 'more', 'options': "
+    "[{'value': 'deep', 'name': 'Deep'}]}]}]\n"
     "def opened(m, sid):\n"
     "    send({'jsonrpc': '2.0', 'id': m['id'], 'result': {'sessionId': sid, 'modes': "
-    "{'availableModes': [{'id': 'default'}]}}})\n"
+    "{'availableModes': [{'id': 'default'}]}, 'configOptions': config()}})\n"
+    "def refused(m, code, why):\n"
+    "    send({'jsonrpc': '2.0', 'id': m['id'], 'error': {'code': code, 'message': "
+    "why}})\n"
     "for line in sys.stdin:\n"
     "    m = json.loads(line)\n"
     "    how = m.get('method')\n"
     "    if how == 'initialize':\n"
     "        send({'jsonrpc': '2.0', 'id': m['id'], 'result': {'protocolVersion': 1, "
-    "'agentCapabilities': {'loadSession': True}}})\n"
+    "'agentCapabilities': {'loadSession': True, 'promptQueueing': True}, "
+    "'authMethods': [{'id': 'api-key', 'name': 'Use a key'}, {'id': 'browser', "
+    "'name': 'Sign in'}]}})\n"
+    "    elif how == 'authenticate':\n"
+    "        signed = True\n"
+    "        send({'jsonrpc': '2.0', 'id': m['id'], 'result': {}})\n"
+    "    elif how == 'session/new' and not signed:\n"
+    "        refused(m, -32000, 'Authentication required')\n"
+    "    elif how == 'session/set_config_option':\n"
+    "        if m['params']['value'] not in ['fast', 'deep']:\n"
+    "            refused(m, -32602, 'no such model')\n"
+    "            continue\n"
+    "        model = m['params']['value']\n"
+    "        send({'jsonrpc': '2.0', 'id': m['id'], 'result': {'configOptions': "
+    "config()}})\n"
     "    elif how == 'session/new':\n"
     "        made += 1\n"
     "        opened(m, 's%d' % made)\n"
@@ -44,6 +75,25 @@ glob FAKE = "import json, os, select, sys\n"
     "                    break\n"
     "            send({'jsonrpc': '2.0', 'id': m['id'], 'result': {'stopReason': "
     "why}})\n"
+    "            continue\n"
+    "        if 'QUEUE' in said:\n"
+    "            more = json.loads(sys.stdin.readline())\n"
+    "            for (n, r) in [(m['id'], {'usage': {'inputTokens': 1}}), "
+    "(more['id'], {'usage': {'inputTokens': 2}})]:\n"
+    "                if n == more['id']:\n"
+    "                    note(sid, {'sessionUpdate': 'agent_message_chunk', 'content': "
+    "{'type': 'text', 'text': 'also ' + more['params']['prompt'][0]['text']}})\n"
+    "                send({'jsonrpc': '2.0', 'id': n, 'result': r})\n"
+    "            continue\n"
+    "        if 'TOOLS' in said:\n"
+    "            for u in [{'sessionUpdate': 'tool_call', 'title': 'Terminal', 'name': "
+    "'Bash', 'kind': 'execute', 'status': 'pending', 'rawInput': {}}, {'title': "
+    "'rm a', 'rawInput': {'command': 'rm a'}}, {'rawInput': {'command': 'rm a', "
+    "'description': 'Remove a'}}, {'status': 'failed', 'rawOutput': 'no such "
+    "file'}]:\n"
+    "                note(sid, {'sessionUpdate': 'tool_call_update', 'toolCallId': "
+    "'t9', **u})\n"
+    "            send({'jsonrpc': '2.0', 'id': m['id'], 'result': {}})\n"
     "            continue\n"
     "        if 'ENV' in said:\n"
     "            note(sid, {'sessionUpdate': 'agent_message_chunk', 'content': "
@@ -90,7 +140,7 @@ obj TestHost(Host) {
     }
 }
 
-def fake_agent -> Acp {
+def fake_agent(env: dict[str, str] = {}) -> Acp {
     path = os.path.join(os.environ["NEOJAC_TEST_DIR"], "fake_agent.py");
     with open(path, "w") as f {
         f.write(FAKE);
@@ -98,7 +148,7 @@ def fake_agent -> Acp {
     a = Acp(
         command=["python3", path],
         dir=os.environ["NEOJAC_TEST_DIR"],
-        env={"FAKE_GREETING": "hi from env"},
+        env={"FAKE_GREETING": "hi from env"} | env,
     );
     a.open(TestHost());
     return a;
@@ -114,6 +164,7 @@ def task(
     resume: str = "",
     approve: any = None,
     system: str = "Be brief.",
+    model: str = "",
 ) -> Task {
     return Task(
         name="t",
@@ -122,6 +173,7 @@ def task(
         owner=owner,
         resume=resume,
         approve=approve,
+        model=model,
     );
 }
 
@@ -276,4 +328,92 @@ test "a task with other instructions on the same session is told them" {
     assert same.startswith("s1 turn 2, 2 chars,"), same;
     assert other.startswith("s1 turn 3,"), other;
     assert not other.startswith("s1 turn 3, 2 chars,"), other;
+}
+
+test "connect opens the session before any task, with the model asked for" {
+    a = fake_agent();
+    assert a.models("x") == [];
+    a.connect(task("x", model="deep"));
+    assert a.session_of("x") == "s1";
+    assert a.models("x") == [("fast", "Fast"), ("deep", "Deep")];
+    assert option_of(a.sessions["x"].options, "model")["currentValue"] == "deep";
+    assert answer_of(a, task("x")).startswith("s1 turn 1,");
+    try {
+        a.connect(task("x", model="none"));
+        assert False, "it took a model it does not have";
+    } except ByError as e {
+        assert "no such model" in str(e), str(e);
+    }
+}
+
+test "what is told during a task joins it, and its usage counts both" {
+    a = fake_agent();
+    assert not a.tell("x", "early");
+    got: list[ByEvent] = [];
+    runner = threading.Thread(
+        target=lambda { got.extend(list(a.work(task("x", "QUEUE")))); }, daemon=True
+    );
+    runner.start();
+    told = False;
+    for _ in range(100) {
+        told = a.tell("x", "add milk");
+        if told {
+            break;
+        }
+        time.sleep(0.05);
+    }
+    runner.join(10);
+    assert told and got[-1].text == "also add milk", str([e.text for e in got]);
+    used = [e for e in got if e.kind == ByEventKind.USAGE][0].usage;
+    assert used.input_tokens == 3;
+    assert not a.tell("x", "late");
+}
+
+test "a tool's event waits for its arguments, and its result says what it gave" {
+    a = fake_agent();
+    got = [e for e in a.work(task("x", "TOOLS")) if e.call_id == "t9"];
+    assert len(got) == 2, str(len(got));
+    assert got[0].tool == "Bash" and got[0].tool_kind == "execute";
+    assert got[0].text == "rm a" and got[0].args == {"command": "rm a"};
+    assert got[1].result == "no such file" and got[1].failed;
+}
+
+test "an agent that is signed out says so, and works once it is signed in" {
+    a = fake_agent({"FAKE_SIGNED_OUT": "1"});
+    try {
+        a.connect(task("x"));
+        assert False, "it connected signed out";
+    } except NotSignedIn as e {
+        assert e.way == "browser" and "Authentication required" in str(e), str(e);
+    }
+    assert way_in(a.ways, True) == "api-key" and way_in(a.ways, False) == "browser";
+    assert a.sign_in(False);
+    a.connect(task("x"));
+    assert a.session_of("x") == "s1";
+    assert way_in([{"id": "key", "name": "Key"}], False) == "";
+    assert way_in([{"id": "login", "type": "terminal"}], False) == "";
+}
+
+test "a sign-in by key is done again each time the agent program starts" {
+    a = fake_agent({"FAKE_SIGNED_OUT": "1"});
+    assert a.sign_in(True);
+    a.connect(task("x"));
+    a.close();
+    a.forget("x");
+    a.connect(task("x"));
+    assert a.session_of("x") == "s1";
+}
+
+test "close ends the agent program, and the next task starts one and goes on" {
+    a = fake_agent();
+    answer_of(a, task("x"));
+    answer_of(a, task("y"));
+    first = a.proc;
+    a.close();
+    assert first.wait(5) is not None;
+    a.forget("y");
+    assert answer_of(a, task("x")).startswith("s1 turn 1,");
+    answer_of(a, task("y"));
+    assert a.session_of("y") == "s1", "a forgotten session came back";
+    assert a.proc is not first;
 }

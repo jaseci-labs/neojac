@@ -9,7 +9,9 @@ spending becomes usage.
 import json;
 import os;
 import queue;
+import shutil;
 import subprocess;
+import sys;
 import tempfile;
 import threading;
 import time;
@@ -22,6 +24,7 @@ import from llm.contract {
     ByEventKind,
     ByUsage,
     ModelRequest,
+    NotSignedIn,
     Reads,
     Model,
     Task,
@@ -31,6 +34,26 @@ def chosen_agent -> list[str];
 def text_of(content: any) -> str;
 def pick_option(options: list[any], allow: bool) -> str;
 def tokens_of(result: dict[str, any]) -> list[int];
+def output_of(update: dict[str, any]) -> str;
+def option_of(options: list[any], category: str) -> dict[str, any];
+def choices_of(option: dict[str, any]) -> list[tuple[str, str]];
+def way_in(methods: list[any], key: bool) -> str;
+def failure(who: str, reply: dict[str, any], ways: list[any]) -> ByError;
+
+obj Turn {
+    has asked: list[int],
+        open: bool = True,
+        stopping: bool = False;
+}
+
+obj Tool {
+    has name: str = "",
+        kind: str = "",
+        title: str = "",
+        args: dict[str, any] = {},
+        shown: bool = False,
+        done: bool = False;
+}
 
 obj Session {
     has id: str,
@@ -38,6 +61,9 @@ obj Session {
         events: any = None,
         approve: any = None,
         busy: any = None,
+        turn: Turn | None = None,
+        tools: dict[str, Tool] = {},
+        options: list[any] = [],
         cost: float = 0.0,
         model: str = "";
 }
@@ -58,6 +84,9 @@ obj Acp(Model) {
         tail: list[str] postinit,
         where: str postinit,
         loads: bool postinit,
+        queues: bool postinit,
+        ways: list[any] postinit,
+        by_key: str postinit,
         sessions: dict[str, Session] postinit,
         owners: dict[str, str] postinit,
         lost: dict[str, str] postinit;
@@ -65,22 +94,34 @@ obj Acp(Model) {
     def postinit;
     def open(host: dyn Host);
     def start;
+    def ready;
     def session_for(task: Task) -> Session;
+    def tune(s: Session, task: Task);
+    def post(n: int, method: str, params: dict[str, any]);
+    def notify(method: str, params: dict[str, any]) -> bool;
     def send(method: str, params: dict[str, any]) -> int;
     def await_answer(n: int, secs: float) -> dict[str, any];
     def call(method: str, params: dict[str, any], secs: float) -> dict[str, any];
     def write(msg: dict[str, any]) -> bool;
-    def read;
-    def drain;
+    def read(proc: any);
+    def drain(proc: any);
+    def end(proc: any);
+    def answers_of(turn: Turn) -> list[dict[str, any]];
     def answer(msg: dict[str, any]);
     def update(params: dict[str, any]);
+    def step(s: Session, u: dict[str, any]);
     def why -> str;
 
     def ask(request: ModelRequest) -> Iterator[ByEvent];
     def does_tasks -> bool;
     def work(task: Task) -> Iterator[ByEvent];
+    def connect(task: Task);
+    def tell(owner: str, text: str) -> bool;
     def stop(owner: str);
     def forget(owner: str);
     def session_of(owner: str) -> str;
+    def models(owner: str) -> list[tuple[str, str]];
+    def sign_in(key: bool) -> bool;
+    def close;
     def reads -> Reads;
 }

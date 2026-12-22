@@ -17,6 +17,7 @@ import from llm.contract {
     ModelReply,
     ModelRequest,
     ModelTool,
+    NotSignedIn,
     Part,
     PartKind,
     Reads,
@@ -68,9 +69,14 @@ obj LLM(By, ByStreams, ByChooser) {
     ) -> Iterator[ByEvent];
     def allow(ask: Approval) -> bool;
     def saw(event: ByEvent);
+    def connect;
+    def tell(text: str) -> bool;
     def stop;
     def reset;
+    def close;
     def session_id -> str;
+    def models -> list[tuple[str, str]];
+    def sign_in(key: bool = False) -> bool;
 }
 
 def llm(
