@@ -10,6 +10,8 @@ import from llm.contract {
     ByEventKind,
     ModelTool,
     NotSignedIn,
+    Part,
+    PartKind,
     Task,
 }
 
@@ -51,6 +53,8 @@ glob FAKE = "import json, os, select, sys, urllib.request\n"
     "    if how == 'initialize':\n"
     "        send({'jsonrpc': '2.0', 'id': m['id'], 'result': {'protocolVersion': 1, "
     "'agentCapabilities': {'loadSession': True, 'promptQueueing': True, "
+    "'promptCapabilities': {'image': True, 'embeddedContext': 'FAKE_NO_HTTP' not in "
+    "os.environ}, "
     "'mcpCapabilities': {'http': 'FAKE_NO_HTTP' not in os.environ}}, "
     "'authMethods': [{'id': 'api-key', 'name': 'Use a key'}, {'id': 'browser', "
     "'name': 'Sign in'}]}})\n"
@@ -128,6 +132,11 @@ glob FAKE = "import json, os, select, sys, urllib.request\n"
     "file'}]:\n"
     "                note(sid, {'sessionUpdate': 'tool_call_update', 'toolCallId': "
     "'t9', **u})\n"
+    "            send({'jsonrpc': '2.0', 'id': m['id'], 'result': {}})\n"
+    "            continue\n"
+    "        if 'FILES' in said:\n"
+    "            note(sid, {'sessionUpdate': 'agent_message_chunk', 'content': "
+    "{'type': 'text', 'text': json.dumps(m['params']['prompt'][1:])}})\n"
     "            send({'jsonrpc': '2.0', 'id': m['id'], 'result': {}})\n"
     "            continue\n"
     "        if 'ENV' in said:\n"
@@ -456,9 +465,9 @@ test "close ends the agent program, and the next task starts one and goes on" {
 test "the program's own tools run on the caller's thread, and need no approval" {
     a = fake_agent();
     ran: list[any] = [];
-    run = lambda (name: str, raw: str) -> tuple[str, bool] {
+    run = lambda (name: str, raw: str) -> tuple[str, bool, list[Part]] {
         ran.append((name, raw, threading.get_ident()));
-        return ("sum 4", False) if name == "add" else ("no such tool", True);
+        return ("sum 4", False, []) if name == "add" else ("no such tool", True, []);
     };
     t = task("x", prompt="PROGRAM");
     t.tools = [ModelTool(name="add", doc="Add.", schema={"type": "object"})];
@@ -514,4 +523,29 @@ test "only an agent's own word makes a call one of the program's tools" {
         shelf, {"title": "program_add", "rawInput": {"command": "rm a"}}, True
     );
     assert not is_own(None, {"name": "mcp__program__add"}, False);
+}
+
+test "a file goes to the agent in the shape its type has over ACP" {
+    a = fake_agent();
+    t = task("x", prompt="FILES");
+    t.files = [
+        Part(kind=PartKind.TEXT, text="file-1:"),
+        Part(kind=PartKind.MEDIA, name="file-1", data=b"png", ctype="image/png"),
+        Part(kind=PartKind.MEDIA, name="file-2", data=b"pdf", ctype="application/pdf"),
+        Part(kind=PartKind.MEDIA, name="file-3", data=b"a,b", ctype="text/csv"),
+    ];
+    held = "\"resource\": {\"uri\": \"program:///file-";
+    said = answer_of(a, t);
+    assert "{\"type\": \"text\", \"text\": \"file-1:\"}" in said, said;
+    assert "\"image\", \"mimeType\": \"image/png\", \"data\": \"cG5n\"" in said, said;
+    assert held + "2\", \"mimeType\": \"application/pdf\", \"blob\": \"cGRm\"" in said;
+    assert held + "3\", \"mimeType\": \"text/csv\", \"text\": \"a,b\"" in said;
+}
+
+test "an agent reads the kinds of file it says it takes" {
+    kinds = fake_agent().reads().kinds;
+    assert "image/png" in kinds and "application/pdf" in kinds and "text/*" in kinds;
+    assert "audio/*" not in kinds;
+    few = fake_agent({"FAKE_NO_HTTP": "1"}).reads().kinds;
+    assert "image/png" in few and "application/pdf" not in few;
 }

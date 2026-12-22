@@ -68,7 +68,9 @@ obj LLM(By, ByStreams, ByChooser) {
         call: ByCall, live: bool, worker: dyn Model, system: str
     ) -> Iterator[ByEvent];
     def offered -> list[ModelTool];
-    def give(call: ByCall, name: str, raw: str) -> tuple[str, bool];
+    def give(
+        call: ByCall, worker: dyn Model, name: str, raw: str
+    ) -> tuple[str, bool, list[Part]];
     def allow(ask: Approval) -> bool;
     def saw(event: ByEvent);
     def connect;

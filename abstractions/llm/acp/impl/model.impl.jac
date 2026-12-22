@@ -274,10 +274,37 @@ impl tool_reply(
     }
     return {
         "result": {
-            "content": [{"type": "text", "text": ask.text}],
+            "content": blocks_of(
+                [Part(kind=PartKind.TEXT, text=ask.text)] + ask.parts
+            ),
             "isError": ask.failed,
         },
     };
+}
+
+impl blocks_of(parts: list[Part]) -> list[dict[str, any]] {
+    out: list[dict[str, any]] = [];
+    for p in parts {
+        kind = p.ctype.split("/")[0];
+        if p.kind != PartKind.MEDIA {
+            out.append({"type": "text", "text": p.text});
+        } elif kind in ["image", "audio"] {
+            data = base64.b64encode(p.data).decode("ascii");
+            out.append({"type": kind, "mimeType": p.ctype, "data": data});
+        } else {
+            held: dict[str, any] = {
+                "uri": "program:///" + p.name,
+                "mimeType": p.ctype,
+            };
+            if kind == "text" or p.ctype == "application/json" {
+                held["text"] = p.data.decode("utf-8", "replace");
+            } else {
+                held["blob"] = base64.b64encode(p.data).decode("ascii");
+            }
+            out.append({"type": "resource", "resource": held});
+        }
+    }
+    return out;
 }
 
 impl is_own(shelf: Shelf | None, u: dict[str, any], by_title: bool) -> bool {
@@ -310,6 +337,7 @@ impl Acp.postinit {
     self.loads = False;
     self.queues = False;
     self.http = False;
+    self.shows = {};
     self.ways = [];
     self.by_key = "";
     self.sessions = {};
@@ -388,6 +416,7 @@ impl Acp.start {
     self.loads = bool(offered.get("loadSession", False));
     self.queues = bool(offered.get("promptQueueing") or extra.get("promptQueueing"));
     self.http = bool((offered.get("mcpCapabilities") or {}).get("http", False));
+    self.shows = offered.get("promptCapabilities") or {};
     self.ways = hello.get("authMethods") or [];
     if self.by_key != "" {
         self.call("authenticate", {"methodId": self.by_key}, 60.0);
@@ -820,7 +849,12 @@ impl Acp.work(task: Task) -> Iterator[ByEvent] {
             asked=[
                 self.send(
                     "session/prompt",
-                    {"sessionId": s.id, "prompt": [{"type": "text", "text": said}]},
+                    {
+                        "sessionId": s.id,
+                        "prompt": blocks_of(
+                            [Part(kind=PartKind.TEXT, text=said)] + task.files
+                        ),
+                    },
                 ),
             ],
         );
@@ -854,7 +888,9 @@ impl Acp.work(task: Task) -> Iterator[ByEvent] {
                         call_id=cid,
                         args=json.loads(wanted.raw),
                     );
-                    (wanted.text, wanted.failed) = task.run(wanted.name, wanted.raw);
+                    (wanted.text, wanted.failed, wanted.parts) = task.run(
+                        wanted.name, wanted.raw
+                    );
                     wanted.done.set();
                     yield ByEvent(
                         kind=ByEventKind.TOOL_RESULT,
@@ -1026,5 +1062,20 @@ impl Acp.session_of(owner: str) -> str {
 }
 
 impl Acp.reads -> Reads {
-    return Reads();
+    self.ready();
+    kinds: dict[str, int] = {};
+    if self.shows.get("image", False) {
+        for t in ["png", "jpeg", "gif", "webp"] {
+            kinds["image/" + t] = 5242880;
+        }
+    }
+    if self.shows.get("audio", False) {
+        kinds["audio/*"] = 10485760;
+    }
+    if self.shows.get("embeddedContext", False) {
+        kinds["application/pdf"] = 20971520;
+        kinds["application/json"] = 1048576;
+        kinds["text/*"] = 1048576;
+    }
+    return Reads(kinds=kinds, most=33554432);
 }

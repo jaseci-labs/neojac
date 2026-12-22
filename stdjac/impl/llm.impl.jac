@@ -243,6 +243,7 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
                     tool=u.name,
                     call_id=u.id,
                     result=r.text,
+                    failed=r.failed,
                 );
             }
             turn.append(said);
@@ -327,9 +328,6 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
 impl LLM.delegate(
     call: ByCall, live: bool, worker: dyn Model, system: str
 ) -> Iterator[ByEvent] {
-    if len(call.files) > 0 {
-        raise ByError(call.name + ": a worker is not shown files yet");
-    }
     if self.conversation is not None {
         raise ByError(
             call.name + ": a worker keeps its own session; conversation= is for models"
@@ -339,6 +337,10 @@ impl LLM.delegate(
     if not live and call.result_schema is not None {
         prompt += "\n\nWhen you are done, end your reply with only JSON that fits this "
             "schema:\n" + json.dumps(call.result_schema);
+    }
+    files: list[Part] = [];
+    if len(call.files) > 0 {
+        files = shown_files(call, worker.reads(), list(call.files.keys()));
     }
     tries = 0;
     while True {
@@ -358,8 +360,9 @@ impl LLM.delegate(
                 resume=self.session,
                 approve=self.allow,
                 tools=self.offered(),
-                run=lambda (name: str, raw: str) -> tuple[str, bool] {
-                    return self.give(call, name, raw);
+                files=files,
+                run=lambda (name: str, raw: str) -> tuple[str, bool, list[Part]] {
+                    return self.give(call, worker, name, raw);
                 },
             ),
         ) {
@@ -408,6 +411,7 @@ impl LLM.delegate(
                 );
             }
             prompt = "That didn't fit: " + str(e) + ". Reply with only the JSON.";
+            files = [];
         }
     }
 }
@@ -420,19 +424,23 @@ impl LLM.offered -> list[ModelTool] {
     return [ModelTool(name=t.name, doc=t.doc, schema=t.schema) for t in self.tools];
 }
 
-impl LLM.give(call: ByCall, name: str, raw: str) -> tuple[str, bool] {
+impl LLM.give(
+    call: ByCall, worker: dyn Model, name: str, raw: str
+) -> tuple[str, bool, list[Part]] {
     named: dict[str, ByTool] = {t.name: t for t in self.tools};
     use = Part(kind=PartKind.TOOL_CALL, name=name, input=raw);
     (r, gave) = self.run_tools(named, [use])[0];
     if gave is None {
-        return (r.text, r.failed);
+        return (r.text, r.failed, []);
     }
     had = len(call.files);
     value = call.shows(gave);
-    if len(call.files) > had {
-        return ("the tool gave a file, which an agent is not shown yet", True);
-    }
-    return (value if isinstance(value, str) else json.dumps(value), False);
+    fresh = list(call.files.keys())[had:];
+    return (
+        value if isinstance(value, str) else json.dumps(value),
+        False,
+        shown_files(call, worker.reads(), fresh) if len(fresh) > 0 else [],
+    );
 }
 
 impl LLM.allow(ask: Approval) -> bool {

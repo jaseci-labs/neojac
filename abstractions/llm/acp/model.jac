@@ -6,6 +6,7 @@ events, what it asks before it acts is put to the object's `allow`, and what it 
 spending becomes usage.
 """
 
+import base64;
 import json;
 import os;
 import queue;
@@ -27,6 +28,8 @@ import from llm.contract {
     ByUsage,
     ModelRequest,
     NotSignedIn,
+    Part,
+    PartKind,
     Reads,
     Model,
     ModelTool,
@@ -65,6 +68,7 @@ obj Wanted {
         done: any,
         text: str = "",
         failed: bool = False,
+        parts: list[Part] = [],
         left: bool = False;
 }
 
@@ -91,6 +95,7 @@ def served(shelf: Shelf, msg: dict[str, any]) -> dict[str, any];
 def tool_reply(
     shelf: Shelf, name: str, args: any, beat: Callable[[], None]
 ) -> dict[str, any];
+def blocks_of(parts: list[Part]) -> list[dict[str, any]];
 def is_own(shelf: Shelf | None, u: dict[str, any], by_title: bool) -> bool;
 
 obj Session {
@@ -125,6 +130,7 @@ obj Acp(Model) {
         loads: bool postinit,
         queues: bool postinit,
         http: bool postinit,
+        shows: dict[str, any] postinit,
         ways: list[any] postinit,
         by_key: str postinit,
         sessions: dict[str, Session] postinit,

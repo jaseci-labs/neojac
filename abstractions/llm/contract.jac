@@ -139,7 +139,8 @@ obj Task {
         resume: str = "",
         approve: any = None,
         tools: list[ModelTool] = [],
-        run: any = None;
+        run: any = None,
+        files: list[Part] = [];
 }
 
 obj Model {
