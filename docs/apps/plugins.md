@@ -592,7 +592,7 @@ settings = ["minify"]
 
 ### A second plugin of each abstraction
 
-The repository's `tests/plugins/` holds a second plugin for each abstraction that is picked as a
+The repository's `tests/integration/plugins/` holds a second plugin for each abstraction that is picked as a
 program starts, each a package a project declares by its path, and the suite runs one built
 program under both. Each is a short
 example of its interface:

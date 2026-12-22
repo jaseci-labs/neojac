@@ -232,6 +232,7 @@ impl Screening.command(msg: any) {
             and size[1] == canvas.height
         {
             self.matched = {
+                "tick": int(value.tick),
                 "capture": self.capture(int(value.tick)),
                 "triangles": self.player.triangles,
                 "target": "Beacon Sound",

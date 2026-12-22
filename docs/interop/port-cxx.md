@@ -113,8 +113,8 @@ Use `--strict` to refuse incomplete translations without writing drafts.
 | `std::unordered_map<int, std::function<int()>> handlers;`, `handlers[key] = f;`, `it->second()` | `std_unordered_map[i32, Callable[[], i32]]`. The native subscript assigns a matching callback parameter directly. A by-value parameter has its own target on entry. The assignment copies that target once. Testing and invoking an iterator's second field operate on the stored target, so mutable state survives the next lookup |
 | `class Drop : public Pool<Drop> { int plus(int x); ... }`, `Pool<Drop>::call(&Drop::plus, 5)`: a member function of the file's class given where a library takes a pointer to a member function | `Drop.call(Drop.plus, i32(5))`: the method by its class, which the library calls on the object it holds |
 | `template <typename Callable> static int run(Callable cb, int start)`, `Hooks::run(bump_by, 2)`, `Box<int>::keep(3, bump_by)`: a library's member template whose template argument C++ deduces from the function given | `Hooks.run(bump_by, 2)`, `Box[i32].keep(3, bump_by)`: the template by its own name, with no type arguments: the instance is the one the function given makes |
-| `template <typename T, typename OnClose> void CloseHandle(T *handle, OnClose callback)`, `env_->CloseHandle(&timer_, Closed)`: a library's member template with a template argument the function given does not make | `self.env_.CloseHandle[Handle](self.timer__at(), Timer.Closed)`: that argument in brackets, and the function's own still the one the function given makes |
-| `template <typename LibFunction, typename... Args> int Dispatch(LibFunction fn, Args... args)`, `r.Dispatch(cpool_fill, name, sizeof(name), CPOOL_NO_TRUNCATE, Done)`: a library's member template with a pack, given a C library's function | `r.Dispatch[ptr[i8], u64, u32](cpool_fill, addressof(name), 4, 1, Filler.Done)`: the pack's types that no function makes in brackets; the instance is the one the C function's own C++ type makes, and C++ is given the function itself; a pointer to a number there is `ptr` of the number (`r.Dispatch(cpool_count, &count_, Counted)` with `int count_` is `r.Dispatch[ptr[i32]](cpool_count, self.count__at(), Counter.Counted)`). A lambda given there (`cpool_done{[](cpool_slot_t *slot, int status) { ... }}`) makes the instance by the types it writes, `lambda (slot: ptr[cpool_slot_s], status: i32) { ... }` |
+| `template <typename T, typename OnClose> void CloseHandle(T *handle, OnClose callback)`, `env_->CloseHandle(&timer_, Closed)`: a library's member template with a template argument the function given does not make | `self.env_.CloseHandle[Handle, Callable[[ptr[Handle]], None] \| None](self.timer__at(), Timer.Closed)` keeps both the handle type and the deduced callback pointer type |
+| `template <typename F, typename... A> int Dispatch(F fn, A... args)` called with a C function, data and a callback | The brackets contain the C function pointer type followed by each pack argument in order, including the callback's pointer type. The call passes the original C function. For `int (*)(unsigned long)` the type argument is `Callable[[c_ulong], i32] \| None` on macOS and Windows and `Callable[[u64], i32] \| None` on 64-bit Linux. This preserves C++ template identity even when distinct integer types have the same width. |
 | `template <typename... Given> static int made(int base, Given &&...given)`, `Setup::made(1, c, 2)`; `global.reset(box)` of a `Global<int>` whose base `Handle<int>` declares `template <class S> void reset(const Box<S> &from)`: a library's member template whose arguments C++ deduces from values | `Setup.made[&mut Counter, i32](1, c, 2)`, `global.reset[i32](box)`: the instance C++ deduced, every argument written: a pack's each where the pack stood, a reference `&mut T` or `&T`, and a base's template called through the object; the arguments are written up to the last one that differs from its parameter's default, as a class template's instance's are (`std_vector[i32]`) and a free template's: `c.widened()` of `template <class U = int> U widened() const` is `c.widened()`, a member of the class by its name alone, and `hundredfold<unsigned char>(k)` of `template <class U = int> U hundredfold(int k)` is `hundredfold[u8](k)` |
 | `a == b`, `v[i]`, `s += t` on a class a library gives | `a == b`, `v.op_index(i)`, `s.op_iadd(t)`: a comparison is the operator, which check binds to the function C++ calls for it, as the reading of the class's module answers it; any other operator the member its interface binds for it, `op_` and the operator's name, a conversion `op_to_` and its type |
 | `span = tally::span_of(k);` of a record C could declare (`struct Span { double id; double trigger; };`), `p = q;` of a struct of the file that writes no `operator=`: the assignment C++ declares for the class | `self.span = span_of(k);`, `p = q;`: Jac's assignment, the value's copy; a class that stays C++'s is assigned by the `op_assign` its interface binds, the one C++ declares as one it declares itself |
@@ -133,7 +133,7 @@ Use `--strict` to refuse incomplete translations without writing drafts.
 | `int (*f)(int) = [](int x) { return x - 1; };`, `applied([](int x) { return x * 3; }, k)`, `+[](int x) { return x + 1; }` | `f: Callable[[i32], i32] \| None = lambda (x: i32) -> i32 { return x - 1; };`, `applied(lambda (x: i32) -> i32 { return x * 3; }, k)`, `lambda (x: i32) -> i32 { return x + 1; }`: a lambda with nothing captured, converted to a pointer to a function, is the lambda in place, which Jac takes where C and C++ take a pointer to a function |
 | `std::call_once(flag, []() { opened++; });` in `open_once()` | `def open_once_call_once { opened += 1; }`, `std_call_once(flag, open_once_call_once)`: a lambda with nothing captured, given to a library's function template that deduces its type argument from it, is a def of the file, named by the function it is in and the template (`_2`, `_3` for a second and a third), given by its name; one that captures is given to the template's instance at its Jac type, as the next row says |
 | `static int fixed = made_from(3);` and `static int seen = made_from(k);` in `first_made(int k)`: `static` locals whose initializers run code | `glob first_made_fixed_once: std_once_flag = std_once_flag.make();` and `glob first_made_fixed: i32 = 0;` beside the function, and where the declaration stands `std_call_once(first_made_fixed_once, first_made_fixed_made);`, whose `def first_made_fixed_made { first_made_fixed = made_from(3); }` sets the place once, however often the declaration is reached, another thread waiting while it runs; one whose initializer reads a parameter or a local sets it from a closure, `std_call_once[Callable[[], None]](first_made_seen_once, lambda { first_made_seen = made_from(k); });`; each use reads the place |
-| `struct Registry { static Guard first; };` followed by `Guard Registry::first(11);` | `static has first: own Guard \| None = None;` gives the translated class its slot. Clang distinguishes constant initialization from dynamic initialization. The latter runs in `with entry` blocks in definition order among namespace variables. An inline definition starts at the class. A successful construction registers the release when the class needs destruction. |
+| `struct Registry { static Guard first; };` followed by `Guard Registry::first(11);` | `static has first: own Guard \| None = None;` gives the translated class its slot. Clang distinguishes constant initialization from dynamic initialization. For dynamic initialization within a translation unit, `with entry` runs externally visible inline definitions first, then the remaining definitions. Each group retains definition order. A successful construction registers the release when the class needs destruction. |
 | `static Ticket first(100);` at namespace scope and `static Ticket next(n);` in a function, where a header declares the class and Clang requires destruction at exit | A Jac file listed in the C module starts with the program, before a retained `main`. A function local starts once when first reached. Each successful construction registers a private function with C's `atexit` to clear the object's slot. The destructors run in reverse registration order, including across calls into C++. |
 | `static Made boxed = Made(made_from(k + 2));` in `made_obj(int k)`, of a class the program makes with `new`: a `static` local of a class port writes as an `obj`, whose initializer runs code | `glob made_obj_boxed: Made \| None = None;` beside the function, set once as the row above says, `std_call_once[Callable[[], None]](made_obj_boxed_once, lambda { made_obj_boxed = Made(made_from(k + 2)); });`, and after it `boxed: Made = made_obj_boxed;`, a local of the declaration's name holding the place's object, which each use reads |
 | `static std::vector<std::string> names = named_from(k);` in `made_names(int k)`: a `static` local of a library's class whose objects have one owner, whose initializer runs code | `glob made_names_names: std_vector[std_string] \| None = None;` beside the function, set once by `std_call_once`. The callback assigns `made_names_names = named_from(k);` and registers `release_made_names_names` with `atexit`. Each use reads the place, `made_names_names.size()` |
@@ -419,6 +419,11 @@ become Jac `impl`s and the native smart pointer keeps the object alive.
 Such a header and the file of its stem are one module, `duo.tag`, before the port and after:
 the Jac the file ports to is the module's own declarations beside the header's classes, its
 `impl`s of their members need no wire, and port writes none to the module itself.
+A second source that implements another function declared in that header
+still imports the header's types from its module. For example, if `change.h`
+declares `Pack` in an anonymous namespace, `duo.change ++> duo.bump { Pack }`
+names its declaration. Each translation unit gets its own type and static
+state, with its own compiler flags and C++ dialect.
 Files in the same C++ module can refer to one another in both directions, including
 when only some have been ported. Their wires still name each dependency. A cycle
 between separate modules is [E2204](../language/modules-layers.md#the-boxes-of-a-level-do-not-take-from-each-other).
@@ -602,9 +607,12 @@ contain that field type, a method can read the field while updating the target.
 A method such as `add(item)` can update `item->n` while reading `other->value`
 when the method body and the two layouts establish separate storage. A second
 pointer of the same type can still alias the argument and prevents that loan.
-A local const reference bound
-to an lvalue borrows it. A field bound to a constructor's matching const reference keeps
-that borrow. For example, a translated struct's `const Table &ids;` becomes
+A local const reference to a C++ object becomes a read-only handle. For
+example, `const Counter &q = p;` becomes `q: const[Counter] = addressof(p);`.
+The handle sees updates through `p` and selects const overloads. An explicit
+Jac borrow `q: &Counter` prevents an overlapping write through `p`.
+A field bound to a constructor's matching const reference keeps that borrow.
+For example, a translated struct's `const Table &ids;` becomes
 `has ids: &Table;`. A call such as `self.ids.find(key)` selects the const overload and
 returns its const iterator. A mutable reference to an imported C++ class such as
 `Source &open;` becomes `has open: &mut Source;`. A const virtual method can still call
@@ -682,7 +690,10 @@ A construction by a constructor template a call deduces a parameter of,
 of a class of a library's own, is that member template's instance, `make`, every template
 argument written: `v8::Global<v8::Object> g(isolate, o)` is
 `Global[Object].make[Object](isolate, o)`, and in a constructor's opening statement C++ makes
-the member from it in place. Any other construction by a constructor template is the instance
+the member from it in place. When Clang selects an empty constructor pack for default
+construction, the interface also binds it as an ordinary constructor. A local static such
+as `static Wrap<int> zero;` uses this selection for its one-time initialization.
+Any other construction by a constructor template is the instance
 the library's reading makes for it, named by its parameters, `make_` and their pieces, even
 where it is the class's one constructor: `std::string s(p)` is `std_string.make_ptr_i8(p)`.
 The constructors the class declares are named among themselves, whatever instances of its
@@ -1261,11 +1272,16 @@ is `k: ptr[Counts] = c.tally();`, `Counts &tally() { return counts; }` is
 `def tally -> ptr[Counts] { return addressof(self.counts); }`, `tally_at(1) = 20;` of a
 function giving `int &` is `tally_at(1)[0] = 20;`, and a member `int &at;` is
 `has at: ptr[i32]`, which the constructor sets to the place it is given. A reference to an object
-of a library class is its handle (above), and a `const` one a shared borrow of the place it is
-given: `const std::vector<int> &c = xs;` is `c: &std_vector[i32] = addressof(xs);`, one to a
-library's base class bound to a local object of a derived class lends that object (`const
-Base &b = h;` is `b: &Base = addressof(h);`), and a
-`const` member's `for (int x : v)` binds `__range1: &std_vector[i32] = self.v;`, whose
+of a library class is its handle. A const pointer or reference to a local owner
+keeps that owner alive and observes updates through the owner. For example,
+`const std::vector<int> &c = xs;` becomes `c: const[std_vector[i32]] = addressof(xs);`.
+A local pointer to a const native class copies the handle. In
+`const Stock *p = values; const Stock *old = p++;`, both pointers give read-only
+access, and advancing `p` leaves `old` at its original address. Both still depend
+on the storage that owns the array.
+A reference to a base class can view a local derived object the same way.
+For example, `const Base &b = h;` becomes `b: const[Base] = addressof(h);`.
+A `const` member's `for (int x : v)` binds `__range1: &std_vector[i32] = self.v;`, whose
 `begin()` and `end()` are the `const` ones C++ calls; a `const` reference to what a call gives
 (the item of a range `for`) is its handle. A call taking a C record by reference receives
 its address, including through a function pointer. A `const` reference can observe updates

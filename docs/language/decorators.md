@@ -315,7 +315,7 @@ import from jaclang.comptime { thread_local }
 @thread_local
 glob depth: i32 = i32(0);
 
-glob seen: list[int] = [];
+glob seen: threading.ConcurrentList[int] = threading.ConcurrentList[int]();
 
 def nest(n: int) {
     for _ in range(n) {
@@ -329,7 +329,7 @@ with entry {
     t = threading.Thread(target=nest, args=(2,));
     t.start();
     t.join();
-    print(seen, depth, addressof(depth)[0]);
+    print(seen.snapshot(), depth, addressof(depth)[0]);
 }
 ```
 

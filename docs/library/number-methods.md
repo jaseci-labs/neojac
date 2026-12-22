@@ -29,10 +29,25 @@ An `int` is a 64-bit signed integer. Its operators give Python's results, and a 
 
 ```jac
 with entry {
-    print(7 // 2, -7 // 2, -7 % 3, 7 / 2, 2 ** 10, 2 ** -1, 1 << 10, 5 & 3, 5 | 3, 5 ^ 3, ~5);
+    print(
+        7 // 2,
+        -7 // 2,
+        -7 % 3,
+        7 / 2,
+        2 ** 10,
+        2 ** -1,
+        1 << 10,
+        5 & 3,
+        5 | 3,
+        5 ^ 3,
+        ~5,
+    );
     print((255).bit_length(), (7).bit_count(), (1024).to_bytes(2, "big"));
     print((-1).to_bytes(2, signed=True), (5).as_integer_ratio());
-    print(int.from_bytes(b"\x01\x00", "big"), int.from_bytes(b"\xff", "little", signed=True));
+    print(
+        int.from_bytes(b"\x01\x00", "big"),
+        int.from_bytes(b"\xff", "little", signed=True),
+    );
     print(0xff, 0b101, 0o17, 1_000_000, 2 ** 62, 10 ** 18);
     try {
         print(2 ** 63);
@@ -75,7 +90,16 @@ is `inf`, as in Python.
 with entry {
     x = 2.5;
     print(x.is_integer(), (3.0).is_integer(), x.as_integer_ratio(), x.hex());
-    print(float.fromhex("0x1.4p+1"), 0.1 + 0.2, 1 / 3, 1e16, 1.5e-5, 100.0, -0.0, 1e308 * 10);
+    print(
+        float.fromhex("0x1.4p+1"),
+        0.1 + 0.2,
+        1 / 3,
+        1e16,
+        1.5e-5,
+        100.0,
+        -0.0,
+        1e308 * 10,
+    );
     print(7.0 // 2, 7.5 % 2, int(x), round(x), round(3.5), round(2.675, 2));
     print(float("inf") > 1e308, float("nan") == float("nan"));
     try {
@@ -122,7 +146,17 @@ is `-0.0` (`1j`, `(-0-1j)`, `(nan+infj)`). Division by zero raises
 ```jac
 with entry {
     z = complex(3, 4);
-    print(z, z.real, z.imag, z.conjugate(), abs(z), z + 1, z * z, z / complex(0, 1), z ** 2);
+    print(
+        z,
+        z.real,
+        z.imag,
+        z.conjugate(),
+        abs(z),
+        z + 1,
+        z * z,
+        z / complex(0, 1),
+        z ** 2,
+    );
     print(complex("1-2j"), complex(1.5), z == complex(3, 4), repr(complex(0, 1)));
 }
 ```
@@ -139,8 +173,12 @@ arithmetic counts as `1` or `0`: `True + True` is the int `2`.
 
 ```jac
 with entry {
-    print(True + True, True and 5, False or "x", not 0, int(True), str(False), True == 1);
-    print(bool(""), bool("0"), bool(0.0), bool([0]), bool(None), sum([True, False, True]));
+    print(
+        True + True, True and 5, False or "x", not 0, int(True), str(False), True == 1
+    );
+    print(
+        bool(""), bool("0"), bool(0.0), bool([0]), bool(None), sum([True, False, True])
+    );
 }
 ```
 

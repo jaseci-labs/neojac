@@ -1,6 +1,6 @@
 ---
 description: The graph spaces block of archwire.jac, which declares a project's spaces, their hosts and modules, its apps, its packages and its profiles.
-keywords: graph spaces, spaces, space, app, package, ship, wheel, profile, run, serve, module pattern
+keywords: graph spaces, spaces, space, app, package, wheel, profile, run, serve, module pattern
 grammar: graph_spaces, space_decl, app_decl, package_decl, module_pattern, name_list
 ---
 # The archwire's spaces
@@ -22,14 +22,14 @@ graph_spaces ::= "graph" "spaces" NAME? "{" (space_decl | app_decl | package_dec
 
 space_decl ::= "space" NAME ":" (KEYWORD | NAME) "{" (("entry" wire_module_path | STRING | module_pattern ("|" module_pattern)*) ";")* "}"
 
-package_decl ::= "package" NAME "{" ("ship" name_list)* "}"
+package_decl ::= "package" NAME "=" NAME ";"
 
 app_decl ::= "app" NAME "{" (NAME "has" NAME ("." NAME)* ("," NAME ("." NAME)*)* ";" | ("run" | "serve") name_list)* "}"
 
 module_pattern ::= "*" | wire_module_path ("." "*")?
 ```
 
-`spaces`, `space`, `app`, `package`, `run`, `serve` and `ship` are keywords in an `archwire.jac`, and
+`spaces`, `space`, `app`, `package`, `run` and `serve` are keywords in an `archwire.jac`, and
 names in every other file: a program may still name a function `app` or a variable `space`, and a
 wire carries such a name as it is written (`cli ++> main { run }`). A space, an app or a package is
 not named with one (E0013); a module is listed by its name whatever the word.
@@ -312,7 +312,7 @@ Rules an app must keep:
 | Every space it names is declared | E1273 |
 | It serves only `browser` and `wasm` spaces, and runs the others | E1272 |
 | An app's name is declared once in its block, and a space's once | E0077 |
-| A space that calls another space is only in an app when the space it calls is in one too | E1276 |
+| A call to a service in another space requires an app for that service | E1276 |
 | Every space the app reaches and does not run has a URL in `jac.toml` | E1212 |
 
 The last two are about **reach**. An app reaches a space when a module of one of its own spaces is
@@ -333,9 +333,36 @@ the app serves beside it ([A program in a page](hosts.md#a-program-in-a-page)).
 
 ## Packages
 
-`package <name> { ship <space>; }` declares a library to build: what a space holds, packed as
+`package <name> = <space>;` declares a library to build: what a space holds, packed as
 its host's own kind of package. `neojac build <name>`, or `neojac build` with the apps, writes
 it into `dist/`.
+
+### Native libraries
+
+A native package lists its API modules explicitly. In a library named `shapes`:
+
+<!-- example: not checked: an archwire is one file of a library, beside its jac.toml -->
+```jac
+graph spaces {
+    space surface: native { area; volume; }
+    package geometry = surface;
+}
+```
+
+`neojac build geometry` writes a static archive and a declaration interface
+under `dist/geometry-<platform>/`. A native client declares the library in
+[`[packages]`](../toolchain/packages.md#jac-packages). An import such as
+`import from shapes.area { square }` selects the whole `geometry` product.
+Only public declarations and explicit re-exports of its listed API modules
+are visible. Their wires bring in the implementation. Each space has one
+product, and separate products can share implementation modules.
+
+Within the same project, a native app can wire an API module directly to
+one of its own modules, for example `area ++> main { square }`. The app links
+the code into its program. The package needs no separate app or service URL.
+A call from another host still needs an app that runs the native space.
+
+### Python wheels
 
 A space holds a Python project of the repository by its directory, quoted, as `jac.toml` names
 it (`[pypi."<directory>"]`):
@@ -345,7 +372,7 @@ it (`[pypi."<directory>"]`):
 graph spaces {
     space lib: cpython { "."; }
 
-    package spamlib { ship lib; }
+    package spamlib = lib;
 }
 ```
 
@@ -362,18 +389,17 @@ dist/spamlib-0.14.0-cp315-cp315-macosx_14_0_arm64.whl
   Its files are written in one order with one date, so the same sources pack the same wheel.
 - **`neojac absorb --record` writes both declarations** for a Python project it records, named
   for the project ([Packages](../toolchain/packages.md#recording-a-build)).
-- **A package ships one space, of one Python project, today.** A space of Jac modules, a second
-  space, and an npm package from a `node` space are refused as not built yet (E5090).
+- **An npm package from a `node` space** is unsupported (E5090).
 - **A package is in no profile**, and a space it ships is held: `neojac check` does not take it
   for a space no app runs.
 
 | Code | Cause |
 |---|---|
-| E0168 | Something other than `ship` in a package |
 | E2235 | A package ships a space that is not declared |
+| E2394 | A native package needs an explicit list of API modules |
+| E2395 | Two packages export the same native space |
 | E2236 | A space's quoted item is neither a tree of `jac.toml` (`[pypi."<directory>"]`, `[npm."<directory>"]`) nor a module |
 | E2237 | A Python project in a space whose host is not `cpython`, or an npm tree in one that is neither `node` nor `browser` |
-| E2238 | A package that ships nothing |
 
 ## A package's browser spaces
 
@@ -419,17 +445,17 @@ Content-Security-Policy = "default-src 'none'; script-src 'self'; style-src 'sel
 - **The library names its space's `ui` plugin**, one neojac ships, by `[spaces.<space>.ui]
   plugin`; any other binding in a library's `jac.toml` is still E2221. A library's space has no
   bundler and imports no npm package (E5272): what it imports is its own modules and the runtime.
-- **The library's other modules are no space's.** They are loaded by the program that imports
-  them, and `:pub` on one of them is E1211 as in any project with spaces.
-- **A library declares no app**, and every space it declares is a browser space with a `base`.
+- **A library can export a native API** with a [package](../toolchain/packages.md#jac-packages).
+  Its native space lists the API modules. The browser spaces still need a `base`.
+- **A library declares no app.**
 
 | Code | Cause |
 |---|---|
 | E2340 | A library's archwire declares an app |
-| E2341 | A library's space with no `base` in its `jac.toml` |
+| E2341 | A library's browser space with no `base` in its `jac.toml` |
 | E2342 | A library's space served at the base of another served space, or with one under it |
-| E2343 | A library's space on a host other than `browser` |
-| E2344 | A module of a library's space loaded by another program |
+| E2343 | A library space that provides neither browser pages nor a native package |
+| E2344 | A program loads a library space's module outside its supported API |
 
 ## Profiles
 
@@ -507,6 +533,6 @@ changes no module and no line here.
 | E1275 | The same pattern in two spaces |
 | E2098 | A space's pattern or its `entry` naming no module of the project |
 | E1276 | A space in an app calls a space that no app of that grouping runs or serves |
-| E0077 | A space, an app or a package declared twice |
+| E0077 | A space, app or package declared twice, or a repeated `run` or `serve` clause. List the spaces together, as in `run api, reports;` |
 
 `neojac docs E1276` prints any of them with its message.

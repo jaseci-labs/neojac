@@ -30,7 +30,11 @@ with entry {
     }
     print();
     print(list(product("ab", repeat=2)), list(combinations([1, 2, 3], 2)));
-    print(list(accumulate([1, 2, 3, 4])), list(batched(range(7), 3)), list(pairwise("abc")));
+    print(
+        list(accumulate([1, 2, 3, 4])),
+        list(batched(range(7), 3)),
+        list(pairwise("abc")),
+    );
     print(list(zip_longest([1, 2, 3], ["a"], fillvalue="-")));
     try {
         list(batched("abcd", 3, strict=True));

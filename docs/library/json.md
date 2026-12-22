@@ -88,7 +88,11 @@ def as_point(d: dict[str, any]) -> any {
 
 with entry {
     print(json.dumps([Point(x=1, y=2)], cls=PointEncoder));
-    print(json.dumps(Point(x=3, y=4), default=lambda (o: any) -> any { return [o.x, o.y]; }));
+    print(
+        json.dumps(
+            Point(x=3, y=4), default=lambda (o: any) -> any { return [o.x, o.y]; }
+        ),
+    );
     print(json.loads('{"x": 5, "y": 6}', object_hook=as_point));
     try {
         json.loads('{"a": 1,}');

@@ -632,6 +632,7 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         other.draw(view.gpu, present=False);
         self.history.reset();
         packet["matched"] = {
+            "tick": other.race.tape.tick,
             "capture": view.image(),
             "triangles": view.stats()["triangles"],
             "target": other.race.objective(),

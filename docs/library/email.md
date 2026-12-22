@@ -24,7 +24,9 @@ with entry {
     msg["Subject"] = "Résumé";
     msg["Date"] = "Sat, 07 Nov 2026 12:30:00 +0000";
     msg.set_content("Attached.\n");
-    msg.add_attachment(b"%PDF-1.7", maintype="application", subtype="pdf", filename="cv.pdf");
+    msg.add_attachment(
+        b"%PDF-1.7", maintype="application", subtype="pdf", filename="cv.pdf"
+    );
     print(msg.get_content_type(), msg.is_multipart(), len(list(msg.iter_parts())));
     back = email.message_from_bytes(msg.as_bytes(), policy=email.policy.default);
     print(back["Subject"], "|", back["To"].addresses[1].display_name);
@@ -34,14 +36,26 @@ with entry {
     }
     if isinstance(back, EmailMessage) {
         body = back.get_body();
-        print(repr(body.get_content()), [p.get_filename() for p in back.iter_attachments()]);
+        print(
+            repr(body.get_content()),
+            [p.get_filename() for p in back.iter_attachments()],
+        );
     }
     old = email.message_from_string("Subject: =?utf-8?q?R=C3=A9sum=C3=A9?=\n\nbody\n");
-    print(old["Subject"], email.header.decode_header(old["Subject"]), repr(old.get_payload()));
+    print(
+        old["Subject"],
+        email.header.decode_header(old["Subject"]),
+        repr(old.get_payload()),
+    );
     print(email.utils.parseaddr("Ada Lovelace <ada@example.org>"));
     print(email.utils.formataddr(("Bo, Jr.", "bo@example.org")));
-    print(email.utils.parsedate_to_datetime("Sat, 07 Nov 2026 12:30:00 +0000").isoformat());
-    print(quopri.encodestring("Résumé = done".encode()), quopri.decodestring(b"R=C3=A9sum=C3=A9"));
+    print(
+        email.utils.parsedate_to_datetime("Sat, 07 Nov 2026 12:30:00 +0000").isoformat()
+    );
+    print(
+        quopri.encodestring("Résumé = done".encode()),
+        quopri.decodestring(b"R=C3=A9sum=C3=A9"),
+    );
 }
 ```
 
@@ -93,10 +107,14 @@ with entry {
     m.attach(MIMEText("plain\n", "plain"));
     m.attach(MIMEText("<p>html</p>\n", "html"));
     print(m["Subject"].encode(), [p.get_content_subtype() for p in m.get_payload()]);
-    bad = email.message_from_string("X: 1\nnot a header\n\nb", policy=email.policy.default);
+    bad = email.message_from_string(
+        "X: 1\nnot a header\n\nb", policy=email.policy.default
+    );
     print([type(d).__name__ for d in bad.defects], bad["X"]);
     try {
-        email.message_from_string("X: 1\nnot a header\n\nb", policy=email.policy.strict);
+        email.message_from_string(
+            "X: 1\nnot a header\n\nb", policy=email.policy.strict
+        );
     } except email.errors.MessageDefect as e {
         print("raised", type(e).__name__);
     }

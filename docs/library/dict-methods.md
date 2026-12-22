@@ -59,7 +59,11 @@ with entry {
     print();
     squares = {n: n * n for n in range(4) if n};
     del squares[1];
-    print(squares, {**squares, 9: 81}, sorted(d, key=lambda (k: str) -> int { return -d[k]; }));
+    print(
+        squares,
+        {**squares, 9: 81},
+        sorted(d, key=lambda (k: str) -> int { return -d[k]; }),
+    );
     try {
         print(d["missing"]);
     } except KeyError as e {
