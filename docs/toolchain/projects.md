@@ -34,7 +34,9 @@ neojac test
 neojac fmt .
 ```
 
-A project is built by its apps: its `archwire.jac` declares the app `shop`, whose space starts at `main`, and a module of the project is not built by its path ([build](build.md#a-module-of-a-project)).
+A project's `archwire.jac` names its apps and [packages](packages.md#jac-packages).
+Here the app `shop` runs the space whose entry is `main`. To build the program,
+use [the app's name](build.md#a-module-of-a-project).
 
 A project is kept in a git repository, which neojac's own commands read: [`neojac create`](#making-a-project-neojac-create) makes the project one, `neojac git init` at the root makes one of a project that is in none, with the git neojac carries, and every command warns of a project that is in none ([git](git.md#every-project-is-a-repository)).
 

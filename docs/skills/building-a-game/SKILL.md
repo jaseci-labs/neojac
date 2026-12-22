@@ -14,6 +14,21 @@ animation", "a simulation I can see", "a level editor". The game is a neojac pro
 For a page of forms, lists and buttons use `pages-and-components` instead, and for a server use
 `building-an-app`.
 
+## Running a native game with a separate engine package
+
+For a standalone native client, run `neojac build libjacengine` in the
+`engine/` project. Copy the entire `dist/libjacengine-<platform>` directory
+beside the game project as `installed`. Declare
+`engine = { path = "../installed" }` under `[packages]` in the game's
+`jac.toml`. Match the producer's compiler ABI and target. Import the
+services you need, for example `import from engine.play { Clock, Tape }`.
+
+Build the game with `--program --explain`. Verify its engine units say
+`took package`, then run the executable without Studio and check a recorded
+input sequence at a fixed tick. If the game also uses `engine.studio`, test
+the same sequence through [Studio inspection](../../toolchain/code.md#studio-wire-contract).
+Keep the [engine distribution](../../toolchain/packages.md) intact when it moves.
+
 ## For a Game Studio project
 
 For browser games, target WebGPU. Use the **greywake** time trial to check
@@ -28,7 +43,7 @@ and **perihelion** runs the same frame plan on Vulkan. Check the bindings
 in World, then verify pause, step, camera changes and capture in Playtest.
 If the adapter lacks timestamp queries, keep frame timing visible.
 
-For a WebGPU camera sequence, follow the [Beacon Sound tour](https://github.com/jaseci-labs/neojac/blob/main/examples/greywake/README.md#beacon-sound-tour).
+For a WebGPU camera sequence, follow the Beacon Sound tour in `examples/greywake/README.md`.
 Reuse the native scene builder with a `WebGraph`. For a fixed scene,
 follow the `WebScene` service in `film.jac` and check that two clients
 receive the same file. Use `SequenceClock.position` to sample between ticks.
@@ -46,7 +61,7 @@ Compare native and browser stills at the same resolution, with matching
 camera history and subpixel sample positions. In Builds,
 record requested buffer and texture bytes, frame interval p95, completion
 p95 and GPU p95 separately. Restart the tour for a fresh timing window.
-The [Greywake example](https://github.com/jaseci-labs/neojac/blob/main/examples/greywake/README.md#beacon-sound-tour)
+The Greywake example in `examples/greywake/README.md`
 gives the 720p reference shots and budgets.
 
 For a native GPU game, start with `examples/perihelion` and
@@ -59,7 +74,7 @@ resize, selection and stopping. Test shader output against known data before
 measuring a release build on the target GPU.
 
 For an indexed 3D scene, use the native **beacon** app in
-[`examples/greywake`](https://github.com/jaseci-labs/neojac/blob/main/examples/greywake/README.md#beacon-sound).
+`examples/greywake`.
 Build a mesh with linear colors and normals. Decode PNG or JPEG textures
 with `engine.image.decode` and specify a decoded byte budget. Bind color
 textures as sRGB and data textures with `srgb=False`. For a painted model

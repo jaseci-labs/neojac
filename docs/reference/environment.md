@@ -1,6 +1,6 @@
 ---
 description: Every environment variable neojac reads, sets for the programs it runs, or that a program it built reads - NEOJAC_*, the names an app may not take, color and terminal variables, SDKROOT and the installer's - with what reads each and what it does.
-keywords: environment variables, NEOJAC_SIGN_P12, NEOJAC_SIGN_AZURE_ENDPOINT, NEOJAC_NOTARY_KEY, NEOJAC_CARRIED, NEOJAC_STARTED_CARRIED, NEOJAC_DESKTOP, NEOJAC_STORE_DIR, NEOJAC_CONFIG_DIR, XDG_CONFIG_HOME, APPDATA, NEOJAC_TELEMETRY, NEOJAC_TELEMETRY_URL, DO_NOT_TRACK, CI, HOME, NEOJAC_PROGRESS_TO, NEOJAC_RECORD_TO, NEOJAC, NEOJAC_TEST_DIR, NEOJAC_SLOTS, NEOJAC_DIAGNOSTICS_TO, NEOJAC_EXPLAIN_TO, NEOJAC_EXE, NEOJAC_RUST_HOST_SYSROOT, NEOJAC_RUST_SYSROOT, NEOJAC_PORT_TO, NEOJAC_DEPENDENCY_DIGEST, NEOJAC_BIN_DIR, NEOJAC_BROWSE_SESSION, GITHUB_TOKEN, GH_TOKEN, NO_COLOR, FORCE_COLOR, CLICOLOR_FORCE, TERM, XDG_CACHE_HOME, XDG_RUNTIME_DIR, LOCALAPPDATA, SDKROOT, JAC_GC, JAC_THREADS, JAC_APP
+keywords: environment variables, NEOJAC_SIGN_P12, NEOJAC_SIGN_AZURE_ENDPOINT, NEOJAC_NOTARY_KEY, NEOJAC_CARRIED, NEOJAC_STARTED_CARRIED, NEOJAC_DESKTOP, NEOJAC_STORE_DIR, NEOJAC_CONFIG_DIR, XDG_CONFIG_HOME, APPDATA, NEOJAC_TELEMETRY, NEOJAC_TELEMETRY_URL, DO_NOT_TRACK, CI, HOME, NEOJAC_PROGRESS_TO, NEOJAC_RECORD_TO, NEOJAC, NEOJAC_TEST_DIR, NEOJAC_SLOTS, NEOJAC_DIAGNOSTICS_TO, NEOJAC_EXPLAIN_TO, NEOJAC_EXE, NEOJAC_RUST_HOST_SYSROOT, NEOJAC_RUST_SYSROOT, NEOJAC_PORT_TO, NEOJAC_DEPENDENCY_DIGEST, NEOJAC_BIN_DIR, NEOJAC_RELEASE_DIR, RELEASES_REPO, NEOJAC_BROWSE_SESSION, GITHUB_TOKEN, GH_TOKEN, NO_COLOR, FORCE_COLOR, CLICOLOR_FORCE, TERM, XDG_CACHE_HOME, XDG_RUNTIME_DIR, LOCALAPPDATA, SDKROOT, JAC_GC, JAC_THREADS, JAC_APP
 ---
 # Environment variables
 
@@ -11,7 +11,8 @@ neojac needs no environment variable: a release carries its runtime, its toolcha
 | Variable | Read by | What it does |
 |---|---|---|
 | `NEOJAC_CARRIED` | Every command | A directory to read in place of what neojac carries: each of `lib/`, `rt/`, `rt/stdjac/`, `abstractions/`, `libraries/`, `docs/` and `VERSION` that the directory holds is read there, and each it does not is read from inside neojac. stdjac, `rt/stdjac/`, is a part of its own: an `rt/` that holds nothing but `stdjac/` gives stdjac and leaves the rest of the runtime to neojac, and an `rt/` with no `stdjac/` is read with neojac's stdjac. `abstractions/` and `libraries/` are one tree, as a plugin names the libraries it declares by their place beside it, so the directory holds both or neither. It is for building neojac itself: a neojac built from source carries nothing, runs with `NEOJAC_CARRIED=build/carried`, and says so when it is run without ([build](../toolchain/build.md#how-the-runtime-is-found)); and for checking what neojac is released with against a release: a directory that holds a checkout's `abstractions/`, `libraries/`, `docs/` and, as `rt/stdjac/`, its `stdjac/`, makes the release read those and the rest from inside itself. It is part of the compiler a build records: a change to it makes the next build run ([The store](../toolchain/store.md#when-a-build-has-nothing-to-do)) |
-| `NEOJAC_STORE_DIR` | Every command | The store's directory, instead of `neojac/` in the per-user cache directory: what neojac compiles, fetches and writes out of itself, for every project ([The store](../toolchain/store.md)) |
+| `NEOJAC_RELEASE_DIR` | [Cross-builds](../toolchain/build.md#--target-building-for-another-platform) and Windows setup of a WSL project | On a cache miss, read the target command archive, checksum and release manifest from this directory instead of downloading them. The installed version and release ID must match the manifest. |
+| `NEOJAC_STORE_DIR` | Every command | The parent directory of the versioned store (`artifacts-v3/`), instead of `neojac/` in the per-user cache directory: what neojac compiles, fetches and writes out of itself, for every project ([The store](../toolchain/store.md)) |
 | `XDG_CACHE_HOME` | The same, on Linux | Where the per-user cache directory is, when `NEOJAC_STORE_DIR` is unset (else `~/.cache`) |
 | `LOCALAPPDATA` | The same, on Windows | Where the per-user cache directory is, when `NEOJAC_STORE_DIR` is unset |
 | `NEOJAC_CONFIG_DIR` | `login`, `publish`, `cloud`, `agent`, `code`, `git` | neojac's configuration directory, instead of `neojac/` in the per-user configuration directory: the session `neojac login` keeps ([publish](../toolchain/publish.md#signing-in)), the agents you added ([code](../toolchain/code.md#working-with-an-agent)), the projects `neojac code` has opened, and its sign-ins to the hosts of repositories (`hosts`), which `neojac git` reads for its transfers ([code](../toolchain/code.md#signing-in-to-the-host)) |
@@ -32,7 +33,7 @@ neojac needs no environment variable: a release carries its runtime, its toolcha
 | `LC_ALL`, `LC_CTYPE`, `LANG` | Every command that shows a status line | The first that is set decides whether the terminal takes UTF-8: without it, the status line is drawn in ASCII and the outcome has no `✓` |
 | `NEOJAC_BROWSE_SESSION` | `browse` | The session a command is for, when it has no `--session` (else `default`) ([browse](../toolchain/browse.md#a-session)) |
 | `XDG_RUNTIME_DIR` | `browse`, on Linux | The directory the sessions' directories are under, as `neojac/browse/`; unset, or no directory, they are under the system's temporary directory, as `neojac-<user>/browse/` ([browse](../toolchain/browse.md#how-a-session-is-held)) |
-| `SDKROOT` | `cc`, `c++` for a macOS target | A macOS SDK whose headers, frameworks and libraries a compile and link use, instead of the macOS stubs neojac carries. `-isysroot` on the command line does the same |
+| `SDKROOT` | Jac project builds, `cc` and `c++` targeting macOS | Selects the SDK for headers, frameworks and libraries. A project relinks when the selected SDK changes, a linked stub changes or a preferred stub appears. Pass `-isysroot` to select an SDK for a C or C++ command. Bundled Python and Node hosts always use the carried SDK. |
 | `PATH` | The tools | `neojac node` and the Rust tools put their own directories first on it for the programs they start |
 | `NEOJAC_SIGN_P12`, `NEOJAC_SIGN_PASSWORD`, `NEOJAC_NOTARY_KEY`, `NEOJAC_NOTARY_KEY_ID`, `NEOJAC_NOTARY_ISSUER_ID` | `build` of a desktop app for macOS | The Developer ID certificate that signs the app, as a PKCS #12 file in base64, and its password; an App Store Connect API key (its `.p8` file's text), its ID and its issuer's, by which Apple notarizes it. All five or none ([Signing](#signing-an-app)) |
 | `NEOJAC_SIGN_AZURE_TENANT_ID`, `NEOJAC_SIGN_AZURE_CLIENT_ID`, `NEOJAC_SIGN_AZURE_CLIENT_SECRET`, `NEOJAC_SIGN_AZURE_ENDPOINT`, `NEOJAC_SIGN_AZURE_ACCOUNT`, `NEOJAC_SIGN_AZURE_PROFILE` | `build` of a desktop app for Windows | The app registration that may sign (its directory, its ID and a secret of its), the Azure Artifact Signing account's URI, the account and its certificate profile. All six or none ([Signing](#signing-an-app)) |
@@ -114,10 +115,12 @@ The standard library reads the variables Python's does, with Python's meaning: `
 
 ## Read by the installer
 
-`install.sh` reads these; neojac itself does not ([Install](../start/install.md)):
+These variables configure [install.sh](../start/install.md).
 
 | Variable | What it changes | Default |
 |---|---|---|
+| `NEOJAC_RELEASE_DIR` | Local directory with the command archive and checksum for `--version`. Leave `RELEASES_REPO` unset. | none |
+| `RELEASES_REPO` | GitHub `owner/repository` for an online installation from publicly readable downloads. Leave `NEOJAC_RELEASE_DIR` unset. | `jaseci-labs/neojac` |
 | `NEOJAC_BIN_DIR` | Where `neojac` goes | `~/.local/bin` |
-| `NEOJAC_STORE_DIR`, `XDG_CACHE_HOME` | Read by `--uninstall` alone, as neojac reads them: where the store it removes is | `neojac/` in the per-user cache directory |
+| `NEOJAC_STORE_DIR`, `XDG_CACHE_HOME` | Read by `--uninstall` alone, as neojac reads them: where the parent of the store it removes is | `neojac/` in the per-user cache directory |
 | `GITHUB_TOKEN`, `GH_TOKEN` | Sent with the request for the latest release, so it is not held to GitHub's rate limit for unauthenticated requests | none |

@@ -62,9 +62,9 @@ language is taken into a project by [`neojac absorb`](packages.md#taking-in-a-re
 **A project whose wiring has errors is opened too,** with each error drawn where it is, where
 [`neojac arch`](arch.md#the-whole-project-is-checked) refuses it.
 
-**The page goes from one project to another.** The pane of sessions lists the projects that are
-open, in the order they were opened: the one the page shows, with its sessions under it, and
-each other as a row.
+**The sessions pane lists open projects in the order they were opened.** When several
+projects are open, each expanded session list scrolls independently. In the desktop app,
+switching projects keeps your rows expanded or folded in that window.
 
 - **A project is open from when it is opened,** from a page or in
   [the app](#neojac-as-an-app), with the one the page showed then, **until it is closed** from
@@ -76,11 +76,12 @@ each other as a row.
   none serves, this `neojac code` starts another there, as you would by running it in that
   directory, and the page goes to it when it is up. What it started ends with it, however it
   ends.
-- **A row says what its project is doing:** `2 working` while its agents have turns running,
-  `needs you` when one of them waits for your answer, and otherwise when the project was opened
-  last. Unfolded, a session that is working or waiting is marked so. The page asks every four
+- **Other projects show their activity** with labels like `2 working` while their agents
+  have turns running or `needs you` when one waits for your answer.
+  Unfolded, a session that is working or waiting is marked so. The page asks every four
   seconds while it is visible, and its server asks each other open project's own `neojac code`.
-- **Open projects of one name say where each is,** under the name.
+- **Projects with the same name** show enough of each folder path to distinguish them.
+  Hover over a label to see the full path.
 - **A row's button closes its project,** shown when the pointer is on the row. The project
   leaves the list, and what it kept, its sessions and its files, stays with it. Where its agents
   are at work or its app is running, the button asks first and closes at a second click.
@@ -400,15 +401,18 @@ distribution first.
   Recent, where Windows' welcome lists it beside the projects on Windows.
 - **The app puts its own release for Linux into the distribution,** the first time a project
   or the welcome of that distribution is opened, and again once the app is a newer release.
-  It is the app's own version, so the two are never different releases. The app fetches
+  For a publicly readable release the app downloads
   `neojac-<version>-linux-<machine>.gz` from its release, checks it against the release's
   `.sha256`, and writes it to `~/.local/share/neojac/app/<version>/neojac` in the distribution
   (under `$XDG_DATA_HOME` where that is set), taking away the version it put there before.
+  For private or offline setup, put the matching Linux archive, checksum and release
+  manifest in a Windows directory. Set `NEOJAC_RELEASE_DIR` to that directory before
+  starting the Windows app. It uses the [same checks as a cross-build](build.md#--target-building-for-another-platform).
 - **Every window says how far that is,** under its bar, with a bar that fills: `Starting
   Ubuntu...`, `Fetching neojac <version> for Ubuntu: 120.0 of 310.4 MB`, then `Putting neojac
-  <version> into Ubuntu: ...`. It is fetched in parts, each tried again where the connection
-  fails, and kept in [the store](store.md) on Windows, so a second distribution, or the same
-  one again, is given it without a second fetch.
+  <version> into Ubuntu: ...`. Network downloads resume after an interrupted connection.
+  The Windows [store](store.md) keeps the verified command from either source, so
+  another distribution can use it offline.
 - **A project in a distribution is opened while you go on.** What asked for it is answered at
   once, and the window goes to the project when its server is up; `neojac code --window` run in
   such a folder prints `Neojac is opening it, in a distribution of the Windows Subsystem for
@@ -643,14 +647,14 @@ Choose **Polar** to look down on the disk. In **Playtest**, pause and step once
 to advance the orbits by 1/60 second. This scene has no recorded timeline.
 
 In `examples/greywake`, choose **Studio → beacon → Run** for the native
-[Beacon Sound flight](https://github.com/jaseci-labs/neojac/blob/main/examples/greywake/README.md#beacon-sound).
+Beacon Sound flight described in the example’s README.
 Pick **Channel** and pause in **Playtest** to inspect a wave. Choose
 **Fly the channel** to run the pilot, then click a split in **Gameplay**
 to rewind the flight. Capture a take, change the camera and choose
 **Compare with current** to reproduce the recorded view offscreen. In **World**,
 select **Lighting** to follow its sampled textures back to **Surface**.
 
-For the [Beacon Sound tour](https://github.com/jaseci-labs/neojac/blob/main/examples/greywake/README.md#beacon-sound-tour),
+For the Beacon Sound tour in `examples/greywake/README.md`,
 choose **Studio → passage → Run**. The browser uses WebGPU to render
 the same coast and camera path. In **Sequence**, scrub to tick 420,
 inspect **Windward** and save a take. Move to the waterline at tick 120
@@ -709,9 +713,25 @@ Use **Changes** to review the files. Removing a take only removes its local snap
 Use `shader(stage, kernel(f).code("portable"), ports)` from `engine.shader`
 to analyze the stage once. In a native build or asset cooker, call
 `program.wgsl()` for WGSL source or `program.binary()` for a SPIR-V module.
-Both have a `main` entry point. The shader interface in
-[Perihelion](https://github.com/jaseci-labs/neojac/blob/main/examples/perihelion/README.md)
-describes each port.
+Both have a `main` entry point. The shader interface section of
+`examples/perihelion/README.md` describes each port.
+
+The portable format starts with `jac.f32.1` on its own line. Each subsequent
+line is one instruction, numbered from zero. The leading `param NAME WIDTH`
+instructions have unique names and match the supplied ports in order. Width
+zero denotes an f32 scalar and widths 1 through 4 denote that many f32 lanes
+per row. A `read PARAM LANE` or `write PARAM LANE VALUE` addresses a one-based
+parameter and a zero-based lane. Values refer to earlier scalar results,
+including scalar parameters. The engine rejects unknown revisions, duplicate
+names, invalid references and incompatible bindings before emitting either
+shader format.
+
+`FramePlan.upload` accepts complete rows in a flat `list[f32]` at storage
+slots 0 through 3. The renderer copies these four-byte elements into its own
+storage. A later upload to that slot must preserve the row count and width.
+A pass checks the shader's row width and accessed range against the allocation.
+A CPU or CUDA tensor pointer is not a graphics buffer handle. Copy device
+data to the host and supply the packed values to the renderer.
 
 Define scene setup against `engine.render.FramePlan`. Pass a `FrameGraph`
 for native rendering or a `WebGraph(width, height, depth=False)` to cook a
@@ -1057,7 +1077,7 @@ a PNG from the GPU without swapping the live display. Include the recorded
 inputs only on request. For comparison, replay them in an independent game
 state and render its camera at the requested tick.
 
-See [Perihelion](https://github.com/jaseci-labs/neojac/blob/main/examples/perihelion/README.md) for the native controls
+See `examples/perihelion/README.md` for the native controls
 and shader interface. For a lit mesh, see `engine.deferred` in Greywake's
 `beacon.jac` and `impl/beacon.coast.impl.jac`. Supply positions, normals and
 linear base colors with `Mesh.vertex`, then connect indices with `Mesh.triangle`.
@@ -1134,11 +1154,16 @@ submitted frame. Each call advances the subpixel sample and stores the
 camera pose and lens. Reset it on a cut or a seek.
 
 ```jac
-if cut {
-    history.reset();
+import from engine.render { FrameGraph }
+import from engine.deferred { Camera, Sun, Temporal }
+
+def draw(gpu: FrameGraph, camera: Camera, sun: Sun, history: Temporal, cut: bool) {
+    if cut {
+        history.reset();
+    }
+    values = camera.parameters(gpu, sun, history);
+    gpu.frame(values, reset_history=cut);
 }
-values = camera.parameters(gpu, sun, history);
-gpu.frame(values, reset_history=cut);
 ```
 
 With `deferred(gpu, mesh, render_scale=0.75)`, geometry and direct light
@@ -1459,7 +1484,7 @@ completed frame. A negative time means no measurement is available.
 
 #### Hosting a native race
 
-[Beacon Sound](https://github.com/jaseci-labs/neojac/blob/main/examples/greywake/README.md#beacon-sound) shows how to
+Beacon Sound in `examples/greywake/README.md` shows how to
 run two clients against one headless server. The example uses trusted TCP
 peers. It has no authentication or encryption.
 
@@ -1585,13 +1610,17 @@ skin in the document and the default scene. For static scenes use
 `engine.assets.import_gltf` to get a `Mesh`.
 
 ```jac
-with open("pilot.glb", "rb") as source {
-    pilot = import_actor(source.read());
+import from engine.assets { import_actor }
+
+def sample_walk(seconds: float) {
+    with open("pilot.glb", "rb") as source {
+        pilot = import_actor(source.read());
+    }
+    part = pilot.mesh;
+    rig = pilot.rig;
+    pose = rig.sample(pilot.clips["Walk"], seconds);
+    palette = rig.palette(pose);
 }
-part = pilot.mesh;
-rig = pilot.rig;
-pose = rig.sample(pilot.clips["Walk"], seconds);
-palette = rig.palette(pose);
 ```
 
 Export opaque triangles with metallic-roughness factors, vertex colors
@@ -1617,18 +1646,19 @@ Keep the rig and clips available to the game separately.
 For example, a hinge one unit above a base can swing a two-part mesh.
 
 ```jac
-rig = Skeleton([
-    ("Base", -1, Transform()),
-    ("Hinge", 0, Transform(0.0, 1.0, 0.0)),
-]);
-turn = Track(
-    [0.0, 1.0],
-    [Transform().rotation, Transform.euler(0.0, 0.0, 0.0, 0.7).rotation],
-    "rotation",
-);
-clip = Clip(1.0, rotations={"Hinge": turn});
-pose = rig.sample(clip, seconds, repeat=False);
-palette = rig.palette(rig.blend(rig.rest, pose, strength));
+import from engine.animation { Skeleton, Transform, Track, Clip }
+
+def swing(seconds: float, strength: float) {
+    rig = Skeleton([("Base", -1, Transform()), ("Hinge", 0, Transform(0.0, 1.0, 0.0))]);
+    turn = Track(
+        [0.0, 1.0],
+        [Transform().rotation, Transform.euler(0.0, 0.0, 0.0, 0.7).rotation],
+        "rotation",
+    );
+    clip = Clip(1.0, rotations={"Hinge": turn});
+    pose = rig.sample(clip, seconds, repeat=False);
+    palette = rig.palette(rig.blend(rig.rest, pose, strength));
+}
 ```
 
 `Clip` accepts translation and rotation tracks by joint name. A missing
@@ -1693,23 +1723,29 @@ load mono samples in the range −1 to 1 with `mix.clip(samples, rate)` or use
 standalone program, `embed` from `jaclang.comptime` puts the file in the build.
 
 ```jac
-mix = Mixer(voices=8);
-try {
-    bell = mix.wave(embed("sound/harbor.wav"));
-    if mix.listen() {
-        source = Sound(4.0, 2.0, 6.0, radius=3.0, gain=0.4, room=0.25);
-        mix.play(0, bell, source);
-        while gpu.poll() {
-            mix.x = camera.x;
-            mix.y = camera.y;
-            mix.z = camera.z;
-            mix.yaw = camera.yaw;
-            mix.place(0, source);
-            gpu.frame(camera.parameters(gpu, sun));
+import from engine.render { FrameGraph }
+import from engine.deferred { Camera, Sun }
+import from engine.audio { Mixer, Sound }
+
+def play(gpu: FrameGraph, camera: Camera, sun: Sun, data: bytes) {
+    mix = Mixer(voices=8);
+    try {
+        bell = mix.wave(data);
+        if mix.listen() {
+            source = Sound(4.0, 2.0, 6.0, radius=3.0, gain=0.4, room=0.25);
+            mix.play(0, bell, source);
+            while gpu.poll() {
+                mix.x = camera.x;
+                mix.y = camera.y;
+                mix.z = camera.z;
+                mix.yaw = camera.yaw;
+                mix.place(0, source);
+                gpu.frame(camera.parameters(gpu, sun));
+            }
         }
+    } finally {
+        mix.close();
     }
-} finally {
-    mix.close();
 }
 ```
 
@@ -1747,6 +1783,62 @@ See `examples/greywake/main.jac` and its implementation for the complete connect
    Capture a JPEG or PNG and the input log only on request. For comparison, render from the
    supplied take and restore the live state. The host checks the source window,
    origin, channel and message order. It matches a capture to the request that asked for it.
+
+#### Studio wire contract
+
+Native games can use `engine.studio.Inspector` for a frame graph or
+`engine.studio.Viewport().receive(data)` for a custom host. Keep one
+decoder per connection. With `JAC_DEV_FRAMED=port:token`, connect to
+loopback, send the token and a newline, then announce a surface with a
+newline-terminated JSON object such as
+`{"does":"viewport","viewport":1,"window":1,"docked":false}`. The window
+number is positive and unique within that connection. Studio addresses
+the window with `heard: "viewport"` and a JSON string in `said`. Each
+request line is at most 1 MiB, excluding the newline. Preserve a partial
+line until the next read. The decoder ignores incompatible requests and
+raises `ValueError` for oversized lines.
+
+The inner request has `gameview: 1` and a string `op`. For native
+`dock`, send the host, a Boolean `visible`, and `size` as integer pixel
+coordinates and extents `[x,y,width,height]`. A separate window uses
+`{"kind":"window","parent":0}`. Embedded `x11` and `win32` hosts use a
+positive parent handle. Each extent is at most 65535 and must be
+positive while visible. Placement works before inspection starts.
+
+All other requests carry a nonempty string `channel` and a positive,
+strictly increasing `request` within that channel. Start with `inspect`
+to bind the channel. Use `read` to refresh state. Browsers exchange the
+same objects directly with the parent window. Native games include
+the reply under `gameview` in another surface announcement. Example
+request and reply metadata follow. A successful reply also includes
+the scene in `state`. The native inspector reports the Vulkan adapter
+and driver under `state.stats.renderer`. Its `software` flag identifies
+a CPU renderer, which cannot demonstrate physical GPU coverage.
+
+```json
+{"gameview":1,"op":"inspect","channel":"session","request":1}
+{"gameview":1,"channel":"session","request":1,"serial":1}
+```
+
+Each reply advances `serial`. A browser game can publish a local change
+with request zero. Counters and input samples must be integers that
+JavaScript represents exactly. Studio ignores stale replies and replies
+for requests it has yet to send.
+
+* `capture` takes no argument. Return a JPEG or PNG data URL in
+  `state.capture`. When supporting `recording`, return `state.inputs`
+  with one integer per recorded tick. A cinematic without player
+  input can omit this track. Studio checks live captures and imported
+  takes before retaining them.
+* `recording` loads the input array. `compare` renders a saved camera at
+  `value.time` and `value.tick`, using `value.inputs` when present.
+  A tick may equal the log length. Return the rendered tick, image,
+  triangle count and target in `state.matched` as `tick`, `capture`,
+  `triangles` and `target`. A reply for another tick cannot replace
+  the comparison. The game still validates its own camera, input
+  encoding and scene constraints.
+
+#### Browser input
 
 For browser input, import `ActionMap` from `gameview`. Create a map such as
 `actions = ActionMap({"KeyW": "ahead", "ArrowUp": "ahead", "KeyS": "astern"})`.
@@ -2164,8 +2256,8 @@ below the picture.
     additional directories, neojac includes its store when it opens or resumes a session.
     This lets commands take the store lock and reuse builds in a sandbox that allows writes
     to workspace directories. The agent still controls its permissions. If you set
-    `NEOJAC_STORE_DIR`, use a dedicated directory because the agent can have access to the
-    whole directory.
+    `NEOJAC_STORE_DIR`, use a dedicated directory because each session can access the active
+    versioned store inside it. Sibling directories stay outside that grant.
   - **The picture shows where the others are.** The box the shown session's agent is in is
     outlined as below; a box another session's agent is working in has a dotted outline.
   - **The sessions share the project's files,** and each agent is told when another is at work.
@@ -2615,7 +2707,7 @@ The page's server is the server of neojac's own app, and what the page asks of i
 functions, as any app's page calls its server ([Crossings](../apps/crossings.md)):
 
 ```text
-POST <server>/__jac/call/neojac/compiler.tools.answers/<function>
+POST <server>/__jac/call/neojac/neojac.tools.answers/<function>
 Authorization: Bearer <the key, or a token>
 Content-Type: application/json
 
@@ -2635,7 +2727,7 @@ A caller with no key or token, or one that is refused what it asks, is answered 
 | `picture(focus, view, profile, diff, base, at)` | The picture with layer summaries, contents, project name and stamp |
 | `source(file, line, diff, base, at)` | A file's lines |
 | `find(q)` | What a word names |
-| `stamp(client)` | The number that changes when the project's files do |
+| `stamp(client)` | The picture version, updated when project files, the Git branch or HEAD change. Reading history leaves it unchanged. |
 | `docs_nav()`, `docs_page(page)`, `docs_find(q)` | [The docs](#the-docs): their map, a page, a search |
 | `turns(said, reads)` | One message of the [turns protocol](turns.md), as text: with `reads` true a method that changes nothing, which one who watches may ask; without it, any |
 | `lsp_taken(client)`, `lsp_send(client, said)` | The language server's messages for a client of it, and one sent to it |

@@ -38,7 +38,9 @@ with entry {
     old = signal.signal(signal.SIGUSR1, on_usr1);
     print(old == signal.SIG_DFL);
     signal.raise_signal(signal.SIGUSR1);
-    print(signal.strsignal(signal.SIGTERM).startswith("Terminated"), signal.SIGINT.value);
+    print(
+        signal.strsignal(signal.SIGTERM).startswith("Terminated"), signal.SIGINT.value
+    );
 }
 ```
 
@@ -83,7 +85,9 @@ with entry {
     (leader, follower) = pty.openpty();
     attrs = termios.tcgetattr(follower);
     tty.setraw(follower);
-    print(termios.tcgetattr(follower)[3] & termios.ECHO == 0, attrs[3] & termios.ECHO != 0);
+    print(
+        termios.tcgetattr(follower)[3] & termios.ECHO == 0, attrs[3] & termios.ECHO != 0
+    );
     print(os.isatty(follower), len(getpass.getuser()) > 0);
     syslog.openlog("docs-example", syslog.LOG_PID, syslog.LOG_USER);
     print(syslog.LOG_MASK(syslog.LOG_ERR), syslog.LOG_UPTO(syslog.LOG_WARNING));
@@ -141,7 +145,9 @@ with entry {
         slept += 1;
     }
     signal.setitimer(signal.ITIMER_REAL, 0);
-    print("stopped by", signal.Signals(stopped[0]).name, "in its first sleep:", slept == 1);
+    print(
+        "stopped by", signal.Signals(stopped[0]).name, "in its first sleep:", slept == 1
+    );
 }
 ```
 

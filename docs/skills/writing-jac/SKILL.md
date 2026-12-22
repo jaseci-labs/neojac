@@ -40,7 +40,7 @@ Look up, do not guess: `neojac docs lambda`, `neojac docs glob`, `neojac docs in
 3. **Fix and format what you changed:** `neojac fmt --fix <files>`. It moves bodies into `impl/`, deletes comments, rewrites old spellings (W3004, W3005) and lays the code out, even in a file that still has type errors; it leaves a file that does not parse as it was, and prints its errors. Never hand-format.
 4. **Check it.** `neojac check <main.jac>` checks that module, everything it imports, and the main module's own tests. It prints nothing and exits 0 when the program is right.
 5. **Resolve every error**, first to last, with `neojac docs <code>` for each code you do not know. Run `check` again until it is quiet. The skill `resolving-diagnostics` has the method.
-6. **Build and run.** A project is built by its apps: its `archwire.jac` declares the app whose space starts at the main module (`starting-a-project`). `neojac run <app>` builds it and runs it; `neojac build <app> -o main && ./main` keeps the executable. A module of a project is not built by its path (E5153). A file no project holds is: `neojac run main.jac`, `neojac build main.jac -o main`.
+6. **Build and run.** To run a project's program, use an app. Its `archwire.jac` declares the app whose space starts at the main module (`starting-a-project`). `neojac run <app>` builds it and runs it; `neojac build <app> -o main && ./main` keeps the executable. A module of a project is not built by its path (E5153). A file no project holds is: `neojac run main.jac`, `neojac build main.jac -o main`.
 7. **Test:** `neojac test <module.jac>` for the module you changed (`testing-and-formatting`).
 
 A program that shows most of the rules at once:

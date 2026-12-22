@@ -18,7 +18,7 @@ app, built from one archwire.
 Run them from the project's root, the directory with `archwire.jac`:
 
 ```sh
-neojac build                       # every app of the archwire
+neojac build                       # every app and package in the archwire
 neojac build web cli               # those apps
 neojac build web --profile fleet   # an app as a profile arranges it
 neojac run web                     # build the app, then run it
@@ -32,7 +32,7 @@ neojac build game --under /play/7/ # an app of pages, for the path another progr
 
 | Command | Does |
 |---|---|
-| `neojac build [<app>...] [--profile <profile>] [--place <directory>] [--under <path>] [<option>...]` | Builds the apps named, or every app, and prints each artifact's path |
+| `neojac build [<app>...] [--profile <profile>] [--place <directory>] [--under <path>] [<option>...]` | Builds the named apps, or all apps and packages when no names are given, and prints each artifact’s path |
 | `neojac run <app> [--fresh] [--profile <profile>] [--place <directory>] [<option>...] [-- <argument>...]` | Builds one app as `build` does, then runs it in its own place with the arguments after `--`; the status it ends with is the app's |
 | `neojac dev <app> [--listen <address \| port>] [--fresh] [--profile <profile>] [--place <directory>] [-- <argument>...]` | Builds one app, starts it, and from then on builds again what each edit reaches ([below](#working-on-an-app)) |
 | `neojac check [<app>...] [--profile <profile>] [--place <directory>]` | Checks the apps named, or every app and every space no app holds: each program an app is, on its host, as its build compiles it ([check](../toolchain/check.md#checking-a-project)) |
@@ -49,17 +49,17 @@ the others have been built, and the build exits with status 1.
 
 | Mistake | What neojac says |
 |---|---|
-| No `archwire.jac` in the directory | `` `neojac build` builds the apps of the project in this directory, and there is no archwire.jac here `` |
+| No `archwire.jac` in the directory | `` `neojac build` builds the apps and packages of the project in this directory, and there is no archwire.jac here `` |
 | An app the archwire does not declare | `this project has no app 'nope': its apps are web, desk` |
-| `neojac build` in a project that declares no app | E5152 |
-| A module of the project named by its path (`neojac build main.jac -o main`) | E5153: a project is built by its apps |
+| `neojac build` in a project with neither apps nor packages | E5152 |
+| A module of the project named by its path (`neojac build main.jac -o main`) | E5153. Name the app or package to build |
 | `neojac run` with no app, or with two | `it needs the app to run`; `it runs one app, and was given 2: what an app is given goes after --` |
 | `neojac dev` with no app, or with two | `it needs the app to work on`; `it works on one app, and was given 2: what an app is given goes after --` |
 | `--` after `neojac build` | `` `--` begins an app's arguments, which `neojac run` passes `` |
 | A profile the archwire does not declare | E1274 |
 
-**A project is built by its apps, and by nothing else.** The program a main module starts is an
-app like any other, a native space whose `entry` is the module and an app that runs it:
+**Build an app to run a program.** Declare a native space whose `entry` is the main module
+and an app that runs that space.
 
 <!-- example: not checked: an archwire is one file of a project -->
 ```jac
@@ -70,8 +70,10 @@ graph spaces {
 }
 ```
 
-A project with no app is refused (E5152), and so is one of its modules named by its path (E5153):
-[build](../toolchain/build.md#a-module-of-a-project) says where a file is still built by its path.
+A project can also declare [packages](../toolchain/packages.md#jac-packages).
+`neojac build geometry` builds the package named `geometry` even in a project with
+no apps. See [build](../toolchain/build.md#a-module-of-a-project) for when a file can
+be built by its path.
 
 ## An app's program takes a program's options
 
@@ -100,7 +102,7 @@ app's.
   uses Python or npm packages.
 - **`-o` never replaces what it did not write as the same kind:** a directory where the artifact
   is a file, or a file where it is a directory, is refused, and nothing is removed.
-- **A package takes none of them:** `neojac build <package> --release` is refused.
+- A named native package accepts `-o`, `--target`, `--plan` and `--explain`. App options such as `--release` are refused. See [Building packages](../toolchain/packages.md).
 
 ## What a build does
 
@@ -126,6 +128,12 @@ space's in its npm tree's, `.jac/build/<builder>/<app>/<space>/` in the tree's d
 modules are in neojac's [store](../toolchain/store.md), shared by every project. What the build
 gives you stays in `.jac/build/<app>/`: a desktop app's program, `calls.json` and `openapi.json`,
 whichever neojac built it.
+
+Concurrent builds of the same app in a project take turns, even with different
+profiles or `-o` destinations. Each checks the shared intermediate files after
+the preceding build finishes and reuses the parts that are still current.
+Different apps can build concurrently. Both `neojac run` and `neojac dev`
+release the build lock before starting the program.
 
 ### What of an app can be called
 
@@ -363,10 +371,15 @@ A build does only what a change reaches:
   build, and so is a directory of them.
 - The program is built again when its sources have, a module added to a package one of its spaces
   holds whole (`svc.*`) among them.
-- A bundle is made again when its bundler says something it read has changed.
-- Each part of the artifact is copied again only when what it is made from has changed.
+- For a built-in page or a bundler that reports its inputs, the compiler looks up the
+  matching output tree in the [store](../toolchain/store.md). Reverting an input can
+  recover a previous bundle while the store still holds it.
+- The compiler checks the placed tree against that result. It restores a missing or
+  damaged page from a verified copy and removes unexpected files from that page.
+  It leaves unchanged files in a matching tree in place, including WebAssembly modules.
 
-With nothing changed, `neojac build` runs nothing, and on a terminal says `✓ web is up to date`.
+With every action reusable and each output intact, `neojac build` reports
+`✓ web is up to date` on a terminal.
 
 `neojac build web --explain` says, for each program of the app, which of its units were made and why, and each program that had nothing to do as `unchanged <out>` ([A project's and an app's report](../toolchain/store.md#a-projects-and-an-apps-report)).
 

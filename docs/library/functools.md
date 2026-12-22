@@ -29,7 +29,9 @@ def by_len(a: str, b: str) -> int {
 with entry {
     print(reduce(lambda (a: int, b: int) -> int { return a + b; }, [1, 2, 3, 4], 10));
     cube = partial(power, exp=3);
-    print(cube(2), cube.keywords, partial(power, 2)(10), partial(power, Placeholder, 2)(5));
+    print(
+        cube(2), cube.keywords, partial(power, 2)(10), partial(power, Placeholder, 2)(5)
+    );
     print(fib(30), fib.cache_info());
     print(sorted(["ccc", "a", "bb"], key=cmp_to_key(by_len)));
 }

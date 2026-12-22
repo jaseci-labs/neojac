@@ -73,9 +73,28 @@ test "text that is no number" {
 
 ```sh
 neojac test prices.jac             # one module; its annexes come with it
+neojac test prices.jac --report results.json  # outcomes, timings and compiler SHA-256
 neojac test prices.jac -k label    # only tests whose names contain "label"
 neojac test                        # the directories jac.toml's [test] lists
 ```
+
+Use `--list` to preview the exact selection as one JSON record per line.
+In a project with [test owners and groups](../../toolchain/test.md#test-owners-and-groups),
+repeat `--component` to select tests owned by or affected by any of those
+components. Overlapping matches run once. Narrow that union with a named
+`--group`, a path or `-k`. To preview another platform, add `--target`.
+For example, with the `cart` and `checkout` components and `quick` group defined
+in that guide, preview the matching cases and then run the same selection.
+
+```sh
+neojac test --component cart --component checkout --group quick --list
+neojac test --component cart --component checkout --group quick --report results.json
+```
+
+A filtered report describes just its selected behaviors. Keep the target, compiler identity and selection with the results when comparing runs.
+
+Check the exit status before reading the report. A completed failing run
+writes results. An interrupted run can leave an earlier report in place.
 
 For the module above, where two tests are wrong on purpose:
 

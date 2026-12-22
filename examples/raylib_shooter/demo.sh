@@ -87,7 +87,7 @@ mkdir -p "$FETCHED" "$OUT" "$VENDOR"
 
 if ! command -v "$NEOJAC" >/dev/null 2>&1; then
   echo "Could not find '$NEOJAC'. Install neojac, or set NEOJAC to where it is:" >&2
-  echo "  curl -fsSL https://github.com/jaseci-labs/neojac/releases/latest/download/install.sh | bash" >&2
+  echo "  See docs/start/install.md for installation instructions." >&2
   exit 1
 fi
 echo ">> neojac   : $("$NEOJAC" version | head -1)"

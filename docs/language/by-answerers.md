@@ -297,7 +297,9 @@ obj Echo(ByStreams) {
         for w in words {
             yield ByEvent(kind=ByEventKind.TEXT, text=w.upper() + " ");
         }
-        yield ByEvent(kind=ByEventKind.USAGE, usage=ByUsage(requests=1, output_tokens=len(words)));
+        yield ByEvent(
+            kind=ByEventKind.USAGE, usage=ByUsage(requests=1, output_tokens=len(words))
+        );
         yield ByEvent(kind=ByEventKind.DONE, text=" ".join(words).upper());
     }
 }

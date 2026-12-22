@@ -583,9 +583,11 @@ What differs from a native space:
   where its statement stands, among the module's `with entry` code. One that module code above it
   calls is made just above that code, and one a global's value or another module's code reaches
   is made with the module. So `importlib.reload` of a module runs its code again as Python does: a
-  `def` below code that raises is left as it was, one above it made anew. Natively and on a
-  JavaScript host every declaration is made before any of the module's code. The space's
-  loader supplies a `__spec__` for modules loaded at startup and for those first loaded by
+  `def` below code that raises is left as it was, one above it made anew. Native code makes declarations before the module's entry blocks.
+  On a JavaScript host, functions and globals with inert initializers such as `None`
+  are available before entry blocks. Initializers that execute code and
+  [classes over values](../interop/npm.md#a-class-over-a-value) run in source
+  order with those blocks. The Python space's loader supplies a `__spec__` for modules loaded at startup and for those first loaded by
   an import. Both support `importlib.reload`.
 - **A module is a value**: a name bound to a module, or a submodule named through its package, is
   Python's module object, so `getattr(m, "f")`, `vars(m)` and `mock.patch.object(m, "f", ...)`

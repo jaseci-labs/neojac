@@ -4,7 +4,7 @@ keywords: browse, browser, headless, Chrome, snapshot, ref, click, fill, screens
 ---
 # browse
 
-`neojac browse` drives a real browser, a command at a time: it opens a page, prints what is on it, acts on it with the input a person's would be, and reads what the page logged. It is for an agent or a script that has to look at a running app, and it needs nothing installed beside neojac.
+`neojac browse` drives a real browser, a command at a time: it opens a page, prints what is on it, acts on it with the input a person's would be, and reads what the page logged. It is for an agent or a script that has to look at a running app, and it fetches its own browser. Linux needs the [system libraries for the headless shell](#the-browser).
 
 ```sh
 neojac browse open localhost:8000

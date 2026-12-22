@@ -85,16 +85,16 @@ neojac parse @files.txt
 neojac grammar <parser.jac> [--page] [-o <file>]
 ```
 
-`neojac grammar` reads the grammar out of a parser's source and prints it as EBNF. neojac's parser is `compiler/parsing/parser.jac` in neojac's repository, so the command is for working on neojac itself; the grammar of the neojac you run is in [Grammar](../reference/grammar.md) (`neojac docs reference/grammar`), and `neojac docs <rule>` prints one rule.
+`neojac grammar` reads the grammar out of a parser's source and prints it as EBNF. neojac's parser is `jac/parsing/parser.jac` in neojac's repository, so the command is for working on neojac itself; the grammar of the neojac you run is in [Grammar](../reference/grammar.md) (`neojac docs reference/grammar`), and `neojac docs <rule>` prints one rule.
 
 ```sh
-neojac grammar compiler/parsing/parser.jac
+neojac grammar jac/parsing/parser.jac
 ```
 
 ```text
 # The Jac grammar, read out of neojac's parser. Do not edit it by hand:
-# `neojac grammar compiler/parsing/parser.jac -o compiler/parsing/jac.spec` regenerates it, and
-# tests/driver/commands.jac fails while it differs from what the parser accepts.
+# `neojac grammar jac/parsing/parser.jac -o jac/parsing/jac.spec` regenerates it, and
+# tests/neojac/commands.jac fails while it differs from what the parser accepts.
 # Terminals in quotes are keywords and operators; UPPERCASE names are token
 # classes, defined by the lexer (the lexical rules close this file).
 
@@ -126,11 +126,11 @@ The grammar is read from three files: the parser's module, its annex `impl/<pars
 neojac: grammar: add.jac is not a parser's source: there is no impl/add.impl.jac. A parser's source is read with its annex in impl/ and the lexer.jac beside it, and its Parser.module is the rule its grammar starts from
 ```
 
-`compiler/parsing/jac.spec` in neojac's repository is this output, kept in the repository so that a change to the language shows in review as a change to it. It is the definition of Jac's syntax. A test fails while it differs from what the parser accepts, naming each rule that differs; after changing the parser, regenerate it:
+`jac/parsing/jac.spec` in neojac's repository is this output, kept in the repository so that a change to the language shows in review as a change to it. It is the definition of Jac's syntax. A test fails while it differs from what the parser accepts, naming each rule that differs; after changing the parser, regenerate it:
 
 ```sh
-neojac grammar compiler/parsing/parser.jac -o compiler/parsing/jac.spec
-neojac grammar compiler/parsing/parser.jac --page -o docs/reference/grammar.md
+neojac grammar jac/parsing/parser.jac -o jac/parsing/jac.spec
+neojac grammar jac/parsing/parser.jac --page -o docs/reference/grammar.md
 ```
 
 ## emit-js and emit-py

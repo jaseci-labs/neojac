@@ -574,7 +574,10 @@ with entry {
     print(first, second, next(g).name, next(g, None));
     print([s.name for s in sorted(spots(3), key=named, reverse=True)]);
     held = [Spot(name="a"), Spot(name="b")];
-    print([(i, s.name) for (i, s) in enumerate(iter(held))], [s.name for s in reversed(held)]);
+    print(
+        [(i, s.name) for (i, s) in enumerate(iter(held))],
+        [s.name for s in reversed(held)],
+    );
 }
 ```
 

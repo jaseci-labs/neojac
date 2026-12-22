@@ -15,6 +15,15 @@ neojac update on          # this neojac follows the releases
 neojac update off         # it stays as it is until `neojac update` is run
 ```
 
+## Private releases
+
+The updater reads the release location embedded in the installed program. Public builds use [GitHub Releases](https://github.com/jaseci-labs/neojac/releases). The updater needs publicly readable downloads. For a private release, download
+the newer installer or app package while signed in and follow the
+[installation steps](../start/install.md). A local command-line installation
+with `--version` stays pinned. For an app that checks automatically, run
+`neojac update off` to stop those checks. The updater always uses the release
+URL, even when `NEOJAC_RELEASE_DIR` is set for installation or cross-builds.
+
 ## What an update does
 
 1. **It fetches the release**: the download for this machine's platform,
