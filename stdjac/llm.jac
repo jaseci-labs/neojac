@@ -2,6 +2,7 @@
 calls, with its usage reported."""
 
 import json;
+import threading;
 import time;
 import uuid;
 import from llm.contract {
@@ -12,6 +13,7 @@ import from llm.contract {
     ByEventKind,
     ByUsage,
     Effort,
+    Handle,
     Message,
     Model,
     ModelReply,
@@ -23,6 +25,9 @@ import from llm.contract {
     Reads,
     Stop,
     Task,
+    begun,
+    is_stopping,
+    over,
 }
 
 enum IterationAction {
@@ -30,7 +35,8 @@ enum IterationAction {
     ABORT_WITH_SUMMARY = "abort",
 }
 
-glob _models: dict[str, dyn Model] = {};
+glob _models: dict[str, dyn Model] = {},
+     _models_lock: threading.RLock = threading.RLock();
 
 obj IterationContext {
     has iteration: int = 0,
@@ -52,10 +58,8 @@ obj LLM(By, ByStreams, ByChooser) {
         select: any = 1,
         intent: str = "",
         model: str = "",
-        session: str = "";
-
-    has key: str postinit,
-        stops: int postinit;
+        session: str = "",
+        key: str = "";
 
     def postinit;
 
@@ -63,10 +67,13 @@ obj LLM(By, ByStreams, ByChooser) {
     def stream(call: ByCall) -> Iterator[ByEvent];
     def choose(choice: ByChoice) -> list[int];
     def answer(call: ByCall, live: bool) -> Iterator[ByEvent];
+    def rounds(
+        call: ByCall, live: bool, asked: dyn Model, system: str, running: str
+    ) -> Iterator[ByEvent];
     def run_tools(named: dict[str, ByTool], uses: list[Part]) -> list[tuple[Part, Shown
         | None]];
     def delegate(
-        call: ByCall, live: bool, worker: dyn Model, system: str
+        call: ByCall, live: bool, worker: dyn Model, system: str, running: str
     ) -> Iterator[ByEvent];
     def offered -> list[ModelTool];
     def halted(name: str, text: str, live: bool) -> ByEvent;

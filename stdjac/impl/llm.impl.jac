@@ -1,11 +1,13 @@
 impl model_of(asker: LLM) -> dyn Model {
     (table, made) = bound_as("llm", asker);
-    if table not in _models {
-        m: dyn Model = made;
-        m.open(host());
-        _models[table] = m;
+    with _models_lock {
+        if table not in _models {
+            m: dyn Model = made;
+            m.open(host());
+            _models[table] = m;
+        }
+        return _models[table];
     }
-    return _models[table];
 }
 
 impl on_usage(f: Callable[[ByUsage], None]) {
@@ -152,12 +154,23 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
             "its size and its type; each file follows the arguments, after its name.";
     }
     asked = model_of(self);
-    if asked.does_tasks() {
-        for event in self.delegate(call, live, asked, system) {
+    running = begun(self.key);
+    try {
+        for event in (
+            self.delegate(call, live, asked, system, running)
+                if asked.does_tasks()
+                else self.rounds(call, live, asked, system, running)
+        ) {
             yield event;
         }
-        return;
+    } finally {
+        over(running);
     }
+}
+
+impl LLM.rounds(
+    call: ByCall, live: bool, asked: dyn Model, system: str, running: str
+) -> Iterator[ByEvent] {
     kept = self.conversation;
     before: list[Message] = list(kept) if kept is not None else [];
     turn: list[Message] = [
@@ -174,7 +187,6 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
     tries = 0;
     steps = 0;
     finish = False;
-    before_stop = self.stops;
     ended = ByEnd.ANSWERED;
     while True {
         began = time.time();
@@ -195,7 +207,7 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
         ) {
             if event.kind == ByEventKind.DONE {
                 got = event.value;
-            } elif self.stops != before_stop {
+            } elif is_stopping(running) {
                 break;
             } elif live {
                 heard += event.text if event.kind == ByEventKind.TEXT else "";
@@ -203,7 +215,7 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
                 yield event;
             }
         }
-        if got is None and self.stops != before_stop {
+        if got is None and is_stopping(running) {
             yield self.halted(call.name, whole + heard, live);
             return;
         }
@@ -230,7 +242,7 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
         if text != "" and not live {
             self.saw(ByEvent(kind=ByEventKind.TEXT, text=text));
         }
-        if self.stops != before_stop {
+        if is_stopping(running) {
             yield self.halted(call.name, whole, live);
             return;
         }
@@ -275,7 +287,7 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
                     role="user", parts=results + shown_files(call, asked.reads(), fresh)
                 ),
             );
-            if self.stops != before_stop {
+            if is_stopping(running) {
                 yield self.halted(call.name, whole, live);
                 return;
             }
@@ -353,7 +365,7 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
 }
 
 impl LLM.delegate(
-    call: ByCall, live: bool, worker: dyn Model, system: str
+    call: ByCall, live: bool, worker: dyn Model, system: str, running: str
 ) -> Iterator[ByEvent] {
     if self.conversation is not None {
         raise ByError(
@@ -362,8 +374,9 @@ impl LLM.delegate(
     }
     prompt = json.dumps(call.args, ensure_ascii=False);
     if not live and call.result_schema is not None {
-        prompt += "\n\nWhen you are done, end your reply with only JSON that fits this "
-            "schema:\n" + json.dumps(call.result_schema);
+        prompt += "\n\n"
+            "When you are done, end your reply with only JSON that fits this schema:\n"
+            + json.dumps(call.result_schema);
     }
     files: list[Part] = [];
     if len(call.files) > 0 {
@@ -371,6 +384,10 @@ impl LLM.delegate(
     }
     tries = 0;
     while True {
+        if is_stopping(running) {
+            yield self.halted(call.name, "", live);
+            return;
+        }
         began = time.time();
         text = "";
         ended = ByEnd.ANSWERED;
@@ -384,6 +401,7 @@ impl LLM.delegate(
                 model=self.model,
                 effort=self.effort,
                 owner=self.key,
+                call=running,
                 resume=self.session,
                 approve=self.allow,
                 tools=self.offered(),
@@ -444,8 +462,9 @@ impl LLM.delegate(
 }
 
 impl LLM.postinit {
-    self.key = uuid.uuid4().hex;
-    self.stops = 0;
+    if self.key == "" {
+        self.key = uuid.uuid4().hex;
+    }
 }
 
 impl LLM.offered -> list[ModelTool] {
@@ -500,12 +519,11 @@ impl LLM.connect {
 }
 
 impl LLM.tell(text: str) -> bool {
-    return model_of(self).tell(self.key, text);
+    return Handle(self.key).tell(text);
 }
 
 impl LLM.stop {
-    self.stops += 1;
-    model_of(self).stop(self.key);
+    Handle(self.key).stop();
 }
 
 impl LLM.close {

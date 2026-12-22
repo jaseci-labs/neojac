@@ -1,6 +1,8 @@
+import json;
 import os;
 import threading;
 import time;
+import from queue { SimpleQueue }
 import from common.contract { Host, Secret }
 import from llm.contract {
     Approval,
@@ -8,11 +10,13 @@ import from llm.contract {
     ByError,
     ByEvent,
     ByEventKind,
+    Handle,
     ModelTool,
     NotSignedIn,
     Part,
     PartKind,
     Task,
+    calls,
 }
 
 glob FAKE = "import json, os, select, sys, urllib.request\n"
@@ -20,8 +24,8 @@ glob FAKE = "import json, os, select, sys, urllib.request\n"
     "def program(sid, body, key=None):\n"
     "    at = served[sid][0]\n"
     "    key = key or at['headers'][0]['value']\n"
-    "    r = urllib.request.Request(at['url'], json.dumps({'jsonrpc': '2.0', 'id': "
-    "1, **body}).encode(), {'Authorization': key})\n"
+    "    r = urllib.request.Request(at['url'], json.dumps({'jsonrpc': '2.0', 'id': 1, "
+    "**body}).encode(), {'Authorization': key})\n"
     "    try:\n"
     "        got = urllib.request.urlopen(r).read().decode()\n"
     "        return json.loads(got.split('data: ')[-1])['result']\n"
@@ -52,12 +56,11 @@ glob FAKE = "import json, os, select, sys, urllib.request\n"
     "    how = m.get('method')\n"
     "    if how == 'initialize':\n"
     "        send({'jsonrpc': '2.0', 'id': m['id'], 'result': {'protocolVersion': 1, "
-    "'agentCapabilities': {'loadSession': True, 'promptQueueing': True, "
-    "'promptCapabilities': {'image': True, 'embeddedContext': 'FAKE_NO_HTTP' not in "
-    "os.environ}, "
-    "'mcpCapabilities': {'http': 'FAKE_NO_HTTP' not in os.environ}}, "
-    "'authMethods': [{'id': 'api-key', 'name': 'Use a key'}, {'id': 'browser', "
-    "'name': 'Sign in'}]}})\n"
+    "'agentCapabilities': {'loadSession': True, 'promptQueueing': 'FAKE_NO_QUEUE' not "
+    "in os.environ, 'promptCapabilities': {'image': True, 'embeddedContext': "
+    "'FAKE_NO_HTTP' not in os.environ}, 'mcpCapabilities': {'http': 'FAKE_NO_HTTP' not "
+    "in os.environ}}, 'authMethods': [{'id': 'api-key', 'name': 'Use a key'}, {'id': "
+    "'browser', 'name': 'Sign in'}]}})\n"
     "    elif how == 'authenticate':\n"
     "        signed = True\n"
     "        send({'jsonrpc': '2.0', 'id': m['id'], 'result': {}})\n"
@@ -103,8 +106,8 @@ glob FAKE = "import json, os, select, sys, urllib.request\n"
     "            send({'jsonrpc': '2.0', 'id': 950, 'method': "
     "'session/request_permission', 'params': {'sessionId': sid, 'toolCall': "
     "{'toolCallId': 'p1', 'name': 'mcp__program__add', 'rawInput': {'n': 2}}, "
-    "'options': [{'optionId': 'yes', 'kind': 'allow_once'}, {'optionId': 'no', "
-    "'kind': 'reject_once'}]}})\n"
+    "'options': [{'optionId': 'yes', 'kind': 'allow_once'}, {'optionId': 'no', 'kind': "
+    "'reject_once'}]}})\n"
     "            may = json.loads(sys.stdin.readline())['result']['outcome']"
     "['optionId']\n"
     "            got = [program(sid, {'method': 'tools/call', 'params': {'name': n, "
@@ -116,20 +119,20 @@ glob FAKE = "import json, os, select, sys, urllib.request\n"
     "            send({'jsonrpc': '2.0', 'id': m['id'], 'result': {}})\n"
     "            continue\n"
     "        if 'QUEUE' in said:\n"
-    "            more = json.loads(sys.stdin.readline())\n"
-    "            for (n, r) in [(m['id'], {'usage': {'inputTokens': 1}}), "
-    "(more['id'], {'usage': {'inputTokens': 2}})]:\n"
-    "                if n == more['id']:\n"
-    "                    note(sid, {'sessionUpdate': 'agent_message_chunk', 'content': "
-    "{'type': 'text', 'text': 'also ' + more['params']['prompt'][0]['text']}})\n"
-    "                send({'jsonrpc': '2.0', 'id': n, 'result': r})\n"
+    "            more = [json.loads(sys.stdin.readline()) for _ in range(2)]\n"
+    "            send({'jsonrpc': '2.0', 'id': m['id'], 'result': {'usage': "
+    "{'inputTokens': 1}}})\n"
+    "            for x in more:\n"
+    "                note(sid, {'sessionUpdate': 'agent_message_chunk', 'content': "
+    "{'type': 'text', 'text': 'also ' + x['params']['prompt'][0]['text'] + '. '}})\n"
+    "                send({'jsonrpc': '2.0', 'id': x['id'], 'result': {'usage': "
+    "{'inputTokens': 2}}})\n"
     "            continue\n"
     "        if 'TOOLS' in said:\n"
     "            for u in [{'sessionUpdate': 'tool_call', 'title': 'Terminal', 'name': "
-    "'Bash', 'kind': 'execute', 'status': 'pending', 'rawInput': {}}, {'title': "
-    "'rm a', 'rawInput': {'command': 'rm a'}}, {'rawInput': {'command': 'rm a', "
-    "'description': 'Remove a'}}, {'status': 'failed', 'rawOutput': 'no such "
-    "file'}]:\n"
+    "'Bash', 'kind': 'execute', 'status': 'pending', 'rawInput': {}}, {'title': 'rm "
+    "a', 'rawInput': {'command': 'rm a'}}, {'rawInput': {'command': 'rm a', "
+    "'description': 'Remove a'}}, {'status': 'failed', 'rawOutput': 'no such file'}]:\n"
     "                note(sid, {'sessionUpdate': 'tool_call_update', 'toolCallId': "
     "'t9', **u})\n"
     "            send({'jsonrpc': '2.0', 'id': m['id'], 'result': {}})\n"
@@ -155,7 +158,9 @@ glob FAKE = "import json, os, select, sys, urllib.request\n"
     "'edit', 'rawInput': {'file_path': 'x.txt'}},\n"
     "            'options': [{'optionId': 'yes', 'kind': 'allow_once', 'name': "
     "'Allow'}, {'optionId': 'no', 'kind': 'reject_once', 'name': 'Reject'}]}})\n"
-    "        a = json.loads(sys.stdin.readline())\n"
+    "        a = {}\n"
+    "        while 'result' not in a:\n"
+    "            a = json.loads(sys.stdin.readline())\n"
     "        picked = a.get('result', {}).get('outcome', {}).get('optionId', '')\n"
     "        note(sid, {'sessionUpdate': 'tool_call_update', 'toolCallId': 't1', "
     "'status': 'completed', 'content': [{'type': 'content', 'content': {'type': "
@@ -243,6 +248,46 @@ test "a task's updates arrive as events, in order, and its answer ends it" {
     assert got[-1].text.endswith("{\"picked\": \"yes\"}"), got[-1].text;
 }
 
+test "allow is asked on the thread that made the call" {
+    a = fake_agent();
+    asked: list[int] = [];
+    rule = lambda (p: Approval) -> bool {
+        asked.append(threading.get_ident());
+        return p.args == {"file_path": "x.txt"};
+    };
+    got = list(a.work(task("x", approve=rule)));
+    assert got[2].result == "yes" and asked == [threading.get_ident()];
+}
+
+test "a task being stopped is allowed nothing more" {
+    a = fake_agent();
+    said = "";
+    for e in a.work(task("x", approve=allow_all)) {
+        Handle("x").stop();
+        said = e.text;
+    }
+    assert said.endswith("{\"picked\": \"\"}"), said;
+}
+
+test "an agent that takes nothing more during a task is told nothing" {
+    a = fake_agent({"FAKE_NO_QUEUE": "1"});
+    for _ in a.work(task("x", "SLOW")) {
+        assert not Handle("x").tell("add milk");
+        Handle("x").stop();
+    }
+}
+
+test "a stream left early cancels its task, and the session goes on" {
+    a = fake_agent();
+    for _ in a.work(task("x", "SLOW")) {
+        break;
+    }
+    assert len(calls) == 0;
+    began = time.time();
+    assert answer_of(a, task("x")).startswith("s1 turn 2,");
+    assert time.time() - began < 3, "the first task was not cancelled";
+}
+
 test "with no rule to approve it, what the agent asks to do is refused" {
     a = fake_agent();
     got = list(a.work(task("x")));
@@ -280,25 +325,32 @@ test "what the agent reports spending becomes the task's usage" {
     assert second.cost == 0.25, str(second.cost);
 }
 
-test "stop cancels the running task, which ends as stopped" {
+def halt(key: str, said: SimpleQueue[bool]) {
+    h = Handle(key);
+    h.stop();
+    h.stop();
+    said.put(h.tell("late"));
+}
+
+test "stop from another thread cancels the running task, which ends as stopped" {
     a = fake_agent();
+    h = Handle("x");
+    h.stop();
+    said = SimpleQueue[bool]();
+    t = threading.Thread(target=halt, args=("x", said));
     got: list[ByEvent] = [];
-    runner = threading.Thread(
-        target=lambda { got.extend(list(a.work(task("x", "SLOW")))); }, daemon=True
-    );
-    runner.start();
-    waited = 0;
-    while a.session_of("x") == "" and waited < 100 {
-        time.sleep(0.05);
-        waited += 1;
+    for e in a.work(task("x", "SLOW")) {
+        if len(got) == 0 {
+            t.start();
+        }
+        got.append(e);
     }
-    time.sleep(0.3);
-    a.stop("x");
-    runner.join(10);
-    assert len(got) > 0 and got[-1].kind == ByEventKind.DONE, (
-        str([e.kind for e in got])
-    );
+    t.join();
+    assert got[-1].kind == ByEventKind.DONE, str([e.kind for e in got]);
     assert got[-1].ended == ByEnd.STOPPED;
+    assert not said.get(), "a stopping task took more";
+    assert len(calls) == 0;
+    assert answer_of(a, task("x")).startswith("s1 turn 2,");
 }
 
 test "a session is resumed by its id, and forgetting it starts a new one" {
@@ -317,13 +369,8 @@ test "after the agent dies, each owner's session is loaded again on its next tas
     a = fake_agent();
     answer_of(a, task("x"));
     answer_of(a, task("y"));
-    a.proc.kill();
-    a.proc.wait();
-    waited = 0;
-    while a.alive and waited < 100 {
-        time.sleep(0.05);
-        waited += 1;
-    }
+    os.kill(a.line.pid, 9);
+    assert a.line.gone.wait(5);
     back = answer_of(a, task("y"));
     assert back.startswith("s2 turn 1,") and a.session_of("y") == "s2", back;
     assert not back.startswith("s2 turn 1, 2 chars,"), back;
@@ -336,7 +383,7 @@ test "env from the plugin's table reaches the agent program" {
 
 test "tokens add up every model the agent reports using, or fall back to its usage" {
     plain: dict[str, any] = {
-        "usage": {"inputTokens": 7, "outputTokens": 3, "cachedReadTokens": 2}
+        "usage": {"inputTokens": 7, "outputTokens": 3, "cachedReadTokens": 2},
     };
     assert tokens_of(plain) == [7, 3, 2, 0];
     both: dict[str, any] = {
@@ -390,27 +437,32 @@ test "connect opens the session before any task, with the model asked for" {
     }
 }
 
-test "what is told during a task joins it, and its usage counts both" {
-    a = fake_agent();
-    assert not a.tell("x", "early");
-    got: list[ByEvent] = [];
-    runner = threading.Thread(
-        target=lambda { got.extend(list(a.work(task("x", "QUEUE")))); }, daemon=True
-    );
-    runner.start();
-    told = False;
-    for _ in range(100) {
-        told = a.tell("x", "add milk");
-        if told {
-            break;
+def add_milk(key: str, said: SimpleQueue[bool]) {
+    h = Handle(key);
+    for _ in range(500) {
+        if h.tell("add milk") {
+            said.put(h.tell("and eggs"));
+            return;
         }
-        time.sleep(0.05);
+        time.sleep(0.01);
     }
-    runner.join(10);
-    assert told and got[-1].text == "also add milk", str([e.text for e in got]);
+    said.put(False);
+}
+
+test "what is told during a task joins it, and its usage counts all of it" {
+    a = fake_agent();
+    h = Handle("x");
+    assert not h.tell("early");
+    said = SimpleQueue[bool]();
+    threading.Thread(target=add_milk, args=("x", said), daemon=True).start();
+    got = list(a.work(task("x", "QUEUE")));
+    assert said.get() and got[-1].text == "also add milk. also and eggs. ", str([
+        e.text
+        for e in got
+    ]);
     used = [e for e in got if e.kind == ByEventKind.USAGE][0].usage;
-    assert used.input_tokens == 3;
-    assert not a.tell("x", "late");
+    assert used.input_tokens == 5;
+    assert not h.tell("late");
 }
 
 test "a tool's event waits for its arguments, and its result says what it gave" {
@@ -452,14 +504,14 @@ test "close ends the agent program, and the next task starts one and goes on" {
     a = fake_agent();
     answer_of(a, task("x"));
     answer_of(a, task("y"));
-    first = a.proc;
+    first = a.line;
     a.close();
-    assert first.wait(5) is not None;
+    assert first.gone.wait(5);
     a.forget("y");
     assert answer_of(a, task("x")).startswith("s1 turn 1,");
     answer_of(a, task("y"));
     assert a.session_of("y") == "s1", "a forgotten session came back";
-    assert a.proc is not first;
+    assert a.line is not first;
 }
 
 test "the program's own tools run on the caller's thread, and need no approval" {
@@ -481,12 +533,9 @@ test "the program's own tools run on the caller's thread, and need no approval" 
     ], str(got);
     assert got[0].args == {"n": 2};
     assert got[-1].text
-        == "[[\"add\"], \"yes\", [[\"sum 4\", false], "
-            "[\"no such tool\", true]], 401]", (
-        got[-1].text
-    );
+        == "[[\"add\"], \"yes\", [[\"sum 4\", false], [\"no such tool\", true]], 401]", (got[-1].text);
     assert len(ran) == 2 and ran[0][2] == threading.get_ident();
-    late = tool_reply(a.sessions["x"].shelf, "add", {}, lambda {});
+    late = json.loads(tool_reply(a.sessions["x"].shelf, "add", {}, lambda {}));
     assert late["result"]["isError"] and len(ran) == 2;
     t.tools = [];
     try {
@@ -495,9 +544,9 @@ test "the program's own tools run on the caller's thread, and need no approval" 
     } except ByError as e {
         assert "reset()" in str(e), str(e);
     }
-    many = len(shelves);
+    many = len(tool_lists);
     a.forget("x");
-    assert len(shelves) == many - 1;
+    assert len(tool_lists) == many - 1;
 }
 
 test "an agent that takes no tool server is not given the program's tools" {
@@ -513,16 +562,15 @@ test "an agent that takes no tool server is not given the program's tools" {
 }
 
 test "only an agent's own word makes a call one of the program's tools" {
-    shelf = Shelf(tools=[ModelTool(name="add", doc="", schema={})], key="k");
-    assert is_own(shelf, {"name": "mcp__program__add"}, False);
-    assert is_own(shelf, {"rawInput": {"server": "program", "tool": "add"}}, False);
-    assert is_own(shelf, {"title": "program_add"}, True);
-    assert not is_own(shelf, {"title": "program_add"}, False);
-    assert not is_own(shelf, {"name": "Bash", "title": "mcp__program__add"}, True);
+    assert is_own(["add"], {"name": "mcp__program__add"}, False);
+    assert is_own(["add"], {"rawInput": {"server": "program", "tool": "add"}}, False);
+    assert is_own(["add"], {"title": "program_add"}, True);
+    assert not is_own(["add"], {"title": "program_add"}, False);
+    assert not is_own(["add"], {"name": "Bash", "title": "mcp__program__add"}, True);
     assert not is_own(
-        shelf, {"title": "program_add", "rawInput": {"command": "rm a"}}, True
+        ["add"], {"title": "program_add", "rawInput": {"command": "rm a"}}, True
     );
-    assert not is_own(None, {"name": "mcp__program__add"}, False);
+    assert not is_own([], {"name": "mcp__program__add"}, False);
 }
 
 test "a file goes to the agent in the shape its type has over ACP" {

@@ -11,8 +11,8 @@ impl chosen_agent -> list[str] {
         }
     } except Exception {}
     raise ByError(
-        "[llm acp] no agent: give `command` in its table, or add one with "
-        "`neojac agent add`"
+        "[llm acp] no agent: give `command` in its table, or add one with `neojac "
+        "agent add`",
     );
 }
 
@@ -163,8 +163,9 @@ impl Door.do_GET {
 impl Door.do_POST {
     raw = self.rfile.read(int(self.headers.get("Content-Length") or "0"));
     key = str(self.headers.get("Authorization") or "").removeprefix("Bearer ");
-    shelf = shelves.get(key);
-    if shelf is None {
+    try {
+        listed = tool_lists[key];
+    } except KeyError {
         self.say(401, "");
         return;
     }
@@ -179,15 +180,15 @@ impl Door.do_POST {
     } elif "id" not in msg {
         self.say(202, "");
     } elif msg.get("method") == "tools/call" {
-        self.run_tool(shelf, msg);
+        self.run_tool(key, msg);
     } else {
         self.say(
-            200, json.dumps({"jsonrpc": "2.0", "id": msg["id"], **served(shelf, msg)})
+            200, json.dumps({"jsonrpc": "2.0", "id": msg["id"], **served(listed, msg)})
         );
     }
 }
 
-impl Door.run_tool(shelf: Shelf, msg: dict[str, any]) {
+impl Door.run_tool(key: str, msg: dict[str, any]) {
     p = msg.get("params") or {};
     self.send_response(200);
     self.send_header("Content-Type", "text/event-stream");
@@ -199,8 +200,8 @@ impl Door.run_tool(shelf: Shelf, msg: dict[str, any]) {
     };
     try {
         beat();
-        got = tool_reply(shelf, str(p.get("name", "")), p.get("arguments") or {}, beat);
-        reply = json.dumps({"jsonrpc": "2.0", "id": msg["id"], **got});
+        got = tool_reply(key, str(p.get("name", "")), p.get("arguments") or {}, beat);
+        reply = json.dumps({"jsonrpc": "2.0", "id": msg["id"], **json.loads(got)});
         self.wfile.write(f"event: message\ndata: {reply}\n\n".encode("utf-8"));
         self.wfile.flush();
     } except OSError {}
@@ -209,16 +210,22 @@ impl Door.run_tool(shelf: Shelf, msg: dict[str, any]) {
 impl door_port -> int {
     with door_lock {
         if len(door) == 0 {
-            server = ThreadingHTTPServer(("127.0.0.1", 0), Door);
-            server.daemon_threads = True;
-            door.append(int(server.server_address[1]));
-            threading.Thread(target=server.serve_forever, daemon=True).start();
+            up = SimpleQueue[int]();
+            threading.Thread(target=serve_door, args=(up,), daemon=True).start();
+            door.append(up.get());
         }
         return door[0];
     }
 }
 
-impl served(shelf: Shelf, msg: dict[str, any]) -> dict[str, any] {
+impl serve_door(up: SimpleQueue[int]) {
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Door);
+    server.daemon_threads = True;
+    up.put(int(server.server_address[1]));
+    server.serve_forever();
+}
+
+impl served(listed: str, msg: dict[str, any]) -> dict[str, any] {
     how = str(msg.get("method", ""));
     p = msg.get("params") or {};
     if how == "initialize" {
@@ -232,54 +239,41 @@ impl served(shelf: Shelf, msg: dict[str, any]) -> dict[str, any] {
     } elif how == "ping" {
         return {"result": {}};
     } elif how == "tools/list" {
-        return {
-            "result": {
-                "tools": [
-                    {
-                        "name": t.name,
-                        "description": t.doc,
-                        "inputSchema": t.schema,
-                        "_meta": {"anthropic/alwaysLoad": True},
-                    }
-                    for t in shelf.tools
-                ],
-            },
-        };
+        return {"result": {"tools": json.loads(listed)}};
     }
     return {"error": {"code": -32601, "message": "not offered: " + how}};
 }
 
-impl tool_reply(
-    shelf: Shelf, name: str, args: any, beat: Callable[[], None]
-) -> dict[str, any] {
-    ask = Wanted(name=name, raw=json.dumps(args), done=threading.Event());
-    q = shelf.events;
-    if q is not None {
-        q.put(ask);
-        try {
-            while not ask.done.wait(2.0) {
-                if shelf.events is not q {
-                    break;
+impl tool_reply(key: str, name: str, args: any, beat: Callable[[], None]) -> str {
+    late = tool_result("the tool was not run: the program's task is over", True);
+    room = queue_at(tool_rooms, key);
+    if room is None {
+        return late;
+    }
+    ticket = secrets.token_hex(8);
+    back = SimpleQueue[str]();
+    tool_waits[ticket] = back;
+    asks = {"name": name, "args": args, "ticket": ticket};
+    room.put(json.dumps({"method": "program/tool", "params": asks}));
+    try {
+        while True {
+            try {
+                return back.get(timeout=2.0);
+            } except Empty {
+                if queue_at(tool_rooms, key) is None {
+                    return late;
                 }
-                beat();
             }
-        } except OSError {
-            ask.left = True;
-            raise;
+            beat();
         }
+    } finally {
+        queue_at(tool_waits, ticket, True);
     }
-    if not ask.done.is_set() {
-        ask.text = "the tool was not run: the program's task is over";
-        ask.failed = True;
-    }
-    return {
-        "result": {
-            "content": blocks_of(
-                [Part(kind=PartKind.TEXT, text=ask.text)] + ask.parts
-            ),
-            "isError": ask.failed,
-        },
-    };
+}
+
+impl tool_result(text: str, failed: bool, parts: list[Part] = []) -> str {
+    shown = blocks_of([Part(kind=PartKind.TEXT, text=text)] + parts);
+    return json.dumps({"result": {"content": shown, "isError": failed}});
 }
 
 impl blocks_of(parts: list[Part]) -> list[dict[str, any]] {
@@ -292,10 +286,7 @@ impl blocks_of(parts: list[Part]) -> list[dict[str, any]] {
             data = base64.b64encode(p.data).decode("ascii");
             out.append({"type": kind, "mimeType": p.ctype, "data": data});
         } else {
-            held: dict[str, any] = {
-                "uri": "program:///" + p.name,
-                "mimeType": p.ctype,
-            };
+            held: dict[str, any] = {"uri": "program:///" + p.name, "mimeType": p.ctype};
             if kind == "text" or p.ctype == "application/json" {
                 held["text"] = p.data.decode("utf-8", "replace");
             } else {
@@ -307,11 +298,7 @@ impl blocks_of(parts: list[Part]) -> list[dict[str, any]] {
     return out;
 }
 
-impl is_own(shelf: Shelf | None, u: dict[str, any], by_title: bool) -> bool {
-    if shelf is None {
-        return False;
-    }
-    names = [t.name for t in shelf.tools];
+impl is_own(names: list[str], u: dict[str, any], by_title: bool) -> bool {
     given = u.get("rawInput");
     raw: dict[str, any] = given if isinstance(given, dict) else {};
     if "command" in raw {
@@ -325,14 +312,220 @@ impl is_own(shelf: Shelf | None, u: dict[str, any], by_title: bool) -> bool {
         or title in ["program_" + n for n in names];
 }
 
+impl queue_at(
+    of: ConcurrentDict[str, SimpleQueue[str]], key: str, take: bool = False
+) -> SimpleQueue[str] | None {
+    try {
+        return of.pop(key) if take else of[key];
+    } except KeyError {
+        return None;
+    }
+}
+
+impl note(tail: ConcurrentList[str], said: str) {
+    tail.append(said[0:300]);
+    if len(tail) > 8 {
+        try {
+            tail.pop(0);
+        } except IndexError {}
+    }
+}
+
+impl as_line(msg: dict[str, any]) -> str {
+    return json.dumps({"jsonrpc": "2.0", **msg}, ensure_ascii=False) + "\n";
+}
+
+impl permitted(options: any, allow: bool, stopping: bool) -> dict[str, any] {
+    picked = "" if stopping else pick_option(options or [], allow);
+    if picked == "" {
+        return {"outcome": {"outcome": "cancelled"}};
+    }
+    return {"outcome": {"outcome": "selected", "optionId": picked}};
+}
+
+impl keep_agent(
+    how: str,
+    up: SimpleQueue[str],
+    routes: ConcurrentDict[str, SimpleQueue[str]],
+    wire: SimpleQueue[tuple[str, str, str]],
+    tail: ConcurrentList[str],
+    ending: threading.Event,
+    gone: threading.Event,
+) {
+    given = json.loads(how);
+    try {
+        proc = subprocess.Popen(
+            given["cmd"],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            cwd=given["where"],
+            env=given["env"],
+            creationflags=0x08000000 if sys.platform.startswith("win") else 0,
+        );
+    } except (OSError, ValueError) as e {
+        up.put(str(e));
+        return;
+    }
+    fds: list[int] = [];
+    for pipe in [proc.stdin, proc.stdout, proc.stderr] {
+        fds.append(os.dup(pipe.fileno()));
+        pipe.close();
+    }
+    threading.Thread(
+        target=write_agent, args=(fds[0], routes, wire, ending), daemon=True
+    ).start();
+    threading.Thread(
+        target=read_agent, args=(fds[1], routes, wire, tail, ending), daemon=True
+    ).start();
+    threading.Thread(target=read_errors, args=(fds[2], tail), daemon=True).start();
+    up.put("#" + str(proc.pid));
+    ending.wait();
+    wire.put(("end", "", ""));
+    for push in [None, proc.terminate, proc.kill] {
+        if push is not None {
+            push();
+        }
+        try {
+            note(tail, "it quit (exit code " + str(proc.wait(3)) + ")");
+            break;
+        } except subprocess.TimeoutExpired {}
+    }
+    gone.set();
+    for q in routes.snapshot().values() {
+        q.put("");
+    }
+}
+
+impl read_agent(
+    fd: int,
+    routes: ConcurrentDict[str, SimpleQueue[str]],
+    wire: SimpleQueue[tuple[str, str, str]],
+    tail: ConcurrentList[str],
+    ending: threading.Event,
+) {
+    try {
+        with os.fdopen(fd, "r", encoding="utf-8", errors="replace") as said {
+            for text in said {
+                raw = text.strip();
+                if raw == "" {
+                    continue;
+                }
+                try {
+                    msg: any = json.loads(raw);
+                } except ValueError {
+                    note(tail, raw);
+                    continue;
+                }
+                if not isinstance(msg, dict) {
+                    continue;
+                }
+                how = str(msg.get("method", ""));
+                if how == "" {
+                    q = queue_at(routes, "#" + str(msg.get("id")), True);
+                    if q is not None {
+                        q.put(raw);
+                    }
+                    continue;
+                }
+                p = msg.get("params");
+                given: dict[str, any] = p if isinstance(p, dict) else {};
+                room = queue_at(routes, str(given.get("sessionId", "")));
+                asks = how == "session/request_permission";
+                if room is not None and (asks or how == "session/update") {
+                    room.put(raw);
+                } elif "id" in msg {
+                    reply: dict[str, any] = {"id": msg["id"]};
+                    if asks {
+                        reply["result"] = permitted(given.get("options"), False, False);
+                    } else {
+                        reply["error"] = {
+                            "code": -32601,
+                            "message": "not offered: " + how,
+                        };
+                    }
+                    wire.put(("line", "", as_line(reply)));
+                }
+            }
+        }
+    } except (OSError, ValueError) {}
+    ending.set();
+}
+
+impl read_errors(fd: int, tail: ConcurrentList[str]) {
+    try {
+        with os.fdopen(fd, "r", encoding="utf-8", errors="replace") as said {
+            for text in said {
+                if text.strip() != "" {
+                    note(tail, text.strip());
+                }
+            }
+        }
+    } except (OSError, ValueError) {}
+}
+
+impl write_agent(
+    fd: int,
+    routes: ConcurrentDict[str, SimpleQueue[str]],
+    wire: SimpleQueue[tuple[str, str, str]],
+    ending: threading.Event,
+) {
+    n = 1;
+    try {
+        with os.fdopen(
+            fd, "w", encoding="utf-8", errors="replace", newline="\n"
+        ) as to {
+            while True {
+                (how, at, said) = wire.get();
+                if how == "end" {
+                    return;
+                }
+                if how == "stop" {
+                    said = as_line({
+                        "method": "session/cancel",
+                        "params": {"sessionId": at},
+                    });
+                } elif how == "tell" {
+                    room = queue_at(routes, at);
+                    if room is None {
+                        continue;
+                    }
+                    room.put(
+                        json.dumps({"method": "program/asked", "params": {"n": n}})
+                    );
+                    routes["#" + str(n)] = room;
+                    blocks = [{"type": "text", "text": said}];
+                    said = as_line({
+                        "id": n,
+                        "method": "session/prompt",
+                        "params": {"sessionId": at, "prompt": blocks},
+                    });
+                    n += 2;
+                }
+                to.write(said);
+                to.flush();
+            }
+        }
+    } except (OSError, ValueError) {
+        ending.set();
+    }
+}
+
+impl why(line: Line) -> str {
+    said = line.tail.snapshot();
+    for text in reversed(said) {
+        low = text.lower();
+        if "error" in low or "fail" in low or "not " in low {
+            return text;
+        }
+    }
+    return said[-1] if len(said) > 0 else "it stopped answering";
+}
+
 impl Acp.postinit {
-    self.proc = None;
-    self.lock = threading.Lock();
-    self.cond = threading.Condition();
+    self.line = None;
+    self.lock = threading.RLock();
     self.next_id = 0;
-    self.answers = {};
-    self.alive = False;
-    self.tail = [];
     self.where = "";
     self.loads = False;
     self.queues = False;
@@ -341,8 +534,8 @@ impl Acp.postinit {
     self.ways = [];
     self.by_key = "";
     self.sessions = {};
-    self.owners = {};
     self.lost = {};
+    self.gates = {};
 }
 
 impl Acp.open(host: dyn Host) {}
@@ -351,15 +544,17 @@ impl Acp.does_tasks -> bool {
     return True;
 }
 
-impl Acp.ready {
-    with self.cond {
-        if self.proc is None or not self.alive {
-            self.start();
+impl Acp.ready -> Line {
+    with self.lock {
+        line = self.line;
+        if line is None or line.ending.is_set() {
+            return self.start();
         }
+        return line;
     }
 }
 
-impl Acp.start {
+impl Acp.start -> Line {
     cmd = self.command if len(self.command) > 0 else chosen_agent();
     where = self.dir if self.dir != "" else tempfile.mkdtemp(prefix="neojac-acp-");
     self.where = os.path.abspath(os.path.expanduser(where));
@@ -369,34 +564,29 @@ impl Acp.start {
     if found is not None {
         cmd = [found] + cmd[1:];
     }
-    try {
-        self.proc = subprocess.Popen(
-            cmd,
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            cwd=self.where,
-            env=given,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            bufsize=1,
-            creationflags=0x08000000 if sys.platform.startswith("win") else 0,
-        );
-    } except (OSError, ValueError) as e {
-        raise ByError("[llm acp] the agent did not start: " + str(e));
+    line = Line(
+        routes=ConcurrentDict[str, SimpleQueue[str]](),
+        wire=SimpleQueue[tuple[str, str, str]](),
+        tail=ConcurrentList[str](),
+        ending=threading.Event(),
+        gone=threading.Event(),
+    );
+    how = json.dumps({"cmd": cmd, "where": self.where, "env": given});
+    up = SimpleQueue[str]();
+    threading.Thread(
+        target=keep_agent,
+        args=(how, up, line.routes, line.wire, line.tail, line.ending, line.gone),
+        daemon=True,
+    ).start();
+    said = up.get();
+    if not said.startswith("#") {
+        raise ByError("[llm acp] the agent did not start: " + said);
     }
-    self.alive = True;
-    self.tail = [];
-    self.lost.update({o: s.id for (o, s) in self.sessions.items()});
-    for old in self.sessions.values() {
-        self.drop(old);
-    }
-    self.sessions = {};
-    self.owners = {};
-    threading.Thread(target=self.read, args=(self.proc,), daemon=True).start();
-    threading.Thread(target=self.drain, args=(self.proc,), daemon=True).start();
+    line.pid = int(said[1:]);
+    self.leave();
+    self.line = line;
     got = self.call(
+        line,
         "initialize",
         {
             "protocolVersion": 1,
@@ -408,7 +598,8 @@ impl Acp.start {
         60.0,
     );
     if "error" in got {
-        raise ByError("[llm acp] the agent did not start: " + self.why());
+        self.close();
+        raise ByError("[llm acp] the agent did not start: " + why(line));
     }
     hello = got.get("result") or {};
     offered = hello.get("agentCapabilities") or {};
@@ -419,34 +610,57 @@ impl Acp.start {
     self.shows = offered.get("promptCapabilities") or {};
     self.ways = hello.get("authMethods") or [];
     if self.by_key != "" {
-        self.call("authenticate", {"methodId": self.by_key}, 60.0);
+        self.call(line, "authenticate", {"methodId": self.by_key}, 60.0);
     }
+    return line;
 }
 
-impl Acp.shelf_for(task: Task) -> Shelf | None {
+impl Acp.leave {
+    for (owner, s) in self.sessions.items() {
+        self.lost[owner] = s.id;
+        if s.shelf != "" {
+            tool_lists.pop(s.shelf);
+        }
+    }
+    self.sessions = {};
+}
+
+impl Acp.shelve(task: Task) -> str {
     if len(task.tools) == 0 {
-        return None;
+        return "";
     }
     if not self.http {
         raise ByError(task.name + ": this agent can't be given the program's tools");
     }
-    shelf = Shelf(tools=task.tools, key=secrets.token_hex(24));
-    shelves[shelf.key] = shelf;
-    return shelf;
-}
-
-impl Acp.drop(s: Session) {
-    if s.shelf is not None {
-        shelves.pop(s.shelf.key, None);
-    }
+    key = secrets.token_hex(24);
+    tool_lists[key] = json.dumps([
+        {
+            "name": t.name,
+            "description": t.doc,
+            "inputSchema": t.schema,
+            "_meta": {"anthropic/alwaysLoad": True},
+        }
+        for t in task.tools
+    ]);
+    return key;
 }
 
 impl Acp.session_for(task: Task) -> Session {
-    with self.cond {
+    with self.lock {
+        gate = self.gates.setdefault(task.owner, threading.Lock());
+    }
+    with gate {
+        return self.open_session(task);
+    }
+}
+
+impl Acp.open_session(task: Task) -> Session {
+    line = self.ready();
+    names = [t.name for t in task.tools];
+    with self.lock {
         if task.owner in self.sessions {
             kept = self.sessions[task.owner];
-            had = kept.shelf.tools if kept.shelf is not None else [];
-            if [t.name for t in had] != [t.name for t in task.tools] {
+            if kept.offers != names {
                 raise ByError(
                     task.name + ": the tools changed in a session; reset() starts anew"
                 );
@@ -459,19 +673,20 @@ impl Acp.session_for(task: Task) -> Session {
         raise ByError(task.name + ": this agent can't resume a session");
     }
     sid = task.resume or before;
-    shelf = self.shelf_for(task);
+    shelf = self.shelve(task);
     servers: list[dict[str, any]] = [];
-    if shelf is not None {
+    if shelf != "" {
         servers.append({
             "type": "http",
             "name": "program",
             "url": f"http://127.0.0.1:{door_port()}/mcp",
-            "headers": [{"name": "Authorization", "value": "Bearer " + shelf.key}],
+            "headers": [{"name": "Authorization", "value": "Bearer " + shelf}],
         });
     }
     got: dict[str, any] = {};
     if sid != "" {
         got = self.call(
+            line,
             "session/load",
             {"sessionId": sid, "cwd": self.where, "mcpServers": servers},
             120.0,
@@ -488,7 +703,7 @@ impl Acp.session_for(task: Task) -> Session {
     }
     if sid == "" or "error" in got {
         got = self.call(
-            "session/new", {"cwd": self.where, "mcpServers": servers}, 120.0
+            line, "session/new", {"cwd": self.where, "mcpServers": servers}, 120.0
         );
         if "error" in got {
             raise failure(task.name, got, self.ways);
@@ -499,17 +714,22 @@ impl Acp.session_for(task: Task) -> Session {
     modes = result.get("modes") or {};
     ids = [m.get("id") for m in modes.get("availableModes", [])];
     if self.mode != "" and self.mode in ids {
-        self.call("session/set_mode", {"sessionId": sid, "modeId": self.mode}, 30.0);
+        self.call(
+            line, "session/set_mode", {"sessionId": sid, "modeId": self.mode}, 30.0
+        );
     }
     s = Session(
         id=sid,
-        shelf=shelf,
+        line=line,
+        inbox=SimpleQueue[str](),
         busy=threading.Lock(),
+        offers=names,
+        shelf=shelf,
         options=result.get("configOptions") or [],
     );
-    with self.cond {
+    line.routes[sid] = s.inbox;
+    with self.lock {
         self.sessions[task.owner] = s;
-        self.owners[sid] = task.owner;
     }
     return s;
 }
@@ -525,6 +745,7 @@ impl Acp.tune(s: Session, task: Task) {
             continue;
         }
         got = self.call(
+            s.line,
             "session/set_config_option",
             {"sessionId": s.id, "configId": option.get("id", category), "value": want},
             30.0,
@@ -544,138 +765,39 @@ impl Acp.tune(s: Session, task: Task) {
     }
 }
 
-impl Acp.write(msg: dict[str, any]) -> bool {
-    line = json.dumps(msg, ensure_ascii=False) + "\n";
+impl Acp.send(
+    line: Line, method: str, params: dict[str, any], to: SimpleQueue[str]
+) -> int {
     with self.lock {
-        try {
-            self.proc.stdin.write(line);
-            self.proc.stdin.flush();
-            return True;
-        } except (OSError, ValueError, AttributeError) {
-            return False;
-        }
-    }
-}
-
-impl Acp.post(n: int, method: str, params: dict[str, any]) {
-    if not self.write({"jsonrpc": "2.0", "id": n, "method": method, "params": params}) {
-        with self.cond {
-            self.answers[n] = {"error": {"code": -1, "message": self.why()}};
-            self.cond.notify_all();
-        }
-    }
-}
-
-impl Acp.notify(method: str, params: dict[str, any]) -> bool {
-    return self.write({"jsonrpc": "2.0", "method": method, "params": params});
-}
-
-impl Acp.send(method: str, params: dict[str, any]) -> int {
-    with self.cond {
-        self.next_id += 1;
+        self.next_id += 2;
         n = self.next_id;
     }
-    self.post(n, method, params);
+    line.routes["#" + str(n)] = to;
+    line.wire.put(("line", "", as_line({"id": n, "method": method, "params": params})));
+    if line.gone.is_set() {
+        to.put("");
+    }
     return n;
 }
 
-impl Acp.await_answer(n: int, secs: float) -> dict[str, any] {
-    end = time.time() + secs;
-    with self.cond {
-        proc = self.proc;
-        while n not in self.answers {
-            if not self.alive or self.proc is not proc {
-                return {"error": {"code": -1, "message": self.why()}};
-            }
-            left = end - time.time() if secs > 0 else 1.0;
-            if left <= 0 {
-                return {"error": {"code": -2, "message": "no answer in time"}};
-            }
-            self.cond.wait(min(left, 1.0));
-        }
-        return self.answers.pop(n);
-    }
-}
-
-impl Acp.answers_of(turn: Turn) -> list[dict[str, any]] {
-    got: list[dict[str, any]] = [];
-    while True {
-        got.append(self.await_answer(turn.asked[len(got)], float(self.timeout)));
-        with self.cond {
-            if len(got) == len(turn.asked) {
-                turn.open = False;
-                return got;
-            }
-        }
-    }
-}
-
-impl Acp.call(method: str, params: dict[str, any], secs: float) -> dict[str, any] {
-    return self.await_answer(self.send(method, params), secs);
-}
-
-impl Acp.read(proc: any) {
+impl Acp.call(
+    line: Line, method: str, params: dict[str, any], secs: float
+) -> dict[str, any] {
+    back = SimpleQueue[str]();
+    n = self.send(line, method, params, back);
     try {
-        for line in proc.stdout {
-            raw = line.strip();
-            if raw == "" {
-                continue;
-            }
-            try {
-                msg = json.loads(raw);
-            } except ValueError {
-                self.tail = (self.tail + [raw[0:300]])[-8:];
-                continue;
-            }
-            if not isinstance(msg, dict) {
-                continue;
-            }
-            if "method" in msg and "id" in msg {
-                threading.Thread(target=self.answer, args=(msg,), daemon=True).start();
-            } elif msg.get("method") == "session/update" {
-                self.update(msg.get("params") or {});
-            } elif "id" in msg {
-                with self.cond {
-                    self.answers[msg["id"]] = msg;
-                    self.cond.notify_all();
-                }
-            }
-        }
-    } except (OSError, ValueError) {}
-    try {
-        code = str(proc.wait(5));
-    } except subprocess.TimeoutExpired {
-        code = "none";
+        raw = back.get(timeout=secs);
+    } except Empty {
+        queue_at(line.routes, "#" + str(n), True);
+        return {"error": {"code": -2, "message": "no answer in time"}};
     }
-    with self.cond {
-        if self.proc is proc {
-            self.tail = (self.tail + ["it quit (exit code " + code + ")"])[-8:];
-            self.alive = False;
-            self.cond.notify_all();
-        }
+    if raw == "" {
+        return {"error": {"code": -1, "message": why(line)}};
     }
+    return json.loads(raw);
 }
 
-impl Acp.drain(proc: any) {
-    try {
-        for line in proc.stderr {
-            raw = line.strip();
-            if raw != "" {
-                self.tail = (self.tail + [raw[0:300]])[-8:];
-            }
-        }
-    } except (OSError, ValueError) {}
-}
-
-impl Acp.update(params: dict[str, any]) {
-    with self.cond {
-        owner = self.owners.get(str(params.get("sessionId", "")), "");
-        s = self.sessions.get(owner);
-    }
-    if s is None {
-        return;
-    }
-    u = params.get("update") or {};
+impl Acp.heard(s: Session, u: dict[str, any]) -> list[ByEvent] {
     what = u.get("sessionUpdate", "");
     if what == "usage_update" {
         spent = u.get("cost");
@@ -686,43 +808,37 @@ impl Acp.update(params: dict[str, any]) {
         if named {
             s.model = str(named);
         }
-        return;
-    }
-    if what == "config_option_update" {
+    } elif what == "config_option_update" {
         s.options = u.get("configOptions") or s.options;
-        return;
-    }
-    q = s.events;
-    if q is None {
-        return;
-    }
-    if what == "agent_message_chunk" {
-        q.put(ByEvent(kind=ByEventKind.TEXT, text=text_of(u.get("content"))));
+    } elif what == "agent_message_chunk" {
+        return [ByEvent(kind=ByEventKind.TEXT, text=text_of(u.get("content")))];
     } elif what == "agent_thought_chunk" {
-        q.put(ByEvent(kind=ByEventKind.THINKING, text=text_of(u.get("content"))));
+        return [ByEvent(kind=ByEventKind.THINKING, text=text_of(u.get("content")))];
     } elif what in ["tool_call", "tool_call_update"] {
-        self.step(s, u);
+        return self.step(s, u);
     } elif what == "plan" {
         steps = [
             str(e.get("content", ""))
             for e in u.get("entries", [])
             if isinstance(e, dict)
         ];
-        q.put(ByEvent(kind=ByEventKind.PLAN, text="\n".join(steps)));
+        return [ByEvent(kind=ByEventKind.PLAN, text="\n".join(steps))];
     }
+    return [];
 }
 
-impl Acp.step(s: Session, u: dict[str, any]) {
+impl Acp.step(s: Session, u: dict[str, any]) -> list[ByEvent] {
+    out: list[ByEvent] = [];
     tid = str(u.get("toolCallId", ""));
     if tid not in s.tools {
         s.tools[tid] = Tool();
     }
     t = s.tools[tid];
     t.name = str(u.get("name") or t.name);
-    if is_own(s.shelf, u, False) {
+    if is_own(s.offers, u, False) {
         t.ours = True;
     }
-    if t.ours or is_own(s.shelf, u, True) {
+    if t.ours or is_own(s.offers, u, True) {
         t.shown = True;
         t.done = True;
     }
@@ -738,7 +854,7 @@ impl Acp.step(s: Session, u: dict[str, any]) {
         and (len(t.args) > 0 and status != "pending" or done or status == "in_progress")
     {
         t.shown = True;
-        s.events.put(
+        out.append(
             ByEvent(
                 kind=ByEventKind.TOOL_CALL,
                 text=t.title,
@@ -751,7 +867,7 @@ impl Acp.step(s: Session, u: dict[str, any]) {
     }
     if done and not t.done {
         t.done = True;
-        s.events.put(
+        out.append(
             ByEvent(
                 kind=ByEventKind.TOOL_RESULT,
                 tool=t.name or t.title,
@@ -762,63 +878,73 @@ impl Acp.step(s: Session, u: dict[str, any]) {
             ),
         );
     }
+    return out;
 }
 
-impl Acp.answer(msg: dict[str, any]) {
-    method = str(msg.get("method", ""));
-    if method != "session/request_permission" {
-        self.write({
-            "jsonrpc": "2.0",
-            "id": msg["id"],
-            "error": {"code": -32601, "message": "not offered: " + method},
-        });
-        return;
-    }
+impl Acp.answer(s: Session, msg: dict[str, any], approve: any, stopping: bool) {
     p = msg.get("params") or {};
-    with self.cond {
-        s = self.sessions.get(self.owners.get(str(p.get("sessionId", "")), ""));
-    }
     t = p.get("toolCall") or {};
     tid = str(t.get("toolCallId", ""));
-    known = s.tools.get(tid, Tool()) if s is not None else Tool();
+    known = s.tools.get(tid, Tool());
     given = t.get("rawInput");
-    asked = Approval(
-        tool=str(t.get("title") or known.title),
-        kind=str(t.get("kind") or known.kind),
-        args=given if isinstance(given, dict) and len(given) > 0 else known.args,
-        call_id=tid,
-    );
-    allow = known.ours or (s is not None and is_own(s.shelf, t, False));
-    rule = s.approve if s is not None else None;
-    if rule is not None and not allow {
+    allow = known.ours or is_own(s.offers, t, False);
+    if approve is not None and not allow and not stopping {
+        asked = Approval(
+            tool=str(t.get("title") or known.title),
+            kind=str(t.get("kind") or known.kind),
+            args=given if isinstance(given, dict) and len(given) > 0 else known.args,
+            call_id=tid,
+        );
         try {
-            allow = bool(rule(asked));
+            allow = bool(approve(asked));
         } except Exception as e {
-            self.tail = (self.tail + ["allow failed: " + str(e)])[-8:];
+            note(s.line.tail, "allow failed: " + str(e));
         }
     }
-    turn = s.turn if s is not None else None;
-    picked = pick_option(p.get("options", []), allow);
-    if turn is not None and turn.stopping {
-        picked = "";
-    }
-    outcome: dict[str, any] = {"outcome": "selected", "optionId": picked}
-        if picked != ""
-        else {"outcome": "cancelled"};
-    self.write({"jsonrpc": "2.0", "id": msg["id"], "result": {"outcome": outcome}});
+    said = permitted(p.get("options"), allow, stopping);
+    s.line.wire.put(("line", "", as_line({"id": msg["id"], "result": said})));
 }
 
-impl Acp.why -> str {
-    for line in reversed(self.tail) {
-        low = line.lower();
-        if "error" in low or "fail" in low or "not " in low {
-            return line;
+impl Acp.next_line(s: Session, end: float) -> str | None {
+    if self.timeout <= 0 {
+        return s.inbox.get();
+    }
+    left = end - time.time();
+    try {
+        return s.inbox.get(timeout=left) if left > 0 else s.inbox.get_nowait();
+    } except Empty {
+        return None;
+    }
+}
+
+impl Acp.quiet(s: Session) {
+    while True {
+        try {
+            raw = s.inbox.get_nowait();
+        } except Empty {
+            return;
+        }
+        if raw == "" {
+            continue;
+        }
+        msg = json.loads(raw);
+        how = msg.get("method", "");
+        p = msg.get("params") or {};
+        if how == "session/update" {
+            self.heard(s, p.get("update") or {});
+        } elif how == "session/request_permission" {
+            self.answer(s, msg, None, True);
+        } elif how == "program/tool" {
+            back = queue_at(tool_waits, p["ticket"]);
+            if back is not None {
+                back.put(
+                    tool_result(
+                        "the tool was not run: the program's task is over", True
+                    ),
+                );
+            }
         }
     }
-    if len(self.tail) > 0 {
-        return self.tail[-1];
-    }
-    return "it stopped answering";
 }
 
 impl Acp.ask(request: ModelRequest) -> Iterator[ByEvent] {
@@ -828,104 +954,139 @@ impl Acp.ask(request: ModelRequest) -> Iterator[ByEvent] {
 }
 
 impl Acp.work(task: Task) -> Iterator[ByEvent] {
-    self.ready();
     s = self.session_for(task);
     with s.busy {
+        self.quiet(s);
         self.tune(s, task);
+        if is_stopping(task.call) {
+            yield ByEvent(kind=ByEventKind.DONE, ended=ByEnd.STOPPED);
+            return;
+        }
         said = task.prompt;
         if s.told != task.system {
             said = task.system + "\n\nThe arguments, as JSON:\n" + said;
             s.told = task.system;
         }
-        q = queue.Queue();
-        s.events = q;
-        if s.shelf is not None {
-            s.shelf.events = q;
-        }
-        s.approve = task.approve;
         cost_before = s.cost;
         s.tools = {};
-        turn = Turn(
-            asked=[
-                self.send(
-                    "session/prompt",
-                    {
-                        "sessionId": s.id,
-                        "prompt": blocks_of(
-                            [Part(kind=PartKind.TEXT, text=said)] + task.files
-                        ),
-                    },
-                ),
-            ],
-        );
-        s.turn = turn;
-        finished = queue.Queue();
-        threading.Thread(
-            target=lambda {
-                finished.put(self.answers_of(turn));
-                q.put(None);
-            },
-            daemon=True,
-        ).start();
+        if s.shelf != "" {
+            tool_rooms[s.shelf] = s.inbox;
+        }
+        running = task.call if task.call != "" else begun(task.owner);
+        call = running_at(running);
+        asked = [
+            self.send(
+                s.line,
+                "session/prompt",
+                {
+                    "sessionId": s.id,
+                    "prompt": blocks_of(
+                        [Part(kind=PartKind.TEXT, text=said)] + task.files
+                    ),
+                },
+                s.inbox,
+            ),
+        ];
+        with call as r {
+            r.wire = s.line.wire;
+            r.at = s.id;
+            r.hears = self.queues;
+            r.told = 0;
+            early = r.stopping;
+        }
+        if early {
+            s.line.wire.put(("stop", s.id, ""));
+        }
         whole = "";
-        replies: any = None;
+        told = 0;
+        replies: dict[int, dict[str, any]] = {};
+        done = False;
+        lost: dict[str, any] | None = None;
+        end = time.time() + self.timeout;
         try {
-            while True {
-                got = q.get();
-                if got is None {
+            while not done {
+                raw = self.next_line(s, end);
+                if raw is None {
+                    lost = {"error": {"code": -2, "message": "no answer in time"}};
                     break;
                 }
-                if isinstance(got, Wanted) {
-                    wanted: Wanted = got;
-                    if wanted.left {
+                if raw == "" {
+                    lost = {"error": {"code": -1, "message": why(s.line)}};
+                    break;
+                }
+                msg = json.loads(raw);
+                how = msg.get("method", "");
+                p = msg.get("params") or {};
+                if how == "session/update" {
+                    for event in self.heard(s, p.get("update") or {}) {
+                        if event.kind == ByEventKind.TEXT {
+                            whole += event.text;
+                        }
+                        yield event;
+                    }
+                } elif how == "session/request_permission" {
+                    self.answer(s, msg, task.approve, is_stopping(running));
+                } elif how == "program/asked" {
+                    asked.append(int(p["n"]));
+                    told += 1;
+                } elif how == "program/tool" {
+                    if queue_at(tool_waits, p["ticket"]) is None {
                         continue;
                     }
+                    name = str(p["name"]);
                     cid = "program-" + secrets.token_hex(4);
                     yield ByEvent(
                         kind=ByEventKind.TOOL_CALL,
-                        text=wanted.name,
-                        tool=wanted.name,
+                        text=name,
+                        tool=name,
                         call_id=cid,
-                        args=json.loads(wanted.raw),
+                        args=p["args"],
                     );
-                    (wanted.text, wanted.failed, wanted.parts) = task.run(
-                        wanted.name, wanted.raw
-                    );
-                    wanted.done.set();
+                    (text, failed, parts) = task.run(name, json.dumps(p["args"]));
+                    back = queue_at(tool_waits, p["ticket"]);
+                    if back is not None {
+                        back.put(tool_result(text, failed, parts));
+                    }
                     yield ByEvent(
                         kind=ByEventKind.TOOL_RESULT,
-                        tool=wanted.name,
+                        tool=name,
                         call_id=cid,
-                        result=wanted.text,
-                        failed=wanted.failed,
+                        result=text,
+                        failed=failed,
                     );
-                    continue;
+                } elif msg.get("id") in asked {
+                    replies[msg["id"]] = msg;
+                    end = time.time() + self.timeout;
+                    if len(replies) == len(asked) {
+                        with call as r {
+                            done = r.told == told;
+                            r.wire = r.wire if not done else None;
+                        }
+                    }
                 }
-                event: ByEvent = got;
-                if event.kind == ByEventKind.TEXT {
-                    whole += event.text;
-                }
-                yield event;
             }
-            replies = finished.get();
         } finally {
-            s.events = None;
-            s.approve = None;
-            if s.shelf is not None {
-                s.shelf.events = None;
+            with call as r {
+                r.wire = None;
             }
-            late = replies is not None
-                and (replies[-1].get("error") or {}).get("code") == -2;
-            if replies is None or late {
-                self.notify("session/cancel", {"sessionId": s.id});
+            if task.call == "" {
+                over(running);
             }
+            if s.shelf != "" {
+                queue_at(tool_rooms, s.shelf, True);
+            }
+            if not done {
+                s.line.wire.put(("stop", s.id, ""));
+            }
+            self.quiet(s);
         }
-        if "error" in replies[-1] {
-            raise failure(task.name, replies[-1], self.ways);
+        last = lost if lost is not None else replies[asked[-1]];
+        if "error" in last {
+            raise failure(task.name, last, self.ways);
         }
-        result = replies[-1].get("result") or {};
-        why = str(result.get("stopReason", "end_turn"));
-        spent = [tokens_of(r.get("result") or {}) for r in replies];
+        result = last.get("result") or {};
+        ending = str(result.get("stopReason", "end_turn"));
+        spent = [tokens_of(replies[n].get("result") or {}) for n in asked];
         (read_in, wrote, cache_read, cache_write) = [
             sum([each[i] for each in spent])
             for i in range(4)
@@ -941,13 +1102,13 @@ impl Acp.work(task: Task) -> Iterator[ByEvent] {
                 cost=round(s.cost - cost_before, 6) if s.cost > cost_before else None,
             ),
         );
-        if why == "refusal" {
+        if ending == "refusal" {
             raise ByError(task.name + ": the agent declined this task");
         }
         ended = ByEnd.ANSWERED;
-        if why == "max_tokens" or why == "max_turn_requests" {
+        if ending == "max_tokens" or ending == "max_turn_requests" {
             ended = ByEnd.CUT;
-        } elif why == "cancelled" {
+        } elif ending == "cancelled" {
             ended = ByEnd.STOPPED;
         }
         yield ByEvent(kind=ByEventKind.DONE, text=whole, ended=ended);
@@ -955,85 +1116,46 @@ impl Acp.work(task: Task) -> Iterator[ByEvent] {
 }
 
 impl Acp.connect(task: Task) {
-    self.ready();
     self.tune(self.session_for(task), task);
 }
 
-impl Acp.tell(owner: str, text: str) -> bool {
-    with self.cond {
-        s = self.sessions.get(owner);
-        turn = s.turn if s is not None else None;
-        if turn is None or not turn.open or turn.stopping or not self.queues {
-            return False;
-        }
-        self.next_id += 1;
-        n = self.next_id;
-        turn.asked.append(n);
-    }
-    said = [{"type": "text", "text": text}];
-    self.post(n, "session/prompt", {"sessionId": s.id, "prompt": said});
-    return True;
-}
-
-impl Acp.stop(owner: str) {
-    with self.cond {
-        s = self.sessions.get(owner);
-        turn = s.turn if s is not None else None;
-        if turn is None or not turn.open {
-            return;
-        }
-        turn.stopping = True;
-    }
-    self.notify("session/cancel", {"sessionId": s.id});
-}
-
 impl Acp.close {
-    with self.cond {
-        proc = self.proc;
-        self.lost.update({o: s.id for (o, s) in self.sessions.items()});
-        for old in self.sessions.values() {
-            self.drop(old);
-        }
-        self.sessions = {};
-        self.owners = {};
-        self.proc = None;
-        self.alive = False;
-        self.cond.notify_all();
+    with self.lock {
+        line = self.line;
+        self.leave();
+        self.line = None;
     }
-    if proc is not None {
-        threading.Thread(target=self.end, args=(proc,), daemon=True).start();
+    if line is not None {
+        line.ending.set();
     }
 }
 
-impl Acp.end(proc: any) {
-    try {
-        proc.stdin.close();
-    } except (OSError, ValueError) {}
-    for ending in [None, proc.terminate, proc.kill] {
-        if ending is not None {
-            ending();
-        }
-        try {
-            proc.wait(3);
-            return;
-        } except subprocess.TimeoutExpired {}
+impl Acp.session_at(owner: str) -> Session | None {
+    with self.lock {
+        s = self.sessions.get(owner);
     }
+    if s is not None and s.busy.acquire(blocking=False) {
+        try {
+            self.quiet(s);
+        } finally {
+            s.busy.release();
+        }
+    }
+    return s;
 }
 
 impl Acp.models(owner: str) -> list[tuple[str, str]] {
-    with self.cond {
-        s = self.sessions.get(owner);
-    }
+    s = self.session_at(owner);
     return choices_of(option_of(s.options, "model")) if s is not None else [];
 }
 
 impl Acp.sign_in(key: bool) -> bool {
-    self.ready();
+    line = self.ready();
     way = way_in(self.ways, key);
     if way == "" {
         return False;
     }
-    got = self.call("authenticate", {"methodId": way}, 60.0 if key else 600.0);
+    got = self.call(line, "authenticate", {"methodId": way}, 60.0 if key else 600.0);
     if "error" in got {
         raise failure("sign_in", got, self.ways);
     }
@@ -1044,20 +1166,20 @@ impl Acp.sign_in(key: bool) -> bool {
 }
 
 impl Acp.forget(owner: str) {
-    with self.cond {
+    with self.lock {
         self.lost.pop(owner, None);
         s = self.sessions.pop(owner, None);
-        if s is not None {
-            self.owners.pop(s.id, None);
-            self.drop(s);
+    }
+    if s is not None {
+        queue_at(s.line.routes, s.id, True);
+        if s.shelf != "" {
+            tool_lists.pop(s.shelf);
         }
     }
 }
 
 impl Acp.session_of(owner: str) -> str {
-    with self.cond {
-        s = self.sessions.get(owner);
-    }
+    s = self.session_at(owner);
     return s.id if s is not None else "";
 }
 

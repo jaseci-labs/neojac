@@ -9,7 +9,6 @@ spending becomes usage.
 import base64;
 import json;
 import os;
-import queue;
 import secrets;
 import shutil;
 import subprocess;
@@ -18,6 +17,8 @@ import tempfile;
 import threading;
 import time;
 import from http.server { BaseHTTPRequestHandler, ThreadingHTTPServer }
+import from queue { Empty, SimpleQueue }
+import from threading { ConcurrentDict, ConcurrentList }
 import from common.contract { Host }
 import from llm.contract {
     Approval,
@@ -34,6 +35,10 @@ import from llm.contract {
     Model,
     ModelTool,
     Task,
+    begun,
+    is_stopping,
+    over,
+    running_at,
 }
 
 def chosen_agent -> list[str];
@@ -46,12 +51,6 @@ def choices_of(option: dict[str, any]) -> list[tuple[str, str]];
 def way_in(methods: list[any], key: bool) -> str;
 def failure(who: str, reply: dict[str, any], ways: list[any]) -> ByError;
 
-obj Turn {
-    has asked: list[int],
-        open: bool = True,
-        stopping: bool = False;
-}
-
 obj Tool {
     has name: str = "",
         kind: str = "",
@@ -62,50 +61,75 @@ obj Tool {
         done: bool = False;
 }
 
-obj Wanted {
-    has name: str,
-        raw: str,
-        done: any,
-        text: str = "",
-        failed: bool = False,
-        parts: list[Part] = [],
-        left: bool = False;
+obj Line {
+    has routes: ConcurrentDict[str, SimpleQueue[str]],
+        wire: SimpleQueue[tuple[str, str, str]],
+        tail: ConcurrentList[str],
+        ending: threading.Event,
+        gone: threading.Event,
+        pid: int = 0;
 }
 
-obj Shelf {
-    has tools: list[ModelTool],
-        key: str,
-        events: any = None;
-}
+glob tool_lists: ConcurrentDict[str, str] = ConcurrentDict[str, str](),
+     tool_rooms: ConcurrentDict[str, SimpleQueue[str]] = ConcurrentDict[str, SimpleQueue[str]](),
+     tool_waits: ConcurrentDict[str, SimpleQueue[str]] = ConcurrentDict[str, SimpleQueue[str]](),
+     door_lock: threading.Lock = threading.Lock(),
+     door: ConcurrentList[int] = ConcurrentList[int]();
 
-glob shelves: dict[str, Shelf] = {},
-     door_lock: any = threading.Lock(),
-     door: list[int] = [];
+def queue_at(
+    of: ConcurrentDict[str, SimpleQueue[str]], key: str, take: bool = False
+) -> SimpleQueue[str] | None;
+def note(tail: ConcurrentList[str], said: str);
+def keep_agent(
+    how: str,
+    up: SimpleQueue[str],
+    routes: ConcurrentDict[str, SimpleQueue[str]],
+    wire: SimpleQueue[tuple[str, str, str]],
+    tail: ConcurrentList[str],
+    ending: threading.Event,
+    gone: threading.Event,
+);
+def read_agent(
+    fd: int,
+    routes: ConcurrentDict[str, SimpleQueue[str]],
+    wire: SimpleQueue[tuple[str, str, str]],
+    tail: ConcurrentList[str],
+    ending: threading.Event,
+);
+def read_errors(fd: int, tail: ConcurrentList[str]);
+def write_agent(
+    fd: int,
+    routes: ConcurrentDict[str, SimpleQueue[str]],
+    wire: SimpleQueue[tuple[str, str, str]],
+    ending: threading.Event,
+);
+def as_line(msg: dict[str, any]) -> str;
+def permitted(options: any, allow: bool, stopping: bool) -> dict[str, any];
 
 obj Door(BaseHTTPRequestHandler) {
     def do_POST;
     def do_GET;
     def log_message(format: str, *args: any);
     def say(code: int, body: str);
-    def run_tool(shelf: Shelf, msg: dict[str, any]);
+    def run_tool(key: str, msg: dict[str, any]);
 }
 
 def door_port -> int;
-def served(shelf: Shelf, msg: dict[str, any]) -> dict[str, any];
-def tool_reply(
-    shelf: Shelf, name: str, args: any, beat: Callable[[], None]
-) -> dict[str, any];
+def serve_door(up: SimpleQueue[int]);
+def served(listed: str, msg: dict[str, any]) -> dict[str, any];
+def tool_reply(key: str, name: str, args: any, beat: Callable[[], None]) -> str;
+def tool_result(text: str, failed: bool, parts: list[Part] = []) -> str;
 def blocks_of(parts: list[Part]) -> list[dict[str, any]];
-def is_own(shelf: Shelf | None, u: dict[str, any], by_title: bool) -> bool;
+def is_own(names: list[str], u: dict[str, any], by_title: bool) -> bool;
 
 obj Session {
     has id: str,
-        shelf: Shelf | None = None,
+        line: Line,
+        inbox: SimpleQueue[str],
+        busy: threading.Lock,
+        offers: list[str] = [],
+        shelf: str = "",
         told: str = "",
-        events: any = None,
-        approve: any = None,
-        busy: any = None,
-        turn: Turn | None = None,
         tools: dict[str, Tool] = {},
         options: list[any] = [],
         cost: float = 0.0,
@@ -119,13 +143,9 @@ obj Acp(Model) {
         timeout: int = 600,
         env: dict[str, str] = {};
 
-    has proc: any postinit,
-        lock: any postinit,
-        cond: any postinit,
+    has line: Line | None postinit,
+        lock: threading.RLock postinit,
         next_id: int postinit,
-        answers: dict[int, any] postinit,
-        alive: bool postinit,
-        tail: list[str] postinit,
         where: str postinit,
         loads: bool postinit,
         queues: bool postinit,
@@ -134,38 +154,35 @@ obj Acp(Model) {
         ways: list[any] postinit,
         by_key: str postinit,
         sessions: dict[str, Session] postinit,
-        owners: dict[str, str] postinit,
+        gates: dict[str, threading.Lock] postinit,
         lost: dict[str, str] postinit;
 
     def postinit;
     def open(host: dyn Host);
-    def start;
-    def ready;
+    def start -> Line;
+    def ready -> Line;
+    def leave;
     def session_for(task: Task) -> Session;
-    def shelf_for(task: Task) -> Shelf | None;
-    def drop(s: Session);
+    def open_session(task: Task) -> Session;
+    def shelve(task: Task) -> str;
     def tune(s: Session, task: Task);
-    def post(n: int, method: str, params: dict[str, any]);
-    def notify(method: str, params: dict[str, any]) -> bool;
-    def send(method: str, params: dict[str, any]) -> int;
-    def await_answer(n: int, secs: float) -> dict[str, any];
-    def call(method: str, params: dict[str, any], secs: float) -> dict[str, any];
-    def write(msg: dict[str, any]) -> bool;
-    def read(proc: any);
-    def drain(proc: any);
-    def end(proc: any);
-    def answers_of(turn: Turn) -> list[dict[str, any]];
-    def answer(msg: dict[str, any]);
-    def update(params: dict[str, any]);
-    def step(s: Session, u: dict[str, any]);
-    def why -> str;
+    def send(
+        line: Line, method: str, params: dict[str, any], to: SimpleQueue[str]
+    ) -> int;
+    def call(
+        line: Line, method: str, params: dict[str, any], secs: float
+    ) -> dict[str, any];
+    def heard(s: Session, u: dict[str, any]) -> list[ByEvent];
+    def step(s: Session, u: dict[str, any]) -> list[ByEvent];
+    def answer(s: Session, msg: dict[str, any], approve: any, stopping: bool);
+    def next_line(s: Session, end: float) -> str | None;
+    def quiet(s: Session);
+    def session_at(owner: str) -> Session | None;
 
     def ask(request: ModelRequest) -> Iterator[ByEvent];
     def does_tasks -> bool;
     def work(task: Task) -> Iterator[ByEvent];
     def connect(task: Task);
-    def tell(owner: str, text: str) -> bool;
-    def stop(owner: str);
     def forget(owner: str);
     def session_of(owner: str) -> str;
     def models(owner: str) -> list[tuple[str, str]];
@@ -173,3 +190,5 @@ obj Acp(Model) {
     def close;
     def reads -> Reads;
 }
+
+def why(line: Line) -> str;

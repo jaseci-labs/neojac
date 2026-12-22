@@ -1,6 +1,9 @@
 """The `llm` contract: `Model`, which answers a `ModelRequest` of messages and tools
 with a stream of `ByEvent`s."""
 
+import uuid;
+import from queue { SimpleQueue }
+import from threading { ConcurrentDict, Shared }
 import from common.contract { Host }
 
 enum Effort {
@@ -136,6 +139,7 @@ obj Task {
         model: str = "",
         effort: Effort = Effort.DEFAULT,
         owner: str = "",
+        call: str = "",
         resume: str = "",
         approve: any = None,
         tools: list[ModelTool] = [],
@@ -154,10 +158,6 @@ obj Model {
 
     def connect(task: Task);
 
-    def tell(owner: str, text: str) -> bool;
-
-    def stop(owner: str);
-
     def forget(owner: str);
 
     def session_of(owner: str) -> str;
@@ -167,4 +167,27 @@ obj Model {
     def sign_in(key: bool) -> bool;
 
     def close;
+}
+
+obj Running {
+    has key: str,
+        stopping: bool = False,
+        hears: bool = False,
+        told: int = 0,
+        at: str = "",
+        wire: SimpleQueue[tuple[str, str, str]] | None = None;
+}
+
+glob calls: ConcurrentDict[str, Shared[Running]] = ConcurrentDict[str, Shared[Running]]();
+
+def begun(key: str) -> str;
+def over(call: str);
+def running_at(call: str) -> Shared[Running] | None;
+def is_stopping(call: str) -> bool;
+
+obj Handle {
+    has key: str;
+
+    def stop;
+    def tell(text: str) -> bool;
 }
