@@ -8,11 +8,23 @@ import from llm.contract {
     ByError,
     ByEvent,
     ByEventKind,
+    ModelTool,
     NotSignedIn,
     Task,
 }
 
-glob FAKE = "import json, os, select, sys\n"
+glob FAKE = "import json, os, select, sys, urllib.request\n"
+    "served = {}\n"
+    "def program(sid, body, key=None):\n"
+    "    at = served[sid][0]\n"
+    "    key = key or at['headers'][0]['value']\n"
+    "    r = urllib.request.Request(at['url'], json.dumps({'jsonrpc': '2.0', 'id': "
+    "1, **body}).encode(), {'Authorization': key})\n"
+    "    try:\n"
+    "        got = urllib.request.urlopen(r).read().decode()\n"
+    "        return json.loads(got.split('data: ')[-1])['result']\n"
+    "    except urllib.error.HTTPError as e:\n"
+    "        return e.code\n"
     "turns = {}\n"
     "spent = {}\n"
     "made = 0\n"
@@ -38,7 +50,8 @@ glob FAKE = "import json, os, select, sys\n"
     "    how = m.get('method')\n"
     "    if how == 'initialize':\n"
     "        send({'jsonrpc': '2.0', 'id': m['id'], 'result': {'protocolVersion': 1, "
-    "'agentCapabilities': {'loadSession': True, 'promptQueueing': True}, "
+    "'agentCapabilities': {'loadSession': True, 'promptQueueing': True, "
+    "'mcpCapabilities': {'http': 'FAKE_NO_HTTP' not in os.environ}}, "
     "'authMethods': [{'id': 'api-key', 'name': 'Use a key'}, {'id': 'browser', "
     "'name': 'Sign in'}]}})\n"
     "    elif how == 'authenticate':\n"
@@ -55,6 +68,7 @@ glob FAKE = "import json, os, select, sys\n"
     "config()}})\n"
     "    elif how == 'session/new':\n"
     "        made += 1\n"
+    "        served['s%d' % made] = m['params']['mcpServers']\n"
     "        opened(m, 's%d' % made)\n"
     "    elif how == 'session/load':\n"
     "        opened(m, m['params']['sessionId'])\n"
@@ -75,6 +89,27 @@ glob FAKE = "import json, os, select, sys\n"
     "                    break\n"
     "            send({'jsonrpc': '2.0', 'id': m['id'], 'result': {'stopReason': "
     "why}})\n"
+    "            continue\n"
+    "        if 'PROGRAM' in said:\n"
+    "            names = [t['name'] for t in program(sid, {'method': 'tools/list'})"
+    "['tools']]\n"
+    "            note(sid, {'sessionUpdate': 'tool_call', 'toolCallId': 'p1', 'title': "
+    "'program: add', 'name': 'mcp__program__add', 'status': 'pending', 'rawInput': "
+    "{'n': 2}})\n"
+    "            send({'jsonrpc': '2.0', 'id': 950, 'method': "
+    "'session/request_permission', 'params': {'sessionId': sid, 'toolCall': "
+    "{'toolCallId': 'p1', 'name': 'mcp__program__add', 'rawInput': {'n': 2}}, "
+    "'options': [{'optionId': 'yes', 'kind': 'allow_once'}, {'optionId': 'no', "
+    "'kind': 'reject_once'}]}})\n"
+    "            may = json.loads(sys.stdin.readline())['result']['outcome']"
+    "['optionId']\n"
+    "            got = [program(sid, {'method': 'tools/call', 'params': {'name': n, "
+    "'arguments': {'n': 2}}}) for n in ['add', 'gone']]\n"
+    "            said = [names, may, [[g['content'][0]['text'], g['isError']] for g in "
+    "got], program(sid, {'method': 'tools/list'}, 'Bearer wrong')]\n"
+    "            note(sid, {'sessionUpdate': 'agent_message_chunk', 'content': "
+    "{'type': 'text', 'text': json.dumps(said)}})\n"
+    "            send({'jsonrpc': '2.0', 'id': m['id'], 'result': {}})\n"
     "            continue\n"
     "        if 'QUEUE' in said:\n"
     "            more = json.loads(sys.stdin.readline())\n"
@@ -416,4 +451,67 @@ test "close ends the agent program, and the next task starts one and goes on" {
     answer_of(a, task("y"));
     assert a.session_of("y") == "s1", "a forgotten session came back";
     assert a.proc is not first;
+}
+
+test "the program's own tools run on the caller's thread, and need no approval" {
+    a = fake_agent();
+    ran: list[any] = [];
+    run = lambda (name: str, raw: str) -> tuple[str, bool] {
+        ran.append((name, raw, threading.get_ident()));
+        return ("sum 4", False) if name == "add" else ("no such tool", True);
+    };
+    t = task("x", prompt="PROGRAM");
+    t.tools = [ModelTool(name="add", doc="Add.", schema={"type": "object"})];
+    t.run = run;
+    got = list(a.work(t));
+    assert [(e.kind, e.tool, e.result, e.failed) for e in got][0:4] == [
+        (ByEventKind.TOOL_CALL, "add", "", False),
+        (ByEventKind.TOOL_RESULT, "add", "sum 4", False),
+        (ByEventKind.TOOL_CALL, "gone", "", False),
+        (ByEventKind.TOOL_RESULT, "gone", "no such tool", True),
+    ], str(got);
+    assert got[0].args == {"n": 2};
+    assert got[-1].text
+        == "[[\"add\"], \"yes\", [[\"sum 4\", false], "
+            "[\"no such tool\", true]], 401]", (
+        got[-1].text
+    );
+    assert len(ran) == 2 and ran[0][2] == threading.get_ident();
+    late = tool_reply(a.sessions["x"].shelf, "add", {}, lambda {});
+    assert late["result"]["isError"] and len(ran) == 2;
+    t.tools = [];
+    try {
+        list(a.work(t));
+        assert False, "a session took other tools";
+    } except ByError as e {
+        assert "reset()" in str(e), str(e);
+    }
+    many = len(shelves);
+    a.forget("x");
+    assert len(shelves) == many - 1;
+}
+
+test "an agent that takes no tool server is not given the program's tools" {
+    a = fake_agent({"FAKE_NO_HTTP": "1"});
+    t = task("x");
+    t.tools = [ModelTool(name="add", doc="Add.", schema={"type": "object"})];
+    try {
+        list(a.work(t));
+        assert False, "it went on without the tools";
+    } except ByError as e {
+        assert "can't be given" in str(e), str(e);
+    }
+}
+
+test "only an agent's own word makes a call one of the program's tools" {
+    shelf = Shelf(tools=[ModelTool(name="add", doc="", schema={})], key="k");
+    assert is_own(shelf, {"name": "mcp__program__add"}, False);
+    assert is_own(shelf, {"rawInput": {"server": "program", "tool": "add"}}, False);
+    assert is_own(shelf, {"title": "program_add"}, True);
+    assert not is_own(shelf, {"title": "program_add"}, False);
+    assert not is_own(shelf, {"name": "Bash", "title": "mcp__program__add"}, True);
+    assert not is_own(
+        shelf, {"title": "program_add", "rawInput": {"command": "rm a"}}, True
+    );
+    assert not is_own(None, {"name": "mcp__program__add"}, False);
 }

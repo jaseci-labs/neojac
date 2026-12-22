@@ -9,12 +9,14 @@ spending becomes usage.
 import json;
 import os;
 import queue;
+import secrets;
 import shutil;
 import subprocess;
 import sys;
 import tempfile;
 import threading;
 import time;
+import from http.server { BaseHTTPRequestHandler, ThreadingHTTPServer }
 import from common.contract { Host }
 import from llm.contract {
     Approval,
@@ -27,6 +29,7 @@ import from llm.contract {
     NotSignedIn,
     Reads,
     Model,
+    ModelTool,
     Task,
 }
 
@@ -51,12 +54,48 @@ obj Tool {
         kind: str = "",
         title: str = "",
         args: dict[str, any] = {},
+        ours: bool = False,
         shown: bool = False,
         done: bool = False;
 }
 
+obj Wanted {
+    has name: str,
+        raw: str,
+        done: any,
+        text: str = "",
+        failed: bool = False,
+        left: bool = False;
+}
+
+obj Shelf {
+    has tools: list[ModelTool],
+        key: str,
+        events: any = None;
+}
+
+glob shelves: dict[str, Shelf] = {},
+     door_lock: any = threading.Lock(),
+     door: list[int] = [];
+
+obj Door(BaseHTTPRequestHandler) {
+    def do_POST;
+    def do_GET;
+    def log_message(format: str, *args: any);
+    def say(code: int, body: str);
+    def run_tool(shelf: Shelf, msg: dict[str, any]);
+}
+
+def door_port -> int;
+def served(shelf: Shelf, msg: dict[str, any]) -> dict[str, any];
+def tool_reply(
+    shelf: Shelf, name: str, args: any, beat: Callable[[], None]
+) -> dict[str, any];
+def is_own(shelf: Shelf | None, u: dict[str, any], by_title: bool) -> bool;
+
 obj Session {
     has id: str,
+        shelf: Shelf | None = None,
         told: str = "",
         events: any = None,
         approve: any = None,
@@ -85,6 +124,7 @@ obj Acp(Model) {
         where: str postinit,
         loads: bool postinit,
         queues: bool postinit,
+        http: bool postinit,
         ways: list[any] postinit,
         by_key: str postinit,
         sessions: dict[str, Session] postinit,
@@ -96,6 +136,8 @@ obj Acp(Model) {
     def start;
     def ready;
     def session_for(task: Task) -> Session;
+    def shelf_for(task: Task) -> Shelf | None;
+    def drop(s: Session);
     def tune(s: Session, task: Task);
     def post(n: int, method: str, params: dict[str, any]);
     def notify(method: str, params: dict[str, any]) -> bool;

@@ -167,12 +167,8 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
                 + shown_files(call, asked.reads(), list(call.files.keys())),
         ),
     ];
-    tools: list[ModelTool] = [];
-    named: dict[str, ByTool] = {};
-    for t in self.tools {
-        named[t.name] = t;
-        tools.append(ModelTool(name=t.name, doc=t.doc, schema=t.schema));
-    }
+    tools = self.offered();
+    named: dict[str, ByTool] = {t.name: t for t in self.tools};
     total = ByUsage();
     whole = "";
     tries = 0;
@@ -331,9 +327,6 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
 impl LLM.delegate(
     call: ByCall, live: bool, worker: dyn Model, system: str
 ) -> Iterator[ByEvent] {
-    if len(self.tools) > 0 {
-        raise ByError(call.name + ": a worker does not take the program's tools yet");
-    }
     if len(call.files) > 0 {
         raise ByError(call.name + ": a worker is not shown files yet");
     }
@@ -364,6 +357,10 @@ impl LLM.delegate(
                 owner=self.key,
                 resume=self.session,
                 approve=self.allow,
+                tools=self.offered(),
+                run=lambda (name: str, raw: str) -> tuple[str, bool] {
+                    return self.give(call, name, raw);
+                },
             ),
         ) {
             if event.kind != ByEventKind.DONE {
@@ -419,6 +416,25 @@ impl LLM.postinit {
     self.key = uuid.uuid4().hex;
 }
 
+impl LLM.offered -> list[ModelTool] {
+    return [ModelTool(name=t.name, doc=t.doc, schema=t.schema) for t in self.tools];
+}
+
+impl LLM.give(call: ByCall, name: str, raw: str) -> tuple[str, bool] {
+    named: dict[str, ByTool] = {t.name: t for t in self.tools};
+    use = Part(kind=PartKind.TOOL_CALL, name=name, input=raw);
+    (r, gave) = self.run_tools(named, [use])[0];
+    if gave is None {
+        return (r.text, r.failed);
+    }
+    had = len(call.files);
+    value = call.shows(gave);
+    if len(call.files) > had {
+        return ("the tool gave a file, which an agent is not shown yet", True);
+    }
+    return (value if isinstance(value, str) else json.dumps(value), False);
+}
+
 impl LLM.allow(ask: Approval) -> bool {
     return False;
 }
@@ -435,6 +451,7 @@ impl LLM.connect {
             effort=self.effort,
             owner=self.key,
             resume=self.session,
+            tools=self.offered(),
         ),
     );
 }

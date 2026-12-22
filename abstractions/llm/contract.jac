@@ -137,7 +137,9 @@ obj Task {
         effort: Effort = Effort.DEFAULT,
         owner: str = "",
         resume: str = "",
-        approve: any = None;
+        approve: any = None,
+        tools: list[ModelTool] = [],
+        run: any = None;
 }
 
 obj Model {
