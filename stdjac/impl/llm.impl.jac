@@ -174,10 +174,12 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
     tries = 0;
     steps = 0;
     finish = False;
+    before_stop = self.stops;
     ended = ByEnd.ANSWERED;
     while True {
         began = time.time();
         got: ModelReply | None = None;
+        heard = "";
         for event in asked.ask(
             ModelRequest(
                 system=system,
@@ -193,9 +195,17 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
         ) {
             if event.kind == ByEventKind.DONE {
                 got = event.value;
+            } elif self.stops != before_stop {
+                break;
             } elif live {
+                heard += event.text if event.kind == ByEventKind.TEXT else "";
+                self.saw(event);
                 yield event;
             }
+        }
+        if got is None and self.stops != before_stop {
+            yield self.halted(call.name, whole + heard, live);
+            return;
         }
         if got is None {
             raise ByError(call.name + ": the model gave no reply");
@@ -208,23 +218,34 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
         for hook in _usage_hooks {
             hook(used);
         }
-        yield ByEvent(kind=ByEventKind.USAGE, usage=used);
+        spent = ByEvent(kind=ByEventKind.USAGE, usage=used);
+        self.saw(spent);
+        yield spent;
         if reply.stop == Stop.REFUSED {
             raise ByError(call.name + ": the model declined this request");
         }
         said = reply.message;
         text = "".join([p.text for p in said.parts if p.kind == PartKind.TEXT]);
         whole += text;
+        if text != "" and not live {
+            self.saw(ByEvent(kind=ByEventKind.TEXT, text=text));
+        }
+        if self.stops != before_stop {
+            yield self.halted(call.name, whole, live);
+            return;
+        }
         uses = [p for p in said.parts if p.kind == PartKind.TOOL_CALL];
         if len(uses) > 0 {
             for u in uses {
                 given = tool_args(u.input);
-                yield ByEvent(
+                asks = ByEvent(
                     kind=ByEventKind.TOOL_CALL,
                     tool=u.name,
                     call_id=u.id,
                     args=given if isinstance(given, dict) else {},
                 );
+                self.saw(asks);
+                yield asks;
             }
             results: list[Part] = [];
             fresh: list[str] = [];
@@ -238,13 +259,15 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
                 results.append(r);
             }
             for (u, r) in zip(uses, results) {
-                yield ByEvent(
+                came = ByEvent(
                     kind=ByEventKind.TOOL_RESULT,
                     tool=u.name,
                     call_id=u.id,
                     result=r.text,
                     failed=r.failed,
                 );
+                self.saw(came);
+                yield came;
             }
             turn.append(said);
             turn.append(
@@ -252,6 +275,10 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
                     role="user", parts=results + shown_files(call, asked.reads(), fresh)
                 ),
             );
+            if self.stops != before_stop {
+                yield self.halted(call.name, whole, live);
+                return;
+            }
             steps += 1;
             if steps >= self.max_react_iterations {
                 finish = True;
@@ -389,7 +416,7 @@ impl LLM.delegate(
             return;
         }
         if ended == ByEnd.STOPPED {
-            raise ByError(call.name + ": the worker was stopped before it finished");
+            raise ByError(call.name + ": it was stopped before it finished");
         }
         try {
             if ended == ByEnd.CUT {
@@ -418,10 +445,18 @@ impl LLM.delegate(
 
 impl LLM.postinit {
     self.key = uuid.uuid4().hex;
+    self.stops = 0;
 }
 
 impl LLM.offered -> list[ModelTool] {
     return [ModelTool(name=t.name, doc=t.doc, schema=t.schema) for t in self.tools];
+}
+
+impl LLM.halted(name: str, text: str, live: bool) -> ByEvent {
+    if not live {
+        raise ByError(name + ": it was stopped before it finished");
+    }
+    return ByEvent(kind=ByEventKind.DONE, text=text, ended=ByEnd.STOPPED);
 }
 
 impl LLM.give(
@@ -469,6 +504,7 @@ impl LLM.tell(text: str) -> bool {
 }
 
 impl LLM.stop {
+    self.stops += 1;
     model_of(self).stop(self.key);
 }
 

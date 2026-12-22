@@ -54,7 +54,8 @@ obj LLM(By, ByStreams, ByChooser) {
         model: str = "",
         session: str = "";
 
-    has key: str postinit;
+    has key: str postinit,
+        stops: int postinit;
 
     def postinit;
 
@@ -68,6 +69,7 @@ obj LLM(By, ByStreams, ByChooser) {
         call: ByCall, live: bool, worker: dyn Model, system: str
     ) -> Iterator[ByEvent];
     def offered -> list[ModelTool];
+    def halted(name: str, text: str, live: bool) -> ByEvent;
     def give(
         call: ByCall, worker: dyn Model, name: str, raw: str
     ) -> tuple[str, bool, list[Part]];
