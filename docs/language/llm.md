@@ -1,6 +1,6 @@
 ---
-description: Asking a language model with the built-in llm - its arguments, what a failed call raises (ByError and its messages), rounds of tool calls, the anthropic and openai plugins and their settings in jac.toml, a class for each model a program asks ([llm.models.<Class>]), conversations (Message, latest_turns), and what a call used (ByUsage, on_usage, cost).
-keywords: llm, LLM, language model, AI, ByError, ByUsage, cost, rates, on_usage, latest_turns, IterationContext, IterationAction, Effort, Message, conversation, system_prompt, ANTHROPIC_API_KEY, OPENAI_API_KEY, JAC_LLM_KEY, JAC_LLM_ADDRESS, JAC_LLM_MODEL, anthropic, openai, Gemini, pdf_part, more than one model, llm.models, a model's class, model router, model tiers
+description: Asking a language model with the built-in llm - its arguments, what a failed call raises (ByError and its messages), rounds of tool calls, the anthropic and openai plugins and their settings in jac.toml, a class for each model a program asks ([llm.models.<Class>]), a coding agent in place of a model (the acp plugin, allow, sessions), stopping a call, conversations (Message, latest_turns), and what a call used (ByUsage, on_usage, cost).
+keywords: llm, LLM, language model, AI, ByError, ByUsage, cost, rates, on_usage, latest_turns, IterationContext, IterationAction, Effort, Message, conversation, system_prompt, ANTHROPIC_API_KEY, OPENAI_API_KEY, JAC_LLM_KEY, JAC_LLM_ADDRESS, JAC_LLM_MODEL, anthropic, openai, Gemini, pdf_part, more than one model, llm.models, a model's class, model router, model tiers, ACP, Agent Client Protocol, acp, Claude Code, Codex, opencode, Approval, allow, NotSignedIn, stop, saw
 ---
 # Asking a model: `llm`
 
@@ -24,7 +24,9 @@ A program whose user picks the model while it runs passes the model's ID as
 data, `by llm(model=picked)`: the plugin, its address and its key are still the
 project's. A program that asks more than one model declares a class for each,
 and `jac.toml` binds each class to a plugin
-([More than one model](#more-than-one-model)).
+([More than one model](#more-than-one-model)). A class can be bound to a coding
+agent too, which does a whole task with tools of its own
+([An agent in place of a model](#an-agent-in-place-of-a-model)).
 
 ```jac
 import from stdjac { ByError }
@@ -90,6 +92,9 @@ not a stable interface.
 | `<function>: the model's reply doesn't fit its result (<why>): <reply>` | The reply did not decode as the result type after `max_output_retries` corrections; `<reply>` is its first 300 characters |
 | `<function>: file-1 is image/tiff, which the model does not read: ...` | A `File` among the arguments that the model's plugin does not read, or of more bytes, or more files, than it takes. No request is made |
 | `[llm.anthropic] rates: ...`, `[llm.openai] pdf_part is ...` | A setting in `jac.toml` the plugin cannot use, at the first call |
+| `<function>: it was stopped before it finished` | The program called `stop()` ([below](#stopping-and-watching-a-call)) |
+| `<function>: the agent is not signed in: <message>` | An agent has no account to work with. It is a `NotSignedIn` ([below](#signing-in)) |
+| `[llm acp] no agent: ...`, `[llm acp] the agent did not start: ...` | The `acp` plugin has no agent to start, or its program did not start |
 
 ## Rounds of tool calls
 
@@ -110,7 +115,8 @@ no tool is still running when the model is next asked.
 
 ## The model plugins
 
-neojac ships two `llm` plugins. `anthropic`, the standard one, speaks
+neojac ships two `llm` plugins that ask a model, and a third, `acp`, that hands
+the task to an agent ([below](#an-agent-in-place-of-a-model)). `anthropic`, the standard one, speaks
 Anthropic's Messages API. `openai` speaks the OpenAI-compatible Chat
 Completions API, which most other providers serve too. A project names
 `openai` and points it at its provider:
@@ -351,6 +357,266 @@ were not priced.
   of tool calls the call has made, and `usage`, what its requests have used
   so far, their `cost` among it: a program stops a call that has spent
   enough by answering `IterationAction.ABORT_WITH_SUMMARY`.
+
+## An agent in place of a model
+
+A `by` function can be answered by a coding agent (Claude Code, Codex, Gemini,
+opencode) in place of a model. A model answers one request at a time, and
+`llm` runs the rounds of tool calls between them. An agent is handed the whole
+task: it plans, uses tools of its own (it reads and edits files, runs
+commands, searches the web), and answers when it is done. The function is
+declared as it is for a model, and what it gives is decoded and checked in the
+same way.
+
+The third plugin, `acp`, reaches the agent. It starts the agent's program where
+the call runs, and speaks the Agent Client Protocol to it. The agent's own
+sign-in and its own subscription or API key are what is used.
+
+```jac
+import from stdjac { Approval, ByError, LLM }
+
+obj Coder(LLM) {
+    def allow(ask: Approval) -> bool {
+        print("asked to:", ask.tool);
+        return ask.kind in ["read", "search", "edit"];
+    }
+}
+
+obj Fix {
+    has summary: str,
+        files: list[str];
+}
+
+sem Fix.summary = "What was wrong and what changed, in two sentences.";
+sem Fix.files = "The path of each file that changed.";
+
+def fix(problem: str) -> Fix by Coder(model="sonnet");
+
+sem fix = "Fix the problem in the project in the current directory.";
+
+with entry {
+    try {
+        done = fix("The README links to a page that is gone.");
+        print(done.summary, done.files);
+    } except ByError as e {
+        print("not fixed:", e);
+    }
+}
+```
+
+```toml
+[llm.models.Coder]
+plugin = "acp"
+command = ["claude-agent-acp"]
+dir = "."
+```
+
+An agent is bound to a class, as a second model is
+([More than one model](#more-than-one-model)), so `llm()` still asks a model in
+the same program. `[llm] plugin = "acp"` gives `llm()` itself to the agent, a
+new session at each call. The settings of `acp`:
+
+| Setting | Type | Default | Meaning |
+|---|---|---|---|
+| `command` | `list[str]` | the agent `neojac agent` has in use | The agent's program and its arguments. It must speak the Agent Client Protocol on its standard input and output |
+| `dir` | `str` | a new temporary directory | The directory the agent works in. It must exist, and a relative one is from the directory the program is started in |
+| `mode` | `str` | `default` | The permission mode a session starts in, by the agent's name for it. One the agent does not have is passed over |
+| `timeout` | `int` | 600 | The most seconds one task may take; 0 is no limit |
+| `env` | `dict[str, str]` | `{}` | Variables added to the agent's environment. A secret does not belong here: the agent is given the program's own environment too |
+
+`command` left out takes the agent chosen with
+[`neojac agent`](../reference/commands.md), which must then be installed where
+the program runs. A program given to others names its `command`.
+
+### What each has
+
+These are the same for a model and an agent:
+
+| | On an agent |
+|---|---|
+| A typed result, `max_output_retries` | The schema is given with the task, and a reply that does not fit is sent back |
+| `Iterator[ByEvent]` | The same events, and `THINKING` and `PLAN` where the agent sends them |
+| `tools` | The agent calls the program's functions beside its own tools ([below](#the-programs-tools)) |
+| A `File` among the arguments, or given by a tool | Which types it reads is the agent's to say. One it does not read raises `ByError` |
+| `system_prompt`, `sem`, `select`, `intent` | Said to the agent with the task |
+| `model`, `effort` | The agent's names for its models (`sonnet`). A model it does not have raises `ByError`; an effort it does not have is passed over |
+| `on_usage`, `USAGE` | One for each task, not each request. `cost` is what the agent reports, `None` where it reports none |
+| `key`, `stop()`, `Handle`, `saw(event)` | [Stopping and watching a call](#stopping-and-watching-a-call) |
+
+The rest belongs to one of the two, since only one of them has what it is
+about:
+
+| Only for a model | Why |
+|---|---|
+| `conversation` | A model remembers nothing, so the program keeps the turns. An agent keeps its own session: a call that gives it `conversation` raises `ByError` |
+| `max_react_iterations`, `on_iteration` | They count the rounds `llm` runs. An agent runs its own, and they have no effect |
+| `max_tokens` | It is a limit on one request. An agent makes its own requests, and it has no effect |
+
+| Only for an agent | What it does |
+|---|---|
+| `allow(ask)` | Answers the agent when it asks to use one of its own tools ([below](#the-agents-own-tools-allow)) |
+| `session_id()`, `session`, `reset()` | Which session the agent continues ([below](#sessions)) |
+| `connect()` | Starts the agent and its session before the first task, which is then quicker |
+| `tell(text)`, `Handle(key).tell(text)` | Says something more while a task runs. `False` when nothing runs, or the agent takes nothing in the middle of a task |
+| `models()` | The models the agent offers, each an ID and a name, once its session has begun |
+| `sign_in(key=False)` | Signs the agent in ([below](#signing-in)) |
+| `close()` | Ends the agent's program, for every object of its class. The next task starts it again |
+
+On a model these do nothing: `tell` and `sign_in` give `False`, `models()` is
+empty and `session_id()` is `""`.
+
+### The program's tools
+
+`tools=[...]` is what it is for a model: functions with a `sem`. The agent is
+given them beside its own.
+
+- **A tool runs in the program,** on the thread that made the call, and one at
+  a time, `@reads` or not.
+- **A tool of the program is not asked about.** `allow` is for tools the
+  program did not write.
+- **A tool that raises** gives the agent its failure, and the task goes on.
+- **A session keeps the tools it began with.** Another list on the same object
+  raises `ByError`, until `reset()` begins a new session.
+
+The agent reaches the tools through a server the program runs on `127.0.0.1`,
+with a key made for each session.
+
+### The agent's own tools: `allow`
+
+An agent asks before it does some things. `allow` is that question, a method a
+class overrides. It is given an `Approval` and answers `True` or `False`:
+
+| Field | Holds |
+|---|---|
+| `tool: str` | What the agent wants to do, in its words: often the command itself |
+| `kind: str` | `read`, `edit`, `delete`, `move`, `search`, `execute`, `fetch` or `other`, as the agent says |
+| `args: dict[str, any]` | The tool's arguments, by the agent's names for them |
+| `call_id: str` | The `call_id` of its `TOOL_CALL` event, whose `args` may hold less than these |
+
+A class that does not override it answers no, and so does an `allow` that
+raises. It is called on the thread that made the call. For a stream, that is
+while the program waits for the next event, so a program that stops reading
+leaves the agent waiting for its answer.
+
+**`allow` is not a sandbox.** The agent decides when to ask. Claude Code runs a
+harmless command such as `ls`, and reads the files of `dir`, without asking, and
+an agent set to ask nothing never calls `allow`. No setting of `acp` makes an
+agent ask about everything. The agent runs as the user the program runs as, and can
+reach what that user can. A program that takes tasks from people it does not
+trust runs in a container, or on a machine of its own.
+
+### Sessions
+
+An object of the class is one session. Two calls to the same object are one
+conversation, whichever functions they are of, and two objects share nothing:
+
+```jac
+import from stdjac { LLM }
+
+obj Helper(LLM) {}
+
+glob helper: Helper = Helper();
+
+def ask(question: str) -> str by helper;
+def ask_new(question: str) -> str by Helper();
+```
+
+`ask` remembers its earlier calls, since `helper` is one object. `ask_new`
+makes an object each time it is called, and remembers nothing.
+
+An object cannot be shared by two threads
+([How threads share data](../library/threading.md#how-threads-share-data)), and
+a server answers each request on one of its own. There a conversation is named by
+its `key`, a string of the program's: objects of a class with the same `key` are
+one session, on whichever thread each is made.
+
+```jac
+import from stdjac { ByEvent, LLM }
+
+obj Helper(LLM) {}
+
+def reply(message: str, chat: str) -> Iterator[ByEvent] by Helper(key=chat);
+```
+
+Two calls with one `key` at once are made one after the other. Who may use a
+`key` is for the program to check, as it is for any ID a caller sends.
+
+`session_id()` is the session's ID once it has begun. A program that keeps it
+continues the conversation after it is started again, with
+`Helper(session=kept)`, or `Helper(key=chat, session=kept)`, where the agent can load a session. `reset()` forgets
+the session, and the next call begins a new one.
+
+An agent program that ends in the middle of a task raises `ByError`. The next
+call starts it again, and continues the session where the agent can.
+
+### Signing in
+
+`NotSignedIn`, a `ByError`, is raised when the agent has no account to work
+with. Its `way` names the sign-in the agent offers, or is `""`. `sign_in()`
+asks the agent to sign in, which opens a browser on that machine and waits;
+`sign_in(key=True)` has the agent use the API key in its environment. Each is
+`False` where the agent has no such way.
+
+## Stopping and watching a call
+
+`stop` and `saw` are methods of `LLM`, for a model and an agent alike.
+
+`stop()` ends the call its object is making, from inside a loop that reads its
+stream or from one of its tools. Another thread has no hold of the object, and
+stops the call by its `key`, with `Handle(key).stop()`:
+
+```jac
+import from stdjac { ByError, Handle, LLM }
+
+obj Helper(LLM) {}
+
+def research(topic: str, job: str) -> str by Helper(key=job);
+
+def tried(topic: str, job: str) -> str {
+    try {
+        return research(topic, job);
+    } except ByError as e {
+        return str(e);
+    }
+}
+
+with entry {
+    task = flow tried("tides", "job-1");
+    if input("Enter stops it, w waits: ") != "w" {
+        Handle("job-1").stop();
+    }
+    print(wait task);
+}
+```
+
+A `key` is any string that names one conversation or one job. An object made
+without one is given its own, which `helper.key` reads. The same `Handle` is how a
+Stop button works in a server: one endpoint streams the reply, and another
+calls `Handle(chat).stop()`.
+
+A stream ends with a `DONE` whose `ended` is `ByEnd.STOPPED`, and
+its `text` is what was written so far. A call with a typed result raises
+`ByError`. With a model, that is when the reply being made arrives, and no tool
+is run after it. `stop()` with nothing running does nothing, and the next call
+is made as usual.
+
+`saw(event)` is called with each event of each call but its `DONE`, for a typed
+result too, which gives its caller no events. It is where a program logs what
+is done:
+
+```jac
+import from stdjac { ByEvent, ByEventKind, LLM }
+
+obj Logged(LLM) {
+    def saw(event: ByEvent) {
+        if event.kind == ByEventKind.TOOL_CALL {
+            print("tool:", event.tool, event.args);
+        }
+    }
+}
+
+def answer(question: str) -> str by Logged();
+```
 
 ## What is rejected
 

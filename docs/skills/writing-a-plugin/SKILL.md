@@ -80,6 +80,10 @@ class = "window_limits.limits.WindowLimits"
    for, as the abstraction's `jac.toml` gives it: 1 for `limits` and most others, 2 for `files` and
    `schedule`, 3 for `llm`, 4 for `auth` and `transport` (`neojac docs plugins`). It is required.
 
+   A plugin for a model defines `open`, `ask` and `reads`. One for an agent that does whole tasks
+   defines `does_tasks` and `work` too, and each other method of `Model` its agent can do
+   (`neojac docs by-answerers`, "A plugin that does whole tasks").
+
    A scheduler returns its timers from `timers(work)`. The listener runs them.
    A transport accepts an immutable request handler in `listen` so workers can
    share it. Keep the listener's timers and connection table on its thread.
