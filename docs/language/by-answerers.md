@@ -359,6 +359,39 @@ too.
 
 The text of a reply asked to fit a schema is the JSON value itself.
 
+### A plugin that does whole tasks
+
+A plugin may stand for an agent, which runs its own rounds and tools. It gives
+`True` from `does_tasks()`, and is asked through `work(task: Task)` in place
+of `ask`. `work` gives the events of the whole task: `TEXT`, `THINKING`,
+`PLAN`, `TOOL_CALL` and `TOOL_RESULT` as they come, a `USAGE`, and last a `DONE`
+whose `text` is the whole answer. stdjac decodes that text as the result type,
+and asks again when it does not fit.
+
+| `Task` field | Holds |
+|---|---|
+| `name`, `system`, `prompt` | The function's name, its instructions, and its arguments as JSON |
+| `result_schema`, `live` | The schema the answer must fit, or `None`; whether the caller reads a stream |
+| `model`, `effort` | What the call asks for; `""` and `Effort.DEFAULT` are the agent's own choice |
+| `owner`, `resume` | The `key` of the `LLM` object that asks, whose tasks are one session, and the session to continue, or `""` |
+| `call` | The name of this call in `llm.contract`, for `is_stopping(call)` and `running_at(call)` |
+| `files: list[Part]` | The files among the arguments, as `MEDIA` parts, each after a `TEXT` part that names it |
+| `tools: list[ModelTool]`, `run` | The program's tools, and the function that runs one: `run(name, args_json)` gives its text, whether it failed, and its files. It is called on the thread that reads `work` |
+| `approve` | Called with an `Approval` when the agent asks to use a tool of its own: `True` lets it |
+
+The other methods have a default that does nothing, and a plugin defines those
+its agent can do: `connect(task)`, `forget(owner)`, `session_of(owner)`,
+`models(owner)`, `sign_in(key)` and `close()`. They are what `LLM`'s methods call
+([An agent in place of a model](llm.md#what-each-has)). A plugin for a model
+defines none of them, and needs no change. `abstractions/llm/acp` is the
+standard one.
+
+A program stops a call, or adds to it, from any thread. `work` hears of it on a
+queue it puts in the call's `Running`, `with running_at(task.call) as r`: `r.wire`
+is a `SimpleQueue` that is given `("stop", r.at, "")`, and `("tell", r.at, text)`
+where `r.hears` is `True`. A plugin that sets none is stopped only between two
+tasks.
+
 ## Differences from Python and from the reference design
 
 - **Python has no counterpart in the language**; a library call does this

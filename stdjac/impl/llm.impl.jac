@@ -1,11 +1,13 @@
 impl model_of(asker: LLM) -> dyn Model {
     (table, made) = bound_as("llm", asker);
-    if table not in _models {
-        m: dyn Model = made;
-        m.open(host());
-        _models[table] = m;
+    with _models_lock {
+        if table not in _models {
+            m: dyn Model = made;
+            m.open(host());
+            _models[table] = m;
+        }
+        return _models[table];
     }
-    return _models[table];
 }
 
 impl on_usage(f: Callable[[ByUsage], None]) {
@@ -151,9 +153,26 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
         system += " A file among them is an object that says its name here (\"file\"), "
             "its size and its type; each file follows the arguments, after its name.";
     }
+    asked = model_of(self);
+    running = begun(self.key);
+    try {
+        for event in (
+            self.delegate(call, live, asked, system, running)
+                if asked.does_tasks()
+                else self.rounds(call, live, asked, system, running)
+        ) {
+            yield event;
+        }
+    } finally {
+        over(running);
+    }
+}
+
+impl LLM.rounds(
+    call: ByCall, live: bool, asked: dyn Model, system: str, running: str
+) -> Iterator[ByEvent] {
     kept = self.conversation;
     before: list[Message] = list(kept) if kept is not None else [];
-    asked = model_of(self);
     turn: list[Message] = [
         Message(
             role="user",
@@ -161,12 +180,8 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
                 + shown_files(call, asked.reads(), list(call.files.keys())),
         ),
     ];
-    tools: list[ModelTool] = [];
-    named: dict[str, ByTool] = {};
-    for t in self.tools {
-        named[t.name] = t;
-        tools.append(ModelTool(name=t.name, doc=t.doc, schema=t.schema));
-    }
+    tools = self.offered();
+    named: dict[str, ByTool] = {t.name: t for t in self.tools};
     total = ByUsage();
     whole = "";
     tries = 0;
@@ -176,6 +191,7 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
     while True {
         began = time.time();
         got: ModelReply | None = None;
+        heard = "";
         for event in asked.ask(
             ModelRequest(
                 system=system,
@@ -191,9 +207,17 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
         ) {
             if event.kind == ByEventKind.DONE {
                 got = event.value;
+            } elif is_stopping(running) {
+                break;
             } elif live {
+                heard += event.text if event.kind == ByEventKind.TEXT else "";
+                self.saw(event);
                 yield event;
             }
+        }
+        if got is None and is_stopping(running) {
+            yield self.halted(call.name, whole + heard, live);
+            return;
         }
         if got is None {
             raise ByError(call.name + ": the model gave no reply");
@@ -206,23 +230,34 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
         for hook in _usage_hooks {
             hook(used);
         }
-        yield ByEvent(kind=ByEventKind.USAGE, usage=used);
+        spent = ByEvent(kind=ByEventKind.USAGE, usage=used);
+        self.saw(spent);
+        yield spent;
         if reply.stop == Stop.REFUSED {
             raise ByError(call.name + ": the model declined this request");
         }
         said = reply.message;
         text = "".join([p.text for p in said.parts if p.kind == PartKind.TEXT]);
         whole += text;
+        if text != "" and not live {
+            self.saw(ByEvent(kind=ByEventKind.TEXT, text=text));
+        }
+        if is_stopping(running) {
+            yield self.halted(call.name, whole, live);
+            return;
+        }
         uses = [p for p in said.parts if p.kind == PartKind.TOOL_CALL];
         if len(uses) > 0 {
             for u in uses {
                 given = tool_args(u.input);
-                yield ByEvent(
+                asks = ByEvent(
                     kind=ByEventKind.TOOL_CALL,
                     tool=u.name,
                     call_id=u.id,
                     args=given if isinstance(given, dict) else {},
                 );
+                self.saw(asks);
+                yield asks;
             }
             results: list[Part] = [];
             fresh: list[str] = [];
@@ -236,12 +271,15 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
                 results.append(r);
             }
             for (u, r) in zip(uses, results) {
-                yield ByEvent(
+                came = ByEvent(
                     kind=ByEventKind.TOOL_RESULT,
                     tool=u.name,
                     call_id=u.id,
                     result=r.text,
+                    failed=r.failed,
                 );
+                self.saw(came);
+                yield came;
             }
             turn.append(said);
             turn.append(
@@ -249,6 +287,10 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
                     role="user", parts=results + shown_files(call, asked.reads(), fresh)
                 ),
             );
+            if is_stopping(running) {
+                yield self.halted(call.name, whole, live);
+                return;
+            }
             steps += 1;
             if steps >= self.max_react_iterations {
                 finish = True;
@@ -320,6 +362,222 @@ impl LLM.answer(call: ByCall, live: bool) -> Iterator[ByEvent] {
             );
         }
     }
+}
+
+impl LLM.delegate(
+    call: ByCall, live: bool, worker: dyn Model, system: str, running: str
+) -> Iterator[ByEvent] {
+    if self.conversation is not None {
+        raise ByError(
+            call.name + ": a worker keeps its own session; conversation= is for models"
+        );
+    }
+    prompt = json.dumps(call.args, ensure_ascii=False);
+    if not live and call.result_schema is not None {
+        prompt += "\n\n"
+            "When you are done, end your reply with only JSON that fits this schema:\n"
+            + json.dumps(call.result_schema);
+    }
+    files: list[Part] = [];
+    if len(call.files) > 0 {
+        files = shown_files(call, worker.reads(), list(call.files.keys()));
+    }
+    tries = 0;
+    while True {
+        if is_stopping(running) {
+            yield self.halted(call.name, "", live);
+            return;
+        }
+        began = time.time();
+        text = "";
+        ended = ByEnd.ANSWERED;
+        for event in worker.work(
+            Task(
+                name=call.name,
+                system=system,
+                prompt=prompt,
+                result_schema=None if live else call.result_schema,
+                live=live,
+                model=self.model,
+                effort=self.effort,
+                owner=self.key,
+                call=running,
+                resume=self.session,
+                approve=self.allow,
+                tools=self.offered(),
+                files=files,
+                run=lambda (name: str, raw: str) -> tuple[str, bool, list[Part]] {
+                    return self.give(call, worker, name, raw);
+                },
+            ),
+        ) {
+            if event.kind != ByEventKind.DONE {
+                self.saw(event);
+            }
+            if event.kind == ByEventKind.DONE {
+                text = event.text;
+                ended = event.ended;
+            } elif event.kind == ByEventKind.USAGE {
+                used: ByUsage = event.usage if event.usage is not None else ByUsage();
+                used.requests = 1;
+                used.seconds = time.time() - began;
+                for hook in _usage_hooks {
+                    hook(used);
+                }
+                yield ByEvent(kind=ByEventKind.USAGE, usage=used);
+            } elif live {
+                yield event;
+            }
+        }
+        if live {
+            yield ByEvent(kind=ByEventKind.DONE, text=text, ended=ended);
+            return;
+        }
+        if ended == ByEnd.STOPPED {
+            raise ByError(call.name + ": it was stopped before it finished");
+        }
+        try {
+            if ended == ByEnd.CUT {
+                raise ValueError("the reply ran past max_tokens");
+            }
+            value: any = last_json(text);
+            result: any = call.decode(value) if call.decode is not None else value;
+            yield ByEvent(kind=ByEventKind.DONE, text=text, ended=ended, value=result);
+            return;
+        } except Exception as e {
+            tries += 1;
+            if tries > self.max_output_retries {
+                raise ByError(
+                    call.name
+                        + ": the worker's reply doesn't fit its result ("
+                        + str(e)
+                        + "): "
+                        + text[-300:],
+                );
+            }
+            prompt = "That didn't fit: " + str(e) + ". Reply with only the JSON.";
+            files = [];
+        }
+    }
+}
+
+impl LLM.postinit {
+    if self.key == "" {
+        self.key = uuid.uuid4().hex;
+    }
+}
+
+impl LLM.offered -> list[ModelTool] {
+    return [ModelTool(name=t.name, doc=t.doc, schema=t.schema) for t in self.tools];
+}
+
+impl LLM.halted(name: str, text: str, live: bool) -> ByEvent {
+    if not live {
+        raise ByError(name + ": it was stopped before it finished");
+    }
+    return ByEvent(kind=ByEventKind.DONE, text=text, ended=ByEnd.STOPPED);
+}
+
+impl LLM.give(
+    call: ByCall, worker: dyn Model, name: str, raw: str
+) -> tuple[str, bool, list[Part]] {
+    named: dict[str, ByTool] = {t.name: t for t in self.tools};
+    use = Part(kind=PartKind.TOOL_CALL, name=name, input=raw);
+    (r, gave) = self.run_tools(named, [use])[0];
+    if gave is None {
+        return (r.text, r.failed, []);
+    }
+    had = len(call.files);
+    value = call.shows(gave);
+    fresh = list(call.files.keys())[had:];
+    return (
+        value if isinstance(value, str) else json.dumps(value),
+        False,
+        shown_files(call, worker.reads(), fresh) if len(fresh) > 0 else [],
+    );
+}
+
+impl LLM.allow(ask: Approval) -> bool {
+    return False;
+}
+
+impl LLM.saw(event: ByEvent) {}
+
+impl LLM.connect {
+    model_of(self).connect(
+        Task(
+            name=type(self).__name__,
+            system="",
+            prompt="",
+            model=self.model,
+            effort=self.effort,
+            owner=self.key,
+            resume=self.session,
+            tools=self.offered(),
+        ),
+    );
+}
+
+impl LLM.tell(text: str) -> bool {
+    return Handle(self.key).tell(text);
+}
+
+impl LLM.stop {
+    Handle(self.key).stop();
+}
+
+impl LLM.close {
+    model_of(self).close();
+}
+
+impl LLM.models -> list[tuple[str, str]] {
+    return model_of(self).models(self.key);
+}
+
+impl LLM.sign_in(key: bool = False) -> bool {
+    return model_of(self).sign_in(key);
+}
+
+impl LLM.reset {
+    model_of(self).forget(self.key);
+    self.session = "";
+}
+
+impl LLM.session_id -> str {
+    got = model_of(self).session_of(self.key);
+    return got if got != "" else self.session;
+}
+
+impl last_json(text: str) -> any {
+    said = text.strip();
+    try {
+        return json.loads(said);
+    } except json.JSONDecodeError {}
+    fence = said.rfind("```");
+    if fence > 0 {
+        start = said.rfind("```", 0, fence);
+        if start >= 0 {
+            inside = said[start + 3:fence];
+            if inside.startswith("json") {
+                inside = inside[4:];
+            }
+            try {
+                return json.loads(inside.strip());
+            } except json.JSONDecodeError {}
+        }
+    }
+    reader = json.JSONDecoder();
+    for i in range(len(said) - 1, -1, -1) {
+        if said[i] == "{" or said[i] == "[" {
+            try {
+                (value, end) = reader.raw_decode(said, i);
+                if said[end:].strip().strip("`").strip() == "" {
+                    return value;
+                }
+            } except json.JSONDecodeError {}
+        }
+    }
+    raise ValueError("no JSON at the end of the reply");
 }
 
 impl LLM.invoke(call: ByCall) -> any {

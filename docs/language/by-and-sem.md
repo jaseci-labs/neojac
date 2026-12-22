@@ -296,9 +296,11 @@ fields it carries:
 | `kind` | Says | Fields |
 |---|---|---|
 | `TEXT` | The next piece of the answer | `text` |
-| `TOOL_CALL` | The answerer calls a tool | `tool` (its name), `args` (its arguments, by name), `call_id` (a name for this call) |
-| `TOOL_RESULT` | What that call gave | `tool`, `call_id`, `result` (a `str`) |
-| `USAGE` | What one request took | `usage` (a `ByUsage`) |
+| `TOOL_CALL` | The answerer calls a tool | `tool` (its name), `args` (its arguments, by name), `call_id` (a name for this call); `tool_kind` for a tool of an agent's own (`read`, `edit`, `execute`) |
+| `TOOL_RESULT` | What that call gave | `tool`, `call_id`, `result` (a `str`), `failed` (the tool raised, or did not work) |
+| `THINKING` | A piece of what an agent says as it thinks | `text` |
+| `PLAN` | The steps an agent means to take, each time they change | `text` (a line for each) |
+| `USAGE` | What one request took, or an agent's whole task | `usage` (a `ByUsage`) |
 | `DONE` | The call is answered | `text` (the whole answer), `ended` (a `ByEnd`: why it ended) |
 
 `ByEnd` says why a call ended:
@@ -306,7 +308,7 @@ fields it carries:
 | `ByEnd` | The call ended because |
 |---|---|
 | `ANSWERED` | The answerer had its answer |
-| `STOPPED` | The program told it to answer now (`llm`'s `on_iteration`) |
+| `STOPPED` | The program told it to answer now (`llm`'s `on_iteration`), or stopped it ([`stop()`](llm.md#stopping-and-watching-a-call)) |
 | `ROUNDS` | It had used the rounds of tool calls it may make (`llm`'s `max_react_iterations`) |
 | `CUT` | The answer ran past the most tokens a reply may have: it is what was written of it |
 
@@ -320,7 +322,10 @@ its reply as it is written. The events of one call, in order:
 - then one `DONE`, whose `text` is everything the model said in the call
   and whose `ended` says why it ended.
 
-[Conversations](llm.md#conversations) has a streamed call with a tool.
+[Conversations](llm.md#conversations) has a streamed call with a tool. A coding
+agent streams through the same events
+([An agent in place of a model](llm.md#an-agent-in-place-of-a-model)); only an
+agent sends `THINKING` and `PLAN`.
 
 A `ByEvent` holds `any`s (a tool's arguments), so it is not sendable and
 does not cross between spaces. A server's endpoint that passes an answer on

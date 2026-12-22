@@ -1,6 +1,6 @@
 ---
 name: language-models-and-agents
-description: Use when a program calls a language model (an LLM) - a function a model answers with a typed value, an AI agent whose tools are the program's own functions, a chat that streams its answer to a page or a terminal and keeps its history - with by llm(), tools, sem and Iterator[ByEvent], the model and ANTHROPIC_API_KEY, in place of calling a model's HTTP API by hand.
+description: Use when a program calls a language model (an LLM) - a function a model answers with a typed value, an AI agent whose tools are the program's own functions, a chat that streams its answer to a page or a terminal and keeps its history - with by llm(), tools, sem and Iterator[ByEvent], the model and ANTHROPIC_API_KEY, in place of calling a model's HTTP API by hand - or when it hands a whole task to a coding agent (Claude Code, Codex, opencode) over ACP, with the acp plugin and allow.
 ---
 # Language models and agents
 
@@ -13,6 +13,8 @@ A function declared `by llm()` is answered by the model from its `sem`s, argumen
 the declared type or as a stream of events. The built-in `llm` makes the requests, reads the
 streamed reply and runs the tool loop: write none of it by hand, and install no model SDK.
 
+A coding agent can answer such a function too, doing the whole task with tools of its own (step 6).
+
 Load `writing-jac` first. The server a chat runs on: `building-an-app`; its pane:
 `pages-and-components`.
 
@@ -24,7 +26,7 @@ neojac docs llm             # every argument of llm(), ByError, the plugins, con
 neojac docs crossings       # how a page reads a stream: "Calling a stream"
 ```
 
-`neojac check` and `neojac build` need no API key; a call does (step 4).
+`neojac check` and `neojac build` need no API key; a call to a model does (step 4).
 
 ## Steps
 
@@ -188,6 +190,97 @@ to the answer it shows. A `tool` piece is where the agent drives the page: on `a
 the list again; for a tool whose work is the page's (`show(view: str)`), give `Piece` a field for
 the tool's arguments.
 
+6. **Give a whole task to a coding agent.** Where the work needs files read and changed, commands
+   run or the web searched, a coding agent (Claude Code, Codex, opencode) answers the function in
+   place of a model.
+
+   | Use a model | Use a coding agent |
+   |---|---|
+   | To read, sort, write or answer from what it is given | To work in a directory: fix, search, run, research |
+   | It uses only the tools you give it | It has its own tools, and yours beside them |
+   | Seconds, for many users of a server | Longer and dearer, for a user's own machine or a container |
+   | The program keeps the turns: `conversation=` | The agent keeps them: one object is one session |
+
+   Declare a class deriving from `LLM`, answer its questions in `allow`, and bind the class to the
+   `acp` plugin. The rest is as for a model: the typed result, `Iterator[ByEvent]`, `tools=`, a
+   `File` argument, `on_usage` (`agent_task.jac`):
+
+```jac
+"""A coding agent that reads this directory and notes what it finds."""
+
+import from stdjac { Approval, ByError, ByEvent, ByEventKind, LLM, NotSignedIn }
+
+obj Coder(LLM) {
+    def allow(ask: Approval) -> bool {
+        return ask.kind in ["read", "search", "edit"];
+    }
+}
+
+glob notes: list[str] = [];
+
+def note(text: str) -> str {
+    notes.append(text);
+    return "noted";
+}
+
+sem note = "Write down one thing the user should know. Use it for each finding.";
+sem note.text = "The finding, in one sentence.";
+
+glob coder: Coder = Coder(model="sonnet", tools=[note]);
+
+def work(task: str) -> Iterator[ByEvent] by coder;
+
+sem work = "Do the task in the current directory. Say what you did in two sentences.";
+
+with entry {
+    try {
+        for event in work("Look for mistakes in notes.txt and note each one.") {
+            if event.kind == ByEventKind.TEXT {
+                print(event.text, end="");
+            } elif event.kind == ByEventKind.TOOL_CALL {
+                print(f"[{event.tool}]");
+            }
+        }
+        print();
+        print(notes);
+    } except NotSignedIn as e {
+        print("sign the agent in first:", e);
+    } except ByError as e {
+        print("not done:", e);
+    }
+}
+```
+
+   ```toml
+   [llm.models.Coder]
+   plugin = "acp"
+   command = ["claude-agent-acp"]
+   dir = "."
+   ```
+
+   - **It is a project, for its `jac.toml`:** the module is under an `archwire.jac` that declares
+     an app, and is run as `neojac run <app>` (`starting-a-project`). A lone file has no table to
+     bind the class with. In a project the bodies go in an `impl/` annex: `neojac fmt --fix`
+     moves them there.
+   - `command` is the agent's program that speaks the Agent Client Protocol, installed where the
+     program runs. Left out, it is the one `neojac agent` has in use. `dir` is where it works, from
+     the directory the program is started in; left out, a new temporary directory.
+   - The agent uses its own sign-in, so no API key is needed when its user is signed in.
+   - **One object is one conversation.** `by coder` (a global) remembers; `by Coder()` makes a new
+     object, and a new session, at each call. Threads cannot share an object (E1308), so in a
+     server or a `flow` task name the conversation: `by Coder(key=chat)`, where `chat` is a `str`
+     parameter. The same `key` is the same session on any thread.
+     `session_id()` is what to store, and `Coder(session=stored)` continues it.
+   - **`allow` is asked only for the agent's own tools,** and only when the agent asks. It answers
+     no unless you override it. It is not a sandbox: for tasks from people you do not trust, run
+     the program in a container.
+   - Typed and streamed functions may share the object (`by coder` on each). `on_usage` reports
+     each task's cost, with no `rates` to set.
+   - `Handle(key).stop()`, with `Handle` from `stdjac`, ends a running call from any thread, a
+     model's too, and `Handle(key).tell("...")` adds to an agent's task. An object's own `key` is
+     `coder.key`. `coder.reset()` starts a new session. All of it: `neojac docs llm`, "An agent in place of a
+     model".
+
 ## What a correct result looks like
 
 - `neojac check agent.jac` prints nothing, with or without a key.
@@ -197,6 +290,10 @@ the tool's arguments.
   the key each line prints `no answer: ANTHROPIC_API_KEY isn't set`.
 - Served, `curl -N` of `say` with a signed-in caller's token (`building-an-app` step 4) prints
   `data: {"kind": "tool", "text": "add_task"}`, the text pieces as they come, and `event: end`.
+
+- `agent_task.jac`, run as its project's app with a `notes.txt` in `dir`, prints
+  `[note]` for each finding, the agent's own tools by their names, the answer, and the list of
+  notes, which the program holds.
 
 ## Mistakes to expect
 
@@ -213,13 +310,20 @@ the tool's arguments.
 | E2198 on a `sem` | It describes a type declared in another module | Write it in that module |
 | E1308 on an endpoint | It streams `ByEvent`s, which do not cross | Stream a type of your own (step 5) |
 | `ByError`: `ANTHROPIC_API_KEY isn't set` | No key where the call runs | Step 4 |
+| `ByError`: `[llm acp] no agent` or `the agent did not start` | No agent's program was found where the call runs, or `dir` does not exist (the message names it) | Give the program's path in `command`, or make the directory |
+| `ByError`: `... conversation= is for models` | `conversation` given to an agent | Drop it, and keep the object: it is the session |
+| `ByError`: `the tools changed in a session` | Another `tools` list on an object that has begun | `reset()` first, or an object for each list |
+| The agent forgets the turn before | `by Coder()` makes a new object at each call | Keep one object and write `by coder` |
+| The agent says it was refused | `allow` answered no, as it does unless overridden | Override `allow` for the kinds it needs |
+| `allow` is never called | The agent did not ask: a read in `dir`, a harmless command, a tool of the program's, or an agent set to ask nothing | Nothing to fix; do not rely on `allow` to contain it |
 | The model never calls a tool | It is not among the tools the `by` call gives, or its `sem` does not say when to use it | Give it there, and say when in its `sem` |
 | `ByError`: `<name>: the model's reply doesn't fit its result` | The reply did not decode as the type, after the retries | Say more in the fields' `sem`s; `max_output_retries=2` |
 
 ## Where to look things up
 
 - `neojac docs llm`: `llm()`'s other arguments, the plugins' settings (`rates`, `timeout`),
-  `ByUsage`, `Message`, `latest_turns`. `neojac docs by-answerers`: an answerer or plugin of
+  `ByUsage`, `Message`, `latest_turns`, and what a model and an agent each have ("What each has").
+  `neojac docs by-answerers`: an answerer or plugin of
   one's own, and tests that must not call the model (keep the answerer in a `dyn By` global,
   and a test assigns a stand-in). `neojac docs visit`: `visit ... by llm()`.
 - `neojac docs apps/server`: streams, calls answered at once, `commit()` in a long stream.
