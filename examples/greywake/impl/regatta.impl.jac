@@ -135,3 +135,15 @@ impl race_inputs(
         return ROOMS[code].poll(ticket, offset, move, action, now);
     }
 }
+
+impl cook -> bytes {
+    state = Stage();
+    state.prepare(Course());
+    plan = WebGraph(1280, 720, depth=True);
+    channel(plan, state.models, state.land);
+    return plan.pack();
+}
+
+impl harbor_plan -> File {
+    return harbor.serve();
+}

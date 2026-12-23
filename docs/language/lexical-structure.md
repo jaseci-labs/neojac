@@ -122,13 +122,12 @@ Five points a reader coming from Python or from the reference design will not ex
   `do:name {` ([Control flow](control-flow.md#do-blocks)).
 - **An archwire has keywords of its own.** A file named `archwire.jac` is not a module: it is a
   project's `graph` blocks and nothing else, and in it `layers`, `layer`, `spaces`, `space`, `app`,
-  `run`, `serve`, `package` and `ship` are keywords as well. In every other file they are names,
+  `run`, `serve` and `package` are keywords as well. In every other file they are names,
   so a program still has a function `run` or a variable `app`.
 
   ```ebnf
   ARCHWIRE_KEYWORD ::=
       "layers" | "layer" | "spaces" | "space" | "app" | "run" | "serve" | "package"
-      | "ship"
   ```
 - **Another language's reserved words are names here** when Jac does not reserve them: `pass`,
   `global`, `nonlocal`, `catch`, `function`, `undefined` and the reference design's `props` and

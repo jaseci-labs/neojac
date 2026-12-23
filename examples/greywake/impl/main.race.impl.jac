@@ -162,7 +162,6 @@ impl Helm.receive(room: Fleet, packet: Packet) {
         self.world.ticks = 0;
         self.world.view = "Player";
         self.world.isolated = False;
-        self.world.layers();
         for i in range(len(packet.streams)) {
             room.streams.append([]);
             if i != room.seat.index {
@@ -171,7 +170,7 @@ impl Helm.receive(room: Fleet, packet: Packet) {
         }
         self.mode = "Racing";
         self.samples = [];
-        self.world.reset();
+        self.world.renderer.reset_timings();
     }
     room.lanes = packet.lanes;
     for (i, moves) in enumerate(packet.streams) {
@@ -210,7 +209,7 @@ impl Helm.sail_together(room: Fleet) {
         self.world.ticks = p.tick;
     }
     for rival in self.rivals {
-        rival.model.visible = rival.lane in room.lanes and not self.world.isolated;
+        rival.model.active = rival.lane in room.lanes;
         if rival.lane in room.lanes and not rival.trip.won {
             motion = room.streams[rival.lane][room.current];
             rival.past.append(motion);
@@ -224,30 +223,19 @@ impl Helm.sail_together(room: Fleet) {
 impl Helm.rival(lane: int) -> Rival {
     basin = Basin(engine=self.world.trip.basin.engine);
     basin.open();
-    model: any = self.world.sail.clone(True);
-    for part in model.children {
-        part.material = part.material.clone();
-        part.material.color.set(["#75c8ff", "#75f5cb", "#ffc064", "#e694ff"][lane]);
-        part.material.transparent = True;
-        part.material.depthWrite = False;
-        part.material.opacity = 0.6;
-    }
-    self.world.scene.add(model);
+    model = self.world.models.by_id[f"rival{lane}"];
+    model.active = True;
     trip = Voyage(basin=basin);
     trip.record();
     return Rival(lane=lane, trip=trip, model=model);
 }
 
 impl Helm.place(rival: Rival) {
-    rival.model.position.copy(rival.trip.basin.hull.translation());
-    rival.model.quaternion.copy(rival.trip.basin.hull.rotation());
+    self.world.place(rival.model, rival.trip.basin.hull);
 }
 
 impl Helm.dispose(rival: Rival) {
-    self.world.scene.remove(rival.model);
-    for part in rival.model.children {
-        part.material.dispose();
-    }
+    rival.model.active = False;
     rival.trip.basin.close();
 }
 
@@ -312,12 +300,14 @@ impl Helm.valid_crew(crew: any) -> bool {
     if not Array.isArray(crew) or len(crew) > 3 {
         return False;
     }
+    occupied: set[int] = set();
     for lane in crew {
         if not lane
             or not isinstance(getattr(lane, "index", None), int)
             or lane.index != Math.floor(lane.index)
             or lane.index < 0
             or lane.index > 3
+            or lane.index in occupied
             or not self.valid_log(getattr(lane, "inputs", None))
             or not isinstance(getattr(lane, "tick", None), int)
             or lane.tick < 0
@@ -326,6 +316,7 @@ impl Helm.valid_crew(crew: any) -> bool {
         {
             return False;
         }
+        occupied.add(lane.index);
     }
     return True;
 }

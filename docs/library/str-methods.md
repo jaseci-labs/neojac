@@ -51,12 +51,25 @@ Assigning to `s[i]` is a compile error (E1191).
 with entry {
     s = "Hello, World";
     print(s.upper(), s.lower(), s.swapcase(), s.title(), "straße".upper());
-    print(s.find("o"), s.rfind("o"), s.count("l"), s.startswith(("Hi", "He")), "z" in s);
-    print(s.split(", "), " a  b ".split(), "a,b,c".split(",", 1), "a\nb\r\nc".splitlines());
-    print(s.partition(", "), s.replace("l", "L", 2), s.strip("Hd"), s.removesuffix("World"));
+    print(
+        s.find("o"), s.rfind("o"), s.count("l"), s.startswith(("Hi", "He")), "z" in s
+    );
+    print(
+        s.split(", "), " a  b ".split(), "a,b,c".split(",", 1), "a\nb\r\nc".splitlines()
+    );
+    print(
+        s.partition(", "),
+        s.replace("l", "L", 2),
+        s.strip("Hd"),
+        s.removesuffix("World"),
+    );
     print("-".join(["a", "b"]), ", ".join(str(n) for n in range(3)), "7".zfill(3));
-    print("x".center(5, "*"), "x".ljust(3) + "|", "x".rjust(3), len("héllo"), "héllo"[1]);
-    print("ab1".isalnum(), "١٢".isdecimal(), "ß".isalpha(), "A b".istitle(), "".isdigit());
+    print(
+        "x".center(5, "*"), "x".ljust(3) + "|", "x".rjust(3), len("héllo"), "héllo"[1]
+    );
+    print(
+        "ab1".isalnum(), "١٢".isdecimal(), "ß".isalpha(), "A b".istitle(), "".isdigit()
+    );
     print(s[::-1], s[7:], s * 2, s < "Help");
 }
 ```
@@ -84,8 +97,15 @@ obj Point {
 }
 
 with entry {
-    print("{:>5}|{:<5}|{:^5}|{:05d}|{:.3f}|{:,}".format("a", "b", "c", 42, 3.14159, 1234567));
-    print("{0[1]} {1.x} {name}".format([1, 2], Point(), name="n"), "{k}".format_map({"k": 1}));
+    print(
+        "{:>5}|{:<5}|{:^5}|{:05d}|{:.3f}|{:,}".format(
+            "a", "b", "c", 42, 3.14159, 1234567
+        ),
+    );
+    print(
+        "{0[1]} {1.x} {name}".format([1, 2], Point(), name="n"),
+        "{k}".format_map({"k": 1}),
+    );
     print("%d %s %.2f %5d|%-5s|%x" % (1, "a", 2.5, 3, "b", 255));
     n = 255;
     print(f"{n:#x} {n:b} {n / 7:.3e} {n:+} {n!r:>6} {0.25:%}");
@@ -132,7 +152,12 @@ Its errors are CPython's: `ValueError: Single '{' encountered in format string`,
 
 ```jac
 with entry {
-    print(format(2.5, ".0f"), format(0.125, ".2f"), format(2.675, ".2f"), format(-0.0, "z.1f"));
+    print(
+        format(2.5, ".0f"),
+        format(0.125, ".2f"),
+        format(2.675, ".2f"),
+        format(-0.0, "z.1f"),
+    );
     print(
         "%*d|%-*d|%.*f" % (5, 1, 4, 2, 2, 3.14159),
         "%(n)03d" % {"n": 7},
@@ -171,9 +196,15 @@ registers with `codecs.register_error`. A character the encoding cannot hold rai
 with entry {
     print("café".encode(), "café".encode("latin-1"), "café".encode("ascii", "replace"));
     print(
-        "café €".encode("cp1252"), "hé".encode("utf-16"), "π".encode("ascii", "xmlcharrefreplace")
+        "café €".encode("cp1252"),
+        "hé".encode("utf-16"),
+        "π".encode("ascii", "xmlcharrefreplace"),
     );
-    print(b"\x93hi\x94".decode("cp1252"), str(b"caf\xc3\xa9", "utf-8"), bytes("é", "latin-1"));
+    print(
+        b"\x93hi\x94".decode("cp1252"),
+        str(b"caf\xc3\xa9", "utf-8"),
+        bytes("é", "latin-1"),
+    );
     try {
         "café".encode("ascii");
     } except UnicodeEncodeError as e {

@@ -60,7 +60,12 @@ with entry {
     print(b[0], b[-1], b[0:5], b + b"!", len(b), 72 in b, b"World" in b);
     print(b.find(b"o"), b.rfind(b"o"), b.count(b"l"), b.startswith((b"x", b"He")));
     print(b.split(), b.partition(b" "), b.replace(b"l", b"L", 1), b.upper());
-    print(b.hex(), bytes.fromhex("6869 21"), b"-".join([b"a", bytearray(b"b")]), b" x ".strip());
+    print(
+        b.hex(),
+        bytes.fromhex("6869 21"),
+        b"-".join([b"a", bytearray(b"b")]),
+        b" x ".strip(),
+    );
     print(b.decode(), b"caf\xc3\xa9".decode(), b"\xe9".decode("latin-1"));
     print(b"\xff".decode("utf-8", "replace"), b.translate(None, b"lo"));
     try {
@@ -161,7 +166,9 @@ through to it.
 with entry {
     data = bytearray(b"abcdef");
     m = memoryview(data);
-    print(len(m), m[1], m[1:3].tobytes(), m.tolist()[:2], m.format, m.itemsize, m.readonly);
+    print(
+        len(m), m[1], m[1:3].tobytes(), m.tolist()[:2], m.format, m.itemsize, m.readonly
+    );
     m[0] = 88;
     print(data, memoryview(b"x").readonly);
     words = m.cast("H");

@@ -1,6 +1,6 @@
-"""Play Perihelion with WebGPU in a browser or Game Studio."""
-import from webgpu { WebGPU }
-import from gameview { GameView }
+"""Play Perihelion with WebGPU in a browser or JacGame Studio."""
+import from jacgame.webgpu { WebGPU }
+import from jacgame.gameview { GameView }
 import "./night.css";
 
 obj Observatory {
@@ -18,7 +18,7 @@ obj Observatory {
         times: list[float] = [];
     def launch;
     def frame(now: float);
-    def event(e: any);
+    async def event(e: any);
     def command(msg: any);
     def snapshot -> any;
 }

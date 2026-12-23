@@ -227,6 +227,118 @@ A package with no Jac module to check has its `archwire.jac` judged alone. `--ta
 takes none of them. `neojac build` and `neojac run` refuse such a package (E5184): a program that
 uses it builds it.
 
+## Embedding the checker in a Jac program
+
+The compiler source tree includes a standalone symbol browser in
+`examples/symbols.jac`. From a built checkout, run the following commands with
+paths to your own Jac program and a second version of its main file.
+
+```sh
+build/bin/neojac build symbols --program -o build/symbols
+build/symbols build/carried /path/to/main.jac twice /path/to/edited.txt
+```
+
+Each output line starts with the document version. The first pass reads the
+saved program. The second presents the edited text under the same file name
+and leaves the project source untouched. Omit the last argument for a single
+pass. The query selects function names. Diagnostics include their codes.
+
+The example calls `LocalCompiler.start()` once to identify the native image
+and runtime directory for the process. Its `workspace()` method creates an
+independent set of open documents. Give `open` an absolute path, text and
+version, then call `analyze` to obtain a current analysis snapshot. It reuses a valid
+snapshot and rechecks the program when an edit invalidates it. Query
+`snapshot.symbols` and `workspace.diagnostics` before the next edit. Call
+`close` to release the overlay. Serialize analysis calls within a process.
+
+This host reads Jac source and the on-disk runtime. It supplies no foreign
+toolchain. A project requiring a native or ecosystem provider needs a host
+configured with the corresponding service.
+
+### Analyzing one program
+
+Use the [libjac client project](build.md#using-libjac-in-another-project).
+Replace `main.jac` with the following program. Build and run `inspect` with
+the same two arguments, the carried directory and a source file. The
+program prints the code of each diagnostic.
+
+<!-- example: project main.jac -->
+```jac
+"""Check one program with the local compiler."""
+import os;
+import sys;
+import from neojac.jac.embedding.local { LocalCompiler }
+import from neojac.jac.embedding.api { Examined }
+
+with entry {
+    host = LocalCompiler(home=sys.argv[1], image=sys.executable);
+    host.start();
+    workspace = host.workspace();
+    path = os.path.abspath(sys.argv[2]);
+    result = Examined.run(workspace.targets, path, None, {}, workspace.watch, []);
+    for diagnostic in result.diagnostics() {
+        print(diagnostic.code);
+    }
+}
+```
+
+The arguments select target services, a module, optional project checks,
+source overlays, an interrupt and requested units. To advance a session in
+steps, use `Examined.start` with those arguments and keep calling
+`going()` until that returns false. The corresponding `run_asked` and
+`start_asked` methods accept an explicit `Asked` selection and target
+indices. All four return an `Examined` object.
+
+Call `diagnostics()` on the examination for the combined analysis diagnostics,
+host reports and any error that stopped the check. A nonempty `stopped` value
+means the check could not finish. For a long-lived editor, use `Workspace` to
+share examinations across documents and invalidate their results on edits.
+
+## Calling analysis from C
+
+Include `jac/embedding/libjac.h` and link the shared library. For example, on
+macOS the C consumer in the test suite builds from the repository root with
+
+```sh
+build/bin/neojac build jac/embedding/abi.jac --lib -o build/libjac.dylib
+build/bin/neojac cc -Ijac/embedding tests/toolchain/embedding/analysis.c build/libjac.dylib \
+  -Wl,-rpath,@loader_path -o build/analysis
+```
+
+Pass `JAC_ANALYSIS_ABI`, the absolute runtime directory and the absolute path
+of the loaded library to `jac_workspace_create`. The first successful creation
+selects the runtime and image for this process. Each workspace has its own
+document versions. Calls are serialized inside the library.
+
+1. Call `jac_document_set` with the workspace, an absolute file name, its full
+   UTF-8 source and a version. Each subsequent edit must increase the version.
+   Use `jac_document_close` to discard the overlay and its version.
+2. Call `jac_analyze` with an open file and a symbol query. A positive return
+   value identifies an immutable result. Source errors are diagnostics in
+   the result. They do not fail the call.
+3. Call `jac_result_read(result, NULL, 0)` for the required byte count. Supply
+   a buffer at least that large on the next call. A shorter buffer stays
+   untouched. The UTF-8 JSON has no trailing NUL. It contains `version`,
+   `classes`, `functions`, `globals` and `diagnostics`. The symbol arrays
+   contain matching names. Each diagnostic gives its `code`, `message`, `line`
+   and `column`.
+4. Use `jac_dispose` once per workspace and once per result. Results survive
+   edits and workspace disposal. Dispose everything before unloading the library.
+
+All text arguments use byte counts up to 2,147,483,647. The caller owns the
+buffers for the duration of a call. Null pointers require a zero count.
+Successful edits, closes and disposals return zero. A negative result from
+any call is a status from `enum jac_status` in the header.
+
+| Status | Meaning |
+| --- | --- |
+| `JAC_WRONG_ABI` | The requested version differs from the library's API. |
+| `JAC_INVALID_INPUT` | An invalid buffer, UTF-8 sequence or path was supplied. |
+| `JAC_NOT_FOUND` | The handle is stale, of the wrong kind, or the document is closed. |
+| `JAC_CONFLICT` | A version failed to advance or the selected runtime or image changed. |
+| `JAC_UNAVAILABLE` | The compiler image or runtime could not be opened. |
+| `JAC_FAILED` | The host or analysis failed. |
+
 ## What goes wrong
 
 | Message | Cause |

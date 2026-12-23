@@ -72,7 +72,7 @@ The memory profile a program is built under, and which modules are held to the o
 | `memory.enforce` | list of strings | `[]` | Patterns of module names whose modules `neojac check` holds to the ownership contract under `managed` and `rc` |
 | `memory.exempt` | list of strings | `[]` | Patterns of module names taken out of what `enforce` matches |
 
-A pattern matches a module's dotted name (`core.site.game.sim`; the main module by its file's name without `.jac`), with `*` for any run of characters, `?` for one, and `[...]` for a set, as fnmatch does. Modules of the runtime are never matched.
+A pattern matches a module's dotted name (`core.game.sim`; the main module by its file's name without `.jac`), with `*` for any run of characters, `?` for one, and `[...]` for a set, as fnmatch does. Modules of the runtime are never matched.
 
 | Message | Cause |
 |---|---|

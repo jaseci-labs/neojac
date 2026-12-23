@@ -85,7 +85,7 @@ test "The cockpit packs remapped controls into the same recording" {
 }
 
 test "The channel pilot clears every hoop in order" {
-    race = Trial();
+    race = AirRace(beacon_yard().course());
     race.begin("Pilot");
     for i in range(900) {
         race.advance(13);
@@ -93,12 +93,12 @@ test "The channel pilot clears every hoop in order" {
             break;
         }
     }
-    assert len(race.hits) == 4, str(race.hits);
+    assert race.hits == [135, 239, 342, 451], str(race.hits);
     assert race.mode == "Paused";
 }
 
 test "Replay reconstructs checkpoint times and the final flight position" {
-    race = Trial();
+    race = AirRace(beacon_yard().course());
     race.begin("Pilot");
     for i in range(300) {
         race.advance(13);
@@ -279,8 +279,27 @@ test "The dolly clears the moving cutter throughout the waterline shot" {
 
 test "A checkpoint describes its signal pass without presenting a shader name as a "
     "color" {
-    item = Trial().course[0].item();
+    item = beacon_yard().course()[0].item();
     assert item["materials"] == [] and "Signal bands" in item["behavior"];
+}
+
+test "The flight resolution defaults to the browser camera extent" {
+    flags = options([]);
+    assert (flags.width, flags.height) == (1280, 720);
+}
+
+test "The flight resolution selects full HD for play and frame exports" {
+    flags = options(["--width", "1920", "--height", "1080"]);
+    assert (flags.width, flags.height) == (1920, 1080);
+}
+
+test "The flight resolution rejects invalid dimensions before opening a device" {
+    try {
+        options(["--height", "0"]);
+        assert False;
+    } except SystemExit as e {
+        assert e.code == 2;
+    }
 }
 
 test "The flight options reject a missing capture prefix before opening a device" {
@@ -380,7 +399,7 @@ test "A silent pilot loses queued thrust as well as the held control" {
     listener = Listener();
     client = connect("127.0.0.1", listener.port);
     try {
-        lane = Lane(client);
+        lane = Lane(client, AirRace(beacon_yard().course()));
         lane.input(INPUT.pack(b"GWC1", 1, 0) + bytes([22, 22, 22]), 0.0);
         lane.step(0.1);
         lane.step(0.51);
@@ -394,13 +413,13 @@ test "A silent pilot loses queued thrust as well as the held control" {
 }
 
 test "Race results give a trailing pilot thirty seconds after the first finish" {
-    assert race_end([], [1, 2, 3, 451]) == 2251;
-    assert race_end([1, 2, 3, 452], [1, 2, 3, 451]) == 452;
-    assert race_end([1, 2, 3, 35900], []) == 36000;
+    assert race_end([], [1, 2, 3, 451], 4) == 2251;
+    assert race_end([1, 2, 3, 452], [1, 2, 3, 451], 4) == 452;
+    assert race_end([1, 2, 3, 35900], [], 4) == 36000;
 }
 
 test "Race results discard any predicted finish beyond the time limit" {
-    race = Trial();
+    race = AirRace(beacon_yard().course());
     race.tape.frames = [13] * 2260;
     duel = Duel(Prediction(race.tape, confirmed=2250), False);
     packet = REPLY.pack(b"GWS1", 1, 2251, 0)
@@ -413,14 +432,14 @@ test "Race results discard any predicted finish beyond the time limit" {
 }
 
 test "Race results identify ties from confirmed splits" {
-    race = Trial(hits=[135, 239, 342, 451]);
+    race = AirRace(beacon_yard().course(), hits=[135, 239, 342, 451]);
     duel = Duel(Prediction(race.tape), False, phase="Finished");
     duel.rival.hits = [136, 240, 343, 451];
     assert duel.target(race) == "Tie · 7.52 s";
 }
 
 test "Race results report cleared gates on timeout instead of the next target" {
-    race = Trial(hits=[135]);
+    race = AirRace(beacon_yard().course(), hits=[135]);
     assert race.result([135, 239, 342, 451]) == "Time up · 1/4 gates";
 }
 
@@ -502,16 +521,7 @@ test "A combined canopy uses fewer triangles than its distant groves" {
 
 test "Framing a combined canopy exposes its individual groves" {
     flight = Flight();
-    flight.groves = forest();
-    flight.woodland = stands(flight.groves);
-    for (name, cell) in flight.groves.items() {
-        flight.canopy.leaf(name, cell.center(), cell.radius());
-    }
-    for (name, group) in flight.woodland.items() {
-        flight.canopy.combine(
-            name, [cell.name for cell in group.groves], group.error()
-        );
-    }
+    flight.plant();
     for name in flight.woodland.keys() {
         flight.command("select", name);
         flight.command("frame", None);
@@ -552,7 +562,7 @@ test "The stone texture repeats across the final tile without a filtering seam" 
 }
 
 test "The moored buoy stays afloat through the tour" {
-    mooring = Mooring();
+    mooring = Flight().buoy;
     mooring.sample(720, 60);
     for (tick, state) in enumerate(mooring.states) {
         p = state.pose;
@@ -563,7 +573,7 @@ test "The moored buoy stays afloat through the tour" {
 }
 
 test "A moored buoy interpolates between fixed simulation states" {
-    mooring = Mooring();
+    mooring = Flight().buoy;
     a = mooring.sample(80, 60);
     middle = mooring.sample(80.5, 60);
     b = mooring.sample(81, 60);
@@ -572,10 +582,137 @@ test "A moored buoy interpolates between fixed simulation states" {
 }
 
 test "Scrubbing the moored buoy restores exact body state" {
-    mooring = Mooring();
+    mooring = Flight().buoy;
     first = mooring.sample(80, 60).inspect();
     last = mooring.sample(240, 60).inspect();
     assert first != last;
     assert mooring.sample(80, 60).inspect() == first;
     assert mooring.sample(240, 60).inspect() == last;
+}
+
+test "A recording rejects boolean controls" {
+    race = AirRace(beacon_yard().course());
+    assert not race.valid([True]);
+}
+
+test "The shared cockpit follows the ship through a rewind" {
+    race = AirRace(beacon_yard().course());
+    race.begin("Pilot");
+    for i in range(180) {
+        race.advance(13);
+    }
+    race.seek(90);
+    eye = race.cockpit();
+    assert (eye.x, eye.y, eye.z) == (race.ship.x, race.ship.y, race.ship.z);
+    assert eye.pitch == -0.045 and eye.fov == 1.13;
+}
+
+def scene_edit(items: list[any]) -> dict[str, any] {
+    return {"label": "Test", "items": items};
+}
+
+def flown -> Flight {
+    flight = Flight();
+    flight.race.begin("Pilot");
+    for i in range(500) {
+        flight.race.advance(13);
+    }
+    return flight;
+}
+
+test "Moving a gate out of the pilot's way replays the same inputs to fewer splits" {
+    flight = flown();
+    inputs = list(flight.race.tape.frames);
+    flight.command(
+        "edit",
+        scene_edit([
+            {
+                "op": "set",
+                "entity": "lantern",
+                "field": "at",
+                "value": [9.0, 6.5, 10.0],
+            },
+        ]),
+    );
+    assert flight.yard.editor.refused == "";
+    assert flight.race.hits == [135] and flight.race.tape.frames == inputs;
+    assert flight.race.tape.tick == len(inputs);
+    flight.command("undo", None);
+    assert flight.race.hits == [135, 239, 342, 451];
+}
+
+test "Reordering the gates in the scene changes the course to fly" {
+    flight = Flight();
+    flight.command(
+        "edit",
+        scene_edit([
+            {"op": "move", "entity": "north-pass", "parent": "course", "index": 0},
+        ]),
+    );
+    assert [gate.id for gate in flight.race.course] == [
+        "north-pass",
+        "jetty",
+        "lantern",
+        "narrows",
+    ];
+}
+
+test "Scaling a gate widens the opening the pilot must clear" {
+    flight = Flight();
+    flight.command(
+        "edit",
+        scene_edit([
+            {"op": "set", "entity": "jetty", "field": "size", "value": [2.0, 2.0, 1.0]},
+        ]),
+    );
+    assert flight.race.course[0].radius == 2.0 * HOOP_RADIUS;
+}
+
+test "An edit that leaves the race without a gate is refused and changes nothing" {
+    flight = Flight();
+    before = flight.yard.scene.text();
+    flight.command(
+        "edit",
+        scene_edit([
+            {"op": "remove", "entity": name}
+            for name in ["jetty", "lantern", "narrows", "north-pass"]
+        ]),
+    );
+    assert "1 to 8 gates" in flight.yard.editor.refused;
+    assert flight.yard.scene.text() == before and len(flight.race.course) == 4;
+}
+
+test "Moving the marker moors the buoy at its new place" {
+    flight = Flight();
+    flight.command(
+        "edit",
+        scene_edit([
+            {
+                "op": "set",
+                "entity": "marker",
+                "field": "at",
+                "value": [2.0, 0.04, -18.0],
+            },
+        ]),
+    );
+    start = flight.buoy.sample(0, 60).pose;
+    assert start.x == 2.0 and start.z == -18.0;
+}
+
+test "The shipped scene file is what saving it again would write" {
+    assert beacon_yard().scene.text() == BEACON.decode();
+}
+
+test "Pilot state carries a split for every gate a scene may hold" {
+    splits = [10 * (k + 1) for k in range(MOST_GATES)];
+    sent = Flyer(400, Body(0.0, 6.0, -30.0, 1.0, 0.32), splits);
+    assert Flyer.decode(sent.encode(), 0).hits == splits;
+}
+
+test "A scene cannot change while a race is being flown against a rival" {
+    flight = Flight();
+    flight.duel = Duel(Prediction(flight.race.tape), False);
+    assert "edit" not in flight.commands();
+    flight.command("edit", scene_edit([{"op": "remove", "entity": "jetty"}]));
+    assert len(flight.race.course) == 4;
 }

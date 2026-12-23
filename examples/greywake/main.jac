@@ -1,12 +1,13 @@
 """Greywake, a time trial with input recording and scene inspection."""
-import from gameview { GameView, ActionMap }
+import from jacgame.webgpu { WebGPU }
+import from jacgame.gameview { GameView, ActionMap }
 import from js { js_import }
 import "./harbor.css";
 
 obj Rival {
     has lane: int,
         trip: Voyage,
-        model: any,
+        model: Part,
         past: list[int] = [];
 }
 
@@ -68,7 +69,6 @@ obj Helm {
     def resize;
     def step;
     def seek(tick: int);
-    def pilot -> int;
     def play(mode: str);
     def event(e: any);
     def compare(take: any);

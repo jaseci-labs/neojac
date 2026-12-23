@@ -153,7 +153,8 @@ def describe(tools: list[ByTool]) -> list[str] {
 
 with entry {
     shelf = Shelf(books=["Dune"]);
-    tools = READING + [shelf.find];
+    borrowed: list[ByTool] = [shelf.find];
+    tools = READING + borrowed;
     print(describe(tools));
     print(tools[0].call({"word": "day"}).value, tools[1].call({"title": "Dune"}).value);
     print(tools[1].schema);
@@ -190,7 +191,9 @@ glob posted: list[str] = [];
 
 @reads
 def read_file(path: str) -> str {
-    shown = subprocess.run(["git", "show", "HEAD:" + path], capture_output=True, text=True);
+    shown = subprocess.run(
+        ["git", "show", "HEAD:" + path], capture_output=True, text=True
+    );
     return shown.stdout;
 }
 

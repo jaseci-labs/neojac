@@ -94,7 +94,8 @@ neojac build: a crate's build takes -o and --release, and '--target' is an optio
   cargo tells one build of the toolchain from another. `neojac-build:` names the build of rustc.
   `neojac-std:` names the standard libraries that rustc compiles against, as they are installed
   here. It accounts for the build plan saved with the standard library and the installed
-  library files. Rebuilding the Jac compiler alone or changing its executable name keeps
+  library files, by relative name and contents, independent of their timestamps.
+  Rebuilding the Jac compiler alone or changing its executable name keeps
   this identity. Cargo recompiles crates when either line changes.
 
 ## Differences from rustup's Rust

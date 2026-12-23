@@ -49,7 +49,9 @@ with entry {
     s.update([7, 1]);
     print(s, len(s), 2 in s, sorted(s), s == {1, 2, 3, 5, 7});
     print(s | {8}, s & {1, 2, 9}, s - {1, 2}, {1, 2} ^ {2, 3}, {1} < s, s >= {7});
-    print(s.union([9]), s.intersection([3, 4]), s.issubset(range(10)), s.isdisjoint([100]));
+    print(
+        s.union([9]), s.intersection([3, 4]), s.issubset(range(10)), s.isdisjoint([100])
+    );
     s.intersection_update([1, 2, 3, 4]);
     s.symmetric_difference_update([3, 6]);
     print(s, {c.upper() for c in "abca"} == {"A", "B", "C"});

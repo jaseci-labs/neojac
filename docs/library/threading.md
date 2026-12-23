@@ -31,7 +31,9 @@ def work(n: int) -> None {
     results.append(n * n);
 }
 
-def consume(jobs: queue.Queue[int | None], totals: threading.ConcurrentList[int]) -> None {
+def consume(
+    jobs: queue.Queue[int | None], totals: threading.ConcurrentList[int]
+) -> None {
     total = 0;
     while True {
         job = jobs.get();
@@ -49,7 +51,10 @@ def cube(n: int) -> int {
 }
 
 with entry {
-    threads = [threading.Thread(target=work, args=(i,), name=f"square-{i}") for i in range(4)];
+    threads = [
+        threading.Thread(target=work, args=(i,), name=f"square-{i}")
+        for i in range(4)
+    ];
     for t in threads {
         t.start();
     }
@@ -75,7 +80,9 @@ with entry {
     done = threading.Event();
     timer = threading.Timer(0.01, done.set);
     timer.start();
-    print(done.wait(5.0), threading.current_thread().name, threading.main_thread().name);
+    print(
+        done.wait(5.0), threading.current_thread().name, threading.main_thread().name
+    );
     timer.join();
     print(threading.active_count());
 }
@@ -173,6 +180,12 @@ cannot be verified may suspend, so move it outside the block.
 To update two counters together, request both handles in one block.
 
 ```jac
+import from threading { Shared }
+
+obj Counter {
+    has n: int = 0;
+}
+
 def transfer(source: Shared[Counter], destination: Shared[Counter]) {
     with source as src, destination as dst {
         src.n -= 1;
@@ -292,8 +305,10 @@ is set after cancellation or when the callback exits, including on error.
 On native Jac, `threading.enumerate()` and `threading.active_count()` include
 scheduler workers while they execute user work. Idle workers stay available
 for reuse and disappear from both views before their task reports completion.
-Explicit threads remain visible throughout their lifetime. Use `wait` for a
-task and `join()` for a thread you started.
+The same rule applies to `_thread._count()`, which counts started workers
+and excludes the main thread. It counts both daemon and non-daemon threads
+until they finish, including threads started directly through `_thread`.
+Use `wait` for a task and `join()` for a thread you started.
 
 A thread starts in an empty `contextvars.Context` unless `context=` gives it one, as in CPython.
 
@@ -369,7 +384,9 @@ import queue;
 import sched;
 import threading;
 
-glob request: contextvars.ContextVar[str] = contextvars.ContextVar("request", default="none"),
+glob request: contextvars.ContextVar[str] = contextvars.ContextVar(
+         "request", default="none"
+     ),
      clock: float = 0.0;
 
 def show(label: str) -> None {

@@ -52,12 +52,12 @@ impl Observatory.launch {
         "wheel",
         "blur",
     ] {
-        window.addEventListener(name, lambda (e: any) { self.event(e); });
+        window.addEventListener(name, lambda (e: any) { self.event(e) });
     }
     if window.parent is window {
         help: any = document.createElement("aside");
         help.textContent = "Drag to orbit    ·    Scroll to zoom    ·    Space to "
-            "pause    ·    R to reset";
+            "pause    ·    R to reset    ·    F for fullscreen";
         document.getElementById("root").append(help);
     }
     window.requestAnimationFrame(lambda (now: float) { self.frame(now); });
@@ -79,6 +79,13 @@ impl Observatory.event(e: any) {
             "ArrowDown": 264,
             "KeyR": 82,
         };
+        if e.code == "KeyF" {
+            e.preventDefault();
+            if e.type == "keydown" and not e.repeat {
+                await self.gpu.set_fullscreen(not self.gpu.fullscreen());
+            }
+            return;
+        }
         if e.code == "Space" {
             e.preventDefault();
             if e.type == "keydown" and not e.repeat {

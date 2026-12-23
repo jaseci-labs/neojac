@@ -25,7 +25,7 @@ neojac docs crossings         # access tags, what crosses, remote spaces
 ```
 
 `jac.toml` marks the project's root; `archwire.jac` beside it holds the spaces. Read an existing
-archwire before adding to it: `neojac build` with no app builds every app it declares.
+archwire before adding to it. `neojac build` with no names builds every app and package it declares.
 
 Never write `human_mode = true` (`writing-jac`, step 1). The steps below write bodies inline to
 be short, which a project's `check` reports (W3055): run `neojac fmt --fix .` before `check`
@@ -117,7 +117,13 @@ walker:prot MyNotes {
      `[here --> [?:Tag, name == self.tag]]`, `[project ->:Holds:-> [?:Task, done == False, hours > 1]]`.
 
 3. **Check, then run it.** `neojac check api` prints nothing when the app is right.
-   `neojac run api` builds what changed and starts it. Pick a free port:
+   To inspect the build order first, use `neojac build api --plan`. The JSON
+   lists each product's actions in order. In this example `api:assemble` needs
+   the result of `api:program`. A dependency in `after` specifies order only.
+   Planning can update analysis state and leaves `dist/` untouched.
+   Use `neojac build api --explain` separately to build and see what was reused.
+
+   `neojac run api` builds what changed and starts it. Pick a free port.
 
 ```sh
 JAC_API_LISTEN=127.0.0.1:8301 neojac run api      # prints: listening on http://127.0.0.1:8301/

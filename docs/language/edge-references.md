@@ -90,7 +90,10 @@ with entry {
     d ++> a;
     print(names([a -->]), names([a <--]), names([a <-->]));
     print(names([a ->:Line:->]), names([b <-:Line:<-]), names([c <-:Line:<-]));
-    print(names([a ->:Line:minutes > 5:->]), names([a ->:Line:minutes > 1, minutes < 5:->]));
+    print(
+        names([a ->:Line:minutes > 5:->]),
+        names([a ->:Line:minutes > 1, minutes < 5:->]),
+    );
     print(len([a -->]), len([edge a -->]));
 }
 ```
@@ -222,9 +225,14 @@ with entry {
     bob +>:Knows(since=2015):+> dan;
     cat +>:Knows(since=2016):+> dan;
     print(names([ann ->:Knows:-> ->:Knows:->]));
-    print(names([ann ->:Knows:-> [?age > 25]]), names([ann --> [?:Person, age > 25] -->]));
+    print(
+        names([ann ->:Knows:-> [?age > 25]]), names([ann --> [?:Person, age > 25] -->])
+    );
     print(names([ann --> cat]), names([ann --> dan]));
-    print([e.since for e in [edge ann ->:Knows:-> cat]], [e.since for e in [edge dan <-:Knows:<-]]);
+    print(
+        [e.since for e in [edge ann ->:Knows:-> cat]],
+        [e.since for e in [edge dan <-:Knows:<-]],
+    );
 }
 ```
 
@@ -301,7 +309,10 @@ with entry {
     print([t.title for t in [root --> [?:Task, owner == who, hours > 5]]]);
     print([n.text for n in [root -->][?:Note]], len([root -->][?:Task]));
     bills = [Bill(amount=5), Bill(amount=20, paid=True), Bill(amount=30)];
-    print([b.amount for b in bills[?paid == False]], [b.amount for b in bills[?amount in [5, 20]]]);
+    print(
+        [b.amount for b in bills[?paid == False]],
+        [b.amount for b in bills[?amount in [5, 20]]],
+    );
 }
 ```
 

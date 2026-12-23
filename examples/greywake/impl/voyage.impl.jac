@@ -28,11 +28,8 @@ impl Voyage.seek(tick: int, past: list[int]) {
     index = min(len(self.saves) - 1, goal // 300);
     saved = self.saves[index];
     self.basin.restore(saved.data, saved.tiles);
-    self.hits = saved.hits[:];
+    self.rewind(saved.tick, saved.hits);
     self.basin.contacts = saved.contacts[:];
-    self.lit = len(self.hits);
-    self.won = self.lit == len(self.route);
-    self.tick = saved.tick;
     self.sync();
     for i in range(saved.tick, goal) {
         self.input(past[i]);
@@ -40,7 +37,7 @@ impl Voyage.seek(tick: int, past: list[int]) {
 }
 
 impl Voyage.input(packed: int) {
-    motor = int(Math.round(packed / 3));
+    motor = throttle(packed);
     self.step(packed - 3 * motor, motor);
 }
 
@@ -48,20 +45,10 @@ impl Voyage.step(steer: int, motor: int) {
     if self.won {
         return;
     }
-    self.tick += 1;
-    self.basin.sail(steer, motor, self.tick);
+    self.basin.sail(steer, motor, self.tick + 1);
     self.sync();
-    point = self.route[self.lit];
-    if Math.hypot(self.x - point.x, self.z - point.z) < 2.1 {
-        self.hits.append(self.tick);
-        self.lit += 1;
-        self.won = self.lit == len(self.route);
-    }
+    self.advance();
     if self.tick % 300 == 0 and self.tick == len(self.saves) * 300 {
         self.record();
     }
-}
-
-impl Voyage.target -> str {
-    return "Docked" if self.won else self.route[self.lit].name;
 }

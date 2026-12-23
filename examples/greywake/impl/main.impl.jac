@@ -3,12 +3,6 @@ impl start {
         window, new(URL, document.referrer).origin if document.referrer else ""
     );
     try {
-        t: any = await js_import(
-            new(
-                URL, "static/web.files/three/three.webgpu.min.js", document.baseURI
-            ).href,
-            None,
-        );
         r: any = await js_import(
             new(URL, "static/web.files/physics/rapier.mjs", document.baseURI).href, None
         );
@@ -43,8 +37,14 @@ impl start {
             ],
             sticks=[(0, "left", "right"), (1, "ahead", "astern")],
         );
-        helm = Helm(world=Harbor(trip=trip, api=t), link=link, controls=controls);
-        await helm.world.open(lambda (message: str) { link.fail(message); });
+        helm = Helm(
+            world=Harbor(
+                trip=trip, renderer=WebGPU(window, document.createElement("canvas"))
+            ),
+            link=link,
+            controls=controls,
+        );
+        await helm.world.open();
         helm.setup();
     } except Exception as e {
         box: any = document.createElement("div");
@@ -115,9 +115,10 @@ impl Helm.setup {
 
 impl Helm.resize {
     if window.innerWidth > 0 and window.innerHeight > 0 {
-        self.world.camera.aspect = window.innerWidth / window.innerHeight;
-        self.world.camera.updateProjectionMatrix();
-        self.world.renderer.setSize(window.innerWidth, window.innerHeight, False);
+        ratio = Math.min(1.75, window.devicePixelRatio);
+        self.world.renderer.resize(
+            int(window.innerWidth * ratio), int(window.innerHeight * ratio)
+        );
         self.dirty = True;
     }
 }
@@ -227,7 +228,7 @@ impl Helm.play(mode: str) {
     }
     if mode != "Paused" and self.mode == "Paused" {
         self.samples = [];
-        self.world.reset();
+        self.world.renderer.reset_timings();
     }
     self.mode = mode;
     self.left = 0;
@@ -244,18 +245,8 @@ impl Helm.play(mode: str) {
         self.past = self.past[:self.world.trip.tick];
         self.world.view = "Player";
         self.world.isolated = False;
-        self.world.layers();
     }
     self.dirty = True;
-}
-
-impl Helm.pilot -> int {
-    p = self.world.trip;
-    point = p.route[p.lit];
-    diff = Math.atan2(point.x - p.x, p.z - point.z) - p.yaw;
-    turn = Math.atan2(Math.sin(diff), Math.cos(diff));
-    return (1 if turn > 0.03 else (-1 if turn < -0.03 else 0))
-        + (3 if Math.abs(turn) < 0.45 else 0);
 }
 
 impl Helm.chime {
@@ -306,7 +297,7 @@ impl Helm.step {
             self.play("Paused");
             return;
         }
-        packed = self.pilot() if self.mode == "Pilot" else self.controller();
+        packed = p.pilot() if self.mode == "Pilot" else self.controller();
         self.past.append(packed);
     }
     passed = p.lit;
@@ -366,7 +357,9 @@ impl Helm.pad {
 }
 
 impl Helm.frame(now: float) {
-    if self.world.lost {
+    if self.world.renderer.error {
+        self.link.fail(self.world.renderer.error);
+        document.getElementById("root").textContent = self.world.renderer.error;
         return;
     }
     self.pad();
@@ -376,12 +369,7 @@ impl Helm.frame(now: float) {
         speed = Math.min(elapsed, 75) * 0.016;
         ahead = self.controls.axis("astern", "ahead");
         side = self.controls.axis("left", "right");
-        direction: any = self.world.camera.getWorldDirection(
-            new(self.world.api.Vector3)
-        );
-        self.world.aim.addScaledVector(direction, speed * ahead);
-        direction.cross(self.world.camera.up).normalize();
-        self.world.aim.addScaledVector(direction, speed * side);
+        self.world.fly(speed * ahead, speed * side);
         self.dirty = True;
     }
     if self.mode != "Paused" {

@@ -17,7 +17,9 @@ import sys;
 
 with entry {
     logging.basicConfig(
-        level=logging.INFO, format="%(levelname)s %(name)s: %(message)s", stream=sys.stdout
+        level=logging.INFO,
+        format="%(levelname)s %(name)s: %(message)s",
+        stream=sys.stdout,
     );
     logging.basicConfig(level=logging.DEBUG);  # nothing: the root logger is configured
     log = logging.getLogger("app.db");

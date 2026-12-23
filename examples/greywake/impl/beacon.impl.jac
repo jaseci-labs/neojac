@@ -1,7 +1,18 @@
-impl Flight.valid(frames: any) -> bool {
-    return isinstance(frames, list)
-        and len(frames) <= self.race.tape.capacity
-        and all([isinstance(v, int) and 0 <= v < 27 for v in frames]);
+impl Flight.postinit {
+    self.race = AirRace(self.yard.course());
+    self.buoy = Mooring(self.yard.marker(), self.yard.rope());
+}
+
+impl Flight.arrange {
+    self.yard.refresh();
+    self.race.reroute(self.yard.course());
+    place = self.yard.marker();
+    rope = self.yard.rope();
+    if self.buoy.place != place or self.buoy.rope != rope {
+        self.buoy = Mooring(place, rope);
+    }
+    self.audio.reset();
+    self.follow();
 }
 
 impl Flight.load(frames: any, tick: int) {
@@ -63,7 +74,8 @@ impl Flight.commands -> list[str] {
         "camera",
         "pose",
     ]
-        + (["step"] if self.race.can_advance() else []);
+        + (["step"] if self.race.can_advance() else [])
+        + SCENE_COMMANDS;
 }
 
 impl Flight.command(op: str, value: any) {
@@ -77,6 +89,12 @@ impl Flight.command(op: str, value: any) {
     {
         self.history.reset();
     }
+    if op in SCENE_COMMANDS {
+        if self.yard.editor.command(op, value) {
+            self.arrange();
+        }
+        return;
+    }
     duel = self.duel;
     if op == "leave" and duel is not None {
         duel.close();
@@ -85,11 +103,11 @@ impl Flight.command(op: str, value: any) {
         self.load(self.race.tape.frames[:tick], tick);
     } elif op == "capture" {
         self.take = True;
-    } elif op == "recording" and self.valid(value) {
+    } elif op == "recording" and self.race.valid(value) {
         self.load(value, 0);
     } elif op == "compare"
         and isinstance(value, dict)
-        and self.valid(value.get("inputs"))
+        and self.race.valid(value.get("inputs"))
         and isinstance(value.get("tick"), int)
         and 0 <= int(value["tick"]) <= len(value["inputs"])
         and valid_camera(value.get("camera"))
@@ -175,10 +193,11 @@ impl Flight.command(op: str, value: any) {
                     else "Approach"
             );
         if op == "frame" {
-            if self.selected in ["Mooring", "Buoy"] {
+            if self.selected in ["Mooring", "Buoy", self.yard.moored()] {
                 self.mode = "Free";
+                (x, _, z) = self.buoy.place;
                 self.camera = Camera(
-                    1.18, 1.07, -24.05, yaw=-0.26, pitch=0.05, fov=1.0
+                    x + 0.48, 1.07, z - 4.05, yaw=-0.26, pitch=0.05, fov=1.0
                 );
                 return;
             }
@@ -208,9 +227,17 @@ impl Flight.command(op: str, value: any) {
                 return;
             }
             for gate in self.race.course {
-                if self.selected == gate.name {
+                if self.selected == gate.id {
                     self.mode = "Free";
-                    self.camera = Camera(gate.x, gate.y, gate.z - 7.0);
+                    (nx, ny, nz) = gate.facing;
+                    back = 7.0 * gate.radius / HOOP_RADIUS;
+                    self.camera = Camera(
+                        gate.x - back * nx,
+                        gate.y - back * ny,
+                        gate.z - back * nz,
+                        yaw=math.atan2(nx, nz),
+                        pitch=math.asin(max(-1.0, min(1.0, ny))),
+                    );
                     return;
                 }
             }
@@ -241,10 +268,11 @@ impl Flight.thrust -> int {
     if self.mode != "Cockpit" {
         return 13;
     }
-    return 13
-        + round(self.controls.axis("left", "right"))
-        + 3 * round(self.controls.axis("descend", "climb"))
-        + 9 * round(self.controls.axis("reverse", "forward"));
+    return thrust_frame(
+        round(self.controls.axis("left", "right")),
+        round(self.controls.axis("descend", "climb")),
+        round(self.controls.axis("reverse", "forward")),
+    );
 }
 
 impl Flight.update(gpu: FrameGraph, ns: int) {
@@ -297,8 +325,8 @@ impl Flight.update(gpu: FrameGraph, ns: int) {
     if duel is not None {
         role = f"P{duel.lane}   •   " if duel.lane else "";
         title = f"Greywake   •   {role}{duel.phase}   •   {duel.target(race)}   •   "
-            f"Rival {len(duel.rival.hits)}/4   •   {duel.latency} ms   •   L Leave "
-            f"race";
+            f"Rival {len(duel.rival.hits)}/{len(race.course)}   •   {duel.latency} "
+            f"ms   •   L Leave race";
     }
     if title != self.last_title {
         gpu.title(title);
@@ -356,7 +384,7 @@ impl Flight.chime(previous: int) {
                 gain=0.27,
                 radius=3.0,
                 room=0.32,
-                pitch=[1.0, 1.25, 1.5, 2.0][i],
+                pitch=gate.pitch,
             );
             if i >= previous {
                 self.audio.play(i, self.bell, source);
@@ -369,8 +397,8 @@ impl Flight.chime(previous: int) {
 
 impl Flight.follow {
     if self.mode == "Cockpit" {
-        b = self.race.ship;
-        self.camera = Camera(b.x, b.y, b.z, pitch=-0.045, fov=1.13);
+        eye = self.race.cockpit();
+        self.camera = Camera(eye.x, eye.y, eye.z, pitch=eye.pitch, fov=eye.fov);
     } elif self.mode == "Cutter" {
         vessel = self.patrol.pose(self.position() / self.race.clock.hz);
         m = vessel.matrix();
@@ -386,13 +414,12 @@ impl Flight.follow {
 
 impl Flight.omitted(height: int) -> set[str] {
     return self.canopy.hidden(
-        self.camera, height, CANOPY_PIXELS, TREE_RANGE + TREE_LEAD
+        self.eye(), height, CANOPY_PIXELS, TREE_RANGE + TREE_LEAD
     );
 }
 
 impl Flight.animate(gpu: FramePlan) -> dict[str, float] {
     elapsed = self.position() / self.race.clock.hz;
-    self.sun.azimuth = 0.42 + 0.26 * math.sin(elapsed * 0.07);
     values: dict[str, float] = {};
     values["phase"] = elapsed;
     values["cleared"] = float(len(self.race.hits));
@@ -406,18 +433,44 @@ impl Flight.animate(gpu: FramePlan) -> dict[str, float] {
     return values;
 }
 
+impl Flight.eye -> Camera {
+    c = self.camera;
+    seen = self.finder.look(c, 0.0);
+    return Camera(
+        seen.x,
+        seen.y,
+        seen.z,
+        seen.yaw,
+        seen.pitch,
+        seen.fov,
+        c.near,
+        c.far,
+        c.exposure,
+        c.bloom,
+        c.detail_pixels,
+    );
+}
+
 impl Flight.draw(gpu: FrameGraph, present: bool = True) {
+    eye = self.eye();
     values = self.animate(gpu);
     duel = self.duel;
     trees = self.trees;
-    hidden: set[str] = trees.update(gpu, self.camera, not present or not gpu.frames)
+    hidden: set[str] = trees.update(gpu, eye, not present or not gpu.frames)
         if trees is not None
         else set();
     self.focus_rock(not present or not gpu.frames);
     hidden.update(self.omitted(gpu.height));
+    cast = self.yard.cast;
+    if cast is not None {
+        hidden.update(cast.objects.away);
+    }
+    for (row, bands) in self.yard.signals() {
+        gpu.patch(3, row, [f32(v) for v in bands]);
+    }
     if self.rival_radius > 0.0 {
         rival = duel.pose() if duel is not None else Transform();
-        if duel is None or not duel.visible(self.camera, rival, self.rival_radius) {
+        if duel is None or not duel.visible(eye, rival, self.rival_radius) {
             hidden.add("Rival");
         }
         values.update(rival.parameters("Rival"));
@@ -426,7 +479,14 @@ impl Flight.draw(gpu: FrameGraph, present: bool = True) {
         self.history.reset();
     }
     for sample in range(1 if present else STILL_SAMPLES) {
-        values.update(self.camera.parameters(gpu, self.sun, self.history));
+        values.update(
+            eye.parameters(
+                gpu, daylight(self.position() / self.race.clock.hz), self.history
+            ),
+        );
+        if cast is not None {
+            gpu.place(cast.objects);
+        }
         gpu.frame(
             values,
             present=present,
@@ -572,6 +632,7 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         "target": self.race.objective(),
         "rules": "impl/beacon.impl.jac",
         "selection": self.selected,
+        "scene": self.yard.editor.state(),
     };
     patrol = self.patrol;
     seconds = self.position() / self.race.clock.hz;
@@ -596,8 +657,9 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
     trees = self.trees;
     duel = self.duel;
     if duel is not None {
-        packet["network"] = duel.info();
+        packet["network"] = duel.info(self.race);
         packet["tracks"] = [];
+        packet.pop("scene");
         packet["cameras"] = [
             "Free",
             "Approach",
@@ -619,25 +681,27 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
     self.comparison = None;
     if request is not None and request["size"] == [view.gpu.width, view.gpu.height] {
         other = Flight(
+            yard=self.yard,
             patrol=self.patrol,
-            buoy=self.buoy,
             rival_radius=self.rival_radius,
             trees=self.trees,
             rocks=self.rocks,
             canopy=self.canopy,
         );
+        other.buoy = self.buoy;
         other.load(request["inputs"], int(request["tick"]));
         other.tour.origin = float(request["camera"]["sequence"]);
         other.command("pose", request["camera"]);
         other.draw(view.gpu, present=False);
         self.history.reset();
         packet["matched"] = {
+            "tick": other.race.tape.tick,
             "capture": view.image(),
             "triangles": view.stats()["triangles"],
             "target": other.race.objective(),
         };
         if trees is not None {
-            trees.update(view.gpu, self.camera, True);
+            trees.update(view.gpu, self.eye(), True);
         }
         self.focus_rock(True);
     }
@@ -669,9 +733,13 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
 
 impl Flight.pose -> dict[str, any] {
     label = self.mode;
+    c = self.camera;
+    if self.finder.engaged() {
+        c = self.eye();
+        label = "Free";
+    }
     if label in ["Approach", "Beacon", "Channel"] {
         original = preset(label);
-        c = self.camera;
         if c.x != original.x
             or c.y != original.y
             or c.z != original.z
@@ -685,13 +753,13 @@ impl Flight.pose -> dict[str, any] {
     return {
         "mode": label,
         "sequence": self.tour.position(self.race.clock.hz),
-        "x": self.camera.x,
-        "y": self.camera.y,
-        "z": self.camera.z,
-        "yaw": self.camera.yaw,
-        "pitch": self.camera.pitch,
+        "x": c.x,
+        "y": c.y,
+        "z": c.z,
+        "yaw": c.yaw,
+        "pitch": c.pitch,
         "roll": 0.0,
-        "zoom": 1.0 / self.camera.fov,
+        "zoom": 1.0 / c.fov,
     };
 }
 
@@ -724,6 +792,12 @@ impl options(args: list[str]) -> Options {
     parser.add_argument(
         "--pilot", action="store_true", help="fly the joined course automatically"
     );
+    parser.add_argument(
+        "--width", type=int, default=1280, help="render width in pixels"
+    );
+    parser.add_argument(
+        "--height", type=int, default=720, help="render height in pixels"
+    );
     parser.add_argument("--assets", metavar="PACK", help="load the cooked meshes");
     parser.add_argument(
         "--mute", action="store_true", help="run without an audio device"
@@ -736,11 +810,16 @@ impl options(args: list[str]) -> Options {
         parser.error("expected a nonempty path");
     }
     result = Options(
+        width=int(flags.width),
+        height=int(flags.height),
         assets=str(flags.assets or ""),
         mute=bool(flags.mute),
         cook_path=str(flags.cook or ""),
         capture=str(flags.capture or ""),
     );
+    if not 1 <= result.width <= 2147483647 or not 1 <= result.height <= 2147483647 {
+        parser.error("expected positive 32-bit dimensions");
+    }
     if flags.pilot and flags.join is None {
         parser.error("--pilot requires --join");
     }
@@ -786,7 +865,7 @@ impl options(args: list[str]) -> Options {
 }
 
 impl export_frames(flags: Options) {
-    gpu = FrameGraph(1280, 720);
+    gpu = FrameGraph(flags.width, flags.height);
     flight = Flight();
     try {
         flight.landscape(gpu, flags.assets);
@@ -846,13 +925,13 @@ impl run {
         return;
     }
     view = Inspector(
-        1280,
-        720,
+        flags.width,
+        flags.height,
         "Greywake   •   Drag to look    WASD Fly    Q E Height    Space Pause    R "
         "Reset",
     );
     gpu = view.gpu;
-    flight = Flight();
+    flight = Flight(finder=view.finder);
     try {
         if flags.address {
             flight.duel = Duel(Prediction(flight.race.tape), flags.pilot);
@@ -888,6 +967,7 @@ impl run {
                 break;
             }
             flight.update(gpu, now - last);
+            flight.finder.look(flight.camera, (now - last) / 1000000000);
             last = now;
             flight.draw(gpu);
         }
