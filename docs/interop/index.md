@@ -26,7 +26,8 @@ What C memory a program handles (`ptr[T]`, views, `pin`, `addressof`) is in
 ## How the languages meet
 
 - **C, C++ and Rust compile into the program.** Their calls are direct calls with the platform's C
-  ABI, and with `--release` the optimizer inlines across Jac, C and Rust. The C types a call
+  ABI, and with `--release` the optimizer can inline across them
+  ([how far](../toolchain/build.md#--release)). The C types a call
   takes are the same for all three: the table is in [C libraries](c-libraries.md#types-in-a-declaration).
 - **Python and JavaScript run in the program's process.** The program links CPython, or Node, and
   starts it the first time it imports a module of that language. Their values are objects Jac

@@ -14,7 +14,11 @@ wanted (a server, CI, an agent of your own), the installer installs the command 
 | macOS (Apple Silicon) | [A disk image](#the-app-on-macos) | [The installer](#the-command-line-alone) |
 | Linux (x86_64, arm64) | [A Debian package](#the-app-on-linux) | [The installer](#the-command-line-alone) |
 
-The files are those of a [release](https://github.com/jaseci-labs/neojac/releases/latest).
+Use the assets from the same release for every step. For a private release, download
+them while signed in. Automatic and manual `neojac update` downloads need publicly
+readable releases. To upgrade a private installation, close the app and install
+the newer release using the same steps. Run `neojac update off` to stop automatic
+checks on installations that follow releases.
 
 ## The app on macOS
 
@@ -99,7 +103,9 @@ It shows its progress and starts Neojac when it is done.
 - **It opens projects in WSL too,** with nothing installed in the distribution: the app puts
   its own release for Linux there the first time
   ([code](../toolchain/code.md#projects-in-wsl)).
-- The Windows release is built on Linux and is not tested on Windows by the build that makes it.
+- The Windows release is built on Linux. Before publication a Windows runner verifies both
+  download checksums and the Authenticode signatures of the setup program and the CLI.
+  It checks the CLI version and release ID and builds and runs a Jac program. It leaves setup unopened.
 
 **Installing it with no window,** from a script:
 
@@ -121,10 +127,17 @@ in `%APPDATA%\neojac` and `%LOCALAPPDATA%\neojac`; delete those yourself.
 
 ## The command line alone
 
-One command installs the latest release on Linux (x86_64 or arm64) and on macOS (Apple Silicon):
+On Linux (x86_64 or arm64) and macOS (Apple Silicon), get the installer from the [public releases](https://github.com/jaseci-labs/neojac/releases).
 
 ```sh
-curl -fsSL https://github.com/jaseci-labs/neojac/releases/latest/download/install.sh | bash
+curl -fsSL https://github.com/jaseci-labs/neojac/releases/latest/download/install.sh -o install.sh
+bash install.sh
+```
+
+For an offline or private installation, download the installer, the platform archive and its checksum from the same release. For a private repository, use the authenticated GitHub CLI or the release page. From that directory, replace `X.Y.Z` with the release version and run
+
+```sh
+NEOJAC_RELEASE_DIR=. bash install.sh --version X.Y.Z
 ```
 
 Then check it:
@@ -140,15 +153,15 @@ neojac build hello.jac -o hello
 hello from neojac
 ```
 
-`neojac --version` prints `neojac <version> (<platform>, <commit>)`. A neojac that was built from a checkout instead of installed from a release prints `neojac, built from source (<platform>)`.
+`neojac --version` prints `neojac <version> (<platform>, <release ID>)`. The short ID identifies the source revision in the release manifest. A neojac that was built from a checkout instead of installed from a release prints `neojac, built from source (<platform>)`.
 
 The documentation came with it. `neojac docs` prints the map of its pages, and `neojac docs <word>` the page that defines a word, an error code or a command; see [docs and skills](../toolchain/docs.md) (`neojac docs toolchain/docs`).
 
 ## What the installer does
 
 1. Works out the platform from `uname`: `linux-x86_64`, `linux-aarch64` or `macos-aarch64`.
-2. Asks GitHub for the latest release of `jaseci-labs/neojac`, unless `--version` names one.
-3. Downloads `neojac-<version>-<platform>.gz` and its `.sha256`, and stops unless the download matches the checksum. On a terminal it shows the download's progress.
+2. Uses the version you named for a local installation. Online it uses the public neojac repository by default. For another publicly readable GitHub release, set `RELEASES_REPO=owner/repository` instead of `NEOJAC_RELEASE_DIR` to fetch the latest version or the version you name.
+3. Reads `neojac-<version>-<platform>.gz` and its `.sha256`, and stops unless the download matches the checksum. On a terminal it shows the download's progress.
 4. Unpacks it as `~/.local/bin/neojac`, in place of the neojac that was there: the file is written under another name beside it and renamed, so a neojac that is running is never a file half written.
 5. Removes what an older release's installer left in `~/.neojac`, when releases were unpacked archives: each version's directory and the link `current`. What is recorded of neojac's use stays.
 6. Builds and runs a one-line program with the installed compiler, started by its name as you will start it, with `NEOJAC_TELEMETRY=off`: the installer's build records nothing of its use. If that fails, the installer says so and exits with status 1; the file stays where it was put.
@@ -156,7 +169,7 @@ The documentation came with it. `neojac docs` prints the map of its pages, and `
 8. Says that neojac collects anonymous usage statistics, and how to turn that off.
 9. If `~/.local/bin` is not on `PATH`, prints the line to add to your shell's profile.
 
-It needs `curl`, `gzip`, and `sha256sum` or `shasum`. Nothing else is installed: a release is that one file.
+It needs `gzip` and either `sha256sum` or `shasum`. Network installation also requires `curl`. Nothing else is installed: a release is that one file.
 
 neojac carries its runtime, its documentation and its toolchain inside itself ([What one download contains](index.md#what-one-download-contains)). It needs no configuration file and no environment variable, and it runs from wherever the file is put.
 
@@ -170,11 +183,11 @@ A release of neojac counts what it is used for (which commands run, the codes of
 
 ## Options
 
-Options go after `bash -s --`:
+Pass options to the installer script.
 
 ```sh
-curl -fsSL https://github.com/jaseci-labs/neojac/releases/latest/download/install.sh | bash -s -- --version 0.1.1
-curl -fsSL https://github.com/jaseci-labs/neojac/releases/latest/download/install.sh | bash -s -- --uninstall
+RELEASES_REPO=owner/repository bash install.sh --version 0.1.1
+bash install.sh --uninstall
 ```
 
 | Option | What it does |
@@ -185,11 +198,16 @@ curl -fsSL https://github.com/jaseci-labs/neojac/releases/latest/download/instal
 
 | Environment variable | What it changes | Default |
 |---|---|---|
+| `NEOJAC_RELEASE_DIR` | Directory holding the archive and checksum for `--version`. Leave `RELEASES_REPO` unset. | none |
+| `RELEASES_REPO` | GitHub `owner/repository` for online installation. Leave `NEOJAC_RELEASE_DIR` unset. | `jaseci-labs/neojac` |
 | `NEOJAC_BIN_DIR` | Where `neojac` goes | `~/.local/bin` |
-| `NEOJAC_STORE_DIR`, `XDG_CACHE_HOME` | Read by `--uninstall` alone, as neojac reads them: where the store it removes is | `neojac/` in the per-user cache directory |
+| `NEOJAC_STORE_DIR`, `XDG_CACHE_HOME` | Read by `--uninstall` alone, as neojac reads them: where the parent of the store it removes is | `neojac/` in the per-user cache directory |
 | `GITHUB_TOKEN`, `GH_TOKEN` | Sent with the request for the latest release, so the request is not held to GitHub's unauthenticated rate limit | none |
 
-neojac itself reads the two that say where its store is, and none of the others.
+neojac itself also reads the store settings and `NEOJAC_RELEASE_DIR`. When
+[building for another platform](../toolchain/build.md#--target-building-for-another-platform),
+place that platform’s command archive, checksum and the release manifest in the
+directory and set the variable for the build.
 
 ## Where things are
 
@@ -208,13 +226,13 @@ Four more places are written when neojac runs, not when it is installed:
 
 ## Uninstalling
 
-`--uninstall` removes `$NEOJAC_BIN_DIR/neojac` with a release that is ready beside it, neojac's store and `~/.neojac`, what is recorded of neojac's use and of its updates. Of the store it removes what neojac keeps there (`content/`, `actions/`, `holders/`, `projects/`, `kept/`, `runs/`, `carried/`, `names/`, `claims/`, `user/`, `collect.lock` and `CACHEDIR.TAG`), and the directory itself when that leaves it empty: a directory `NEOJAC_STORE_DIR` names that holds other things keeps them. It leaves your projects' `.jac/` directories; delete those yourself. The app is removed as any app is, by moving `Neojac.app` to the Trash on macOS, with `sudo apt remove neojac` on Linux and in Settings > Apps on Windows; `--uninstall` removes what it kept in the store and in `~/.neojac`.
+`--uninstall` removes `$NEOJAC_BIN_DIR/neojac` with a release that is ready beside it, neojac's store and `~/.neojac`, what is recorded of neojac's use and of its updates. The installer cleans the tagged `artifacts-v3/` store under `NEOJAC_STORE_DIR` or the default cache root. It leaves other files and stores from earlier formats in place and removes empty directories. It leaves your projects' `.jac/` directories; delete those yourself. The app is removed as any app is, by moving `Neojac.app` to the Trash on macOS, with `sudo apt remove neojac` on Linux and in Settings > Apps on Windows; `--uninstall` removes what it kept in the store and in `~/.neojac`.
 
 ## Platforms the installer does not cover
 
 | Platform | What to do |
 |---|---|
-| Windows | Each release has [the app](#the-app-on-windows), a setup program, and `neojac-<version>-windows-x86_64.exe.gz`, which unpacks to the one file `neojac.exe`; both are built on Linux and not tested on Windows by the build that makes them. The installer refuses to run under MSYS, MinGW or Cygwin and points at that download; under WSL2 it installs the Linux release |
+| Windows | Use [the Windows setup program](#the-app-on-windows) or extract `neojac.exe` from `neojac-<version>-windows-x86_64.exe.gz`. The shell installer refuses to run under MSYS, MinGW or Cygwin. Under WSL2 it installs the Linux release. |
 | macOS on Intel | No release. A neojac on another platform builds programs for it: `--target macos-x86_64` |
 | Anything else | The installer stops with `Unsupported operating system` or `Unsupported architecture` |
 

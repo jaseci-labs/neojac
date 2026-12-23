@@ -4,7 +4,7 @@ keywords: browse, browser, headless, Chrome, snapshot, ref, click, fill, screens
 ---
 # browse
 
-`neojac browse` drives a real browser, a command at a time: it opens a page, prints what is on it, acts on it with the input a person's would be, and reads what the page logged. It is for an agent or a script that has to look at a running app, and it needs nothing installed beside neojac.
+`neojac browse` drives a real browser, a command at a time: it opens a page, prints what is on it, acts on it with the input a person's would be, and reads what the page logged. It is for an agent or a script that has to look at a running app, and it fetches its own browser. Linux needs the [system libraries for the headless shell](#the-browser).
 
 ```sh
 neojac browse open localhost:8000
@@ -47,6 +47,7 @@ A page that renders in JavaScript shows nothing to `curl`. `snapshot` shows what
 The browser is Chrome's headless shell, the build Google publishes for testing. neojac fetches it the first time `open` runs and keeps it in its [store](store.md), which holds it for you, whichever project uses it; a release does not hold it. That first `open` needs the network, and says `fetching Chrome <version>'s headless shell`.
 
 - **It is pinned.** A release names one version of the browser and the sha256 of every file in it (`lib/browser/<platform>/`), and each file is checked as it is fetched. What `snapshot` prints is therefore the same on every machine.
+- On Windows, each session starts the pinned shell from its own temporary directory. Hard links share the verified files while keeping Chrome's diagnostic logs out of the store entry.
 - **neojac never looks for an installed browser.** A browser of your own is one you name:
 
 | Option of `open` | The session's browser |
@@ -97,7 +98,7 @@ Where a command takes an `<element>`, it is one of:
 | `@e4` | The ref `e4` of the last snapshot |
 | anything else | A CSS selector: the first element it matches, in the page or the frame commands are acting in |
 
-A command that acts on an element waits for it, up to the [timeout](#waiting): until it is in the page, **visible**, **enabled** where that matters, **still** (in the same place twice running), and **not covered** where the command points at it. Then it scrolls it into view and sends the browser real input at its center. A page can still move an element between the pointer's arrival and its press; a click whose press would land on something else is held back before the page sees it, and made again where the element now is. When the wait runs out the error says which of those failed:
+A command that acts on an element waits for it, up to the [timeout](#waiting): until it is in the page, **visible**, **enabled** where that matters, **still** (in the same place twice running), and **not covered** where the command points at it. Then it scrolls it into view and sends the browser real input at its center. A page can still move an element between the pointer's arrival and its press; a click whose press would land on something else is held back before the page sees it, and made again where the element now is. If the target moves after the press and the browser sends the click elsewhere, the command blocks that click and locates the target again. Once the target receives the click, the browser can forward it from a label to its control. When the wait runs out the error says which of those failed.
 
 ```text
 neojac: browse: cannot act on #under: div#cover covers it

@@ -31,7 +31,9 @@ with entry {
     m = [3, 1, 2];
     heapq.heapify_max(m);
     print(
-        heapq.heappop_max(m), heapq.nlargest(2, [5, 1, 9]), heapq.nsmallest(1, ["bb", "a"], key=len)
+        heapq.heappop_max(m),
+        heapq.nlargest(2, [5, 1, 9]),
+        heapq.nsmallest(1, ["bb", "a"], key=len),
     );
     print(list(heapq.merge([1, 4], [2, 3], [0])));
     tasks: list[Task] = [];
@@ -39,7 +41,11 @@ with entry {
     heapq.heappush(tasks, Task(cost=1, name="plan"));
     print(heapq.heappop(tasks).name);
     xs = [1, 3, 3, 7];
-    print(bisect.bisect_left(xs, 3), bisect.bisect_right(xs, 3), bisect.bisect(xs, 3, lo=0, hi=2));
+    print(
+        bisect.bisect_left(xs, 3),
+        bisect.bisect_right(xs, 3),
+        bisect.bisect(xs, 3, lo=0, hi=2),
+    );
     bisect.insort(xs, 5);
     print(xs, bisect.bisect_left(["a", "bb", "ccc"], 2, key=len));
     try {

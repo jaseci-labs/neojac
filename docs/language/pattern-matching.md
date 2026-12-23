@@ -365,7 +365,9 @@ def about(a: Animal) -> str {
 }
 
 with entry {
-    print(about(Dog(name="rex", tricks=3)), about(Cat(name="tom")), about(Dog(name="pup")));
+    print(
+        about(Dog(name="rex", tricks=3)), about(Cat(name="tom")), about(Dog(name="pup"))
+    );
 }
 ```
 

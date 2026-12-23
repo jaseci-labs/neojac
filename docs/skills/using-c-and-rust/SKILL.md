@@ -44,7 +44,9 @@ import from c {
     def snprintf(buf: bytearray, n: int, fmt: str, *args: VaList) -> i32;
     def calloc(n: int, size: int) -> ptr[i32];
     def free(p: ptr[i32]) -> None;
-    def qsort(base: ptr[i32], n: int, size: int, cmp: Callable[[ptr[i32], ptr[i32]], i32]) -> None;
+    def qsort(
+        base: ptr[i32], n: int, size: int, cmp: Callable[[ptr[i32], ptr[i32]], i32]
+    ) -> None;
 }
 
 import from m {

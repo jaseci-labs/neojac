@@ -1,40 +1,3 @@
-impl coast_height(x: float, z: float) -> float {
-    dx = x + 12.0;
-    dz = z - 3.0;
-    ridge = 5.0 - math.sqrt(0.23 * dx * dx + 0.28 * dz * dz);
-    bank = 0.46 * (-x - 14.0) - 0.006 * z * z;
-    far = 0.24 * (z - 46.0) + 5.0 * math.cos(x * 0.12 + 1.0) - 5.0;
-    cape = 0.44 * (x - 25.0) - 0.009 * (z - 23.0) * (z - 23.0);
-    rock = max(max(ridge, bank), max(far, cape));
-    height = min(4.15, ridge)
-        if ridge > 3.6
-        else rock
-            + 0.68 * math.sin(1.7 * x + 0.3 * z)
-            + 0.52 * math.sin(1.18 * z - 0.72 * x)
-            + 0.21 * math.cos(3.4 * x + z)
-            + 0.91 * math.sin(0.54 * x - 0.22 * z);
-    outer = max(0.0, abs(x) - 54.0, abs(z - 23.0) - 54.0);
-    if outer <= 0.0 {
-        return height;
-    }
-    height = max(-8.0, height - 0.031 * outer * outer);
-    if z > 65.0 {
-        for row in range(3) {
-            center = 100.0 + row * 60.0 + 6.0 * math.cos(x * 0.14);
-            summit = (10.0 + row * 7.0)
-                * (
-                    1.0
-                    + 0.45 * math.sin(0.058 * x + row)
-                    + 0.3 * math.cos(0.135 * x - 0.65 * row)
-                    + 0.15 * math.sin(0.6 * x + 4.0 * row)
-                );
-            ridge = summit - abs(z - center) * 0.8 - 0.5 * max(0.0, abs(x) - 190.0);
-            height = max(height, ridge);
-        }
-    }
-    return height;
-}
-
 impl grid_coordinate(index: int, core: int, step: float, growth: float) -> float {
     extra = max(0, abs(index) - core);
     curve = growth * extra * extra * extra;
@@ -367,9 +330,23 @@ impl model(name: str) -> Mesh {
     return mesh;
 }
 
-impl Flight.landscape(gpu: FramePlan, assets: str) {
+impl Flight.plant {
     self.groves = forest();
     self.woodland = stands(self.groves);
+    hierarchy = Hierarchy();
+    for (name, cell) in self.groves.items() {
+        hierarchy.leaf("Forest/" + name, cell.center(), cell.radius());
+    }
+    for (name, group) in self.woodland.items() {
+        hierarchy.combine(
+            name, ["Forest/" + cell.name for cell in group.groves], group.error()
+        );
+    }
+    self.canopy = hierarchy.plan();
+}
+
+impl Flight.landscape(gpu: FramePlan, assets: str) {
+    self.plant();
     details: list[Detail] = [];
     pack = MeshStream(assets, 16777216) if assets else None;
     def part(name: str) -> Mesh {
@@ -413,7 +390,6 @@ impl Flight.landscape(gpu: FramePlan, assets: str) {
         for (name, cell) in self.groves.items() {
             center = cell.center();
             section = "Forest/" + name;
-            self.canopy.leaf(section, center, cell.radius());
             source = "impl/beacon.coast.impl.jac";
             if pack is not None and trees is not None {
                 far = pack.load(name + "-far");
@@ -449,9 +425,6 @@ impl Flight.landscape(gpu: FramePlan, assets: str) {
             self.assets.append(info);
         }
         for (name, group) in self.woodland.items() {
-            self.canopy.combine(
-                name, ["Forest/" + cell.name for cell in group.groves], group.error()
-            );
             first_index = len(mesh.indices);
             proxy = pack.load(name) if pack is not None else group.model();
             mesh.extend(proxy);
@@ -480,11 +453,19 @@ impl Flight.landscape(gpu: FramePlan, assets: str) {
         raise;
     }
     first = len(mesh.points) // 4;
-    bands: list[f32] = [];
-    for (ordinal, gate) in enumerate(self.race.course) {
-        gate.build(mesh, ordinal, bands);
+    hoop = build_hoop();
+    hoops = MOST_GATES * HOOP_POINTS;
+    objects = Objects();
+    for k in range(MOST_GATES) {
+        details.append(mesh.place(objects, copy_key(HOOP_MESH, k), hoop, UNIT));
     }
-    hoops = len(bands) // 3;
+    self.yard.dress(objects);
+    bands = [f32(0)] * (3 * hoops);
+    for (row, values) in self.yard.signals() {
+        for (k, value) in enumerate(values) {
+            bands[3 * row + k] = f32(value);
+        }
+    }
     self.patrol.chart();
     boat = skin(
         "Windward", mesh, cutter, bands, self.patrol.palette(0.0), self.patrol.extent
@@ -532,8 +513,8 @@ impl Flight.landscape(gpu: FramePlan, assets: str) {
         ]);
     }
     bands.extend([f32(0)] * (3 * (len(mesh.points) // 4 - land_end)));
-    rock = VirtualTexture(
-        gpu, 10, ROCK_GRID, stone_tile(ROCK_GRID.levels() - 1, 0, 0), False
+    rock = gpu.virtual_texture(
+        10, ROCK_GRID, stone_tile(ROCK_GRID.levels() - 1, 0, 0), False
     );
     self.rocks = Clipmap(rock, stone_tile, 2);
     lights = shader(
@@ -586,6 +567,7 @@ impl Flight.landscape(gpu: FramePlan, assets: str) {
             anisotropy=0.48,
         ),
         occlusion=DEPTH_CULLING,
+        objects=objects,
         lights=[
             PointLight(-12.0, 14.73, -3.0, 6.0, 14.0, 6.72, 1.568, radius=1.1),
             PointLight(

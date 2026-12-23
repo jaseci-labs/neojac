@@ -27,7 +27,8 @@ import from xml.etree.ElementTree { fromstring }
 import from xml.sax.saxutils { escape, quoteattr }
 import from xml.sax.xmlreader { AttributesImpl }
 
-glob DOC: str = '<shelf owner="Ada"><book id="b1" year="1843"><title>Notes</title></book>'
+glob DOC: str = '<shelf owner="Ada"><book id="b1" '
+         'year="1843"><title>Notes</title></book>'
          '<book id="b2" year="1936"><title>On Computable Numbers</title></book></shelf>',
      opened: list[str] = [];
 
@@ -78,7 +79,10 @@ with entry {
     print(opened);
     data = plistlib.dumps({"name": "demo", "ports": [80, 443], "debug": False});
     print(data.decode().split("\n")[3:6]);
-    print(plistlib.loads(data), plistlib.loads(plistlib.dumps([1, 2.5], fmt=plistlib.FMT_BINARY)));
+    print(
+        plistlib.loads(data),
+        plistlib.loads(plistlib.dumps([1, 2.5], fmt=plistlib.FMT_BINARY)),
+    );
 }
 ```
 
@@ -151,7 +155,11 @@ with entry {
     print(shelf.tagName, shelf.getAttribute("owner"), shelf.childNodes.length);
     for book in doc.getElementsByTagName("book") {
         title = book.getElementsByTagName("title")[0];
-        print(book.getAttribute("id"), title.firstChild.data, title.parentNode is book);
+        print(
+            book.getAttribute("id"),
+            title.firstChild.nodeValue,
+            title.parentNode is book,
+        );
     }
     note = doc.createElement("note");
     note.setAttribute("lang", "en");
@@ -167,7 +175,11 @@ with entry {
     try {
         shelf.removeChild(doc.createElement("stranger"));
     } except xml.dom.NotFoundErr as e {
-        print("NotFoundErr", e.code == xml.dom.NOT_FOUND_ERR, isinstance(e, xml.dom.DOMException));
+        print(
+            "NotFoundErr",
+            e.code == xml.dom.NOT_FOUND_ERR,
+            isinstance(e, xml.dom.DOMException),
+        );
     }
     try {
         minidom.parseString("<a><b></a>");

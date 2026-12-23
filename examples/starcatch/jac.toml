@@ -1,0 +1,9 @@
+[project]
+name = "starcatch"
+
+[spaces.sky.ui]
+plugin = "dom"
+
+[spaces.sky.document]
+title = "Star Catch"
+lang = "en"

@@ -18,9 +18,13 @@ def score_band(score: float) -> str {
 with entry {
     db = sqlite3.connect(":memory:");
     db.execute("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, score REAL)");
-    db.executemany("INSERT INTO users (name, score) VALUES (?, ?)", [("Ada", 9.5), ("Bo", 7.0)]);
+    db.executemany(
+        "INSERT INTO users (name, score) VALUES (?, ?)", [("Ada", 9.5), ("Bo", 7.0)]
+    );
     db.commit();
-    cur = db.execute("SELECT id, name, score FROM users WHERE score > ? ORDER BY id", (5,));
+    cur = db.execute(
+        "SELECT id, name, score FROM users WHERE score > ? ORDER BY id", (5,)
+    );
     print(cur.fetchall());
     print(db.execute("SELECT name FROM users WHERE id = :id", {"id": 2}).fetchone());
     try {

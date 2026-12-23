@@ -146,7 +146,10 @@ with entry {
     print(b.as_bits().as_float(), simd[f16, 2](1.0, -2.0).as_bits());
     words = simd[u32, 2](16909060, 255);
     print(words.as_lanes(u16), words.as_lanes(u8));
-    print(simd[u8, 8](1, 0, 0, 0, 2, 0, 0, 0).as_lanes(u32), simd[f32, 4](1.0).as_lanes(u64));
+    print(
+        simd[u8, 8](1, 0, 0, 0, 2, 0, 0, 0).as_lanes(u32),
+        simd[f32, 4](1.0).as_lanes(u64),
+    );
 }
 ```
 

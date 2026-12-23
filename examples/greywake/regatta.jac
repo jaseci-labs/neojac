@@ -3,6 +3,12 @@
 import secrets;
 import threading;
 import time;
+import from jacgame.serving { WebScene }
+import from jacgame.render { WebGraph }
+
+glob harbor: WebScene = WebScene(cook);
+def cook -> bytes;
+def:pub harbor_plan -> File;
 
 glob ROOM_LIMIT: int = 32,
      SEATS: int = 4,

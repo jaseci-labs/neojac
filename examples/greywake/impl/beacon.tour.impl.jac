@@ -110,17 +110,57 @@ impl record_tour -> bytes {
         flight.camera = eye;
         flight.focus_rock(True);
         values = flight.animate(gpu);
-        values.update(eye.parameters(gpu, flight.sun));
+        values.update(eye.parameters(gpu, daylight(tick / flight.race.clock.hz)));
         gpu.keyframe(values, flight.omitted(gpu.height));
     }
-    return gpu.pack({
-        "fps": flight.race.clock.hz,
-        "tracks": flight.tour.tracks(),
-        "pattern": flight.history.pattern(gpu),
-        "still_samples": STILL_SAMPLES,
-        "notes": flight.directions(),
-        "sources": {task.name: flight.source(task.name) for task in gpu.passes},
-        "assets": flight.assets,
-        "mooring": [state.inspect() for state in flight.buoy.states],
-    });
+    targets = view_targets(gpu);
+    sails = flight.patrol.sails;
+    if sails is None {
+        raise RuntimeError("expected a rigged cutter");
+    }
+    cast = flight.yard.cast;
+    objects = cast.objects if cast is not None else None;
+    cloth: list[f32] = [];
+    buoy: list[f32] = [];
+    hz = flight.race.clock.hz;
+    for tick in range(flight.race.tape.capacity + 1) {
+        cloth.extend(flight.patrol.palette(tick / hz));
+        state = flight.buoy.sample(tick, hz);
+        buoy.extend([f32(x) for x in state.pose.matrix()]);
+        buoy.extend([f32(x) for x in state.pose.rotation]);
+        for k in range(3) {
+            buoy.append(f32(state.velocity[k]));
+        }
+        for k in range(3) {
+            buoy.append(f32(state.spin[k]));
+        }
+        buoy.append(f32(int(state.awake)));
+    }
+    gpu.tracks["cutter"] = cloth;
+    gpu.tracks["mooring"] = buoy;
+    return gpu.pack(
+        {
+            "view": {
+                "width": targets.width,
+                "height": targets.height,
+                "surface": targets.surface_height,
+                "shadow": targets.shadow_width,
+                "paged": targets.paged,
+                "reflected": targets.reflective_width,
+            },
+            "sails": {"first": sails.first, "count": 12 * sails.joints},
+            "trees": flight.canopy.groups,
+            "pixels": CANOPY_PIXELS,
+            "minimum": TREE_RANGE + TREE_LEAD,
+            "fps": flight.race.clock.hz,
+            "tracks": flight.tour.tracks(),
+            "pattern": flight.history.pattern(gpu),
+            "still_samples": STILL_SAMPLES,
+            "notes": flight.directions(),
+            "sources": {task.name: flight.source(task.name) for task in gpu.passes},
+            "assets": flight.assets,
+            "yard": flight.yard.notes(),
+        },
+        objects,
+    );
 }

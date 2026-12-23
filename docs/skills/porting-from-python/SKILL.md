@@ -207,7 +207,9 @@ with entry:__main__ {
     } except OutOfStock as e {
         print("out of", e);
     }
-    print(f"{s.value():.2f}", sorted(s.stock, key=lambda (k: str) -> int { -s.stock[k] }));
+    print(
+        f"{s.value():.2f}", sorted(s.stock, key=lambda (k: str) -> int { -s.stock[k] })
+    );
 }
 ```
 

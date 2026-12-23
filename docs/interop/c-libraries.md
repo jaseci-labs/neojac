@@ -313,7 +313,9 @@ def say(buf: ptr[i8], fmt: ptr[i8], *args: VaList) -> i32 {
 
 with entry {
     buf = calloc(64, 1);
-    print(total(i32(3), i32(1), i32(2), i32(3)), say(buf, ptr[i8]("%d-%.1f"), i32(7), 1.5));
+    print(
+        total(i32(3), i32(1), i32(2), i32(3)), say(buf, ptr[i8]("%d-%.1f"), i32(7), 1.5)
+    );
 }
 ```
 
@@ -530,7 +532,9 @@ with entry {
     f = Flags(ready=u32(1), level=i32(-2), code=u32(5));
     f.level = i32(9);
     print(f.ready, f.level, f.code, f.after);
-    buf = Label(name=array[i8, 16](), flags=i16(3), extra=array[u32, 2](u32(0), u32(7)));
+    buf = Label(
+        name=array[i8, 16](), flags=i16(3), extra=array[u32, 2](u32(0), u32(7))
+    );
     buf.name[0] = i8(65);
     print(buf.name[0], buf.extra[1]);
 }
@@ -739,7 +743,9 @@ function of that signature is passed as it is, and C calls it:
 
 ```jac
 import from c {
-    def qsort(base: ptr[i32], n: int, size: int, cmp: Callable[[ptr[i32], ptr[i32]], i32]) -> None;
+    def qsort(
+        base: ptr[i32], n: int, size: int, cmp: Callable[[ptr[i32], ptr[i32]], i32]
+    ) -> None;
     def calloc(n: int, size: int) -> ptr[i32];
     def free(p: ptr[i32]) -> None;
 }
@@ -930,7 +936,8 @@ import from c {
             total: Callable[[Duo], i32] | None;
     }
 
-    def signal(sig: i32, handler: Callable[[i32], None] | None) -> Callable[[i32], None] | None;
+    def signal(sig: i32, handler: Callable[[i32], None] | None) -> Callable[[i32], None]
+        | None;
 }
 
 def swapped(p: Duo) -> Duo {
@@ -1070,7 +1077,9 @@ import from c {
         has run: Callable[[int], int];
     }
 
-    def qsort(base: ptr[i32], n: int, size: int, cmp: Callable[[ptr[i32], ptr[i32]], i32]) -> None;
+    def qsort(
+        base: ptr[i32], n: int, size: int, cmp: Callable[[ptr[i32], ptr[i32]], i32]
+    ) -> None;
     def calloc(n: int, size: int) -> ptr[i32];
     def free(p: ptr[i32]) -> None;
 }
@@ -1152,7 +1161,9 @@ array the library defines is (`glob doc: array[i8];` for C's `extern const char 
 ```jac
 import from c {
     glob limit: i32 = 9;
-    glob weights: array[f32, 5] = array[f32, 5](f32(1.0), f32(3.0), f32(3.0), f32(5.0), f32(9.0));
+    glob weights: array[f32, 5] = array[f32, 5](
+        f32(1.0), f32(3.0), f32(3.0), f32(5.0), f32(9.0)
+    );
 }
 
 with entry {
