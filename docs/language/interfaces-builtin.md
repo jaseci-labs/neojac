@@ -69,11 +69,17 @@ impl Card(Ordered) {
 }
 
 with entry {
-    print(Suit.HEARTS < Suit.SPADES, Suit.SPADES > Suit.CLUBS, max(Suit.CLUBS, Suit.HEARTS));
+    print(
+        Suit.HEARTS < Suit.SPADES,
+        Suit.SPADES > Suit.CLUBS,
+        max(Suit.CLUBS, Suit.HEARTS),
+    );
     hand = [Card.Joker, Card.Pip(Suit.SPADES, 2), Card.Pip(Suit.CLUBS, 9)];
     print(sorted(hand));
     print(min(hand), Card.Joker > Card.Pip(Suit.HEARTS, 5));
-    print(Suit.CLUBS <= Suit.HEARTS, Suit.HEARTS >= Suit.SPADES, Card.Joker >= Card.Joker);
+    print(
+        Suit.CLUBS <= Suit.HEARTS, Suit.HEARTS >= Suit.SPADES, Card.Joker >= Card.Joker
+    );
 }
 ```
 
@@ -143,7 +149,9 @@ with entry {
     print(least([3, 1, 2]), least(["b", "a"]), least([(2, "x"), (1, "y")]));
     print(least([Version(major=2), Version(major=1, minor=4)]));
     print(dot([1, 2], [3, 4]), dot([f32(0.5)], [f32(4.0)]));
-    print(next_odd(4), next_odd(i8(-3)), halfway(1.0, 2.5), halfway(f32(0.5), f32(1.0)));
+    print(
+        next_odd(4), next_odd(i8(-3)), halfway(1.0, 2.5), halfway(f32(0.5), f32(1.0))
+    );
     print(tripled[int](2.7), tripled[f32](0.5));
 }
 ```

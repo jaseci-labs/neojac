@@ -198,7 +198,14 @@ ValueError: must have exactly one of create/read/write/append mode
 
 ```jac
 with entry {
-    print(abs(-3), abs(complex(3, 4)), round(2.5), round(3.5), round(2.675, 2), round(1234, -2));
+    print(
+        abs(-3),
+        abs(complex(3, 4)),
+        round(2.5),
+        round(3.5),
+        round(2.675, 2),
+        round(1234, -2),
+    );
     print(divmod(-7, 2), pow(2, 10), pow(2, -1), pow(3, -1, 7), pow(3, 4, 5));
     print(max(1, 5, 3), min(["bb", "a"], key=len), max([], default=0), min(1, 2.5));
     print(sum([1, 2, 3], 10), sum(x * x for x in range(4)), sum([[1], [2]], []));

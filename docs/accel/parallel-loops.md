@@ -177,7 +177,9 @@ def saxpy4(a: f32, x: tensor[f32, _], y: tensor[f32, _]) {
     n = len(y);
     flow for i in range(0, n, 4) {
         live = simd[int, 4](0, 1, 2, 3) < n - i;
-        y.store_masked(i, a * x.vector_masked(i, 4, live) + y.vector_masked(i, 4, live), live);
+        y.store_masked(
+            i, a * x.vector_masked(i, 4, live) + y.vector_masked(i, 4, live), live
+        );
     }
 }
 
@@ -255,7 +257,10 @@ def matmul(a: tensor[f32, _, _], b: tensor[f32, _, _], c: tensor[f32, _, _]) {
 
 with entry {
     a = tensor[f32, 8, 8]([[float(r + c) for c in range(8)] for r in range(8)]);
-    e = tensor[f32, 8, 8]([[1.0 if r == c else 0.0 for c in range(8)] for r in range(8)]);
+    e = tensor[f32, 8, 8]([
+        [1.0 if r == c else 0.0 for c in range(8)]
+        for r in range(8)
+    ]);
     c = tensor[f32, 8, 8]();
     matmul(a, e, c);
     print(c.tolist() == a.tolist(), c[7, 6]);

@@ -1,0 +1,6 @@
+html,body,#root { margin:0; height:100%; overflow:hidden }
+body { background:#0f121c; color:#e0f5ff; font:16px/1.6 system-ui,sans-serif }
+#root { display:grid; place-items:center; text-align:center }
+canvas { width:min(100vw,160vh); height:auto; outline:none }
+#status { position:absolute; bottom:5%; background:#101522e0; padding:.4rem 1rem; pointer-events:none }
+#status:empty { display:none }

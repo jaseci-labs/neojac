@@ -24,7 +24,9 @@ with entry {
     print(datetime.datetime.strptime("2026-01-02 03:04", "%Y-%m-%d %H:%M"));
     print(datetime.datetime.fromisoformat("2026-05-06T07:08:09+05:30"));
     span = timedelta(hours=36, minutes=5);
-    print(span, span.total_seconds(), span // timedelta(hours=1), timedelta(seconds=-1));
+    print(
+        span, span.total_seconds(), span // timedelta(hours=1), timedelta(seconds=-1)
+    );
     held: date = t;
     print(held == d, held != d);
     try {

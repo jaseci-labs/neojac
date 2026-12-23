@@ -16,7 +16,13 @@ import cmath;
 
 with entry {
     print(math.sqrt(2.0), math.floor(-2.5), math.ceil(2.1), math.trunc(-3.7));
-    print(math.gcd(12, 18, 27), math.lcm(4, 6), math.comb(5, 2), math.perm(4), math.isqrt(17));
+    print(
+        math.gcd(12, 18, 27),
+        math.lcm(4, 6),
+        math.comb(5, 2),
+        math.perm(4),
+        math.isqrt(17),
+    );
     print(math.fsum([0.1] * 10), math.prod([1.5, 2.0], start=2), math.hypot(3.0, 4.0));
     print(math.log(8.0, 2.0), math.isclose(0.1 + 0.2, 0.3), math.factorial(20));
     print(cmath.sqrt(complex(-1, 0)), cmath.polar(complex(0, 1)), abs(complex(3, 4)));

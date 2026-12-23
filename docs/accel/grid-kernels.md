@@ -19,7 +19,16 @@ shared memory. It needs a machine with an NVIDIA accelerator and its driver; it
 compiles everywhere:
 
 ```jac
-import from accel { tensor, kernel, cuda, shared, thread_idx, block_idx, global_idx, barrier }
+import from accel {
+    tensor,
+    kernel,
+    cuda,
+    shared,
+    thread_idx,
+    block_idx,
+    global_idx,
+    barrier,
+}
 
 def block_sum(x: tensor[f32, _], out: tensor[f32, _], n: int) {
     s = shared[f32, 256]();
@@ -214,7 +223,15 @@ This kernel sums each warp's 32 values by shuffles across it, with one result a
 warp:
 
 ```jac
-import from accel { tensor, kernel, cuda, global_idx, lane_id, WARP_SIZE, warp_shuffle_xor }
+import from accel {
+    tensor,
+    kernel,
+    cuda,
+    global_idx,
+    lane_id,
+    WARP_SIZE,
+    warp_shuffle_xor,
+}
 
 def warp_sum(x: tensor[i32, _], out: tensor[i32, _]) {
     i = global_idx(0);
@@ -272,7 +289,9 @@ kernel's too, on the processor as on an accelerator.
 ```jac
 import from accel { tensor, kernel, atomic_add, atomic_min, atomic_max, fence }
 
-def histogram(i: int, data: tensor[i32, _], bins: tensor[int, _], firsts: tensor[int, _]) {
+def histogram(
+    i: int, data: tensor[i32, _], bins: tensor[int, _], firsts: tensor[int, _]
+) {
     was = atomic_add(bins, int(data[i]) % 4, 1);
     if was == 0 {
         atomic_add(firsts, 0, 1);
@@ -291,7 +310,9 @@ with entry {
     firsts = tensor[int, _](shape=1);
     kernel(histogram).run(len(data), data, bins, firsts);
     print(bins.tolist(), firsts.tolist());
-    x = tensor[f32, _]([float((k * 37) % 101 - 50) for k in range(3000)] + [float("nan")]);
+    x = tensor[f32, _](
+        [float((k * 37) % 101 - 50) for k in range(3000)] + [float("nan")]
+    );
     lo_hi = tensor[f32, _]([float("inf"), float("-inf")]);
     kernel(ends).run(len(x), x, lo_hi);
     print(lo_hi.tolist());
