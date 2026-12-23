@@ -75,7 +75,9 @@ with entry {
     xs: list[int] = arr;
     print(str(arr), xs);
     try {
-        runInThisContext("(() => { const e = new Error('x'); e.code = 'ENOENT'; throw e; })()");
+        runInThisContext(
+            "(() => { const e = new Error('x'); e.code = 'ENOENT'; throw e; })()"
+        );
     } except RuntimeError as e {
         print(js_error(e).code);
     }
@@ -106,7 +108,7 @@ ENOENT
      generators and promises, a project's own JavaScript files, classes deriving from
      JavaScript's, and `.d.ts` faces.
 
-4. **Check, build, run.** A project is built by its apps. With `space cli: native { entry main; }`
+4. **Check, build, run.** Build the app that runs your program. With `space cli: native { entry main; }`
    and `app cli { run cli; }` in the archwire's `graph spaces`, the app `cli` is the program.
    `main.jac`, as every module of a project, opens with a docstring that says what it owns
    (E2377):

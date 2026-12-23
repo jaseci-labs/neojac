@@ -696,7 +696,7 @@ Nothing needs to be `extern "C"`.
 | A class | An `obj`, its methods called as Jac's: `r.area()`, `Figure.alive()` for a static one |
 | A constructor | `C.make(args)` calls a constructor. If a static method already has the name `make`, constructors take names such as `make_()` and `make_i32(n)`. For `C()`, Clang selects the constructor for a call without arguments. It can be a template such as the one that makes an empty `std_unique_ptr[C]()`, or a constructor such as `explicit C(unsigned reserve = 0)` whose defaults the interface can supply. E1621 reports an unavailable or ambiguous default, or arguments passed directly to a class outside the aggregate case below. |
 | An aggregate: a class with no constructor of its own and no base, whose fields each have a name and are neither bit-fields nor arrays (`struct Entry { std::string name; bool on; int weight = 3; };`) | A call of the class with its fields' values, in their order or by their names, as a Jac `obj` is made: `Entry(name, True, i32(30))`, `Entry(name=n, on=True, weight=i32(30))`, which C++ makes as `Entry{name, true, 30}` does. Every field is given: one C++'s list leaves out is given the value its initializer has. A field of class type is passed by value (below). A reference field can take an lvalue of class type. The aggregate borrows the object for its lifetime, so the object must outlive it. A temporary cannot supply the reference. An aggregate that borrows a field cannot change owners through `disown()` or `adopt()` because the raw handle would lose the borrow’s lifetime (E1306). It is bound where the program names the class; where a field's type is one the interface does not bind, the class is made by `Entry()` alone |
-| A constructor template a call deduces a parameter of, of a class of a library's own | A member template named `make` (named by its parameters' pattern where the class has several), its how `c`: a program writes its instance with every template argument, `Global[Object].make[Object](isolate, o)`, which the asking module's unit declares as a function that gives `own Global[Object]`, made by `new` from the arguments; in a constructor's opening statement (`self.f = Global[Object].make[Object](...)`) the unit that defines the constructor's shim makes the member from the arguments in place, C++ choosing the instance. When the constructor takes a pack and default construction supplies no arguments, write the ordinary constructor call, for example `Wrap[i32].make()` |
+| A constructor template a call deduces a parameter of, of a class of a library's own | A member template named `make` (named by its parameters' pattern where the class has several), its how `c`: a program writes its instance with every template argument, `Global[Object].make[Object](isolate, o)`, which the asking module's unit declares as a function that gives `own Global[Object]`, made by `new` from the arguments; in a constructor's opening statement (`self.f = Global[Object].make[Object](...)`) the unit that defines the constructor's shim makes the member from the arguments in place, C++ choosing the instance. When Clang selects an empty constructor pack for default construction, call the class directly with `Wrap[i32]()` or use its ordinary `Wrap[i32].make()` member. Calls with explicit template arguments still select their own instances |
 | Any other constructor template | Each instance the program's C++ or its port names, a constructor named by its parameters, `make_` and their pieces, even where it is the class's one constructor: `std::string s(p)` is `std_string.make_ptr_i8(p)`; the constructors the class declares are named among themselves, so an instance a reading makes changes none of their names |
 | A move constructor C++ declares for a class that declares none | `make_move`, as a declared one is, whether or not the program's code has made C++ declare it yet: `return p;` of a local `tally::Plain` is `return Plain.make_move(p);` |
 | A copy, a destructor | `v.__copy__()`. An object whose destructor runs code is destroyed where its `own` owner's scope ends ([below](#c-values-whose-destructor-runs-code)); any other by `__del__`, when the Jac object is freed. A class whose destructor is not public has its constructor as `make` too, but only as `disown(Cls.make(...))`: the program has the handle and the class's own code ends the object (E1336). A parameter that takes such an object (a `std::unique_ptr`'s constructor) takes its handle: `std_unique_ptr[Sock, Closer].make_Sock(disown(Sock.make(k)))` |
@@ -1668,6 +1668,13 @@ native signature. Jac functions still take scalar parameters by value.
   own element of a vector of objects. The pool still schedules the tasks. The submitting
   thread leaves the set of active Jac threads while waiting for the workers. A callback that would keep a
   borrow after the call is refused.
+- **A synchronous callback can receive the parent of its active receiver.**
+  A native member can forward the parent pointer directly or inside a local
+  single-pointer object to a noncapturing lambda. The compiler checks the
+  constructor and forwarding body, then checks the lambda's accesses. For
+  example, in `self.handle.send(self, callback)`, the callback may update a
+  separate integer field of the parent. Keeping the pointer or borrowing
+  `handle` again through it is a conflict (E1302).
 - **Other C++ callbacks in a program run on the thread that called into C++.** A library
   that calls the function from a thread of its own ends the program there, printing the
   function and the rule the call breaks, for example `neojac: the Jac function bump_by was
@@ -1796,17 +1803,15 @@ the ported `InitAll` given by its name.
   `env.CloseHandle[Handle](h, Timer.closed)`. The brackets hold the template arguments the function
   given does not make, in the template's order, and the function's own is still the one C++
   deduces from it. A call with no brackets is the instance over `void *`.
-- **A header's function given to a template makes the instance of its own C++ type**: with
-  `template <typename LibFunction, typename... Args> int Dispatch(LibFunction fn, Args... args)`,
-  as Node's `ReqWrap<T>::Dispatch` is, and a C library's `int cpool_fill(cpool_slot_t *slot, const
-  char *name, unsigned long n, unsigned int flags, cpool_done cb)`, the call is
-  `req.Dispatch[ptr[i8], u64, u32](cpool_fill, name, 4, 1, Filler.done)`. `LibFunction` is
-  `cpool_fill`'s type as C++ declares it, and C++ is given `cpool_fill` itself. The brackets hold
-  the pack's types that no function makes, in the pack's order; a function in the pack
-  (`Filler.done`) makes its own. A lambda that captures nothing, given in a function's place,
-  makes its own too, by the types it writes: `req.Dispatch[ptr[i8], u64, u32](cpool_fill, name, 4,
-  1, lambda (slot: ptr[cpool_slot_s], status: i32) { seen(slot, status); })` is the instance over
-  `void (*)(cpool_slot_s *, int)`. Each parameter of such a lambda is written with its type.
+- **A C function used as a template argument keeps its exact C++ type**. For a member
+  template such as `template <typename F, typename... A> int Dispatch(F fn, A... args)`,
+  a mixed pack of data and callback arguments lists the function pointer types in the
+  brackets too. For example, the C++ type `int (*)(unsigned long, void (*)(int))` is
+  `Callable[[c_ulong, Callable[[i32], None] | None], i32] | None` on macOS and Windows.
+  On 64-bit Linux the first parameter is `u64`. C++ distinguishes `unsigned long` from
+  `unsigned long long` even where they have the same size. The call passes the C
+  function itself. A captureless lambda in a callback position declares each parameter
+  with its type.
 - **The file's own object crosses such a `T *` as itself**: given `held_at(note)`, the address C
   holds a `Note` at while `hold(note)` is in force, `h.on_done_T0_ptr_T1(note_kept, held_at(note))`
   takes a hook that takes the `Note` (`def note_kept(note: Note)`), and C++ gives it the object.
@@ -2189,6 +2194,17 @@ holds a pointer to a read-only level. You can replace the pointer or clear it by
 assigning `None`. Reading the field selects the const overload of `get` and copying
 the handle to a local still prevents calls to methods that change the level.
 
+A local such as `view: const[Level] = addressof(item);` reads the existing
+object. Its owner can still update the object and the view sees those updates.
+The owner must stay alive until the view's last use. Even after a new assignment
+to `view`, only read-only operations are available through it. Use `&Level` when
+the shared borrow should also prevent mutations through the owner.
+
+A global such as `glob selected: const[Level] | None = None;` has the same
+read-only target. The pointer itself can be replaced or cleared. A translated
+function-local static pointer to a const object keeps this qualifier in its
+global storage, including when a factory supplies it on the first call.
+
 A type assertion such as `p as Level` keeps this access restriction. Jac rejects
 boxing the read-only handle as `any` or placing it in an unqualified collection.
 Both would let another reader obtain a writable handle. If callers need to
@@ -2235,6 +2251,12 @@ tracked accessor on that field makes the result a loan. For example, if `rows` i
 the receiver. This holds through local reference aliases and when just one branch returns
 the field. A declaration that port keeps in C++ retains the inferred lifetime bound when
 the method body moves to Jac.
+
+A pointer to an embedded class member keeps the owner alive. When a visible,
+read-only C++ method returns a direct member address on every path, other calls on
+the owner can update its state while that pointer remains in use. For example,
+`return n ? &left : &right;` selects one of two stable addresses. Returning a
+pointer stored in a field on either path loses that guarantee.
 
 When a C++ header declares a method implemented in Jac, callers also track the loans
 in its Jac body. Suppose `Window.data` returns `self.values.data()`, a pointer into
@@ -2433,7 +2455,13 @@ module's function gives is the string another's takes.
   `&started_here` back.
 
 ```jac
-import from libcxx { std_call_once, std_once_flag, std_sort, std_vector, std_vector_iterator }
+import from libcxx {
+    std_call_once,
+    std_once_flag,
+    std_sort,
+    std_vector,
+    std_vector_iterator,
+}
 
 glob started: list[int] = [0];
 
@@ -2613,7 +2641,12 @@ with entry {
     back: std_vector_reverse_iterator[u32] = ups.rbegin();
     told: own std_string = std_to_string_i32(i32(420));
     other: own std_string = std_string.make_ptr_i8("421");
-    print(duo.first + duo.second, duos.op_index(u64(0)).second, back.op_deref(), told.size());
+    print(
+        duo.first + duo.second,
+        duos.op_index(u64(0)).second,
+        back.op_deref(),
+        told.size(),
+    );
     print(
         told.find_i8_uword(i8(50)),
         told.compare_std_string(other) < 0,
@@ -2680,7 +2713,12 @@ with entry {
     words: own std_vector[ptr[i8]] = std_vector[ptr[i8]]();
     words.emplace_back[ptr[i8]](ptr[i8]("first"));
     words.push_back(ptr[i8]("second"));
-    print(str(said.at(u64(0)).c_str()), str(said.at(u64(1)).c_str()), said.size(), kept.size());
+    print(
+        str(said.at(u64(0)).c_str()),
+        str(said.at(u64(1)).c_str()),
+        said.size(),
+        kept.size(),
+    );
     print(str(words.at(u64(1))), words.size());
     rd: own std_random_device = std_random_device.make_();
     drawn = [rd.op_call() for _ in range(4)];

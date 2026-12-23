@@ -119,7 +119,6 @@ was given. The class derives from `BaseRequestHandler` and overrides `handle`;
 ```jac
 import socket;
 import socketserver;
-import threading;
 
 class Upper(socketserver.StreamRequestHandler) {
     override def handle -> None {
@@ -128,26 +127,39 @@ class Upper(socketserver.StreamRequestHandler) {
     }
 }
 
+def once(srv: &mut socketserver.TCPServer) {
+    srv.handle_request();
+}
+
+def serve(srv: &mut socketserver.ThreadingTCPServer) {
+    srv.serve_forever(0.01);
+}
+
 with entry {
-    with socketserver.TCPServer(("127.0.0.1", 0), Upper) as srv {
+    srv: own socketserver.TCPServer = socketserver.TCPServer(("127.0.0.1", 0), Upper);
+    try {
         port: int = srv.server_address[1];
-        t = threading.Thread(target=srv.handle_request);
-        t.start();
+        task = flow once(&mut srv);
         with socket.create_connection(("127.0.0.1", port), timeout=5.0) as c {
             c.sendall(b"hello\n");
             print(c.recv(64), c.getpeername()[0]);
         }
-        t.join();
+        wait task;
+    } finally {
+        srv.server_close();
     }
     try {
         socket.create_connection(("127.0.0.1", port), timeout=5.0);
     } except ConnectionRefusedError {
         print("refused");
     }
-    with socketserver.ThreadingTCPServer(("127.0.0.1", 0), Upper) as each {
+    each: own socketserver.ThreadingTCPServer = socketserver.ThreadingTCPServer(
+        ("127.0.0.1", 0), Upper
+    );
+    try {
         port = each.server_address[1];
-        t = threading.Thread(target=each.serve_forever, args=(0.01,));
-        t.start();
+        done = each.shutdown_requested;
+        worker = flow serve(&mut each);
         first = socket.create_connection(("127.0.0.1", port), timeout=5.0);
         second = socket.create_connection(("127.0.0.1", port), timeout=5.0);
         second.sendall(b"second\n");
@@ -156,8 +168,10 @@ with entry {
         print(first.recv(64));
         first.close();
         second.close();
-        each.shutdown();
-        t.join();
+        done.set();
+        wait worker;
+    } finally {
+        each.server_close();
     }
 }
 ```

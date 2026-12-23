@@ -1,6 +1,6 @@
 """Run the native Vulkan view of Perihelion."""
 import time;
-import from engine.studio { Inspector }
+import from jacgame.studio { Inspector }
 
 def run;
 

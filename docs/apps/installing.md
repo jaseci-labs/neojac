@@ -200,10 +200,9 @@ The build writes the package itself, with no tool of Debian's, so it is made on 
 `<package>` is the app's name in the archwire, in lower case, with each `_` a `-`. The package's
 `control` gives its version, its architecture (`amd64` or `arm64`), its maintainer (the publisher),
 its installed size, its section (the [category](#the-category)'s), its homepage where the app says
-one, its description (a line of which that says nothing is written as Debian writes one, ` .`), and
-what it depends on: the C library neojac builds for, GTK 3 and WebKitGTK 4.1, which its window
-opens. The program gives GTK the identifier
-as its name, so the desktop knows its window for the menu's entry. `sudo apt remove <package>`
+one, and its description (Debian represents a blank line as ` .`). The package requires glibc
+2.29 or later, GTK 3 and WebKitGTK 4.1. The program gives GTK the identifier as its name,
+so the desktop can match the window to the menu entry. `sudo apt remove <package>`
 removes it.
 
 ## On Windows, a setup program

@@ -1,0 +1,4 @@
+html,body,#root { margin:0; height:100%; overflow:hidden }
+body { background:#090b1c; color:#ffe8b3; font:16px/1.6 system-ui,sans-serif }
+#root { display:grid; place-items:center; text-align:center }
+canvas { width:min(100vw, 177.777778vh); height:auto; touch-action:none }

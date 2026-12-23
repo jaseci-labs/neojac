@@ -8,6 +8,8 @@ obj Contact {
 
 obj Basin {
     has engine: any,
+        launch: Hull = Hull(0.58, 1.1),
+        cargo: Hull = Hull(0.48, 0.48),
         space: any = None,
         queue: any = None,
         hull: any = None,
@@ -22,7 +24,7 @@ obj Basin {
     def body(id: str, x: float, y: float, z: float, shape: any, mobile: bool) -> any;
     def terrain;
     def restore(data: any, tiles: dict[str, float]);
-    def lift(body: any, half_width: float, half_length: float, seconds: float) -> float;
+    def lift(body: any, hull: Hull, seconds: float);
     def sail(turn: int, power: int, tick: int);
     def heading -> float;
     def hit(a: float, b: float, started: bool, tick: int, speed: float);

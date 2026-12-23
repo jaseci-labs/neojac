@@ -154,7 +154,12 @@ def scaled(n: int, factor: float = 2.0) -> float {
 }
 
 def held(name: str) -> any {
-    return {"scaled": scaled, "Point": Point, "five": 5, "words": iter(["a", "b"])}[name];
+    return {
+        "scaled": scaled,
+        "Point": Point,
+        "five": 5,
+        "words": iter(["a", "b"]),
+    }[name];
 }
 
 with entry {

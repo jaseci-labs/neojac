@@ -145,10 +145,13 @@ import time;
 import webwindow;
 import from webwindow { Window }
 
-def counts(window: Window) {
-    def told {
-        window.tell("tick", time.time());
-    }
+glob window = Window(url="http://127.0.0.1:8000/", title="Count");
+
+def told {
+    window.tell("tick", time.time());
+}
+
+def counts {
     for n in range(3) {
         time.sleep(1.0);
         webwindow.later(told);
@@ -157,12 +160,8 @@ def counts(window: Window) {
 }
 
 with entry {
-    window = Window(url="http://127.0.0.1:8000/", title="Count");
     window.open();
-    def works {
-        counts(window);
-    }
-    threading.Thread(target=works, daemon=True).start();
+    threading.Thread(target=counts, daemon=True).start();
     webwindow.run();
 }
 ```

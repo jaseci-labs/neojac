@@ -52,6 +52,8 @@ and its link. A program built with them is an ordinary native program for its ta
   against: `-isysroot <sdk>`, or the `SDKROOT` environment variable. `SDKROOT` is taken by a
   [C module](c-modules.md)'s build and by the reading of its files too, so a module that uses
   another framework (`IOKit`) builds, and is read for its wires, where the variable is set.
+  The linker reads macOS 27 SDK stubs containing both `arm64e` and `arm64e.x1` slices.
+  Use `aarch64-macos` for an Apple silicon build.
 
 | Message | Cause |
 |---|---|

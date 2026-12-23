@@ -1,13 +1,9 @@
 [project]
 name = "greywake"
-exclude = ["three/*", "physics/*"]
-
-[packages]
-webgpu = { path = "../../libraries/webgpu" }
-gameview = { path = "../../libraries/gameview" }
+exclude = ["physics/*"]
 
 [spaces.web]
-files = ["three", "physics", "sound"]
+files = ["physics", "sound"]
 
 [spaces.web.ui]
 plugin = "dom"
@@ -22,3 +18,14 @@ plugin = "dom"
 [spaces.tour.document]
 title = "Beacon Sound · Greywake"
 lang = "en"
+
+[cargo.dynamics]
+[cargo.dynamics.package]
+name = "greywake-dynamics"
+version = "0.1.0"
+edition = "2024"
+
+[cargo.dynamics.dependencies]
+rapier3d = { version = "=0.30.1", features = ["debug-render"] }
+nalgebra = "=0.34.1"
+parry3d = "=0.25.3"

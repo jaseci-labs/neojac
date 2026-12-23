@@ -204,7 +204,8 @@ there (E1308).
 
 ## Atomics on an address
 
-An `Atomic` owns its cell. Code that shares a cell with C, or lays its cells
+An `Atomic` keeps its cell alive as long as the object is reachable, including
+when a cycle finalizer retains the object. Code that shares a cell with C, or lays its cells
 out itself, works on an `int` address with the atomic intrinsics. A program
 calls them by name, with no import.
 

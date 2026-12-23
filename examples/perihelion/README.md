@@ -1,7 +1,7 @@
 # Perihelion
 
 Orbit a black hole surrounded by 1,000,003 particles. Open this project
-with `neojac desktop .`, enable **Settings → Workspaces → Game Studio**,
+with `neojac desktop .`, enable **Settings → Workspaces → JacGame Studio**,
 then choose an app in **Studio** and press **Run**.
 
 | App | Standalone command | Requirements |
@@ -9,10 +9,13 @@ then choose an app in **Studio** and press **Run**.
 | **observatory** | `neojac dev observatory` | A WebGPU browser on localhost or HTTPS. Open the printed URL. |
 | **perihelion** | `neojac dev perihelion` | A desktop display and Vulkan 1.1. A software device works for inspection but can be slow. |
 
+Press **F** to toggle fullscreen in a standalone window or browser tab.
+A docked native viewport stays inside Studio.
+
 Both players use the same Jac simulation, shaders, camera and frame plan.
 Observatory prepares a 15 MB scene on the first visit and serves the same
 file until restart. The browser runs the simulation
-on its GPU. In **Builds**, look for **Orbit** and **display**. Both draw
+on its GPU. In **Build**, look for **Orbit** and **display**. Both draw
 steps share one display pass. Timing requires GPU timestamp support.
 **Pipeline setup** shows how long the WebGPU player spent preparing
 the frame plan before it could draw. The pass count here includes
@@ -57,7 +60,7 @@ For a full-screen triangle, `Port("triangle", "fullscreen")` supplies the
 three two-component corners without an uploaded vertex buffer. Draw
 three vertices with triangle topology.
 
-For a textured material, import `Image` and `decode` from `engine.image`.
+For a textured material, import `Image` and `decode` from `jacgame.image`.
 Call `gpu.texture(4, decode(source))` with PNG or JPEG file bytes, or
 `gpu.texture(4, Image(width, height, rgba))` with packed RGBA8 pixels.
 Use `srgb=False` for linear data. Give the fragment

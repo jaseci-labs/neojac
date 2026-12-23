@@ -29,7 +29,12 @@ with entry {
     print(opts, rest);
     cfg = configparser.ConfigParser();
     cfg.read_string(
-        "[server]\nhost = example.org\nport = 8080\n[paths]\nroot = /srv\nlogs = %(root)s/logs\n"
+        "[server]\n"
+        "host = example.org\n"
+        "port = 8080\n"
+        "[paths]\n"
+        "root = /srv\n"
+        "logs = %(root)s/logs\n",
     );
     print(
         cfg.sections(),

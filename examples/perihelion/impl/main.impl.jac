@@ -2,7 +2,8 @@ impl run {
     view = Inspector(
         1280,
         720,
-        "Perihelion   •   Drag to orbit    ↑ ↓ Zoom    Space Pause    R Reset",
+        "Perihelion   •   Drag to orbit    ↑ ↓ Zoom    Space Pause    R Reset    F "
+        "Fullscreen",
     );
     gpu = view.gpu;
     try {
@@ -19,6 +20,7 @@ impl run {
         def command(op: str, value: any) {
             camera.command(op, value);
         }
+        toggle = False;
         last = time.perf_counter();
         while gpu.poll() and not gpu.key(256) {
             now = time.perf_counter();
@@ -27,6 +29,11 @@ impl run {
             }
             dt = min(now - last, 0.1);
             last = now;
+            down = gpu.key(70);
+            if down and not toggle {
+                gpu.set_fullscreen(not gpu.fullscreen());
+            }
+            toggle = down;
             (x, y) = gpu.cursor();
             keys = {
                 key

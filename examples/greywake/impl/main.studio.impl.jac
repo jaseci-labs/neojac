@@ -7,26 +7,20 @@ impl Helm.handle(msg: any) {
     {
         return;
     }
-    if op == "select" and w.items.has(arg) {
-        w.chosen = arg;
-        w.layers();
+    if op == "select" and isinstance(arg, str) {
+        w.choose(arg);
     } elif op == "camera" and arg in ["Orbit", "Player", "Map", "Fly", "Dolly"] {
         w.view = arg;
     } elif op == "home" {
         w.home();
     } elif op == "frame" {
         w.frame_item();
-    } elif op == "isolate" {
+    } elif op == "isolate" and w.chosen in w.items {
         w.isolated = not w.isolated;
-        for rival in self.rivals {
-            rival.model.visible = not w.isolated;
-        }
-        w.layers();
     } elif op == "layer"
         and arg in ["Lit", "Bounds", "Wireframe", "Physics", "Streaming"]
     {
         w.layer = arg;
-        w.layers();
     } elif op == "pose" {
         w.restore(arg);
     } elif op == "compare" {
@@ -34,7 +28,7 @@ impl Helm.handle(msg: any) {
         return;
     } elif op == "capture" {
         w.draw();
-        self.shot = w.renderer.domElement.toDataURL("image/jpeg", 0.88);
+        self.shot = w.renderer.canvas.toDataURL("image/jpeg", 0.88);
         return;
     } elif op == "play" and arg in ["Live", "Pilot", "Paused", "Sequence", "Replay"] {
         if arg == "Replay" and w.trip.tick >= len(self.past) {
@@ -74,47 +68,22 @@ impl Helm.snapshot -> any {
     if self.dirty {
         w.draw();
     }
-    r: any = w.renderer.info;
+    r = w.renderer.stats();
     shot = self.shot;
     self.shot = "";
     matched: any = self.matched;
     self.matched = None;
     times = sorted(self.samples);
-    return {
-        "name": "Greywake",
-        "world": "North Reach",
-        "selection": w.chosen,
-        "items": w.describe(),
-        "mode": self.mode,
-        "camera": w.pose(),
-        "layer": w.layer,
-        "isolated": w.isolated,
-        "target": p.target(),
-        "tick": p.tick,
-        "recorded": len(self.past),
-        "fps": 60,
-        "time": w.ticks,
-        "length": 960,
-        "events": p.hits,
-        "path": [
-            {
-                "name": gate.name,
-                "id": f"mark{i}",
-                "tick": p.hits[i] if i < p.lit else -1,
-                "current": i == p.lit,
-            }
-            for (i, gate) in enumerate(p.route)
-        ],
-        "tracks": [
-            {"name": "Beacon sweep", "id": "light", "start": 0, "end": 960},
-            {"name": "Dolly in", "id": "light", "start": 0, "end": 480},
-            {"name": "Arc to dock", "id": "mark3", "start": 480, "end": 960},
-            {"name": "Harbor bell", "id": "mark3", "start": 480, "end": 570},
-            {"name": "Wingbeat", "id": "gull", "start": 0, "end": 960},
-            {"name": "Wind waves", "id": "sea", "start": 0, "end": 960},
-        ],
-        "cameras": ["Orbit", "Map", "Player", "Fly", "Dolly"],
-        "layers": ["Lit", "Bounds", "Wireframe", "Physics", "Streaming"],
+    pipelines: list[any] = [];
+    for task in w.renderer.plan.passes {
+        item: any = task.inspection;
+        (path, behavior) = w.passes[task.name];
+        item.file = path;
+        item.behavior = behavior;
+        pipelines.append(item);
+    }
+    packet = w.overview(p, self.mode, len(self.past), pipelines);
+    packet.update({
         "commands": [
             "camera",
             "home",
@@ -139,41 +108,42 @@ impl Helm.snapshot -> any {
                     ]
             ),
         "scenario": "Harbor approach",
-        "rules": "impl/voyage.impl.jac",
+        "rules": "impl/course.impl.jac",
         "capture": shot,
         "matched": matched,
         "inputs": self.past if shot != "" else [],
         "crew": [
             {"index": rival.lane, "tick": rival.trip.tick, "inputs": rival.past}
             for rival in self.rivals
-            if rival.model.visible or w.isolated
+            if rival.model.active
         ]
             if shot
             else [],
         "network": self.network(),
         "physics": p.basin.inspect(),
-        "streaming": w.streaming(),
         "checkpoints": len(p.saves),
         "stats": {
-            "gpu": w.profile(),
-            "renderer": w.graphics,
-            "triangles": r.render.triangles,
-            "draws": r.render.drawCalls,
-            "geometry": r.memory.geometries,
+            "gpu": r["gpu"],
+            "renderer": r["renderer"],
+            "triangles": r["triangles"],
+            "draws": r["draws"],
+            "geometry": r["geometry"],
             "samples": len(times),
             "history": self.samples,
-            "resolution": [w.renderer.domElement.width, w.renderer.domElement.height],
+            "resolution": [w.renderer.canvas.width, w.renderer.canvas.height],
             "p95": times[int(Math.ceil(len(times) * 0.95)) - 1]
                 if len(times) > 0
                 else 0,
         },
-    };
+    });
+    return packet;
 }
 
 impl Helm.compare(take: any) {
     w = self.world;
     if not take
-        or not w.items.has(getattr(take, "selection", None))
+        or not isinstance(getattr(take, "selection", None), str)
+        or not w.valid_selection(take.selection, getattr(take, "isolated", False))
         or not w.valid_pose(getattr(take, "camera", None))
         or getattr(take, "layer", None) not in [
             "Lit",
@@ -201,9 +171,8 @@ impl Helm.compare(take: any) {
     }
     trip = w.trip;
     camera: any = w.pose();
-    aspect: float = w.camera.aspect;
-    viewport: any = w.renderer.getSize(new(w.api.Vector2));
-    ratio: float = w.renderer.getPixelRatio();
+    width: int = w.renderer.canvas.width;
+    height: int = w.renderer.canvas.height;
     chosen = w.chosen;
     ticks = w.ticks;
     layer = w.layer;
@@ -214,8 +183,9 @@ impl Helm.compare(take: any) {
     saved_samples = self.samples;
     saved_mode = self.mode;
     previous = self.rivals;
+    active = [r.model.active for r in previous];
     for rival in previous {
-        rival.model.visible = False;
+        rival.model.active = False;
     }
     self.rivals = [];
     try {
@@ -223,7 +193,6 @@ impl Helm.compare(take: any) {
         self.load_crew(crew);
         for (i, rival) in enumerate(self.rivals) {
             rival.trip.seek(crew[i].tick, rival.past);
-            rival.model.visible = not take.isolated;
             self.place(rival);
         }
         w.trip = Voyage(basin=preview, route=trip.route);
@@ -235,21 +204,18 @@ impl Helm.compare(take: any) {
         w.ticks = take.time;
         w.layer = take.layer;
         w.isolated = take.isolated;
-        w.layers();
-        w.camera.aspect = take.size[0] / take.size[1];
-        w.camera.updateProjectionMatrix();
-        w.renderer.setDrawingBufferSize(take.size[0], take.size[1], 1);
+        w.renderer.resize(take.size[0], take.size[1]);
         w.draw();
         self.past = take.inputs;
         self.samples = [];
         self.mode = "Paused";
-        self.shot = w.renderer.domElement.toDataURL("image/jpeg", 0.88);
+        self.shot = w.renderer.canvas.toDataURL("image/jpeg", 0.88);
         candidate: any = self.snapshot();
         self.matched = {
             "proposal": candidate,
             "capture": candidate["capture"],
-            "triangles": w.renderer.info.render.triangles,
-            "draws": w.renderer.info.render.drawCalls,
+            "triangles": w.renderer.triangles,
+            "draws": w.renderer.draws,
             "target": w.trip.target(),
             "tick": w.trip.tick,
         };
@@ -259,20 +225,18 @@ impl Helm.compare(take: any) {
         self.mode = saved_mode;
         self.clear_rivals();
         self.rivals = previous;
-        for rival in previous {
-            rival.model.visible = not alone;
+        for (i, rival) in enumerate(previous) {
+            rival.model.active = active[i];
+            self.place(rival);
         }
         w.trip = trip;
         preview.close();
         w.restore(camera);
-        w.camera.aspect = aspect;
-        w.camera.updateProjectionMatrix();
-        w.renderer.setDrawingBufferSize(viewport.x, viewport.y, ratio);
+        w.renderer.resize(width, height);
         w.chosen = chosen;
         w.ticks = ticks;
         w.layer = layer;
         w.isolated = alone;
-        w.layers();
         w.draw();
     }
 }

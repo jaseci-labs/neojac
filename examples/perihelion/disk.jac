@@ -1,8 +1,8 @@
 """The shared particle field, frame plan and shader stages."""
 import math;
 import from accel { tensor, kernel }
-import from engine.shader { shader, Port }
-import from engine.render { FramePlan }
+import from jacgame.shader { shader, Port }
+import from jacgame.render { FramePlan }
 
 glob COUNT: int = 1000003;
 def orbit(i: int, dust: tensor[f32, _, 4], dt: f32);

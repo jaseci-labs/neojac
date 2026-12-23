@@ -297,6 +297,12 @@ moves.
   example, if `view.item` holds a shared reference to a `Link`, a local
   `item: &Link = view.item;` can stay live across a callback. A borrow of
   `item.next` still prevents a call that could replace `next`.
+- A shared borrow can select a struct from an owned union field. For
+  example, if `self.item` is declared `own Pin | None`, a method on
+  `&Self` returning `&Pin` can return `self.item as Pin`. The cast checks
+  the type and lends the stored struct for the lifetime of the borrow.
+  Returning the same expression from a local owner or a temporary is
+  rejected. A cast used by value still copies the struct.
 - **Borrows split by field**: while `&p.name` is held, `p.score` may be
   written.
 - **A borrow may walk through managed values**: `cur = &cur.next` in a

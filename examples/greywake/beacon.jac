@@ -1,12 +1,12 @@
 """Fly the Greywake headland, a coastal landscape illuminated by a low sun."""
-import from engine.deferred {
+import from jacgame.deferred {
+    view_targets,
     Mesh,
     Material,
     PointLight,
     Fog,
     Camera,
     Temporal,
-    Sun,
     deferred,
     rigid,
     Skin,
@@ -14,20 +14,27 @@ import from engine.deferred {
     Detail,
     SurfaceMap,
 }
-import from engine.studio { Inspector, mesh_item, joint_state }
-import from engine.assets { MeshStream, cook, partition, import_gltf }
-import from engine.world { Hierarchy, Landscape, Clipmap }
-import from engine.render { FrameGraph, FramePlan, WebGraph, VirtualTexture }
+import from jacgame.studio { Inspector, mesh_item, joint_state }
+import from jacgame.assets { MeshStream, cook, partition, import_gltf }
+import from jacgame.streaming { DetailPlan, Clipmap }
+import from jacgame.world { Hierarchy, Landscape }
+import from jacgame.render { FrameGraph, FramePlan, WebGraph }
 import from accel { kernel, tensor }
-import from engine.shader { shader, Port, saturate, PageGrid }
-import from engine.play { Clock, Tape, ActionMap }
-import from engine.animation { Track, Transform, Clip, Skeleton }
-import from engine.navigation { NavMesh, Point }
-import from engine.physics { Body }
-import from engine.dynamics { World, Shape, Motion }
+import from jacgame.shader { shader, Port, saturate }
+import from jacgame.play { Clock, Tape, ActionMap }
+import from jacgame.animation { Track, Transform, Clip, Skeleton }
+import from jacgame.navigation { NavMesh, Point }
+import from jacgame.physics { Body }
+import from jacgame.dynamics { World, Shape, Motion }
 import from jaclang.comptime { embed }
-import from engine.audio { Mixer, Sound }
-import from engine.network { Channel, Listener, connect, Prediction, Snapshots }
+import from jacgame.scenefile { parse_scene }
+import from jacgame.objects { Objects }
+import from jacgame.layout { shell }
+import from jacgame.camera { Viewfinder }
+import from jacgame.cast { copy_key }
+import from jacgame.editor { SCENE_COMMANDS }
+import from jacgame.audio { Mixer, Sound }
+import from jacgame.network { Channel, Listener, connect, Prediction, Snapshots }
 import struct;
 import argparse;
 import math;
@@ -36,18 +43,16 @@ import sys;
 import os;
 
 comptime BELL: bytes = embed("sound/harbor.wav"),
-         LIGHTHOUSE: bytes = embed("models/lighthouse.glb");
+         LIGHTHOUSE: bytes = embed("models/lighthouse.glb"),
+         BEACON: bytes = embed("scenes/beacon.scene");
 
-def coast_height(x: float, z: float) -> float;
+def beacon_yard -> Yard;
+def build_hoop -> Mesh;
 def grid_coordinate(index: int, core: int, step: float, growth: float) -> float;
-def stone_hash(x: int, y: int, mask: int) -> int;
-def stone_tile(level: int, x: int, y: int) -> bytes;
 def terrain(mesh: Mesh);
 def ocean(mesh: Mesh);
 glob DEPTH_CULLING: bool = os.environ.get("GREYWAKE_OCCLUSION", "") == "1",
      STILL_SAMPLES: int = 4,
-     ROCK_GRID: PageGrid = PageGrid(128, 64, 101),
-     ROCK_SPAN: float = 256.0,
      SEA_CELLS: int = 448,
      PARTS: list[str] = ["Ocean", "Headland", "Lighthouse", "Sailboat", "Buoy"],
      TREE_RANGE: float = 48.0,
@@ -102,7 +107,9 @@ def launch -> Mesh;
 def marker -> Mesh;
 
 obj Mooring {
-    has scene: World = World(capacity=1),
+    has place: tuple[float, float, float],
+        rope: float,
+        scene: World = World(capacity=1),
         body: int = 0,
         states: list[Motion] = [];
     def sample(position: float, hz: int) -> Motion;
@@ -155,39 +162,6 @@ def swell(
     phase: f32,
 );
 
-obj Hoop {
-    has name: str,
-        x: float,
-        y: float,
-        z: float,
-        radius: float = 2.1;
-    def build(mesh: Mesh, ordinal: int, bands: list[f32]);
-    def item -> dict[str, any];
-}
-
-obj Trial {
-    has course: list[Hoop] = [
-            Hoop("Jetty", 3.0, 4.3, -9.0),
-            Hoop("Lantern", -2.0, 6.5, 10.0),
-            Hoop("Narrows", 5.0, 4.0, 29.0),
-            Hoop("North pass", 1.0, 7.2, 49.0),
-        ],
-        clock: Clock = Clock(),
-        tape: Tape = Tape(capacity=36000),
-        ship: Body = Body(0.0, 6.0, -30.0, 1.0, 0.32),
-        hits: list[int] = [],
-        mode: str = "Live";
-    def move(input_frame: int);
-    def auto_input -> int;
-    def can_advance -> bool;
-    def advance(input_frame: int);
-    def seek(tick: int);
-    def begin(mode: str);
-    def objective -> str;
-    def result(theirs: list[int]) -> str;
-    def path -> list[dict[str, any]];
-}
-
 obj Tour {
     has path: Track = Track(
             [0.0, 150.0, 300.0, 420.0, 555.0, 720.0],
@@ -214,7 +188,7 @@ obj Tour {
 
 glob INPUT: struct.Struct = struct.Struct("!4sqI"),
      REPLY: struct.Struct = struct.Struct("!4sBiq"),
-     PILOT: struct.Struct = struct.Struct("!I6d4I");
+     PILOT: struct.Struct = struct.Struct("!I6d8I");
 
 obj Flyer {
     has tick: int,
@@ -226,7 +200,7 @@ obj Flyer {
 
 obj Lane {
     has wire: Channel,
-        trial: Trial = Trial(),
+        trial: AirRace,
         heard: float = 0.0,
         stamp: int = 0,
         sent: int = 0,
@@ -250,16 +224,16 @@ obj Duel {
         clock: Clock = Clock(),
         samples: Snapshots = Snapshots(),
         rival: Flyer = Flyer(0, Body(0.0, 6.0, -30.0, 1.0, 0.32), []);
-    def apply(race: Trial, packet: bytes, now: int);
-    def update(race: Trial, controls: int, ns: int);
+    def apply(race: AirRace, packet: bytes, now: int);
+    def update(race: AirRace, controls: int, ns: int);
     def visible(camera: Camera, pose: Transform, radius: float) -> bool;
     def pose -> Transform;
-    def target(race: Trial) -> str;
-    def info -> dict[str, any];
+    def target(race: AirRace) -> str;
+    def info(race: AirRace) -> dict[str, any];
     def close;
 }
 
-def race_end(a: list[int], b: list[int]) -> int;
+def race_end(a: list[int], b: list[int], gates: int) -> int;
 def host(address: str, port: int);
 def serve_race(listener: Listener);
 def glider -> Mesh;
@@ -269,22 +243,14 @@ def valid_camera(value: any) -> bool;
 def preset(name: str) -> Camera;
 
 obj Flight {
-    has camera: Camera = preset("Approach"),
+    has yard: Yard = beacon_yard(),
+        camera: Camera = preset("Approach"),
+        finder: Viewfinder = Viewfinder(),
         history: Temporal = Temporal(),
-        sun: Sun = Sun(
-            azimuth=0.42,
-            elevation=0.195,
-            power=8.0,
-            green=0.67,
-            blue=0.365,
-            haze=0.0035,
-            aerosol_depth=0.018,
-            radius=82.0,
-        ),
         assets: list[dict[str, any]] = [],
         groves: dict[str, Grove] = {},
         woodland: dict[str, Stand] = {},
-        canopy: Hierarchy = Hierarchy(),
+        canopy: DetailPlan = DetailPlan(),
         trees: Landscape | None = None,
         rocks: Clipmap | None = None,
         duel: Duel | None = None,
@@ -294,10 +260,10 @@ obj Flight {
         dragging: bool = False,
         last_x: float = 0.0,
         last_y: float = 0.0,
-        race: Trial = Trial(),
+        race: AirRace postinit,
         tour: Tour = Tour(),
         patrol: Patrol = Patrol(),
-        buoy: Mooring = Mooring(),
+        buoy: Mooring postinit,
         controls: ActionMap = ActionMap(
             keys={
                 257: "launch",
@@ -340,9 +306,11 @@ obj Flight {
         audio: Mixer = Mixer(voices=4),
         bell: int = -1,
         comparison: any = None;
+    def postinit;
+    def arrange;
+    def plant;
     def landscape(gpu: FramePlan, assets: str);
     def focus_rock(settle: bool);
-    def valid(frames: any) -> bool;
     def load(frames: any, tick: int);
     def commands -> list[str];
     def command(op: str, value: any);
@@ -351,6 +319,7 @@ obj Flight {
     def leave_tour;
     def moment -> int;
     def pose -> dict[str, any];
+    def eye -> Camera;
     def follow;
     def chime(previous: int);
     def omitted(height: int) -> set[str];
@@ -364,7 +333,9 @@ obj Flight {
 }
 
 obj Options {
-    has assets: str = "",
+    has width: int,
+        height: int,
+        assets: str = "",
         mute: bool = False,
         address: str = "",
         port: int = 0,

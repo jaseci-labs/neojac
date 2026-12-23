@@ -16,10 +16,23 @@ import binascii;
 
 with entry {
     raw = bytes([251, 255, 254, 0, 63]);
-    print(base64.b64encode(raw), base64.urlsafe_b64encode(raw), base64.b64encode(raw, b"*."));
-    print(base64.b64decode("+//+AD8="), base64.b32encode(b"jac"), base64.b16encode(b"jac"));
-    print(base64.b85encode(b"jac rocks"), base64.a85encode(b"jac"), base64.z85encode(b"jac!"));
-    print(base64.b64encode(b"ab", padded=False), base64.b64encode(b"hello, jac!", wrapcol=8));
+    print(
+        base64.b64encode(raw),
+        base64.urlsafe_b64encode(raw),
+        base64.b64encode(raw, b"*."),
+    );
+    print(
+        base64.b64decode("+//+AD8="), base64.b32encode(b"jac"), base64.b16encode(b"jac")
+    );
+    print(
+        base64.b85encode(b"jac rocks"),
+        base64.a85encode(b"jac"),
+        base64.z85encode(b"jac!"),
+    );
+    print(
+        base64.b64encode(b"ab", padded=False),
+        base64.b64encode(b"hello, jac!", wrapcol=8),
+    );
     print(base64.b64decode(b"aG Vs\nbG8=!"), base64.b64decode(b"aGk", padded=False));
     for bad in [b"aGk", b"aG Vs"] {
         try {
@@ -28,7 +41,11 @@ with entry {
             print("binascii.Error:", e);
         }
     }
-    print(binascii.hexlify(b"jac", "-"), binascii.unhexlify("6a6163"), binascii.b2a_base64(b"jac"));
+    print(
+        binascii.hexlify(b"jac", "-"),
+        binascii.unhexlify("6a6163"),
+        binascii.b2a_base64(b"jac"),
+    );
     print(
         binascii.crc32(b"jac"),
         binascii.crc32(b"c", binascii.crc32(b"ja")),

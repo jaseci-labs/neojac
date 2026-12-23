@@ -10,12 +10,12 @@ The whole syntax of Jac in EBNF, read out of neojac's parser, so it is exactly w
 - An UPPERCASE name is a class of tokens, which the lexical rules at the end define.
 - A file named `archwire.jac` is an `archwire`, and every other file a module's elements. In an archwire the `ARCHWIRE_KEYWORD` words are keywords as well, so `KEYWORD` there is either class; in every other file they are names.
 
-This page is written by `neojac grammar compiler/parsing/parser.jac --page -o docs/reference/grammar.md`.
+This page is written by `neojac grammar jac/parsing/parser.jac --page -o docs/reference/grammar.md`.
 
 ```ebnf
 # The Jac grammar, read out of neojac's parser. Do not edit it by hand:
-# `neojac grammar compiler/parsing/parser.jac -o compiler/parsing/jac.spec` regenerates it, and
-# tests/driver/commands.jac fails while it differs from what the parser accepts.
+# `neojac grammar jac/parsing/parser.jac -o jac/parsing/jac.spec` regenerates it, and
+# tests/neojac/commands.jac fails while it differs from what the parser accepts.
 # Terminals in quotes are keywords and operators; UPPERCASE names are token
 # classes, defined by the lexer (the lexical rules close this file).
 # A file named archwire.jac is an `archwire`, and every other file a module's
@@ -102,11 +102,11 @@ import_rule ::= "edge" NAME ":" module_pattern ("|" module_pattern)* "-->" modul
 
 import_wire ::= ("lazy" | "comptime")? ("include" | "type")? wire_module_path ("++>" | "-->") ("[" (wire_target ("," wire_target)* ","?)? "]" | wire_target ";"?)
 
-space_decl ::= "space" NAME ":" (KEYWORD | NAME) "{" (("entry" wire_module_path | STRING | module_pattern ("|" module_pattern)*) ";")* "}"
+space_decl ::= "space" NAME ":" (KEYWORD | NAME) "{" (("entry" wire_module_path | STRING | "portable"? module_pattern ("|" module_pattern)*) ";")* "}"
 
 app_decl ::= "app" NAME "{" (NAME "has" NAME ("." NAME)* ("," NAME ("." NAME)*)* ";" | ("run" | "serve") name_list)* "}"
 
-package_decl ::= "package" NAME "{" ("ship" name_list)* "}"
+package_decl ::= "package" NAME "=" NAME ";"
 
 layer_decl ::= "layer" NAME "{" (layer_decl | STRING layer_decl | module_pattern ("|" module_pattern)* ";")* "}"
 
@@ -567,7 +567,6 @@ KEYWORD ::=
 
 ARCHWIRE_KEYWORD ::=
     "layers" | "layer" | "spaces" | "space" | "app" | "run" | "serve" | "package"
-    | "ship"
 
 OPERATOR ::=
     "<-->" | "<++>" | "<--" | "<++" | "<-:" | "<+:" | "<<=" | "</>" | "<=" | "<<" | "<|"

@@ -93,7 +93,7 @@ The file is the executable, and inside it, compressed, everything the executable
 | `lib/cpython` | CPython 3.15, to link into a program: its libraries for this platform, its standard library, its headers |
 | `lib/node` | Node, to link into a program: its libraries for this platform, its headers, and npm |
 | `lib/rust` | Rust's standard library, for the `rustc` that is neojac |
-| `VERSION` | The release's version, the commit it was built from, and where its release is fetched from |
+| `VERSION` | The release's version, the release ID, and where its release is fetched from |
 
 Each of them is in the file once. neojac reads Clang's headers out of itself as it compiles; the rest it writes out, a part at a time, into its store the first time something has to open that part as a file, and reads there from then on ([The store](../toolchain/store.md#what-neojac-writes-out-of-itself)). The store can be deleted whenever no command is running: the next command writes out again what it needs.
 
@@ -118,7 +118,7 @@ Releases run on:
 | `linux-x86_64` | |
 | `linux-aarch64` | |
 | `macos-aarch64` | Apple Silicon. There is no Intel macOS release |
-| `windows-x86_64` | `neojac.exe`, built on Linux and not tested on Windows by the build that makes it. The installer does not install it |
+| `windows-x86_64` | Use [Windows setup](install.md#the-app-on-windows) or the standalone `neojac.exe`. The release workflow tests the signed CLI on Windows. |
 
 A neojac on any of them builds programs for all of these, and for `macos-x86_64` and `wasm32-wasi` (WebAssembly), with `--target`. See [build](../toolchain/build.md).
 

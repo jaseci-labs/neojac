@@ -80,7 +80,17 @@ The server indexes every program of the workspace folders: each main module noth
 
 ## How an edit is checked
 
-The server keeps the documents and the index, and holds no program. Each program is held by a process of its own, a host: the server started again as `neojac lsp --program <program>`, for each program an open document or a request needs. The server sends each request on a document to the host of the document's program, the requests that need only the syntax among them, and merges what the hosts answer; it never waits for a program being made, so a request waits only for the host it needs. A host ends when the server does.
+The server keeps the documents and the index. It answers program graph requests and
+unambiguous jumps between a declaration and its implementation from the current syntax.
+For semantic requests it starts `neojac lsp --program <program>` as a host for each
+program an open document or request needs. A request waits only for its own host.
+Closing the last document of a program releases its host once no requests need it.
+
+The desktop can include `neojacSpace` on the parameters of `textDocument/didOpen`
+when the architecture places the module in a space or only one space reaches it
+through imports. During discovery the server checks that declared space first.
+The compiler still determines which files the program owns. A missing or incorrect
+suggestion leaves other declared spaces available for discovery.
 
 - **A host makes its program once,** as `neojac check` makes it ([The store](store.md#how-a-build-decides-what-to-make-again)): every module loaded, the declaration phase over the whole program, then its units decided against the store's entries and made in waves, every unit that holds an open document among them, since an answer about a place in it needs its checked bodies. It reads the text the editor holds for an open document, saved or not, and the file on disk for the rest, with the digest of each. A document opened in a module whose unit a host took from the store, and did not check, has its program made again by a new host, with that unit made.
 - **An edit inside function bodies is made in place, by the host, in two steps.** When nothing the declaration phase read of the file moved (the tokens outside the bodies that changed, what the file says to the loader, every name the declarations asked of it), the new text is parsed and paired with the old, node for node, the bodies that changed are put in place of the old ones, those functions are checked, and the lint rules are judged again on their unit. Names, types and the lint are answered at once, whatever the program's size. The rest (ownership, what each function can raise and needs of the place it runs, the checks of a unit as a whole, and what the program's step decides) comes once the edits pause: the program is made whole again by a new host, which takes over when it is made. When the check of an edited function decides something new for its callers (that it borrows, that it is a generator), the program is made again at once.
@@ -138,7 +148,7 @@ The lifecycle methods have fixed names.
 
 ### Architecture
 
-The server answers one request that is not the protocol's own, `neojac/architecture`, and says so in its capabilities: `experimental.architectureProvider` is `true`. It is what [`neojac arch`](arch.md) draws, for the document an editor is in.
+The server advertises `neojac/architecture` with `experimental.architectureProvider`. It returns what [`neojac arch`](arch.md) draws, for the document an editor is in.
 
 | Parameter | Meaning |
 |---|---|
@@ -155,6 +165,34 @@ The answer is `null` for a file no `archwire.jac` governs, and otherwise an obje
 | `svg` | The picture, as `neojac arch --svg` writes it. Each box is a `<g>` with a `data-id` and each arrow one with a `data-key`, so a panel can tell what was clicked |
 
 It is drawn from the text the editor holds, saved or not, so a panel that asks again after each edit follows the project.
+
+### Program graph
+
+The server advertises `neojac/programGraph` with `experimental.programGraphProvider`.
+Pass `textDocument.uri` to get `symbols`, a nested declaration outline. Each symbol
+includes its `header` range and a `body` flag for an implementation in that document.
+For a unique matching target in the module's annexes, `implementation` gives the
+location of its name and `implementationBody` spans the full implementation.
+The graph and the standard `textDocument/definition` and `textDocument/declaration`
+requests share the same pairing of qualified names within a module and its annexes.
+On the name in an `impl` header both requests return its declaration. On the name
+in a declaration, definition returns its implementation. This works during a
+project check and includes unsaved text. Uses in a body, ambiguous matches and
+searches for method overrides require the compiler's semantic analysis.
+
+Supply a `position` inside a function, method, ability, test or entry block to get
+its `symbol`, the source ranges of navigable `names` and a structured `flow`.
+For a member, `owner` gives the enclosing type’s `name` and declaration `location`
+and the `member` name, including when the body is in an implementation annex.
+For a body without an enclosing type, `owner` is null. A body in an annex also
+returns the matching name’s `declaration` location when the pairing is unique.
+The viewer uses this location to keep the same node selected across files.
+A sequence contains ordered `steps`. A region has labeled `paths` with their own
+steps. An optional `after` sequence holds the `else` of a successful try body or the
+`finally` of the entire try statement. Cleanup also runs on an early exit.
+A return or jump ends the current path (`through` is false).
+Ranges use the negotiated position encoding and refer to the current document.
+This is a source view. Expressions and implicit exception paths stay inside statements.
 
 ### Code actions
 
