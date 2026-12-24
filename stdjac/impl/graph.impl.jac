@@ -1427,6 +1427,11 @@ impl put_back {
             }
         }
     }
+    for gone in list(_removed.keys()) {
+        if gone in _edges {
+            forget(gone);
+        }
+    }
     _removed.clear();
     adopt_shared();
 }
