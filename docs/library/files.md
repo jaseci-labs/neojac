@@ -30,7 +30,9 @@ with entry {
         shutil.copytree(os.path.join(top, "src"), os.path.join(top, "dst"));
         cmp = filecmp.dircmp(os.path.join(top, "src"), os.path.join(top, "dst"));
         print(sorted(cmp.same_files), cmp.left_only, cmp.common_dirs);
-        found = `glob.glob("**/*.txt", root_dir=os.path.join(top, "src"), recursive=True);
+        found = `glob.glob(
+            "**/*.txt", root_dir=os.path.join(top, "src"), recursive=True
+        );
         print(sorted(found));
         files = [os.path.join(top, "src", n) for n in ["a.txt", "b.txt"]];
         with fileinput.input(files) as lines {
@@ -199,7 +201,9 @@ with entry {
         shutil.unpack_archive(packed, os.path.join(top, "restored"));
         print(sorted(os.listdir(os.path.join(top, "restored"))));
         print([name for (name, what) in shutil.get_archive_formats()]);
-        print([extensions for (name, extensions, what) in shutil.get_unpack_formats()][:2]);
+        print(
+            [extensions for (name, extensions, what) in shutil.get_unpack_formats()][:2]
+        );
         try {
             shutil.unpack_archive(os.path.join(top, "site", "index.html"));
         } except shutil.ReadError as e {
@@ -209,7 +213,9 @@ with entry {
         with gzip.open(log, "wt") as packed_log {
             packed_log.write("first\nsecond\n");
         }
-        with fileinput.input(log, openhook=fileinput.hook_compressed, encoding="utf-8") as lines {
+        with fileinput.input(
+            log, openhook=fileinput.hook_compressed, encoding="utf-8"
+        ) as lines {
             print([line.strip() for line in lines]);
         }
     }

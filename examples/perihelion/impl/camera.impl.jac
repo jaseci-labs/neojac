@@ -1,8 +1,8 @@
-impl Camera.update(keys: set[int], drag: bool, x: float, y: float, elapsed: float) {
-    if (32 in keys) and not self.space {
+impl Camera.update(keys: set[str], drag: bool, x: float, y: float, elapsed: float) {
+    if "Space" in keys and not self.space {
         self.playing = not self.playing;
     }
-    self.space = (32 in keys);
+    self.space = "Space" in keys;
     if drag and self.dragging {
         self.yaw += (x - self.last_x) * 4;
         self.pitch += (self.last_y - y) * 2;
@@ -10,13 +10,13 @@ impl Camera.update(keys: set[int], drag: bool, x: float, y: float, elapsed: floa
     self.dragging = drag;
     self.last_x = x;
     self.last_y = y;
-    self.pitch += elapsed * (int((87 in keys)) - int((83 in keys)));
-    self.yaw += elapsed * (int((68 in keys)) - int((65 in keys)));
-    self.roll += elapsed * (int((69 in keys)) - int((81 in keys)));
-    self.zoom += elapsed * (int((265 in keys)) - int((264 in keys)));
+    self.pitch += elapsed * (int("KeyW" in keys) - int("KeyS" in keys));
+    self.yaw += elapsed * (int("KeyD" in keys) - int("KeyA" in keys));
+    self.roll += elapsed * (int("KeyE" in keys) - int("KeyQ" in keys));
+    self.zoom += elapsed * (int("ArrowUp" in keys) - int("ArrowDown" in keys));
     self.pitch = min(1.55, max(0.025, self.pitch));
     self.zoom = min(2.6, max(0.44, self.zoom));
-    if (82 in keys) {
+    if "KeyR" in keys {
         self.command("home", None);
     }
 }

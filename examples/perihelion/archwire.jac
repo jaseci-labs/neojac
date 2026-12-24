@@ -1,17 +1,16 @@
 graph layers {
-    main | disk | camera | source | page;
+    main | disk | camera | page;
 }
 
 graph spaces {
     space orbit: native { entry main; }
+    space web: wasm { entry main; }
     space sky: browser { entry page; }
-    space bake: native { source; }
     app perihelion { run orbit; }
-    app observatory { run bake; serve sky; }
+    app observatory { serve sky, web; }
 }
 
 graph import {
-    disk ++> main | source { build }
-    camera ++> main | page { Camera, notes }
-    source ++> page { starlight }
+    disk ++> main { build }
+    camera ++> main { Camera, notes }
 }

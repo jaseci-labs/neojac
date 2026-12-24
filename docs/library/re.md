@@ -20,7 +20,11 @@ with entry {
     print(date.findall("2026-11-12 and 2027-01-02"));
     print(re.sub(r"(\w+)@(\w+)", r"\2 at \1", "ann@home bob@work"));
     print(
-        re.sub(r"\d+", lambda (m: re.Match) -> str { return str(int(m.group()) * 2); }, "a1 b22")
+        re.sub(
+            r"\d+",
+            lambda (m: re.Match) -> str { return str(int(m.group()) * 2); },
+            "a1 b22",
+        ),
     );
     print(re.split(r"[,;]\s*", "a, b;c"), re.fullmatch(r"\w+", "héllo") is not None);
     print([x.group() for x in re.finditer(r"\b\w", "one two three")]);

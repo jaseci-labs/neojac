@@ -427,9 +427,11 @@ function is:
   whose name has no `glob` is the code's own, as above. Natively the `glob` and the import are
   two declarations of one name (E2036)
   ([An import in a code body](../interop/python-classes.md#an-import-in-a-code-body)).
-- **Under an `archwire.jac`**, the wire into the module admits the import, and names what it may
-  import (`units ++> shapes { label }`); the import in the body binds them where the module
-  starts. A name the wire lacks is E2094, as for any wired import.
+- **When both modules share an `archwire.jac`**, the wire into the module admits the import
+  and names what it may import (`units ++> shapes { label }`). The import in the body binds
+  those names where the module starts. A name the wire lacks is E2094, as for any wired
+  import. For a library in a separate package, declare it under `[packages]` and import
+  its public names directly in the body, just as at module scope.
 
 `main.jac`, `shapes.jac` and `units.jac`:
 
@@ -629,7 +631,7 @@ its target. A few declarations that differ are written in the one file instead, 
 `comptime if` on `target()` among the module's declarations
 ([comptime if](compile-time.md#among-declarations-and-members)). A module may also exist only as a variant: with `win.windows.jac` and no `win.jac`,
 `win` is a module when building for Windows, and importing it for another target is W1100. In a space that runs on another host, the variant is named by the host instead
-(`X.cpython.jac`, `X.node.jac`); see `neojac docs space`.
+(`X.cpython.jac`, `X.node.jac`, `X.browser.jac`), in a library's module as in a program's own; see `neojac docs space`.
 
 ## Module code: `with entry`
 
@@ -843,8 +845,10 @@ access_tag ::= (":" ("prot" | "pub" | "priv"))?
 
 A declaration's keyword may carry a tag: `def:pub run`, `glob:priv cache`, `obj:prot Account`.
 A tag says who may call the declaration from another space of an app (`:pub` anyone, `:prot` a
-signed-in caller); see `neojac docs space`. It does not hide a name from other modules: within one
-program, every top-level name of a module can be imported, whatever its tag.
+signed-in caller); see `neojac docs space`. Inside a project, modules can import every
+top-level name, whatever its tag. Across a [native package](../toolchain/packages.md#jac-packages)
+boundary, a client can import the listed API modules' `:pub` declarations and
+[explicit re-exports](#include-and-a-re-export).
 
 ## Differences from Python
 

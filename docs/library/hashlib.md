@@ -19,7 +19,9 @@ with entry {
     h.update(b"a");
     h.update(b"bc");
     print(h.name, h.digest_size, h.block_size, h.hexdigest()[:16]);
-    print(hashlib.md5(b"").hexdigest(), hashlib.blake2b(b"x", digest_size=8).hexdigest());
+    print(
+        hashlib.md5(b"").hexdigest(), hashlib.blake2b(b"x", digest_size=8).hexdigest()
+    );
     print(hashlib.shake_128(b"").hexdigest(8));
     print(hashlib.pbkdf2_hmac("sha256", b"password", b"salt", 1).hex()[:16]);
     mac = hmac.new(b"key", b"message", "sha256");

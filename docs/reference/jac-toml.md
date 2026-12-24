@@ -1,6 +1,6 @@
 ---
 description: Every jac.toml key neojac reads, table by table - project, memory, cpu, check.lint, check, fmt, test, dependencies.pypi, lock.pypi, lock.npm, npm, cargo, c, pypi, extensions, wheel, packages, an abstraction's own declaration, an abstraction's binding, spaces and apps - each with its type, default and meaning, and what goes wrong.
-keywords: jac.toml, project.name, project.kind, provides.<abstraction>, project.human_mode, project.exclude, memory.profile, cpu, cpu.x86_64, cpu.aarch64, check.lint, check.lint.select, check.lint.ignore, check.lint.exclude, check.exclude, fmt.exclude, fmt.notes, test.directories, test.directory, test.exclude, spaces.<space>.ui, spaces.<space>.bundler, spaces.<space>.base, spaces.<space>.files, spaces.<space>.headers, spaces.<space>.document, spaces.<space>.npm, npm."<directory>", apps.<app>.window, apps.<app>.profiles, apps.<app>.icon, apps.<app>.publisher, apps.<app>.command, apps.<app>.category, apps.<app>.description, apps.<app>.homepage, apps.<app>.copyright, apps.<app>.entitlements
+keywords: jac.toml, project.name, project.kind, provides.<abstraction>, project.human_mode, project.exclude, memory.profile, cpu, cpu.x86_64, cpu.aarch64, check.lint, check.lint.select, check.lint.ignore, check.lint.exclude, check.exclude, fmt.exclude, fmt.notes, test.directories, test.directory, test.exclude, spaces.<space>.ui, spaces.<space>.bundler, spaces.<space>.base, spaces.<space>.files, spaces.<space>.exclude, spaces.<space>.headers, spaces.<space>.document, spaces.<space>.npm, npm."<directory>", apps.<app>.window, apps.<app>.profiles, apps.<app>.icon, apps.<app>.publisher, apps.<app>.command, apps.<app>.category, apps.<app>.description, apps.<app>.homepage, apps.<app>.copyright, apps.<app>.entitlements
 ---
 # jac.toml
 
@@ -72,7 +72,7 @@ The memory profile a program is built under, and which modules are held to the o
 | `memory.enforce` | list of strings | `[]` | Patterns of module names whose modules `neojac check` holds to the ownership contract under `managed` and `rc` |
 | `memory.exempt` | list of strings | `[]` | Patterns of module names taken out of what `enforce` matches |
 
-A pattern matches a module's dotted name (`core.site.game.sim`; the main module by its file's name without `.jac`), with `*` for any run of characters, `?` for one, and `[...]` for a set, as fnmatch does. Modules of the runtime are never matched.
+A pattern matches a module's dotted name (`core.game.sim`; the main module by its file's name without `.jac`), with `*` for any run of characters, `?` for one, and `[...]` for a set, as fnmatch does. Modules of the runtime are never matched.
 
 | Message | Cause |
 |---|---|
@@ -508,6 +508,7 @@ Settings of one space of the project's `archwire.jac`, by the space's name. They
 | `spaces.<space>.document` | table | `{}` | What the document of a browser space with no bundler holds, which the build writes: `title` (default: the space's name), `lang` (default: none written) and `noscript`, a plain text shown to a reader without script (default: none). Each a string. Below |
 | `spaces.<space>.npm` | string | the project's only tree, else the one npm tree the space holds | The npm tree (`[npm."<directory>"]`) the space's imports resolve in and its bundler runs in. Read for a native space too, whose code may import npm packages |
 | `spaces.<space>.files` | list of strings | `[]` | The files and directories of the project that a space's page carries, each a path from the project's top, a directory whole: `files = ["assets"]`. The build puts them beside the page, at `static/<space>.files/` under the space's `base`. A browser space's page serves them there, for its style sheets and its code to ask for by address ([Pages](../apps/pages.md#files-a-page-serves)). The program of a wasm space with an entry starts with them as its own, the page fetching them before the program's entry runs ([Hosts](../apps/hosts.md#a-program-in-a-page)) |
+| `spaces.<space>.exclude` | list of strings | `[]` | fnmatch patterns of paths, relative to the root with `/` between parts, that the space's `files` leave out: `exclude = ["*.blend"]` keeps what a model was made from out of a page. Only with `files` |
 
 | Code | Cause |
 |---|---|

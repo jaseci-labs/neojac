@@ -83,10 +83,15 @@ with entry {
     os.close(r);
     os.close(w);
     print(
-        os.getpid() > 0, os.getppid() > 0, os.strerror(2), os.path.expandvars("$NO_SUCH_VAR_X/x")
+        os.getpid() > 0,
+        os.getppid() > 0,
+        os.strerror(2),
+        os.path.expandvars("$NO_SUCH_VAR_X/x"),
     );
     print(
-        os.uname().sysname in ["Linux", "Darwin"], os.cpu_count() > 0, os.getuid() == os.geteuid()
+        os.uname().sysname in ["Linux", "Darwin"],
+        os.cpu_count() > 0,
+        os.getuid() == os.geteuid(),
     );
     pid = os.fork();
     if pid == 0 {
@@ -118,7 +123,9 @@ import ntpath;
 
 with entry {
     print(posixpath.normpath(""), posixpath.join("a", "/b"), posixpath.split("/a/b/"));
-    print(ntpath.join("C:/a", "D:b"), ntpath.normpath("/../x"), ntpath.splitdrive("C:\\a"));
+    print(
+        ntpath.join("C:/a", "D:b"), ntpath.normpath("/../x"), ntpath.splitdrive("C:\\a")
+    );
     try {
         ntpath.relpath("C:\\a", "D:\\b");
     } except ValueError as e {
@@ -145,7 +152,11 @@ import subprocess;
 with entry {
     os.environ["DEMO_NAME"] = "a";
     os.putenv("DEMO_OTHER", "b");
-    print(os.environ["DEMO_NAME"], os.getenv("DEMO_OTHER"), os.getenv("DEMO_MISSING", "none"));
+    print(
+        os.environ["DEMO_NAME"],
+        os.getenv("DEMO_OTHER"),
+        os.getenv("DEMO_MISSING", "none"),
+    );
     cp = subprocess.run(
         ["sh", "-c", "echo $DEMO_NAME $DEMO_OTHER"], capture_output=True, text=True
     );

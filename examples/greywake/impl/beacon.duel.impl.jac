@@ -1,6 +1,6 @@
 impl Flyer.encode -> bytes {
     b = self.body;
-    gates = self.hits + [0] * (4 - len(self.hits));
+    gates = self.hits + [0] * (MOST_GATES - len(self.hits));
     return PILOT.pack(
         self.tick,
         b.x,
@@ -13,6 +13,10 @@ impl Flyer.encode -> bytes {
         gates[1],
         gates[2],
         gates[3],
+        gates[4],
+        gates[5],
+        gates[6],
+        gates[7],
     );
 }
 
@@ -24,7 +28,7 @@ impl Flyer.decode(data: bytes, offset: int) -> Flyer {
         raise ValueError("invalid pilot state");
     }
     hits: list[int] = [];
-    for i in range(4) {
+    for i in range(MOST_GATES) {
         hit = int(row[7 + i]);
         if hit {
             if i != len(hits) or hit > tick or (hits and hit <= hits[-1]) {
@@ -91,8 +95,8 @@ impl Lane.publish(number: int, tick: int, other: Lane) {
     self.sent = a.tape.tick;
 }
 
-impl race_end(a: list[int], b: list[int]) -> int {
-    finishes = [splits[-1] for splits in [a, b] if len(splits) == 4];
+impl race_end(a: list[int], b: list[int], gates: int) -> int {
+    finishes = [splits[-1] for splits in [a, b] if len(splits) == gates];
     if len(finishes) == 2 {
         return max(finishes);
     }
@@ -111,6 +115,7 @@ impl host(address: str, port: int) {
 
 impl serve_race(listener: Listener) {
     lanes: list[Lane] = [];
+    course = beacon_yard().course();
     try {
         tick = -181;
         finish = 36000;
@@ -122,7 +127,7 @@ impl serve_race(listener: Listener) {
             if len(lanes) < 2 {
                 peer = listener.accept();
                 if peer is not None {
-                    lanes.append(Lane(peer, heard=seconds));
+                    lanes.append(Lane(peer, AirRace(course), heard=seconds));
                     publish = now;
                 }
             }
@@ -147,7 +152,9 @@ impl serve_race(listener: Listener) {
                         for lane in lanes {
                             lane.step(seconds);
                         }
-                        finish = race_end(lanes[0].trial.hits, lanes[1].trial.hits);
+                        finish = race_end(
+                            lanes[0].trial.hits, lanes[1].trial.hits, len(course)
+                        );
                     }
                 }
             }
@@ -190,7 +197,7 @@ impl serve_race(listener: Listener) {
     }
 }
 
-impl Duel.apply(race: Trial, packet: bytes, now: int) {
+impl Duel.apply(race: AirRace, packet: bytes, now: int) {
     offset = REPLY.size + 2 * PILOT.size;
     if len(packet) < offset {
         raise ValueError("incomplete race snapshot");
@@ -231,7 +238,7 @@ impl Duel.apply(race: Trial, packet: bytes, now: int) {
     race.ship = local_state.body;
     race.hits = local_state.hits;
     race.tape.seek(local_state.tick);
-    done = tick >= race_end(local_state.hits, rival.hits);
+    done = tick >= race_end(local_state.hits, rival.hits, len(race.course));
     if done or len(local_state.hits) == len(race.course) {
         race.tape.frames = race.tape.frames[:local_state.tick];
     }
@@ -249,7 +256,7 @@ impl Duel.apply(race: Trial, packet: bytes, now: int) {
     }
 }
 
-impl Duel.update(race: Trial, controls: int, ns: int) {
+impl Duel.update(race: AirRace, controls: int, ns: int) {
     wire = self.wire;
     if wire is None {
         return;
@@ -320,23 +327,7 @@ impl Duel.pose -> Transform {
     );
 }
 
-impl Trial.result(theirs: list[int]) -> str {
-    mine = self.hits;
-    if len(mine) < 4 {
-        return f"Time up · {len(mine)}/4 gates";
-    }
-    verdict = "Won";
-    if len(theirs) == 4 {
-        if mine[-1] == theirs[-1] {
-            verdict = "Tie";
-        } elif mine[-1] > theirs[-1] {
-            verdict = "Second";
-        }
-    }
-    return f"{verdict} · {round(mine[-1] / self.clock.hz, 2)} s";
-}
-
-impl Duel.target(race: Trial) -> str {
+impl Duel.target(race: AirRace) -> str {
     if self.phase == "Lobby" {
         return "Waiting for a second pilot" if self.lane else "Connecting";
     }
@@ -345,23 +336,24 @@ impl Duel.target(race: Trial) -> str {
     }
     mine = race.hits;
     theirs = self.rival.hits;
+    gates = len(race.course);
     if self.phase == "Finished" {
         return race.result(theirs);
     }
     if self.phase == "Racing"
-        and len(mine) == 4
+        and len(mine) == gates
         and mine[-1] > self.prediction.confirmed
     {
         return "Confirming finish";
     }
-    if self.phase == "Racing" and (len(mine) == 4 or len(theirs) == 4) {
-        seconds = (race_end(mine, theirs) - self.tick + 59) // 60;
+    if self.phase == "Racing" and gates in [len(mine), len(theirs)] {
+        seconds = (race_end(mine, theirs, gates) - self.tick + 59) // 60;
         return f"{race.objective()} · {seconds} s left";
     }
     return race.objective();
 }
 
-impl Duel.info -> dict[str, any] {
+impl Duel.info(race: AirRace) -> dict[str, any] {
     b = self.rival.body;
     return {
         "phase": self.phase,
@@ -375,7 +367,7 @@ impl Duel.info -> dict[str, any] {
                 {
                     "lane": 3 - self.lane,
                     "tick": self.rival.tick,
-                    "target": f"{len(self.rival.hits)}/4 gates",
+                    "target": f"{len(self.rival.hits)}/{len(race.course)} gates",
                     "x": b.x,
                     "z": b.z,
                 },

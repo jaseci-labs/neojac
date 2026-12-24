@@ -510,10 +510,6 @@
               "page": "library/random.md"
             },
             {
-              "title": "raylib",
-              "page": "library/raylib.md"
-            },
-            {
               "title": "re",
               "page": "library/re.md"
             },
@@ -868,6 +864,10 @@
           "page": "toolchain/code.md"
         },
         {
+          "title": "Making games",
+          "page": "toolchain/games.md"
+        },
+        {
           "title": "arch",
           "page": "toolchain/arch.md"
         },
@@ -1044,7 +1044,7 @@
               "page": "reference/diagnostics/e22-4.md"
             },
             {
-              "title": "E2373 to E2392: project structure, thread-local globals, definitions, startup and private names",
+              "title": "E2373 to E2400: project structure, thread-local globals, definitions, startup, private names, native packages, assembly, language services and runtime compatibility",
               "page": "reference/diagnostics/e23.md"
             },
             {

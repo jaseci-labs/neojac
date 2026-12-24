@@ -210,7 +210,9 @@ no file routes, whose routes the compiler does not know, answers every such path
 and one that leads out of the bundle, by `..`, is 403. Only
 the files under the bundle's own `assets/` are served as cached for a year, since the bundler
 names them by their content; `index.html` is sent with `Cache-Control: no-cache`, so a browser
-asks for the document of a new build. Every file is sent with `X-Content-Type-Options: nosniff`,
+asks for the document of a new build. Every file has an `ETag` of its content, so a file the browser
+keeps and that did not change is answered 304 with no body, and a text or WebAssembly file is sent
+compressed with gzip to a browser that takes it. Every file is sent with `X-Content-Type-Options: nosniff`,
 and with the headers `jac.toml` gives the space, `[spaces.<space>.headers]`: its
 Content-Security-Policy, frame denial and referrer policy
 ([jac.toml](../reference/jac-toml.md#a-spaces-headers)). `static_file`, from `stdjac`, answers the
@@ -560,6 +562,15 @@ the page's code name one by that address:
 }
 ```
 
+`exclude` leaves out what a listed directory holds and the page has no use for: fnmatch patterns
+of paths from the project's top, where `*` also matches `/`.
+
+```toml
+[spaces.web]
+files = ["assets"]
+exclude = ["*.blend", "assets/drafts/*"]
+```
+
 A file that is not listed is not served. A path that names nothing, or leads out of the project,
 is E5158. A policy the space's headers give says where such a file may come from, as it does for
 scripts and styles: `font-src 'self'` for a font, `img-src 'self'` for a picture. The program of
@@ -581,7 +592,7 @@ The packages are those of the space's npm tree, `[npm."<directory>"]` in `jac.to
 ([Packages](../toolchain/packages.md)).
 
 What a space imports from npm is checked against the package's TypeScript declarations, read by
-a TypeScript that neojac runs on its own Node: the package's own `.d.ts` files, or its `@types`
+the TypeScript compiler neojac is built with: the package's own `.d.ts` files, or its `@types`
 package, and the host's globals (`lib.dom.d.ts` in a browser, so `document` and `window` are
 typed; in a hermes space, React Native's own declarations, as the space's npm tree has them, so
 `setTimeout`, `fetch` and `console` are typed and `document` is not). Under those checks:

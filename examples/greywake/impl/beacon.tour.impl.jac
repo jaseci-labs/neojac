@@ -47,7 +47,7 @@ impl Tour.tracks -> list[dict[str, any]] {
         },
         {"name": "Channel buoy", "id": "Mooring", "start": 0, "end": self.end()},
         {"name": "Windward", "id": "Windward", "start": 0, "end": self.end()},
-        {"name": "Gate lights", "id": "Signal bands", "start": 0, "end": self.end()},
+        {"name": "Gate lights", "id": "Next hoop", "start": 0, "end": self.end()},
     ];
 }
 
@@ -81,46 +81,4 @@ impl Flight.leave_tour {
             self.mode = self.tour.saved_mode;
         }
     }
-}
-
-impl record_tour -> bytes {
-    gpu = WebGraph(1280, 720);
-    flight = Flight();
-    flight.landscape(gpu, "");
-    gpu.linear_channels = {
-        "eye_x",
-        "eye_y",
-        "eye_z",
-        "fx",
-        "fy",
-        "cy",
-        "sy",
-        "cp",
-        "sp",
-        "sa",
-        "ca",
-        "phase",
-        "pixel_size",
-        "pixel_area",
-    };
-    gpu.linear_channels.update({f"Mooring.m{k}" for k in range(12)});
-    gpu.linear_slots = {3};
-    for tick in range(flight.tour.end() + 1) {
-        eye = flight.tour.sample(tick);
-        flight.camera = eye;
-        flight.focus_rock(True);
-        values = flight.animate(gpu);
-        values.update(eye.parameters(gpu, flight.sun));
-        gpu.keyframe(values, flight.omitted(gpu.height));
-    }
-    return gpu.pack({
-        "fps": flight.race.clock.hz,
-        "tracks": flight.tour.tracks(),
-        "pattern": flight.history.pattern(gpu),
-        "still_samples": STILL_SAMPLES,
-        "notes": flight.directions(),
-        "sources": {task.name: flight.source(task.name) for task in gpu.passes},
-        "assets": flight.assets,
-        "mooring": [state.inspect() for state in flight.buoy.states],
-    });
 }

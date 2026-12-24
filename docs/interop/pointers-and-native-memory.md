@@ -798,7 +798,12 @@ with entry {
     pk = calloc(16, 1);
     ptr[u16](pk + 1).store(0, u16(0x1234), align=1);
     ptr[u32](pk + 3).store(0, u32(0x12345678), align=1);
-    print(ptr[u16](pk + 1).load(0, align=1), ptr[u32](pk + 3).load(0, align=1), pk[1], pk[2]);
+    print(
+        ptr[u16](pk + 1).load(0, align=1),
+        ptr[u32](pk + 3).load(0, align=1),
+        pk[1],
+        pk[2],
+    );
     # Vectors: four bytes at an odd address, and two u32s.
     for k in range(16) {
         pk[k] = u8(k);

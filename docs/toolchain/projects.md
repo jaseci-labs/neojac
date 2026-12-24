@@ -34,7 +34,9 @@ neojac test
 neojac fmt .
 ```
 
-A project is built by its apps: its `archwire.jac` declares the app `shop`, whose space starts at `main`, and a module of the project is not built by its path ([build](build.md#a-module-of-a-project)).
+A project's `archwire.jac` names its apps and [packages](packages.md#jac-packages).
+Here the app `shop` runs the space whose entry is `main`. To build the program,
+use [the app's name](build.md#a-module-of-a-project).
 
 A project is kept in a git repository, which neojac's own commands read: [`neojac create`](#making-a-project-neojac-create) makes the project one, `neojac git init` at the root makes one of a project that is in none, with the git neojac carries, and every command warns of a project that is in none ([git](git.md#every-project-is-a-repository)).
 
@@ -52,7 +54,7 @@ made it a git repository, with its first commit: 3f2a1bc Start shelf
 `neojac run shelf` runs it, from shelf
 ```
 
-`neojac create <directory>` makes the project the directory is named for, and makes the directory if it is not there. `neojac create` alone makes the project of the directory it is run in. It is always the same project, the smallest that builds and runs:
+`neojac create <directory>` makes the project the directory is named for, and makes the directory if it is not there. `neojac create` alone makes the project of the directory it is run in. It is the smallest project that builds and runs:
 
 | File | What it holds |
 |---|---|
@@ -60,6 +62,8 @@ made it a git repository, with its first commit: 3f2a1bc Start shelf
 | `archwire.jac` | `main` at the top of `graph layers`, with no layer, one native space whose entry is `main`, and the app that runs it. The space and the app have the project's name |
 | `main.jac` | The docstring that says what the module is for, and a `with entry` that prints a line |
 | `.gitignore` | `.jac/` and `dist/`, which neojac writes ([below](#what-neojac-writes)). One that is there keeps its lines, and gains these |
+
+`neojac create isles --game` starts from a small 3D platformer instead, with its level in a scene file ([Making games](games.md)). In a project that still holds only what `create` wrote, `neojac create --game` puts the game in its place and leaves it for you to commit.
 
 The app is built and run by the project's name (`neojac run shelf`), so the name is letters, digits and `_`, and begins with no digit: `my-shelf` is refused.
 
@@ -80,7 +84,7 @@ neojac: create: a project's first commit says who made it, and git has no name a
 
 **It makes a project where there is none.** A directory that has a `jac.toml` is a project already, and one that holds source files (Jac, Python, JavaScript or TypeScript, Rust, C or C++) is refused too, with nothing written: [`neojac absorb`](packages.md#taking-in-a-repository-neojac-absorb) takes a repository into a project by its manifests. What stands in the directory that is no source (a README, a license) is left as it is, and is in the first commit.
 
-**The page of [`neojac code`](code.md#what-it-opens) makes one the same way,** from New project under the project's name: the same files, the same repository and first commit, and the same refusals, asked for in a dialog that also asks for the name and the email git lacks.
+**The page of [`neojac code`](code.md#what-it-opens) makes one the same way,** from New project under the project's name: the same files, the same repository and first commit, and the same refusals, asked for in a dialog that also asks what to start from, an empty program or a 3D game, and for the name and the email git lacks.
 
 ## The project's root
 

@@ -94,7 +94,9 @@ with entry {
     w = i128(n) << 100;
     print(int(w >> 90), u64(w >> 40), float(w), f32(w));
     print(i128(-2.5), i128(1e30));
-    print(u128.wrap(-1) == u128.MAX, u8.wrap(u128.MAX), i64.wrap(w), i128.wrap(u64.MAX));
+    print(
+        u128.wrap(-1) == u128.MAX, u8.wrap(u128.MAX), i64.wrap(w), i128.wrap(u64.MAX)
+    );
     try {
         print(int(w));
     } except OverflowError as e {

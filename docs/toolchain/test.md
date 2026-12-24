@@ -57,6 +57,8 @@ neojac test <file.jac> -o <runner> [<option>...]
 
 | Option | What it does |
 |---|---|
+| `--group <name>` | Select tests in a named project test group |
+| `--list` | List selected tests and project suites as JSON, one record per line, without building or running them |
 | `-k <text>` | Run only the tests whose names contain `<text>`; a module with none is not built |
 | `-j <jobs>` | Run on this many processors, which the runners' builds, the tests and the builds a test starts share (default: one for each core, and no more runners building at once than memory has room for: [the memory a run has](#the-memory-a-run-has)). No more than `<jobs>` builds and tests run at once, and a build a test starts compiles on the processors nothing else is using ([the processors a run shares](#the-processors-a-run-shares)). A test is also told it has `<jobs>` processors ([`PYTHON_CPU_COUNT`](../reference/environment.md#set-by-neojac-for-what-it-runs)) |
 | `-o <runner>` | Build the one module's test runner, and do not run it |
@@ -64,6 +66,36 @@ neojac test <file.jac> -o <runner> [<option>...]
 | `--target <platform>` | Build the runners for another platform ([build](build.md#--target-building-for-another-platform)) |
 | `--place <directory>` | The place the runners are built for, which provides a plugin for each abstraction the project leaves open ([Plugins](../apps/plugins.md#the-place-a-program-is-built-for)) |
 | `--diagnostics <form>` | How diagnostics and test results are written on stderr: `human` (the default), or `json`, one record a line ([check](check.md#diagnostics-as-json)) |
+
+## Listing the selected tests
+
+`neojac test --list` uses the same paths, excludes, annexes, target and name
+filter as a run. It writes one JSON object per line. A Jac test has a target,
+a project-relative module and its full test name. A project suite has a target
+and the path of its manifest. Paths use forward slashes on every system. A target can be listed on a
+different host. Discovery alone does not certify that a test will build or run
+there. An empty selection writes no records and exits with status 5.
+
+```sh
+neojac test cart.jac --list -k "empty cart" --target wasm32-wasi
+```
+
+```json
+{"target":"wasm32-wasi","module":"cart.jac","test":"an empty cart holds nothing"}
+```
+
+## Test groups
+
+A project can name selections of its tests, such as those one platform runs.
+
+```toml
+[test.groups]
+quick = ["src/cart.jac::*empty*", "tests/payment/receipt.jac"]
+```
+
+Each pattern matches a project-relative module or suite manifest, optionally followed by `::` and a test name pattern. Matching is case-sensitive. Use forward slashes. A `*` can span directories. A test that several patterns match runs once.
+
+`neojac test --group quick -k empty` runs the matching subset, and `--list` shows it without running it. Paths and `-k` further restrict the selection. Choose the target separately with `--target`.
 
 ## Which modules are tested
 
@@ -108,7 +140,7 @@ test "a cart counts each name" {
 ## What a run does
 
 1. Finds the modules, and with `-k` keeps those with a matching test.
-2. Builds each module's runner into `.jac/test/<platform>/` under the project's root, at the module's path: `src/cart.jac` becomes `.jac/test/macos-aarch64/src/cart`. A runner is rebuilt only when something its last build read has changed; the header line says how many are built this time.
+2. Builds each module's runner into `.jac/test/<platform>/` under the project's root, at the module's path: `src/cart.jac` becomes `.jac/test/macos-aarch64/src/cart.runner`. A runner is rebuilt only when something its last build read has changed; the header line says how many are built this time.
 3. Runs every test of each runner that built, each as a run of the runner by itself (`<runner> --test <name>`), from the project's root. The tests that took longest the last time they ran start first, and a test that has not run before starts ahead of them. Each run has the environment variable `NEOJAC_TEST_DIR` set to [a directory of the test's own](#a-tests-own-directory), and `NEOJAC` set to the neojac that is running, whatever `NEOJAC` held before: `NEOJAC=<another> neojac test` still tests with the neojac that runs the tests, so to test another compiler, run its own `neojac test`. A test that builds programs of its own runs that compiler.
 4. Shows each module's result, in the order the modules were found, then the summary.
 
@@ -136,7 +168,7 @@ hello, world
 
 `neojac build` makes the program, which prints its greeting; `neojac test` runs only the test. See [Tests](../language/tests.md#a-programs-main-code-and-its-tests) for which entry blocks run when.
 
-Each runner keeps its build output in `<runner>.build.log` and the output of its n-th test in `<runner>.tests/<n>.log`. The next run uses the durations in `<runner>.times` to schedule tests.
+Each runner keeps its build output in `<runner>.build.log` and the output of its n-th test in `<runner>.tests/<n>.log`. The next run uses the durations in `<runner>.times` to schedule tests. Automatic scheduling also keeps each successful test’s peak resident memory in bytes in `<runner>.rss`. A run with `-k` retains the measurements of tests it did not select.
 
 ### A test's own directory
 
@@ -200,14 +232,14 @@ The memory a run may use is the machine's, or less: on Linux, the smallest limit
 systemd-run --user --scope -p MemoryMax=2G -p MemorySwapMax=0 neojac test
 ```
 
-Without `-j`, `neojac test` builds no more runners at once than that memory has room for. It goes by what it measures, not by a guess:
+Without `-j`, `neojac test` checks available memory before starting more builds or tests.
 
-- The first runner is built with no other build beside it. When a build ends, the system says the most memory any process the run started, and has seen end, held at once (on Windows, what that build's own process held), and that is the size every later build is counted at.
-- After that, another build starts only while the builds then running, each at that size, fit in the room there was when the builds began: what was free of the limit, with nothing of the run's builds in it.
-- A build that fails says nothing of what a build needs. Until one has succeeded, they are built one at a time.
-- Tests are not held back. They run on the processors the builds leave, beside the first build too.
+- The first runner build runs without another build beside it. Later builds reserve the largest peak recorded for a successful runner build in this run.
+- Each test with a recorded peak reserves its own last successful measurement. A smaller test can start while a larger one waits for room.
+- For tests without a measurement, the runner samples one test from the module before running more unmeasured tests from that module together. It reserves the largest peak among the module’s most recent successful samples, keeping one sample per worker slot. For example, with eight slots, a large test affects estimates until eight more unmeasured tests from that module succeed. Until the first sample finishes, the runner reserves the largest peak observed anywhere in the run.
+- When no job is running, the runner starts one even if its earlier peak exceeds the memory available.
 
-On a machine with memory to spare this changes one thing: the first build runs alone, on the processors the others would have had.
+The operating system reports the peak resident memory of the process when it exits. On Windows this covers the process itself. On Unix the reported peak can also include a child process that it waited for. The peak does not add up the memory of concurrent processes.
 
 `-j <jobs>` is taken as given: that many builds and tests at once, whatever the memory.
 
