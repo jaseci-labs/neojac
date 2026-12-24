@@ -51,7 +51,7 @@ Every other name a program uses of stdjac is imported from `stdjac` itself:
 | For | Names | Page |
 |---|---|---|
 | The kept graph | `jobj`, `remove`, `allroots`, `grant`, `AccessLevel`, `refresh_graph`, `commit`, `sweep`, `DataError`, and `StoreConflict`, what a write another's got ahead of raises | [Below](#the-kept-graph), and [An app's data](data.md) |
-| The server | `caller`, who the call being answered is from, and `JobFailed`, `consume_limit`, `address_checked`, `static_file`, `write_pages` | [The server's words](stdjac-server.md) |
+| The server | `caller`, who the call being answered is from, and `JobFailed`, `consume_limit`, `address_checked`, `static_file`, `page_file`, `write_pages` | [The server's words](stdjac-server.md) |
 | Files | `FileError`, what a `File` made with a type that is none, or with bytes that are not its type's, raises | [Files](files.md) |
 | Crossings | The exceptions a failed crossing raises (`RemoteError`, `RemoteUnavailable`, `RemoteTimeout`, `RemoteRejected`, `RemoteDecodeError`, `RemoteFailed`), the `Request` a program that answers one itself is given, and the `Response` it answers with ([A path of its own](server.md#the-request-and-a-whole-reply)) | [Below](#crossings), and [Crossings](crossings.md) |
 | The codec | `encode`, `decode`, `CodecError`, `EncodeError`: values to JSON's values and back, by their types, as a crossing sends them | [Below](#the-codec) |

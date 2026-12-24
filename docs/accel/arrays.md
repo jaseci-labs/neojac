@@ -348,13 +348,14 @@ False
 A kernel holds these values in place, on the processor and on an accelerator:
 
 - **Arrays**, of numbers, of plain structs, and of arrays.
-- **Plain structs**: a `struct` whose fields are numbers of 64 bits or fewer and
-  such structs, each default a literal (or `P()` of literals). A kernel holds
+- **Plain structs**: a `struct` whose fields are numbers of 64 bits or fewer,
+  vectors (`simd[T, N]`), arrays, and such structs, each default a literal (or
+  `P()` of literals). A kernel holds
   one in place, as ordinary code holds it, so a function over structs runs in
   ordinary code and in kernels alike. So does a plain struct's method: one that
   changes `self` changes the place it is called on, a kernel's local or
-  parameter or a field of one. A struct with an array or a 128-bit field is not
-  held by a kernel yet (`E5090`).
+  parameter or a field of one. A struct with a 128-bit field or a vector of
+  bools is not held by a kernel yet (`E5090`).
 - **128-bit ints**, with their arithmetic. A kernel converts none to or from a
   float (`E1540`): no CUDA device has an instruction for it.
 

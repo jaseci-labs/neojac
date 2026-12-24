@@ -29,7 +29,7 @@ and its link. A program built with them is an ordinary native program for its ta
 | `x86_64-linux-gnu[.2.N]`, `aarch64-linux-gnu[.2.N]` | glibc | Dynamic, for glibc 2.N and later; 2.N from 2.17 (the default) to 2.44 |
 | `x86_64-windows-gnu` | mingw-w64 with the Universal CRT | `-mwindows` for a GUI program, `-municode` for `wmain`, `-shared` for a DLL |
 | `aarch64-macos[.N.M]`, `x86_64-macos[.N.M]` | libSystem | For macOS N.M and later; 14.0 is the default and the oldest |
-| `wasm32-wasi` | wasi-libc | C alone. A WASI command module (preview 1), which any WASI runtime runs |
+| `wasm32-wasi` | wasi-libc | A WASI command module (preview 1), which any WASI runtime runs. C++ is compiled without exceptions |
 
 - `-target` also takes LLVM triples (`x86_64-unknown-linux-gnu`, `x86_64-w64-mingw32`,
   `arm64-apple-macosx14.0`, `wasm32-wasip1`) and neojac's platform names (`linux-x86_64`).
@@ -38,8 +38,10 @@ and its link. A program built with them is an ordinary native program for its ta
   version asked for is not declared, and a program built for 2.17 references no symbol version
   newer than 2.17. It runs on that glibc and every later one.
 - C++ uses LLVM's libc++, linked statically: the program needs no C++ runtime on the machine it
-  runs on. `-std=c++23` with `<format>` and `<filesystem>` works on every target but
-  `wasm32-wasi`, which no C++ runtime is built for.
+  runs on. `-std=c++23` with `<format>` and `<filesystem>` works on every target.
+- C++ for `wasm32-wasi` is compiled with `-fno-exceptions`: a `throw` or a `try` is an error
+  where it is written, and what the standard library would throw ends the program. Threads are
+  not available there, so `std::thread` cannot start one.
 - WebAssembly has no shared libraries. C for a module that something else links, a
   [wasm space](../apps/hosts.md#wasm) among them, is compiled with `-c` and archived with
   `neojac ar`: `neojac cc -target wasm32-wasi -c tally.c -o tally.o`, then
@@ -52,6 +54,8 @@ and its link. A program built with them is an ordinary native program for its ta
   against: `-isysroot <sdk>`, or the `SDKROOT` environment variable. `SDKROOT` is taken by a
   [C module](c-modules.md)'s build and by the reading of its files too, so a module that uses
   another framework (`IOKit`) builds, and is read for its wires, where the variable is set.
+  The linker reads macOS 27 SDK stubs containing both `arm64e` and `arm64e.x1` slices.
+  Use `aarch64-macos` for an Apple silicon build.
 
 | Message | Cause |
 |---|---|
@@ -59,7 +63,7 @@ and its link. A program built with them is an ordinary native program for its ta
 | `unsupported target '<t>': the OS is linux, windows, macos or wasi` | Another system |
 | `unsupported target '<t>': wasm32 is wasm32-wasi, and WASI is wasm32` | `wasm32` with another system, or WASI with another architecture |
 | `WASI has no shared libraries; link a module, or archive the objects` | `-shared` for `wasm32-wasi` |
-| `C++ is not built for wasm32-wasi` | A C++ link for `wasm32-wasi` |
+| `cannot use 'throw' with exceptions disabled` | C++ that throws, for `wasm32-wasi` |
 | `the oldest glibc neojac cc targets is 2.17` | A glibc version before 2.17 |
 | `glibc 2.N is not a glibc release neojac cc knows (2.17 to 2.44)` | A version past the newest |
 | `the oldest macOS neojac cc targets is 14.0` | A macOS version before 14.0 |
@@ -72,6 +76,8 @@ and its link. A program built with them is an ordinary native program for its ta
   `-lSystem`, `-lmingw32`, `-lmsvcrt`, ...) links the toolchain's piece of it, so a link with
   `-nodefaultlibs` that names its runtime libraries, as a Rust program's link does, works on every
   target.
+- `--unwindlib=libunwind` links libunwind for a C program as well, and `--unwindlib=none` leaves it out
+  of a C++ one.
 - On Linux targets, `-gz=zlib` and `-Wl,--compress-debug-sections=zstd` compress the debug
   information.
 - `-print-file-name=<file>` prints the path of that file of the target's runtime

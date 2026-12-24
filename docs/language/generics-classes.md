@@ -306,7 +306,8 @@ can refer to another parameter of the same class.
 
 ```jac
 obj MappedBy[T, F: Callable[[T], T]] {
-    has x: T, op: F;
+    has x: T,
+        op: F;
 
     def apply -> T {
         return self.op(self.x);

@@ -130,14 +130,14 @@ spacing:
 ```jac
 def refuse(name: str) {
     raise ValueError(
-        f"the layer {name} takes a name from a layer above it, which no edge rule of the project "
-        f"admits: declare the edge, or move the name",
+        f"the layer {name} takes a name from a layer above it, which no edge rule of "
+        f"the project admits: declare the edge, or move the name",
     );
 }
 
 def advice(name: str) -> str {
-    said = f"the layer {name} takes a name from a layer above it, which no edge rule of the "
-        f"project admits: declare the edge, or move the name";
+    said = f"the layer {name} takes a name from a layer above it, which no edge rule "
+        f"of the project admits: declare the edge, or move the name";
     return said;
 }
 ```

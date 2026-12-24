@@ -455,7 +455,9 @@ enum Level {
 
 with entry {
     l = Level.LOW;
-    print(l.weight(), l.next(), l.next().next(), l.label(), Level.HIGH.label(prefix="is"));
+    print(
+        l.weight(), l.next(), l.next().next(), l.label(), Level.HIGH.label(prefix="is")
+    );
     print(Level.parsed("high"), Level.parsed("x").weight());
 }
 ```

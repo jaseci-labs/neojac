@@ -543,6 +543,11 @@ each call goes through a shim it compiles.
   origins to agree. A tuple variant's constructor checks
   its arguments too. If the origins differ, the call raises `RustPanic`
   before Rust can change `slot`.
+  The mutable borrow of the slot lasts only for this call. Both imports
+  and `port` check this separately from the lifetime inside the handle.
+  If Rust ties the outer borrow to the interior lifetime with
+  `slot: &'a mut Id<'a>`, the call can keep the mutable borrow and Jac
+  refuses the binding.
   Two shared borrows of the same handle can supply the same origin.
   For example, `row.tag()` and `tag_of(row)` agree when their signatures
   are `fn tag(&self) -> Id<'_>` and `fn tag_of(row: &Row) -> Id<'_>`.
@@ -710,10 +715,11 @@ each call goes through a shim it compiles.
 - **A `&mut dyn Trait` parameter, and the `&mut T` of an instance at such a class**, take the
   object lent mutably: `walk_dyn(&mut c)`, `walk_all[Count](&mut c)`. The import lends Rust the
   object for the call, and what Rust's calls of its `&mut self` methods change is the object's.
-  A call given the object so and the same object another way beside it (shared, by value, boxed
-  or in a list) is refused when it is made, as Rust refuses a value borrowed mutably while it is
-  borrowed; the import asks it of the object itself, whatever form the program gives it in, and
-  a refused call holds nothing of what it was given.
+  The call cannot also take the same object by shared reference, by value, boxed or in a list.
+  Jac reports E1302 when it can prove the conflict, including through a local alias such as
+  `d = c;` followed by `walk_boxed(&mut c, d);`. When runtime input selects the second
+  object, the import checks object identity before entering Rust. A conflict raises
+  `RustPanic` without moving or retaining either argument.
   Rust may mutate the object through its methods. If a generic function replaces the
   entire `T` behind `&mut T`, or a provided method replaces its `&mut self`, the
   original Jac binding still refers to the original object. The call raises `RustPanic`
@@ -1447,18 +1453,19 @@ each call goes through a shim it compiles.
   A Jac exception raised in a callback travels through Rust in the panic payload.
   If Rust catches and drops that payload, the exception is handled. If Rust resumes
   unwinding with it, Jac receives that same exception, even after other callbacks have raised.
-- **A call that Rust could not have written is refused before Rust runs**, with `RustPanic`:
-  a value borrowed mutably while the call borrows it another way (`given(&mut c, c)`, `a
-  value is borrowed mutably while it is borrowed`; a Jac `obj` that conforms to a trait lent
-  as a `&mut dyn Trait` beside the same object given another way, `walk_boxed(&mut c, d)` with
-  `d = c`, is refused so too), and a value of a class the import gives
-  taken by value while the call borrows it or takes it again (`joined(c, c)`,
-  `joined_ref(c, c)`, `c.eaten(c)`: `a value is moved while it is borrowed or moved`). A
-  refused call takes none of its arguments: what it was given by value, alone or in a
-  tuple, is the caller's after. Its receiver taken by value (`def merged(self: own
-  Count, ..)`) is consumed as Jac's `own self` says of any method, refused or not: on a
-  refusal the import drops the Rust value, and the receiver reads as moved after (`a value
-  is used that Rust moved`).
+- **Conflicting arguments are refused before Rust runs.** Jac reports E1302 for a
+  visible conflict such as `given(&mut c, c)` or `walk_boxed(&mut c, d)` after
+  `d = c;`. When a choice at runtime determines which handles alias, the import
+  raises `RustPanic` if the call would borrow one value mutably and use it another
+  way, move it twice or move it while borrowed. A refused call takes none of its
+  arguments, including values nested in tuples. A method taking its receiver by
+  value (`def merged(self: own Count, ..)`) consumes that receiver even on refusal.
+  The import drops the Rust value and subsequent reads report
+  `a value is used that Rust moved`.
+- **A callback cannot move a value Rust lent it.** Calling a consuming method
+  directly on a borrowed callback parameter produces E1306. If the callback
+  chooses a bound method at runtime, calling the consuming method of a lent
+  value raises `RustPanic` with `a value Rust lent is moved`.
 - **A value whose drop runs code** (rustc's significant drop: a guard, a lock, a collection) is
   dropped where its `own` owner's scope ends, as Rust drops it. A local or a field with no
   ownership annotation is a managed place, which shares it and drops it when its last reference
@@ -1906,7 +1913,7 @@ with entry {
 3 3
 1 True
 b'el' llo
-panic: byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3) of `héllo`
+panic: start byte index 2 is not a char boundary; it is inside 'é' (bytes 1..3 of string)
 ```
 
 ### Slices, iterators and generic methods
@@ -2524,7 +2531,12 @@ def halves(n: int) -> Result[tuple[int, int], Fault] {
 
 with entry {
     r = halves(8);
-    print(r.is_ok(), r.unwrap(), halves(3).err().unwrap().code, halves(3).unwrap_or((0, 0)));
+    print(
+        r.is_ok(),
+        r.unwrap(),
+        halves(3).err().unwrap().code,
+        halves(3).unwrap_or((0, 0)),
+    );
     try {
         halves(5).unwrap();
     } except RustPanic as e {
@@ -2581,7 +2593,9 @@ import from rust { DynError, Result, RustPanic }
 
 def parsed(text: str) -> Result[int, DynError] {
     if not text.isdigit() {
-        why = DynError(shown="invalid digit", debug="ParseIntError { kind: InvalidDigit }");
+        why = DynError(
+            shown="invalid digit", debug="ParseIntError { kind: InvalidDigit }"
+        );
         return Result[int, DynError].Err(why);
     }
     return Result[int, DynError].Ok(int(text));
@@ -2666,7 +2680,15 @@ with entry {
     b = on[None](None, 3);
     c = on[int](4, 7);
     d = on[int | None](None, 7);
-    print(a.is_some(), b.is_some(), c.unwrap(), c.held(), b.held(), d.is_some(), d.unwrap());
+    print(
+        a.is_some(),
+        b.is_some(),
+        c.unwrap(),
+        c.held(),
+        b.held(),
+        d.is_some(),
+        d.unwrap(),
+    );
     print(Option[int].of(None).is_none(), Option[int].of(3).unwrap_or(9));
 }
 ```
@@ -2826,9 +2848,13 @@ RefCell already mutably borrowed
   signature gives no origin, including a fresh lifetime for each invocation in
   `for<'a> FnMut(Id<'a>) -> Id<'a>`, the import declines the callback.
   Rust cannot keep a callback that needs these handles past the call.
-- An argument is kept only in one whose type can hold it, a lifetime or a type
-  parameter among what it names: `TraitRef::new_from_args(tcx, did, args)` keeps `args` in the
-  handle `tcx` and nothing in `did`.
+- An argument can keep another when their types share a lifetime or type
+  parameter. For example, `TraitRef::new_from_args(tcx, did, args)` can keep
+  `args` in the handle `tcx`. A concrete `Copy` value passed by value cannot
+  keep another argument in the caller’s copy when its fields and everything
+  they reference are read-only. The result can still borrow that argument.
+  Jac checks the field types recursively and keeps the original restriction
+  when a field is opaque or could reach mutable storage.
 - **A value lent by a `str` or `bytes` argument keeps it.** `from_utf8(b)` gives a
   `Result[&str, Utf8Error]` that borrows the bytes made of `b` for the call: the value holds them
   for as long as it lives, and what it lends on (`decoded.ok()`, `unwrap()`) holds them too.
@@ -2985,6 +3011,11 @@ The four naps take the time of one. `gate.pass` returns once another thread has 
 - **An `extern "C"` function is given only what no other thread can change meanwhile**: a number,
   a `bool`, a `str`, `bytes`, a `ptr`, a function, a record, a local given by `&`. Anything else,
   a `bytearray` say, is E1308.
+- **A Jac task can share an opaque Rust handle** when rustc confirms both
+  `Send` and `Sync` for the exact type and the handle carries no loans.
+  For example, `opening = flow opener(gate);` can pass a gate backed by a Rust
+  mutex while the caller waits on that same gate. An `Rc`-backed handle is
+  rejected with E1308. The usual scope rules for destruction still apply.
 - **A method needs a value another thread may be given**: one that is `Send`, or `Sync` for a
   method that takes `&self`, which rustc says of each type. A task of a method of any other value
   is E1308, and so is one given another Rust value as an argument.
@@ -3183,10 +3214,12 @@ graph import {
   moment compile it once: one does, and the other does the rest of its work, waits for that
   crate if it has nothing else to do (`waiting for the crates another build is compiling`), and
   reads it.
-- **`--release`** compiles the crate whose items the Jac binds to bitcode, which optimizes with the
+- **`--release`** of a program with no [packages](../toolchain/packages.md) compiles the crate
+  whose items the Jac binds to bitcode, which optimizes with the
   program's Jac and C, so calls inline across the languages both ways. Of a crate whose Rust
   items the program imports too, it is the shims that are so compiled: the crate's
-  `extern "C"` functions are called, not inlined.
+  `extern "C"` functions are called, not inlined. In a program with packages, Rust is
+  optimized on its own and called.
 - **Each Rust module links as a unit of its own**, which shows the rest of the program only its
   interface: the names the Jac imports of it, and, for a module wired into a C module, the
   symbols that C module calls. Every other symbol of it, a `#[no_mangle]` one or one of the C its

@@ -77,6 +77,15 @@ neojac test prices.jac -k label    # only tests whose names contain "label"
 neojac test                        # the directories jac.toml's [test] lists
 ```
 
+Use `--list` to preview the exact selection as one JSON record per line. A project
+that names [test groups](../../toolchain/test.md#test-groups) runs one with `--group`,
+which a path or `-k` narrows. To preview another platform, add `--target`.
+
+```sh
+neojac test --group quick --list
+neojac test --group quick
+```
+
 For the module above, where two tests are wrong on purpose:
 
 ```text

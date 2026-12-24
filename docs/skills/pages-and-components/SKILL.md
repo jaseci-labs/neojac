@@ -13,6 +13,8 @@ Use it to give an app a browser front end: a `browser` space, its `pages/`, comp
   the project has no `graph spaces` yet.
 - For a new screen or a change to layout, appearance or interaction, use
   `neojac skills designing-interfaces` before choosing components.
+- A game, or anything that shows a 3D world: `building-a-game`. JacGame draws it, never an
+  npm engine.
 - npm packages beyond the UI library: `using-npm-packages`.
 - A chat pane whose answers a language model streams: `language-models-and-agents`.
 

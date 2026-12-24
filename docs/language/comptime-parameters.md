@@ -275,7 +275,12 @@ with entry {
     c = Cursor[int, str](k=1, v="x");
     same: Cursor[int, str, False] = c;
     print(same.kind(), Cursor[int, str, True](k=2, v="y").kind(), type(c).__name__);
-    print(Grid[3]().cells(), type(Grid[3]()).__name__, area(Grid[5]()), Named["hi"]().say(1));
+    print(
+        Grid[3]().cells(),
+        type(Grid[3]()).__name__,
+        area(Grid[5]()),
+        Named["hi"]().say(1),
+    );
 }
 ```
 

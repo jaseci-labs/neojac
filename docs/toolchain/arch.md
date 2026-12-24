@@ -116,6 +116,26 @@ shop
   arrow between two spaces for the wires that cross between them. `--profile <name>` draws them as
   that profile arranges them.
 
+## Reading the module graph
+
+`neojac arch --json` includes a `graph` alongside the whole project's layer
+picture. With `--at REV`, the graph comes from that revision, even if a file
+has since been deleted. Use it to trace dependencies inside a layer and
+between layers. A focused picture, a spaces view or a `--diff` comparison
+describes only the requested view.
+
+- `files` maps project-relative paths, including annexes, to module IDs such as
+  `module:shop.cart`. Paths use `/` on every platform.
+- `consumers` maps each provider ID to the sorted IDs of its direct consumers.
+  It includes written imports and wires. An absent key means no recorded consumers.
+- `spaces` maps placed module IDs to space names. `packages` maps each named
+  library to the space it exports.
+- `apps` maps each profile to applications and the spaces each runs or serves.
+  The empty profile name gives the default.
+
+A dependency means that a consumer can be affected. The build checks what that
+consumer actually read before deciding whether to recompile it.
+
 ## What it takes
 
 ```text

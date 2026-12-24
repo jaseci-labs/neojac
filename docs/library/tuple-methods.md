@@ -33,7 +33,9 @@ with entry {
     print(t[0], t[-1], t[0:2], len(t), n, name, ratio, "a" in t);
     pairs = [(2, "b"), (1, "z"), (1, "a")];
     print(sorted(pairs), max(pairs), (1, 2) < (1, 3), (1, 2) + (3,), (0,) * 3);
-    print((1, 2, 1).count(1), (1, 2, 1).index(2), tuple("ab"), {(0, 0): "origin"}[(0, 0)]);
+    print(
+        (1, 2, 1).count(1), (1, 2, 1).index(2), tuple("ab"), {(0, 0): "origin"}[(0, 0)]
+    );
     (a, b) = (1, 2);
     (a, b) = (b, a);
     print(a, b);
@@ -80,7 +82,14 @@ computed from its three ints.
 with entry {
     r = range(0, 10, 3);
     print(r, list(r), len(r), r[1], r[-1], 9 in r, r.start, r.stop, r.step);
-    print(r[1:], list(reversed(r)), r.index(6), r.count(4), range(3) == range(0, 3), sum(r));
+    print(
+        r[1:],
+        list(reversed(r)),
+        r.index(6),
+        r.count(4),
+        range(3) == range(0, 3),
+        sum(r),
+    );
     try {
         r.index(5);
     } except ValueError as e {
@@ -119,7 +128,9 @@ obj Evens {
 
 with entry {
     s = slice(1, 5, 2);
-    print(s, s.start, s.stop, s.step, s.indices(4), "abcdef"[s], [0, 1, 2, 3][slice(2)]);
+    print(
+        s, s.start, s.stop, s.step, s.indices(4), "abcdef"[s], [0, 1, 2, 3][slice(2)]
+    );
     e = Evens();
     print(e[3], e[1:4], e[::5]);
     held: any = [0, 1, 2, 3];

@@ -11,10 +11,21 @@ separately if you want people to fork it.
 
 ## Prepare the listing
 
-Once signed in, use **Share** for project source or **Publish** for an app. Choose
-**Ask agent** to prepare a prompt in your conversation. Review and send the prompt,
-then choose **Refresh draft** to see the agent’s edits. The CLI and the
-`platform_draft` tool in `neojac mcp --platform write` edit the same local draft.
+Once signed in, use **Share project** for source or **Publish app** for something people run.
+Publish opens on the listing, filled in from the project: its title, its `cover.png`, and the
+way people get it. A project with several apps asks which one first.
+
+- **Write it with the agent** asks your agent for a title, description and tags. They appear in
+  the form as it writes them. The CLI and the `platform_draft` tool in
+  `neojac mcp --platform write` edit the same draft.
+- **Picture the app** starts the app if it is not running, and takes the cover from it.
+- An update links the newest version you have shared of the project. **Source project**
+  changes it.
+- **Delivery** says how people get the app. *Browser app* needs no hosting: the pages are files,
+  and a WebAssembly program they call is one of them. An app that runs a server is hosted, or
+  linked where you host it.
+- **Share** lists work you have not committed and commits it with the message you give, unless
+  you clear the box. It stops at a file that looks private, such as `.env` or a key.
 
 ```sh
 neojac draft --title "Arena" --about "A multiplayer game starter"
@@ -22,7 +33,8 @@ neojac draft web --title "Arena Online" --notes "Added a practice mode"
 neojac draft web --json
 ```
 
-Omit the target for a project draft. Drafts are saved per account, project folder and app.
+Omit the target for a project draft. Drafts are saved per account, project folder and app,
+and end with the release they were made for.
 They can contain title, description, tags, cover path and release notes. Review visibility,
 license, delivery options and terms in Desktop before releasing. You can close the panel
 during a build and reopen it from the toolbar. Keep Desktop running until the release finishes.
@@ -57,7 +69,8 @@ neojac publish phone --as my-phone --access instant --build phone:mobile:android
 neojac publish web --as portfolio --access instant --url https://example.org --agree
 ```
 
-Browser builds and downloads need no hosting spot. Android builds require the SDK. You can
+Browser builds and downloads need no hosting spot. `--browser` refuses an app that runs a server:
+use `--host`, or `--url` for a server of your own. Android builds require the SDK. You can
 attach a project file with `--file dist/app.apk`. Review signing before distribution.
 For several downloads, separate build choices with commas. Use `--cover` for a project-relative
 PNG, `--notes` for release notes, `--project creator/name@3` for source credit and `--unlisted`

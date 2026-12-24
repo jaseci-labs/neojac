@@ -218,12 +218,18 @@ brackets. Jac evaluates it once before the block and passes the pointer in a
 register. For example, on x86-64 this reads the x87 control word.
 
 ```jac
+import from jaclang.comptime { target }
+
 def control_word -> u16 {
-    cw: u16 = 0;
-    asm {
-        fnstcw [addressof(cw)];
+    comptime if target().arch == "x86_64" {
+        cw: u16 = 0;
+        asm {
+            fnstcw [addressof(cw)];
+        }
+        return cw;
+    } else {
+        raise NotImplementedError("x87 requires x86-64");
     }
-    return cw;
 }
 ```
 

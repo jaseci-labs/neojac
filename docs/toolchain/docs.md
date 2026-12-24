@@ -243,9 +243,10 @@ grammar: archetype, archetype_member
 
 - `description` is required; `keywords` and `grammar` are lists separated by commas. A keyword belongs to one page in the whole tree.
 - The page has one `# ` title, and links to other pages by relative links to their `.md` files.
-- Every `jac` block is a whole module that neojac takes as the page says, which neojac's own tests check: one whose first line is `# expect: <code>[ x<count>], ...` is refused by `neojac check` with exactly those errors; one followed by an `output` block is built and run, and prints exactly that; any other passes `neojac check`. A block after the line `<!-- example: not checked: <reason> -->` is left alone.
+- A file in a project example has a marker such as `<!-- example: project main.jac -->` immediately above its Jac or TOML block. Register the files together in `testprep.pages`. A CLI test builds them in their project, with the indicated packages installed. The test checks the formatting of every Jac file.
+- Every other `jac` block is a whole module that neojac takes as the page says, which neojac's own tests check: one whose first line is `# expect: <code>[ x<count>], ...` is refused by `neojac check` with exactly those errors; one followed by an `output` block is built and run, and prints exactly that; any other passes `neojac check`. A block after the line `<!-- example: not checked: <reason> -->` is left alone.
 - An `ebnf` block quotes rules of the grammar, each whole and as `reference/grammar.md` has it, so a page's rule changes when the parser's does. Copy the rule from that page, or from `neojac docs <rule>`.
-- Two pages are generated from the compiler: `reference/commands.md` by `neojac help --markdown`, and `reference/grammar.md` by `neojac grammar compiler/parsing/parser.jac --page` ([Inspect](inspect.md#grammar)).
+- Two pages are generated from the compiler: `reference/commands.md` by `neojac help --markdown`, and `reference/grammar.md` by `neojac grammar jac/parsing/parser.jac --page` ([Inspect](inspect.md#grammar)).
 
 ## Skills
 
