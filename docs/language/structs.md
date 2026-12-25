@@ -201,9 +201,8 @@ struct Ops {
         n: i32 = 0;
 }
 
-glob steps: array[Callable[[i32], i32] | None, 3] = array[Callable[[i32], i32] | None, 3](
-    twice, None, thrice
-);
+glob steps: array[Callable[[i32], i32] | None, 3] = array[Callable[[i32], i32]
+    | None, 3](twice, None, thrice);
 
 with entry {
     o = Ops(run=twice, n=4);

@@ -3,13 +3,14 @@ impl Mooring.sample(position: float, hz: int) -> Motion {
     fraction = position - tick;
     last = tick + int(fraction > 0.0);
     if not self.states {
-        start = Transform(0.7, 0.04, -20.0);
+        (east, up, north) = self.place;
+        start = Transform(east, up, north);
         self.body = self.scene.add(Shape.cylinder(0.6, 0.32), start, mass=340.0);
         self.scene.distance(
             self.body,
-            (start.x, -0.28, start.z),
-            (start.x, -3.2, start.z),
-            3.05,
+            (east, up - 0.32, north),
+            (east, -3.2, north),
+            self.rope,
             frequency=1.8,
         );
         self.states.append(self.scene.state(self.body));

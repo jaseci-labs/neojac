@@ -350,6 +350,7 @@ Giving one a value in `jac.toml` is E1053.
 | `http` | `transport`: requests over HTTP, a call's reply as JSON and a stream's events as they are made, and the server that answers them | `client_header`, the header a gateway in front of it writes each request's client address into ([Serving a space](server.md#the-address-a-caller-calls-from)); `origins`, the origins of the pages of other origins that may call the app ([Serving a space](server.md#pages-of-other-origins)) |
 | `anthropic` | `llm`: a model behind Anthropic's Messages API | `model`, `address`, `timeout`, `retries`, `rates`, and the secret `key` ([Asking a model: `llm`](../language/llm.md#the-model-plugins)) |
 | `openai` | `llm`: a model behind an OpenAI-compatible Chat Completions API: OpenAI's, or another provider's or a local server's that speaks it | `model`, `address`, `timeout`, `retries`, `rates`, and the secret `key` ([Asking a model: `llm`](../language/llm.md#the-model-plugins)) |
+| `acp` | `agent`: a coding agent that does a whole task itself, over the Agent Client Protocol | `command`, the agent a call names none in place of ([A coding agent's answer](../language/agent.md#which-agent-and-where)) |
 | `process_jobs` | `jobs`: each job in a copy of the program | `dir`, where a job's input and what it says are kept while it runs: `jobs` in the app's data directory |
 | `loop_schedule` | Checks all scheduled functions on one timer in the listening loop | `tick`, a positive interval in seconds, defaults to `0.25` |
 | `memory_limits` | `limits`: uses counted in the program's memory | `sweep_at`, how many actors' uses are kept before those whose window has passed are let go: `1024` |
@@ -592,7 +593,7 @@ settings = ["minify"]
 
 ### A second plugin of each abstraction
 
-The repository's `tests/plugins/` holds a second plugin for each abstraction that is picked as a
+The repository's `tests/integration/plugins/` holds a second plugin for each abstraction that is picked as a
 program starts, each a package a project declares by its path, and the suite runs one built
 program under both. Each is a short
 example of its interface:

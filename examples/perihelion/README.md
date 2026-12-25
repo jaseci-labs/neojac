@@ -1,7 +1,7 @@
 # Perihelion
 
 Orbit a black hole surrounded by 1,000,003 particles. Open this project
-with `neojac desktop .`, enable **Settings → Workspaces → Game Studio**,
+with `neojac desktop .`, enable **Settings → Workspaces → JacGame Studio**,
 then choose an app in **Studio** and press **Run**.
 
 | App | Standalone command | Requirements |
@@ -9,17 +9,21 @@ then choose an app in **Studio** and press **Run**.
 | **observatory** | `neojac dev observatory` | A WebGPU browser on localhost or HTTPS. Open the printed URL. |
 | **perihelion** | `neojac dev perihelion` | A desktop display and Vulkan 1.1. A software device works for inspection but can be slow. |
 
-Both players use the same Jac simulation, shaders, camera and frame plan.
-Observatory prepares a 15 MB scene on the first visit and serves the same
-file until restart. The browser runs the simulation
-on its GPU. In **Builds**, look for **Orbit** and **display**. Both draw
-steps share one display pass. Timing requires GPU timestamp support.
-**Pipeline setup** shows how long the WebGPU player spent preparing
-the frame plan before it could draw. The pass count here includes
-each draw separately, even when they share a timing measurement.
+Press **F** to toggle fullscreen in a standalone window or browser tab.
+A docked native viewport stays inside Studio. The picture follows the size of the
+window or tab: `gpu.follow` resizes the plan and the particles orbit on.
+
+Both apps are one program. `perihelion` runs it in a window, and
+`observatory` compiles it to WebAssembly and gives it a page's canvas
+(`page.jac`). The simulation runs on the GPU either way. In **Build**,
+look for **Orbit** and **display**. Both draw steps share one display
+pass. Timing requires GPU timestamp support. **Pipeline setup** shows how
+long the renderer spent preparing its passes before it could draw. The
+pass count here includes each draw separately, even when they share a
+timing measurement.
 
 Drag to orbit or use **WASD**. **Q/E** roll the camera, **↑/↓** zoom,
-**Space** pauses and **R** resets the view. Scroll to zoom in the browser.
+**Space** pauses and **R** resets the view.
 **Esc** closes the native window.
 Use the Studio camera menu to switch to a polar or edge-on view. Choose
 **Photon ring → Frame** for a close look at the corona. **Source** opens
@@ -36,10 +40,10 @@ the shader code.
    compute writes before those reads. Each projected point contributes light
    through additive blending.
 
-`kernel(f).code("portable")` supplies the stage body to `shader`. Each
-parameter after the integer invocation index has a named `Port`, in parameter
-order. Use scalar `f32` uniforms in slots 1 through 31. Slot 0 holds the
-invocation count. Storage bindings 0 through 3 accept rows of one to four
+`kernel(f).code("portable")` supplies the stage body to `shader`. Each table
+of the kernel has a `Port` of its name, in any order. A number without a port
+is a uniform of its own name, and the frame gives its value. The stages of a
+pass share up to 31 of them. Storage bindings 0 through 22 accept rows of one to four
 floats. The vertex stage writes a four-component clip position. Outputs and
 fragment inputs must agree on location and width. The fragment stage writes
 all four components of its color.
@@ -57,7 +61,7 @@ For a full-screen triangle, `Port("triangle", "fullscreen")` supplies the
 three two-component corners without an uploaded vertex buffer. Draw
 three vertices with triangle topology.
 
-For a textured material, import `Image` and `decode` from `engine.image`.
+For a textured material, import `Image` and `decode` from `jacgame.image`.
 Call `gpu.texture(4, decode(source))` with PNG or JPEG file bytes, or
 `gpu.texture(4, Image(width, height, rgba))` with packed RGBA8 pixels.
 Use `srgb=False` for linear data. Give the fragment

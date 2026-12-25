@@ -44,7 +44,9 @@ import from c {
     def snprintf(buf: bytearray, n: int, fmt: str, *args: VaList) -> i32;
     def calloc(n: int, size: int) -> ptr[i32];
     def free(p: ptr[i32]) -> None;
-    def qsort(base: ptr[i32], n: int, size: int, cmp: Callable[[ptr[i32], ptr[i32]], i32]) -> None;
+    def qsort(
+        base: ptr[i32], n: int, size: int, cmp: Callable[[ptr[i32], ptr[i32]], i32]
+    ) -> None;
 }
 
 import from m {
@@ -173,9 +175,10 @@ pub extern "C" fn add(a: i64, b: i64) -> i64 {
 `import from adder { add }` then `print(add(2, 3))` prints `5` after `neojac build`. Rust's own
 API needs no `extern "C"`: `import from std.collections { HashSet }`, and a crate's ordinary
 `pub` items through its wire, are used natively, generics by their arguments
-(`HashSet[u32].new()`), a generic method or function by its argument where a type parameter is
-the type of one (`e.label("title")` of an `impl Into<String>`) and by its instance at the call
-where none is (`o.zip[u32](p)`), a lambda for a closure, one Rust keeps included
+(`HashSet[u32].new()`), a generic method or function by its argument where one's type says the type parameter
+(`e.label("title")` of an `impl Into<String>`, `a.window(Spec[i64].new(42))` of a `Spec<T>`, a
+lambda's `app: &mut App[i32]` of an `impl Fn(&mut App<S>)`) and by its instance at the call
+where none does (`o.zip[u32](p)`), a lambda for a closure, one Rust keeps included
 (`Hook.new(lambda (x: int) -> int { return x + 1; })`), a
 slice of numbers as `Slice[u32]` (`import from rust { Slice }`, `v.as_slice().sub(a, b)`,
 `bytes(s)` of a `Slice[u8]`), a slice's methods on a `Vec` (`v.sort()`, `v.contains(&x)`), an
@@ -184,6 +187,10 @@ whose drop runs code is dropped where an `own` local's scope ends; a local or a 
 ownership annotation holds one as a managed place, from which no `own` binding takes it (E1637). A call that waits in C or Rust is written as a task, `wait flow gate.pass(ms)` or
 `flow nap(ms)`, so that the program's other threads run meanwhile: called with no `flow`, foreign
 code keeps the program's lock. `neojac docs Rust module` has what crosses.
+
+A crate is built with its default Cargo features. Choose others in `jac.toml`, by the crate's
+directory: `[build.cargo.adder]` with `features`, `default-features = false`, and
+`debug-features` for what only a build without `--release` has.
 
 For an imported trait's static method, put the trait bound on the type parameter.
 With `import from std.default { Default }`, write

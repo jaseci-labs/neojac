@@ -21,7 +21,9 @@ How a generic declaration compiles is the compiler's choice:
   one: a parameter bounded by an interface (its abilities, and builtin
   numbers' operators, are then called directly), by several bounds, by
   `Iterable[E]` or by a type its argument fits; a body that calls another
-  function copied so; a body that reflects on `T` (below); and a body with
+  function copied so; a body that takes, makes or gives a class that is made
+  for each type (`Shelf[T]` where a `Shelf` holds a `list[T]`); a body that
+  reflects on `T` (below); and a body with
   [value parameters](comptime-parameters.md). A copied function may call
   itself.
 - **A type parameter may stand for a [struct](structs.md) whatever its
@@ -47,7 +49,8 @@ A method that is copied for each call neither overrides nor is overridden
 [Generic classes](generics-classes.md) are compiled the same way: one class
 for every type argument that is not a value type, an instance of its own
 for each value type, and a copy for each type where a parameter is bounded
-by an interface.
+by an interface or the class holds a `list`, `dict`, `set` or `frozenset`
+of it ([how its instances hold their values](generics-classes.md#how-its-instances-hold-their-values)).
 
 ## Reflecting on a type parameter
 

@@ -24,7 +24,11 @@ with entry {
     raw = zlib.compress(data, wbits=-15);
     print(zlib.decompress(raw, wbits=-15) == data, zlib.MAX_WBITS);
     gz = gzip.compress(data, mtime=0);
-    print(gz[:4], zlib.decompress(gz, wbits=47) == data, zlib.decompress(packed, wbits=47) == data);
+    print(
+        gz[:4],
+        zlib.decompress(gz, wbits=47) == data,
+        zlib.decompress(packed, wbits=47) == data,
+    );
     print(gzip.decompress(gzip.compress(b"first,") + gzip.compress(b"second")));
     print(zlib.crc32(b"jac"), zlib.adler32(b"jac"), zlib.crc32(b""), zlib.adler32(b""));
     c = zlib.compressobj(level=6);
@@ -32,8 +36,15 @@ with entry {
     d = zlib.decompressobj();
     print(d.decompress(stream, 8), len(d.unconsumed_tail) > 0);
     print(d.decompress(d.unconsumed_tail) == data[8:], d.eof);
-    print(bz2.compress(data)[:3], lzma.compress(data)[:3], compression.zstd.compress(data)[:3]);
-    print(bz2.decompress(bz2.compress(data)) == data, lzma.decompress(lzma.compress(data)) == data);
+    print(
+        bz2.compress(data)[:3],
+        lzma.compress(data)[:3],
+        compression.zstd.compress(data)[:3],
+    );
+    print(
+        bz2.decompress(bz2.compress(data)) == data,
+        lzma.decompress(lzma.compress(data)) == data,
+    );
     buf = io.BytesIO();
     with gzip.GzipFile(fileobj=buf, mode="wb", mtime=0) as f {
         f.write(b"line one\nline two\n");
@@ -148,7 +159,12 @@ with entry {
     with tarfile.open(fileobj=packed, mode="r:*") as tf {
         print(tf.getnames());
         member = tf.getmember("notes/readme.txt");
-        print(member.size, member.isfile(), oct(member.mode), tf.extractfile(member).read());
+        print(
+            member.size,
+            member.isfile(),
+            oct(member.mode),
+            tf.extractfile(member).read(),
+        );
     }
     print(tarfile.is_tarfile(io.BytesIO(b"plain text")), zipfile.is_zipfile(buf));
 }

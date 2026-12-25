@@ -58,7 +58,9 @@ with entry {
     print(__mem_load_i64(frame + 8));
     xs = [10, 20, 30];
     print(__ref_addr(xs) == __ref_addr(xs), __ref_addr(xs) == __ref_addr([10, 20, 30]));
-    print(__mem_load_i64(__list_data_ptr(xs) + 8), __mem_load_i8(__str_data("héllo") + 1));
+    print(
+        __mem_load_i64(__list_data_ptr(xs) + 8), __mem_load_i8(__str_data("héllo") + 1)
+    );
 }
 ```
 
@@ -88,7 +90,7 @@ name, in any module of the program, reach the one cell.
 ```jac
 import threading;
 
-glob seen: list[int] = [];
+glob seen: threading.ConcurrentList[int] = threading.ConcurrentList[int]();
 
 def note {
     cell = __thread_local("calls");
@@ -102,7 +104,9 @@ with entry {
     t = threading.Thread(target=note);
     t.start();
     t.join();
-    print(__mem_load_i64(__thread_local("calls")), seen[0] == seen[1], seen[0] != seen[2]);
+    print(
+        __mem_load_i64(__thread_local("calls")), seen[0] == seen[1], seen[0] != seen[2]
+    );
 }
 ```
 

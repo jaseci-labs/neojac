@@ -21,15 +21,16 @@ impl Patrol.local_pose(seconds: float) -> list[Transform] {
     return self.rig.blend(self.rig.rest, local, strength);
 }
 
-impl Patrol.palette(seconds: float) -> list[f32] {
-    return self.rig.palette(self.local_pose(seconds), self.pose(seconds));
+impl Patrol.bend(objects: Objects, seconds: float) {
+    objects.move("Windward", self.pose(seconds).matrix());
+    objects.bend("Windward", self.rig.palette(self.local_pose(seconds)));
 }
 
 impl Patrol.chart {
     if self.waypoints {
         return;
     }
-    points: list[Point] = [];
+    points: list[float] = [];
     chart: list[int] = [];
     water: list[bool] = [];
     for j in range(101) {
@@ -39,8 +40,8 @@ impl Patrol.chart {
     }
     for j in range(45) {
         for i in range(33) {
-            n = len(points);
-            points.append((float(i - 16), float(j - 20)));
+            n = len(points) // 3;
+            points.extend([float(i - 16), 0.0, float(j - 20)]);
             if i < 32 and j < 44 {
                 clear = True;
                 for row in range(2 * j + 2, 2 * j + 13) {
@@ -51,24 +52,24 @@ impl Patrol.chart {
                     }
                 }
                 if clear {
-                    chart.extend([n, n + 1, n + 34, n, n + 34, n + 33]);
+                    chart.extend([n, n + 34, n + 1, n, n + 33, n + 34]);
                 }
             }
         }
     }
-    sea = NavMesh(points, chart);
-    self.faces = len(sea.faces);
-    start = (-5.0, -15.0);
+    sea = NavMesh(points, chart, Build(radius=0.05, slope=1.0), 0.25);
+    self.faces = len(chart) // 3;
+    start: Point = (-5.0, -15.0);
     path = [start];
     for end in [(8.0, -15.0), (9.0, 17.0), (-6.0, 19.0), start] {
-        leg = sea.route(path[-1], end);
-        if not leg {
+        ((ax, az), (bx, bz)) = (path[-1], end);
+        leg = sea.route((ax, 0.0, az), (bx, 0.0, bz), 1.0);
+        if not leg.whole {
             raise ValueError(f"no water route from {path[-1]} to {end}");
         }
-        path.extend(leg[1:]);
+        path.extend([(x, z) for (x, _, z) in leg.points[1:]]);
     }
     self.waypoints = path;
-    self.extent = max([math.hypot(x, z, 0.232) for (x, z) in path]);
     self.lengths = [0.0];
     for i in range(1, len(path)) {
         a = path[i - 1];

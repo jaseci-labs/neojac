@@ -359,8 +359,8 @@ build's declarations.
   E1030. JavaScript's `Number` is `globalThis.Number`, as every global is `globalThis`'s:
   `globalThis.Number.isNaN(x)`, `globalThis.Number.MAX_SAFE_INTEGER`.
 
-neojac reads declarations with TypeScript 6.0.3, which it fetches the first time it needs it: that
-first check needs the network.
+neojac reads declarations with the TypeScript 7.1 it is built with, so a check needs no Node and no
+network for it.
 
 ## JavaScript's values in Jac
 
@@ -510,8 +510,8 @@ def summed(*, a: int = 1, b: int = 2, **more: any) -> int {
 
 with entry {
     calls = runInThisContext(
-        "(f, g) => [f.length, g.length, f(1, { page: 'p' }), f(2, { page: 'q', n: 5, more: 0 }), "
-        "g(), g({ b: 5, c: 1 })].join(' / ')",
+        "(f, g) => [f.length, g.length, f(1, { page: 'p' }), f(2, { page: 'q', n: 5, "
+        "more: 0 }), g(), g({ b: 5, c: 1 })].join(' / ')",
     );
     print(calls(opened, summed));
 }
@@ -611,12 +611,14 @@ obj Thing {
 
 with entry {
     kind = runInThisContext(
-        "(x) => x === null ? 'null' : Array.isArray(x) ? 'array' : x instanceof Map ? 'map' : "
-        "Buffer.isBuffer(x) ? 'buffer' : typeof x",
+        "(x) => x === null ? 'null' : Array.isArray(x) ? 'array' : x instanceof Map ? "
+        "'map' : Buffer.isBuffer(x) ? 'buffer' : typeof x",
     );
     keyed: dict[any, any] = {1: "a"};
     print(kind(None), kind(JsNull), kind(True), kind(5), kind(1.5), kind("s"));
-    print(kind([1]), kind((1, 2)), kind({"a": 1}), kind(keyed), kind(b"ab"), kind(Thing()));
+    print(
+        kind([1]), kind((1, 2)), kind({"a": 1}), kind(keyed), kind(b"ab"), kind(Thing())
+    );
     back = runInThisContext("(x) => x");
     t = Thing(x=7);
     print(back(t) is t, back(None) is None, back(JsNull) is JsNull);
@@ -1071,12 +1073,15 @@ with entry {
         }
     }
     try {
-        runInThisContext("(() => { const e = new Error('x'); e.code = 'ENOENT'; throw e; })()");
+        runInThisContext(
+            "(() => { const e = new Error('x'); e.code = 'ENOENT'; throw e; })()"
+        );
     } except RuntimeError as e {
         print(js_error(e).code);
     }
     catcher = runInThisContext(
-        "(f) => { try { f(); } catch (e) { return e.constructor.name + ': ' + e.message; } }"
+        "(f) => { try { f(); } catch (e) { return e.constructor.name + ': ' + "
+        "e.message; } }",
     );
     print(catcher(lambda (*rest: any) -> any { raise ValueError("bad value"); }));
     try {

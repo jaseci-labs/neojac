@@ -1,0 +1,23 @@
+[project]
+name = "cube_shooter"
+# The game's twins in C, Rust and Python are programs of their own, each
+# built or run by its own command, and no modules of this project: its
+# archwire.jac does not answer for them.
+exclude = [
+    "shooter.c",
+    "shooter.rs",
+    "shooter.py",
+]
+
+[packages]
+cubeview = { path = "renderer" }
+
+[spaces.browser.ui]
+plugin = "dom"
+
+[spaces.browser.document]
+title = "Cube Shooter"
+lang = "en"
+
+[memory]
+enforce = ["arena", "world", "swarm"]

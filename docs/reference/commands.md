@@ -90,8 +90,12 @@ Its guide: [toolchain/docs](../toolchain/docs.md) (`neojac docs toolchain/docs`)
 Create a project and its Git repository.
 
 ```sh
-neojac create [<directory>]
+neojac create [<directory>] [--game]
 ```
+
+| Option | What it does |
+|---|---|
+| `--game` | Start from a game: a 3D platformer on JacGame, with its level in a scene file that JacGame Studio edits |
 
 Makes the project a directory is named for, in that directory, which it makes if it is not there, or in the one it is run in: a jac.toml that names the project, an archwire.jac that names main at its top, with one native space and the app that runs it, a main.jac that opens with its docstring and prints a line, and a .gitignore of what neojac writes. The app has the project's name, so the name is letters, digits and '_'.
 
@@ -99,30 +103,33 @@ A directory in no git repository is made one, and the files are its first commit
 
 It makes a project where there is none: a directory that has a jac.toml, or holds source files, is refused. `neojac absorb` takes a repository into a project.
 
+--game takes the place of what `create` wrote, in a project that holds nothing else yet.
+
 | Example | What it does |
 |---|---|
 | `neojac create shelf` | The project shelf, in ./shelf |
+| `neojac create isles --game` | A 3D game to change into yours |
 | `neojac create` | A project of the directory it is run in |
 
 Its guide: [toolchain/projects](../toolchain/projects.md) (`neojac docs toolchain/projects`).
 
 ### `neojac build`
 
-Build a program or the apps in a project.
+Build a program, apps or packages.
 
 ```sh
 neojac build [<program>...] -o <out> [<option>...]
-neojac build [<app>...] [<option>...]
-neojac build [<package>...]
+neojac build [<app>|<package>]... [<option>...]
 neojac build <directory>/pyproject.toml
 neojac build <directory>/package.json
-neojac build --carried [<option>...]
+neojac build --carried [--host <name> --target <platform> -o <directory>] [<option>...]
 ```
 
 | Option | What it does |
 |---|---|
-| `-o <out>` | The file to write; for an app, where its artifact is written (default: in dist/) |
+| `-o <out>` | Where to write a program or app, or the distribution root for named native packages (default for apps and packages: dist/) |
 | `--release` | Inline more across modules: faster code, from a build that takes longer |
+| `--rebuild <library>` | With --release or --carried, make a library again though nothing it is made of changed: a package or the app by its name, libjacrt (the runtime), or several joined by commas |
 | `--target <platform>` | Build for another platform: macos-aarch64, macos-x86_64, linux-aarch64, linux-x86_64, windows-x86_64, wasm32-wasi, uefi-aarch64, uefi-x86_64 |
 | `--cpu <processor>` | Compile for a processor newer than the platform's baseline: a level of the architecture (x86-64-v2, x86-64-v3, x86-64-v4) or native; the program runs only on processors that have what it has |
 | `--lib` | Build a C-ABI shared library of the main module's :pub functions and globals |
@@ -135,6 +142,7 @@ neojac build --carried [<option>...]
 | `--emit-ir <file>` | Also write the program's LLVM IR |
 | `--explain` | Say what the build made and what it took from the store, and why: a line for each unit, each part of code, and each thing of C or Rust |
 | `--carried` | Make what a build takes of what neojac carries, for these settings, into the store, and no program |
+| `--host <name>` | With --carried, link python or node from local target inputs into the directory given by -o |
 | `--profile <profile>` | Build the apps as the archwire's profile of that name arranges them |
 | `--place <directory>` | The place the program is for: the directory whose jac.toml provides the plugin of each abstraction the project leaves open (default: this machine, each abstraction's standard plugin) |
 | `--under <path>` | Build the pages of an app of pages alone, and no program, for the path another program serves them under: each page the app serves is served below it |
@@ -143,29 +151,31 @@ neojac build --carried [<option>...]
 | `--app-version <version>` | The version of what an app's platform installs, in place of jac.toml's |
 | `--diagnostics <form>` | How diagnostics are written on stderr: human (the default), or json, one record a line |
 
-A program is a file, known by its extension: a Jac program's main module (.jac), a C or C++ program (.c, .cc, .cpp), a Rust one (.rs) or a Python one (.py), each file built alone with its language's standard library. Or it is a directory, known by the first of these manifests it holds: jac.toml (a Jac project, built by its apps), Cargo.toml (a Rust package), cmodule.toml (a C module whose sources define main). With none named, it is the directory you are in.
+A program is a file, known by its extension: a Jac program's main module (.jac), a C or C++ program (.c, .cc, .cpp), a Rust one (.rs) or a Python one (.py), each file built alone with its language's standard library. Or it is a directory, known by the first of these manifests it holds: jac.toml (a Jac project), Cargo.toml (a Rust package), cmodule.toml (a C module whose sources define main). With none named, it is the directory you are in.
 
-A Jac file is built by its path where no project holds it: with no jac.toml above it, in a project of `kind = "fixtures"`, or under a directory the project's `exclude` lists. A module of a project is not: a project is built by the apps its archwire.jac declares, and `space cli: native { entry main; }` with `app cli { run cli; }` declares the program main.jac starts. --lib and --c-archive make a library of a module, and name it by its path in a project too.
+A Jac file is built by its path where no project holds it: with no jac.toml above it, in a project of `kind = "fixtures"`, or under a directory the project's `exclude` lists. In a project, select apps and packages by name. In archwire.jac, `space cli: native { entry main; }` with `app cli { run cli; }` declares the program main.jac starts. --lib and --c-archive make a library of a module, and name it by its path in a project too.
 
 A program is built into one executable, which needs nothing installed where it runs; a Python program into the directory -o names, holding the program, the CPython it runs on and its standard library, and a launcher of the program's name. The options but -o, --release, --target and --explain are a Jac program's.
 
 Several Jac programs are built into one executable that holds each of them and runs the one its first argument names: a program is named by its file, a main.jac by its directory.
 
-In a Jac project, a name with no extension or path in it is an app's or a package's: the ones named, or every one, are each built into dist/, and where each one is is printed. An app's program takes a program's options but --lib and --c-archive, and -o says where one app's artifact is written instead. A package (`package <name> { ship <space>; }`) of a space that holds a Python project is that project's wheel.
+In a Jac project, a name with no extension or path in it is an app's or a package's: the ones named, or every one, are each built into dist/, and where each one is is printed. An app's program takes a program's options but --lib and --c-archive, and -o says where one app's artifact is written instead. `package <name> = <space>;` builds a native space's archive and interface, or the wheel of a recorded Python project in a cpython space. Named native packages accept -o <directory>, --target <platform> and --explain. Only apps can be run.
 
 A Python project the project holds ([pypi."<directory>"]), named by its pyproject.toml, is built into a directory of .jac/build/pypi/, which is printed: the files its wheel holds ([wheel."<directory>"]), each extension module of [extensions] built from its crate or its C module, and its metadata. It is what `neojac test` runs the project's own suite against. A Python project's wheel is built for this system alone. An npm tree, named by its package.json, has its extension modules built: each addon of [extensions] under it, from its C module, where the tree's code looks for it; with --target, for that platform, from the Jac its C module's files are ported to (an addon built from C and C++ is built on the system it is for).
 
 A program is built for a place, which provides a plugin for each of the language's abstractions the project leaves open: this machine, each abstraction's standard plugin, unless --place names the directory of another, whose jac.toml says `kind = "place"` and, in [provides], the plugin of each abstraction there. A plugin the project names itself is the project's choice wherever it is built.
 
-A build compiles each module on its own and keeps what it compiles in the store (NEOJAC_STORE_DIR, else neojac/ in your cache directory), so an edit recompiles only what it touched, and a build with nothing changed does nothing.
+A build compiles each module on its own and keeps what it compiles in the store (artifacts-v3/ under NEOJAC_STORE_DIR or the default cache root), so an edit recompiles only what it touched, and a build with nothing changed does nothing.
 
---explain ends a program's build by printing on stdout what it made and why, a line each. A unit is a module, or the modules that depend on each other, named by their keys joined with `+`. `unit <unit> took <whence>` is a unit taken from the store: an entry this project's builds made (here), one another project or working tree made (elsewhere), or one this neojac carries (carried). `unit <unit> made <wave>: <cause>` is a unit made, in the wave it was made in, for its cause: `no entry`; `file <path> changed`, `added` or `removed`; `settings changed`; `read <item> <aspect> <was> <now>`, what it read of another unit that moved, with the first digits of each fingerprint, where <aspect> is what of the item was read: decl, sum, rc, value, layout, copy, input, body, name, names, share, subs, fields, members, vtab, holds, face, noted or slot; `entry lacks <digest>`, an entry whose content the store lost; `entry from a check`, which holds no code; `made a copy that asks the whole program and that no request can name`: an @inline function whose code asks it (subclasses(), noted(), holds()), or a generic's instance that asks it and whose arguments name a kernel or a function made in a body, which only a unit made can make again (any other instance that asks is made again by the program's own unit, from what its unit's entry says it was made from). Or it is why every unit of the program is made: `a --release build optimizes the whole program`; `the memory contract is judged over the whole program`, under profile = 'nogc' or [memory] enforce; `a bare program`, `a program for WASI` or `UEFI`, or `a space that runs on <host>` other than native, `is not built apart, and is made whole`; `the program's IR is written whole`, with --emit-ir. Under it, `part <part> compiled` or `found` for each part of its code. Then a build's `program took`, the program's own unit taken from the store; `program made` with no cause, when one of the reasons above makes every unit, and for `build --carried`; or `program made: <cause>` with its parts: `no entry`, `entry lacks <digest>`, `read <item> <aspect> <was> <now>` for what a copy of the program's read, or `unit <unit> holds its copy <function> and was made`, `unit <unit> holds its copy of <module>'s code and was made` or `an instance <function> that asks the whole program was made`, for code that asks the whole program (subclasses(), noted(), holds()), which the program's unit makes with the whole program's answer. Then `oversized <part> <instructions> <function> <instructions>` for a part one function keeps larger than a part is meant to be, and `units <units> made <made> waves <waves>`. A build with nothing to do prints `unchanged <out>`.
+--explain ends a program's build by printing on stdout what it made and why, a line each. A unit is a module, or the modules that depend on each other, named by their keys joined with `+`. `unit <unit> took <whence>` is a unit taken from the store: an entry this project's builds made (here), one another project or working tree made (elsewhere), or one this neojac carries (carried). `unit <unit> made <wave>: <cause>` is a unit made, in the wave it was made in, for its cause: `no entry`; `file <path> changed`, `added` or `removed`; `settings changed`; `read <item> <aspect> <was> <now>`, what it read of another unit that moved, with the first digits of each fingerprint, where <aspect> is what of the item was read: decl, sum, rc, value, layout, copy, input, body, name, names, share, subs, fields, members, vtab, holds, face, noted or slot; `entry lacks <digest>`, an entry whose content the store lost; `entry from a check`, which holds no code; `made a copy that asks the whole program and that no request can name`: an @inline function whose code asks it (subclasses(), noted(), holds()), or a generic's instance that asks it and whose arguments name a kernel or a function made in a body, which only a unit made can make again (any other instance that asks is made again by the program's own unit, from what its unit's entry says it was made from). Or it is why every unit of the program is made: `a --release build with no packages optimizes the whole program`; `the memory contract is judged over the whole program`, under profile = 'nogc' or [memory] enforce; `a bare program`, `a program for WASI` or `UEFI`, or `a space that runs on <host>` other than native, `is not built apart, and is made whole`; `the program's IR is written whole`, with --emit-ir. Under it, `part <part> compiled` or `found` for each part of its code. Then a build's `program took`, the program's own unit taken from the store; `program made` with no cause, when one of the reasons above makes every unit, and for `build --carried`; or `program made: <cause>` with its parts: `no entry`, `entry lacks <digest>`, `read <item> <aspect> <was> <now>` for what a copy of the program's read, or `unit <unit> holds its copy <function> and was made`, `unit <unit> holds its copy of <module>'s code and was made` or `an instance <function> that asks the whole program was made`, for code that asks the whole program (subclasses(), noted(), holds()), which the program's unit makes with the whole program's answer. Then `oversized <part> <instructions> <function> <instructions>` for a part one function keeps larger than a part is meant to be, and `units <units> made <made> waves <waves>`. A build with nothing to do prints `unchanged <out>`.
 
 Before those, a line for each thing of another language the build made, or found in the store: `c <module>/<file> compiled` or `found`, a C or C++ source of a C module, or one neojac writes for it; `source <module>/<file> made` or `found`, that C neojac writes; `interface <module> read` or `found`, the interface Jac uses of a C module, a Rust module, or the C++ standard library (libcxx); `clang <kind>/<first file>:<request> read` or `found`, each distinct request to Clang for a precompiled header (prefix), declaration index (index) or declarations (facts) when making a C or C++ interface; `uses <module>/<file>:<platform> read` or `found`, what Clang reads of what a C file of the project uses of the others; `host <file> linked` or `found`, the CPython or Node neojac links for a program; `std <target> compiled` or `found`, Rust's standard library for a target; `crate <package> compiled` or `found`, a crate, where `<package>.build` is its build script, `<package>.<name>` a program or another target of it, and `<package>@host` the crate compiled for this machine, for a build script or a procedural macro; `script <package> ran` or `found`, what its build script wrote; `cargo <package>:<target>:<command>:<key> planned` or `found`, the Cargo plan for that package and target; `rust <module> planned` or `found`, a Rust module that cargo planned, or that stands as its last build left it; `archive <module> made` or `found`, the archive a Rust module is linked from, and `archive std`, its standard library's; `library <file> linked` or `found`, the shared library a plain build's Rust is. A program of C or Rust alone prints these lines alone.
 
 A project's or an app's build prints a block for each program it builds, in the order it builds them, after the paths of what it built: a line `build <program> <out>`, then that program's lines as above. `<program>` is `<app>`, an app's own program, which holds its native spaces; `<app>.<space>`, a space of it compiled to JavaScript or Python, or a wasm space's module; `<app>.<package>`, the pages of a package the app's pages hold; `<app>@runner`, the CPython or Node an app of a hosted space runs on; or `<app>@setup`, a Windows app's setup program. A program whose build had nothing to do has `unchanged <out>` alone in its block. A package's wheel has no block. A project's or an app's check heads each block `check <program>`, with no <out>, where `<program>` may also be a space no app holds, by its name, or a module no space holds, by its path.
 
-`build --carried` makes, into the store, what any program's build takes of what neojac carries: the units of every module of its runtime, its standard library, stdjac and the standard plugins that a program on the platform can import, for the settings given, and the TypeScript that reads a JS space's packages. A release carries them made for its platform, managed memory and its baseline processor; a build with another setting makes them the first time it needs them, and this makes them ahead of it.
+`build --carried` makes, into the store, what any program's build takes of what neojac carries: the units of every module of its runtime, its standard library, stdjac and the standard plugins that a program on the platform can import, for the settings given. A release carries them made for its platform, managed memory and its baseline processor; a build with another setting makes them the first time it needs them, and this makes them ahead of it.
+
+`build --carried --host python --target <platform> -o <directory>` links the CPython host. Use `--host node` for Node. Each build writes the shared library and any companion DLLs, import libraries and forwarding archives to the directory. It requires the target’s build inputs, even when neojac carries a linked host.
 
 | Example | What it does |
 |---|---|
@@ -377,6 +387,8 @@ neojac test <file.jac> -o <runner> [<option>...]
 
 | Option | What it does |
 |---|---|
+| `--group <name>` | Select tests in a named project test group |
+| `--list` | List selected tests and project suites as JSON, one record per line, without building or running them |
 | `-k <text>` | Run only the tests whose names contain <text>; a module with none isn't built |
 | `-j <jobs>` | Run on this many processors, which the runners' builds, the tests and the builds a test starts share (default: one for each core, and no more runners building at once than memory has room for) |
 | `-o <runner>` | Build the one module's test runner, and don't run it |
@@ -394,7 +406,7 @@ Exits with status 1 when a test fails, a suite does or a runner doesn't build, a
 | Example | What it does |
 |---|---|
 | `neojac test` | Every test in the project |
-| `neojac test tests/chess -k castling` | Some tests of one directory |
+| `neojac test tests/runtime/stdlib -k HtmlDiff` | Run the HtmlDiff test in one directory |
 
 Its guide: [toolchain/test](../toolchain/test.md) (`neojac docs toolchain/test`).
 
@@ -1155,7 +1167,7 @@ Its guide: [toolchain/lsp](../toolchain/lsp.md) (`neojac docs toolchain/lsp`).
 Drive a browser: open a page, read it, act on it.
 
 ```sh
-neojac browse open <url> [--no-sandbox] [--chrome <path>]
+neojac browse open <url> [--webgpu] [--no-sandbox] [--chrome <path>]
 neojac browse open <url> --cdp <address>
 neojac browse back | forward | reload | close [--all]
 neojac browse snapshot [-i]
@@ -1188,7 +1200,7 @@ neojac browse set viewport <width> <height>
 neojac browse screenshot [<file>] [--full]
 neojac browse pdf <file>
 neojac browse session list
-neojac browse serve [--no-sandbox] [--chrome <path> | --cdp <address>]
+neojac browse serve [--webgpu] [--no-sandbox] [--chrome <path> | --cdp <address>]
 ```
 
 | Option | What it does |
@@ -1197,6 +1209,7 @@ neojac browse serve [--no-sandbox] [--chrome <path> | --cdp <address>]
 | `--timeout <seconds>` | How long a command waits for what it needs (default: 10, and 30 for a page to load) |
 | `--chrome <path>` | Start this browser, a Chrome or Chromium, in place of the one neojac fetches |
 | `--cdp <address>` | Attach to a browser that is running, by its debugger's address |
+| `--webgpu` | Start the browser with WebGPU, which it draws in software: for a page such as a JacGame game |
 | `--no-sandbox` | Start the browser without its sandbox |
 | `-i` | snapshot: only what can be acted on, with its refs |
 | `--full` | screenshot: the whole page, not only the window |
@@ -1268,7 +1281,7 @@ Every module archwire.jac names is read, whether or not a program loads it, and 
 |---|---|
 | `neojac arch` | Print the project's picture on the terminal |
 | `neojac arch backends` | One layer, opened |
-| `neojac arch compiler.gen --json` | One module: what it takes and gives |
+| `neojac arch jac.emit.gen --json` | One module: what it takes and gives |
 | `neojac arch --mermaid` | A flowchart for a README or a pull request |
 | `neojac arch --diff --mermaid` | What a branch changes, for its pull request |
 | `neojac arch --view spaces --svg spaces.svg` | The spaces, as a file |
@@ -1386,7 +1399,7 @@ neojac grammar <parser.jac> [--page] [-o <file>]
 | `-o <file>` | Write it to a file |
 | `--page` | Print it as the documentation's page of it (docs/reference/grammar.md) |
 
-Reads the grammar out of a parser's source (neojac's own is compiler/parsing/parser.jac), as compiler/parsing/jac.spec records it.
+Reads the grammar out of a parser's source (neojac's own is jac/parsing/parser.jac), as jac/parsing/jac.spec records it.
 
 Its guide: [toolchain/inspect](../toolchain/inspect.md) (`neojac docs toolchain/inspect`).
 
@@ -1409,7 +1422,7 @@ neojac emit-py <space> -o <dir> [--app <app> [<option>...]] [--explain]
 | `--laid` | emit-js: each source map names its Jac source at the source's project path under <dir>, where a laid npm tree links it, not in the project itself |
 | `--package <directory>` | emit-js: a browser space of the package in that directory, by its own archwire and jac.toml, as an app of this project that loads the package builds it |
 | `--explain` | Say what it made and what it took from the store, and why, as `build --explain` does |
-| `--canvas` | emit-js: the page an app shows a wasm space on, its canvas, which the app's build writes |
+| `--wasm-page` | emit-js: the page an app shows a wasm space on, which the app's build writes |
 | `--diagnostics <form>` | How diagnostics are written on stderr: human (the default), or json, one record a line |
 
 Run from a project's root: the modules of one space of its archwire, checked and written as an app's build would write them. emit-js is for a space on a JavaScript host (browser, node, hermes), emit-py for one on cpython.
@@ -1447,18 +1460,17 @@ Name the release neojac is installed from.
 neojac version
 ```
 
-Prints the release's version, the platform it runs on and the commit it was built from; `neojac --version` and `neojac -V` do the same. A neojac built from source says so.
+Prints the version, platform and short release ID. `neojac --version` and `neojac -V` do the same. A neojac built from source says so.
 
 ### `neojac store`
 
-Show where neojac keeps what it makes and fetches, or collect what is unheld.
+Inspect the store, or collect unused entries.
 
 ```sh
-neojac store
-neojac store collect
+neojac store [collect]
 ```
 
-neojac keeps what it compiles, fetches and links in one store of the user's, shared by every project and every neojac: each thing under the digest of its content, never replaced, and found again by a digest of what it was made from, so another working tree, a copy of a project or a CI runner with the same store makes nothing that is there. NEOJAC_STORE_DIR names where it is; without it, it is neojac/ in the platform's cache directory.
+neojac keeps what it compiles, fetches and links in one store of the user's, shared by all projects using the same store format: each thing under the digest of its content, never replaced, and found again by a digest of what it was made from, so another working tree, a copy of a project or a CI runner with the same store makes nothing that is there. The store is artifacts-v3/ under NEOJAC_STORE_DIR or, by default, under neojac/ in the platform's cache directory.
 
 A thing in the store is kept while something holds it: a project's latest builds and checks, its virtual environments and what the last successful run of each other command in it used or made, which the project's .jac/roots names; the browser, the agents and the JDK neojac fetched for the user, and what the last successful run of each command outside a project used or made; a neojac that stands as it was, for what it wrote out of itself or linked; a program built with a path into the store, while it stands as it was built; a command running now, for what it has used or made so far. Nothing is kept or taken out for its size or its age. A collection can run while builds and other commands do, and takes nothing they have used or made so far. A thing that is missing or is not whole is made again.
 

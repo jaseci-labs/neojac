@@ -78,7 +78,8 @@ so nothing is lost by it.
 What does combine with a narrow float without a conversion:
 
 - **A float literal is of the float type wanted of it.** In `a * 2.0` and
-  `h: f16 = 0.5` the literal is an `f32` and an `f16`.
+  `h: f16 = 0.5` the literal is an `f32` and an `f16`, and in
+  `w: f32 | None = 0.5` an `f32`, the union's only float.
 - **An int beside a narrow float becomes that float**: `a + 1`, `v / 2`,
   and an int given where an `f32` is wanted. An int is rounded to the
   narrow type once, not through the `float` nearest it.

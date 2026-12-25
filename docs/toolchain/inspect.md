@@ -85,16 +85,16 @@ neojac parse @files.txt
 neojac grammar <parser.jac> [--page] [-o <file>]
 ```
 
-`neojac grammar` reads the grammar out of a parser's source and prints it as EBNF. neojac's parser is `compiler/parsing/parser.jac` in neojac's repository, so the command is for working on neojac itself; the grammar of the neojac you run is in [Grammar](../reference/grammar.md) (`neojac docs reference/grammar`), and `neojac docs <rule>` prints one rule.
+`neojac grammar` reads the grammar out of a parser's source and prints it as EBNF. neojac's parser is `jac/parsing/parser.jac` in neojac's repository, so the command is for working on neojac itself; the grammar of the neojac you run is in [Grammar](../reference/grammar.md) (`neojac docs reference/grammar`), and `neojac docs <rule>` prints one rule.
 
 ```sh
-neojac grammar compiler/parsing/parser.jac
+neojac grammar jac/parsing/parser.jac
 ```
 
 ```text
 # The Jac grammar, read out of neojac's parser. Do not edit it by hand:
-# `neojac grammar compiler/parsing/parser.jac -o compiler/parsing/jac.spec` regenerates it, and
-# tests/driver/commands.jac fails while it differs from what the parser accepts.
+# `neojac grammar jac/parsing/parser.jac -o jac/parsing/jac.spec` regenerates it, and
+# tests/neojac/commands.jac fails while it differs from what the parser accepts.
 # Terminals in quotes are keywords and operators; UPPERCASE names are token
 # classes, defined by the lexer (the lexical rules close this file).
 
@@ -126,11 +126,11 @@ The grammar is read from three files: the parser's module, its annex `impl/<pars
 neojac: grammar: add.jac is not a parser's source: there is no impl/add.impl.jac. A parser's source is read with its annex in impl/ and the lexer.jac beside it, and its Parser.module is the rule its grammar starts from
 ```
 
-`compiler/parsing/jac.spec` in neojac's repository is this output, kept in the repository so that a change to the language shows in review as a change to it. It is the definition of Jac's syntax. A test fails while it differs from what the parser accepts, naming each rule that differs; after changing the parser, regenerate it:
+`jac/parsing/jac.spec` in neojac's repository is this output, kept in the repository so that a change to the language shows in review as a change to it. It is the definition of Jac's syntax. A test fails while it differs from what the parser accepts, naming each rule that differs; after changing the parser, regenerate it:
 
 ```sh
-neojac grammar compiler/parsing/parser.jac -o compiler/parsing/jac.spec
-neojac grammar compiler/parsing/parser.jac --page -o docs/reference/grammar.md
+neojac grammar jac/parsing/parser.jac -o jac/parsing/jac.spec
+neojac grammar jac/parsing/parser.jac --page -o docs/reference/grammar.md
 ```
 
 ## emit-js and emit-py
@@ -241,7 +241,7 @@ the Jac's lines and left the JavaScript as it was.
 - In a `.jsx` module, another module's functions are read through its namespace: `import * as $m0 from "./helper.jsx"`.
 - `@jac/bundle.json` holds `aliases`, the file each of the runtime's module names is (`@jac/runtime/lib/sys` is `@jac/lib/sys.js`), and the space's `bundler` plugin: its name, its scripts, and the settings `jac.toml` gives it.
 - `@jac/` holds the runtime's JavaScript as the space's host has it: a file of the runtime with a variant for that host (`lib/_sys_platform.hermes.js`, which gives `sys.platform` on a phone) is laid at its base's place (`@jac/lib/_sys_platform.js`), so the runtime's own relative imports of the base reach the variant there, and another host's variant is not laid. A file of the runtime that is ported to Jac is chosen the same way: its variant for the host (`lib/_sys_platform.hermes.jac`) is the module the space compiles at the base's place.
-- `@jac/` holds the runtime's files the space's program uses, each laid as JavaScript or, where it is ported, compiled from its Jac: `core.js`, `graph.js` and every `lib/` file for every space; `node_server.js` for a node space, whose `__main.mjs` serves its endpoints with it; `session.js` for a space that imports `@jac/runtime` (it is `@jac/runtime` where the `ui` plugin names no runtime file, and every plugin's runtime file gives what it has); `wasm_host.js` for one that imports `@jac/wasm_host`; and `mobui.js` for one that imports `@jac/mobui`, whatever its host and its `ui` plugin.
+- `@jac/` holds the runtime's files the space's program uses, each laid as JavaScript or, where it is ported, compiled from its Jac: `core.js`, `graph.js` and every `lib/` file for every space; `node_server.js` for a node space, whose `__main.mjs` serves its endpoints with it; `session.js` for a space that imports `@jac/runtime` (it is `@jac/runtime` where the `ui` plugin names no runtime file, and every plugin's runtime file gives what it has); `wasm_host.js` for a generated Wasm program page or a space that imports `@jac/wasm_host`; and `mobui.js` for one that imports `@jac/mobui`, whatever its host and its `ui` plugin.
 
 ### --app and --profile
 

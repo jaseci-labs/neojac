@@ -6,7 +6,7 @@ description: Use when creating a new Jac project or adding structure to a loose 
 
 ## When to use this
 
-Use it to start a project from nothing, or to turn one `.jac` file into a project that has tests and settings. It assumes `writing-jac`. A project whose code runs in several places (a server and a browser, a CPython space) declares its spaces in the same `archwire.jac`: continue in `building-an-app` once the layout below is in place. Python packages are `using-python-packages`.
+Use it to start a project from nothing, or to turn one `.jac` file into a project that has tests and settings. It assumes `writing-jac`. A project whose code runs in several places (a server and a browser, a CPython space) declares its spaces in the same `archwire.jac`: continue in `building-an-app` once the layout below is in place. Python packages are `using-python-packages`. **A game starts with `neojac create <name> --game`:** continue in `building-a-game`.
 
 ## Before you start
 
@@ -150,7 +150,7 @@ graph import {
 - **One wire per provider and consumer.** Add a name to it in the change that first spells it, and take it out when the last use goes. Consumers that each spell all of the same names share a wire, `store ++> main | report { Shelf }`; different names, `core ++> [main { now }, view { Tick }]`.
 - **Unsure of a wire?** Write the import as in a loose file: E1144 rejects it and prints the exact wire. Paste the wire, delete the import.
 - A subdirectory is a dotted path: `lib/money.jac` is `lib.money`, as in `lib.money ++> main { Price }`.
-- **A project is built by its apps.** The space `shelf` is the program `main.jac` starts, and the app `shelf` runs it: `neojac build` and `neojac run` take the app's name, never the module's path (E5153), and a project that declares no app has nothing to build (E5152). `neojac build shelf -o shelf --release` writes the program where `-o` says.
+- **Build by product name.** `neojac build` builds every app and package in the archwire. A project with neither gives E5152. The app `shelf` runs the space whose entry is `main.jac`. Use `neojac run shelf` to run it or `neojac build shelf -o shelf --release` to keep the program. Naming the project module as a program gives E5153.
 
 **Layers.** `graph layers` places every module once (E2201, E2202). A project of four modules or fewer lists them at the top, as above, and has no layer (E2381). Up to ten modules may stand at the top; more need layers (E2380). A layer holds two to ten boxes. Count each child layer once and each matching module once, including those placed by `pkg.*`. Open the layer with a docstring whose summary is at most 120 characters. Projects of 5 to 16 modules can have layers only at the top (`neojac docs layer`).
 
@@ -214,6 +214,66 @@ neojac git commit -m "A store, its tests and the app that ranks it"
 ```
 
 `neojac git` is git's command line with git's options and output, so what you know of git holds.
+
+## Publishing a native library to a local client
+
+Create a project named `shapes`. In `jac.toml`, give the library its
+version and project name.
+
+<!-- example: project jac.toml -->
+```toml
+[project]
+name = "shapes"
+kind = "library"
+version = "1.0.0"
+```
+
+Declare the public function in `area.jac`.
+
+<!-- example: project area.jac -->
+```jac
+"""Compute areas for square plots."""
+def:pub square(n: int) -> int;
+```
+
+Implement it in `impl/area.impl.jac`.
+
+<!-- example: project impl/area.impl.jac -->
+```jac
+impl square(n: int) -> int {
+    return n * n;
+}
+```
+
+In `archwire.jac`, place the module in the layers and give the package
+one native space.
+
+<!-- example: project archwire.jac -->
+```jac
+graph layers {
+    area;
+}
+
+graph spaces {
+    space surface: native { area; }
+    package geometry = surface;
+}
+```
+
+Name each API module explicitly. The space has no entry point. Wire helper
+modules to the API as usual and leave them out of the space: they are private to the
+package, from the project's own apps too (E2393). Run
+`neojac build geometry --explain`.
+Move the entire `dist/geometry-<platform>` directory beside the client under
+the name `installed`. Put `shapes = { path = "../installed" }` under the
+client's `[packages]` and write `import from shapes.area { square }`. The
+import uses the project name. The build command uses the product name.
+
+Build the client for the same target with a compatible compiler ABI. Check the package units
+in `--explain` and run the client with the producer checkout absent. For
+transitive dependencies, give the client each exact distribution under its
+own project name. See [native packages](../../toolchain/packages.md) and
+[using libjac](../../toolchain/build.md#using-libjac-in-another-project).
 
 ## What a correct result looks like
 

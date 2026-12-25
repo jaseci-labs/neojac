@@ -30,6 +30,7 @@ The example below is its own server, so that it needs no network: a thread that 
 command from a table ([threading](threading.md)).
 
 ```jac
+import queue;
 import ftplib;
 import imaplib;
 import poplib;
@@ -45,8 +46,15 @@ it reads with the reply `replies` has for the line's command, which is its
 first word, or its second after an IMAP tag (the tag takes the place of
 `%T` in the reply)."""
 def serve(
-    listener: socket.socket, greeting: bytes, replies: dict[bytes, bytes], seen: list[str]
+    ports: queue.Queue[int],
+    greeting: bytes,
+    table: threading.Transfer[dict[bytes, bytes]],
+    seen: threading.ConcurrentList[str],
 ) -> None {
+    listener = socket.create_server((HOST, 0));
+    port: int = listener.getsockname()[1];
+    ports.put(port);
+    replies = table.take();
     (conn, _peer) = listener.accept();
     conn.sendall(greeting);
     with conn.makefile("rb") as lines {
@@ -67,13 +75,15 @@ def serve(
 
 """Start such a server on a port of this machine: the port, the thread and
 the commands it will have seen."""
-def start(greeting: bytes, replies: dict[bytes, bytes]) -> tuple[int, threading.Thread, list[str]] {
-    listener = socket.create_server((HOST, 0));
-    port: int = listener.getsockname()[1];
-    seen: list[str] = [];
-    t = threading.Thread(target=serve, args=(listener, greeting, replies, seen));
+def start(
+    greeting: bytes, replies: own dict[bytes, bytes]
+) -> tuple[int, threading.Thread, threading.ConcurrentList[str]] {
+    ports = queue.Queue[int]();
+    seen = threading.ConcurrentList[str]();
+    table = threading.Transfer[dict[bytes, bytes]](replies);
+    t = threading.Thread(target=serve, args=(ports, greeting, table, seen));
     t.start();
-    return (port, t, seen);
+    return (ports.get(timeout=5.0), t, seen);
 }
 
 with entry {
@@ -94,11 +104,18 @@ with entry {
             b"QUIT": b"221 bye\r\n",
         },
     );
-    with smtplib.SMTP(HOST, port, local_hostname="client.example.org", timeout=5.0) as smtp {
-        print(smtp.send_message(msg), smtp.has_extn("size"), smtp.esmtp_features, smtp.noop());
+    with smtplib.SMTP(
+        HOST, port, local_hostname="client.example.org", timeout=5.0
+    ) as smtp {
+        print(
+            smtp.send_message(msg),
+            smtp.has_extn("size"),
+            smtp.esmtp_features,
+            smtp.noop(),
+        );
     }
     t.join();
-    print(seen);
+    print(seen.snapshot());
     (port, t, seen) = start(
         b"+OK POP3 ready\r\n",
         {
@@ -143,7 +160,12 @@ with entry {
         },
     );
     ftp = ftplib.FTP(timeout=5.0);
-    print(ftp.connect(HOST, port), ftp.login("ada", "secret"), ftp.pwd(), ftp.size("notes.txt"));
+    print(
+        ftp.connect(HOST, port),
+        ftp.login("ada", "secret"),
+        ftp.pwd(),
+        ftp.size("notes.txt"),
+    );
     try {
         ftp.cwd("/missing");
     } except ftplib.error_perm as e {

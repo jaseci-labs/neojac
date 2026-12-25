@@ -23,7 +23,7 @@ URLs with them.
 import http.client;
 import http.cookies;
 import http.server;
-import threading;
+import from http.server { ThreadingHTTPServer }
 import from http { HTTPStatus }
 
 class Hello(http.server.BaseHTTPRequestHandler) {
@@ -44,22 +44,31 @@ class Hello(http.server.BaseHTTPRequestHandler) {
     override def log_message(format: str, *args: any) -> None {}
 }
 
+def serve(srv: &mut ThreadingHTTPServer) {
+    srv.serve_forever(0.01);
+}
+
 with entry {
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Hello);
-    t = threading.Thread(target=srv.serve_forever, args=(0.01,));
-    t.start();
-    conn = http.client.HTTPConnection("127.0.0.1", srv.server_port, timeout=5.0);
+    srv: own ThreadingHTTPServer = ThreadingHTTPServer(("127.0.0.1", 0), Hello);
+    port = srv.server_port;
+    done = srv.shutdown_requested;
+    task = flow serve(&mut srv);
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5.0);
     conn.request("GET", "/world", headers={"User-Agent": "docs"});
     resp = conn.getresponse();
     print(resp.status, resp.reason, resp.getheader("Content-Type"), resp.read());
     cookie = http.cookies.SimpleCookie(resp.getheader("Set-Cookie"));
-    print(cookie["session"].value, cookie["session"]["path"], cookie["session"]["httponly"]);
+    print(
+        cookie["session"].value,
+        cookie["session"]["path"],
+        cookie["session"]["httponly"],
+    );
     conn.request("GET", "/missing");
     resp = conn.getresponse();
     print(resp.status, resp.reason, len(resp.read()) > 0, resp.version);
     conn.close();
-    srv.shutdown();
-    t.join();
+    done.set();
+    wait task;
     srv.server_close();
     print(HTTPStatus.NOT_FOUND, repr(HTTPStatus.NOT_FOUND), http.client.responses[404]);
     print(http.client.NOT_FOUND == 404, HTTPStatus(200).name);
@@ -82,8 +91,7 @@ True OK
 Cookie: lang=en, Cookie: theme=dark; Max-Age=3600, Cookie: tz=UTC
 ```
 
-The server runs in a thread ([threading](threading.md)) so that the program can be its own
-client: `serve_forever` serves until `shutdown()`. A `ThreadingHTTPServer` answers each
+The server runs in a task so that the program can be its own client. The task borrows the server exclusively until the client sets its shutdown event and waits for the task to finish. A `ThreadingHTTPServer` answers each
 request in a thread of its own; an `HTTPServer` takes one at a time.
 
 ## http.client

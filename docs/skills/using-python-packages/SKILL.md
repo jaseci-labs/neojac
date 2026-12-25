@@ -105,7 +105,7 @@ with entry {
    - Python's exceptions are caught by their Python class (`except pickle.UnpicklingError`)
      or by the builtin they derive from (`except ValueError`).
 
-4. **Check, build, run.** A project is built by its apps: its `archwire.jac` declares a native
+4. **Check, build, run.** To run a project's program, use an app. Its `archwire.jac` declares a native
    space with the program as its `entry`, and an app that runs it (`neojac docs graph spaces`):
 
 <!-- example: not checked: an archwire is one file of a project -->

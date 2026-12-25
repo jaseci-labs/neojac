@@ -615,7 +615,7 @@ The build runs `build` as `neojac node tools/bundle/bundle.mjs <job>`. The job i
 | `tree` | The directory of the space's npm tree (`eco/web`), where its packages are installed and a bundler runs; `""` when the project has none |
 | `work` | The space's work directory |
 | `src` | The space's compiled modules, with `@jac/bundle.json` (its entry, the aliases of its imports, the spaces it reaches, and `jac_modules`, the forwarder of each Jac module a project file imports, by the place it stands at) |
-| `dist` | Where to write the bundle |
+| `dist` | A staging directory for the complete bundle. Create it and write the files to deliver there. |
 | `public` | Files to serve beside it (the space's wasm modules) |
 | `base` | The space's `base` |
 | `bundler` | The plugin's name |
@@ -624,9 +624,20 @@ The build runs `build` as `neojac node tools/bundle/bundle.mjs <job>`. The job i
 | `entry` | The entry module's path from the project's root, without `.jac` |
 | `remotes` | Where each space it calls is, from `[apps.<app>.remote]` |
 
-A bundler that exits with a status other than 0 fails the build. One that writes
-`bundle-read.json` in `work` is run again only when what it read changes; one that does not is
-run on every build ([Building apps](building.md)).
+The compiler stages each selected WebAssembly module in `public/static` as
+`<space>.wasm`, along with `<space>.pausing.wasm` when needed. A declared file
+group uses `<space>.files/` and its `<space>.files.json` index. Keep plugin
+assets at distinct paths. When a space or file leaves the build, the compiler
+removes only matching files from its previous verified inventory. It leaves
+other plugin files in place.
+
+A bundler that exits with a status other than 0 fails the build. The compiler places the
+completed directory after the bundler succeeds. Use paths relative to the bundle in
+generated files so they keep working after placement.
+
+Write [`bundle-read.json`](building.md#rebuilds) in `work` to describe every input.
+The compiler can then reuse a verified bundle for those inputs. A bundler that omits
+the report runs on every build.
 
 A setting that is not among the plugin's `settings` is E5158, at its line of `jac.toml`.
 

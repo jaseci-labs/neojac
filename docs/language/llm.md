@@ -1,6 +1,6 @@
 ---
-description: Asking a language model with the built-in llm - its arguments, what a failed call raises (ByError and its messages), rounds of tool calls, the anthropic and openai plugins and their settings in jac.toml, a class for each model a program asks ([llm.models.<Class>]), conversations (Message, latest_turns), and what a call used (ByUsage, on_usage, cost).
-keywords: llm, LLM, language model, AI, ByError, ByUsage, cost, rates, on_usage, latest_turns, IterationContext, IterationAction, Effort, Message, conversation, system_prompt, ANTHROPIC_API_KEY, OPENAI_API_KEY, JAC_LLM_KEY, JAC_LLM_ADDRESS, JAC_LLM_MODEL, anthropic, openai, Gemini, pdf_part, more than one model, llm.models, a model's class, model router, model tiers
+description: Asking a language model with the built-in llm - its arguments, what a failed call raises (ByError and its messages), rounds of tool calls, the anthropic and openai plugins and their settings in jac.toml, a class for each model a program asks ([llm.models.<Class>]), stopping and watching a call, conversations (Message, latest_turns), and what a call used (ByUsage, on_usage, cost).
+keywords: llm, LLM, language model, AI, ByError, ByUsage, cost, rates, on_usage, latest_turns, IterationContext, IterationAction, Effort, Message, conversation, system_prompt, ANTHROPIC_API_KEY, OPENAI_API_KEY, JAC_LLM_KEY, JAC_LLM_ADDRESS, JAC_LLM_MODEL, anthropic, openai, Gemini, pdf_part, more than one model, llm.models, a model's class, model router, model tiers, Handle, stop, saw
 ---
 # Asking a model: `llm`
 
@@ -24,7 +24,9 @@ A program whose user picks the model while it runs passes the model's ID as
 data, `by llm(model=picked)`: the plugin, its address and its key are still the
 project's. A program that asks more than one model declares a class for each,
 and `jac.toml` binds each class to a plugin
-([More than one model](#more-than-one-model)).
+([More than one model](#more-than-one-model)). A coding agent, which does a
+whole task with tools of its own, is another answerer:
+[`Agent`](agent.md).
 
 ```jac
 import from stdjac { ByError }
@@ -87,9 +89,10 @@ not a stable interface.
 | `the model's API can't be reached: <reason>` | No connection (`<reason>` names the system's error, such as `Connection refused`), or nothing from the API for `timeout` seconds after it is asked (`timed out`) |
 | `the model's API failed: <message>` | The API reported an error in the middle of a streamed reply |
 | `<function>: the model declined this request` | The model refused |
-| `<function>: the model's reply doesn't fit its result (<why>): <reply>` | The reply did not decode as the result type after `max_output_retries` corrections; `<reply>` is its first 300 characters |
+| `<function>: the model's reply doesn't fit its result (<why>): <reply>` | The reply did not decode as the result type, or [`check`](#stopping-and-watching-a-call) refused it, after `max_output_retries` corrections. It is a `ByMisfit`, whose `why` is `<why>` |
 | `<function>: file-1 is image/tiff, which the model does not read: ...` | A `File` among the arguments that the model's plugin does not read, or of more bytes, or more files, than it takes. No request is made |
 | `[llm.anthropic] rates: ...`, `[llm.openai] pdf_part is ...` | A setting in `jac.toml` the plugin cannot use, at the first call |
+| `<function>: it was stopped before it finished` | The program stopped the call ([below](#stopping-and-watching-a-call)) |
 
 ## Rounds of tool calls
 
@@ -110,8 +113,7 @@ no tool is still running when the model is next asked.
 
 ## The model plugins
 
-neojac ships two `llm` plugins. `anthropic`, the standard one, speaks
-Anthropic's Messages API. `openai` speaks the OpenAI-compatible Chat
+neojac ships two `llm` plugins. `anthropic`, the standard one, speaks Anthropic's Messages API. `openai` speaks the OpenAI-compatible Chat
 Completions API, which most other providers serve too. A project names
 `openai` and points it at its provider:
 
@@ -352,6 +354,67 @@ were not priced.
   so far, their `cost` among it: a program stops a call that has spent
   enough by answering `IterationAction.ABORT_WITH_SUMMARY`.
 
+## Stopping and watching a call
+
+A call is stopped by its `key`, with `Handle(key).stop()`, from any thread. `key`
+is any string that names one conversation or one job, given to a class derived from
+`LLM`:
+
+```jac
+import from stdjac { ByError, Handle, LLM }
+
+obj Helper(LLM) {}
+
+def research(topic: str, job: str) -> str by Helper(key=job);
+
+def tried(topic: str, job: str) -> str {
+    try {
+        return research(topic, job);
+    } except ByError as e {
+        return str(e);
+    }
+}
+
+with entry {
+    task = flow tried("tides", "job-1");
+    if input("Enter stops it, w waits: ") != "w" {
+        Handle("job-1").stop();
+    }
+    print(wait task);
+}
+```
+
+The same `Handle` is how a Stop button works in a server: one endpoint streams the
+reply, and another calls `Handle(chat).stop()`.
+
+A stream ends with a `DONE` whose `ended` is `ByEnd.STOPPED`, and its `text` is what
+was written so far. A call with a typed result raises `ByError` once the reply being
+made arrives, and no tool is run after it. Stopping when nothing runs does nothing,
+and the next call is made as usual.
+
+`saw(event)` is called with each event of each call but its `DONE`, for a typed
+result too, which gives its caller no events. It is where a program logs what
+is done:
+
+```jac
+import from stdjac { ByEvent, ByEventKind, LLM }
+
+obj Logged(LLM) {
+    override def saw(event: ByEvent) {
+        if event.kind == ByEventKind.TOOL_CALL {
+            print("tool:", event.tool, event.args);
+        }
+    }
+}
+
+def answer(question: str) -> str by Logged();
+```
+
+`check(result)` is given each decoded result. A class that overrides it raises
+`ValueError` where the result breaks a rule its type cannot say, and the model is told
+why and asked again, up to `max_output_retries` times
+([An answer that is wrong](agent.md#an-answer-that-is-wrong-check)).
+
 ## What is rejected
 
 | Code | When |
@@ -364,5 +427,6 @@ were not priced.
 - [By and sem](by-and-sem.md): `by`, `sem`, tools, `@reads`, a `by` function that streams.
 - [Answerers and model plugins of your own](by-answerers.md): an answerer that is no model, and a
   plugin for another provider.
+- [A coding agent's answer: `Agent`](agent.md): an agent that does the whole task.
 - [Plugins](../apps/plugins.md): naming a project's `llm` plugin.
 - [jac.toml](../reference/jac-toml.md): `[llm]` and `[llm.models.<Class>]`.

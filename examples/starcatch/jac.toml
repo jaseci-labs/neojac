@@ -1,0 +1,9 @@
+[project]
+name = "starcatch"
+
+[spaces.page.ui]
+plugin = "dom"
+
+[spaces.page.document]
+title = "Star Catch"
+lang = "en"

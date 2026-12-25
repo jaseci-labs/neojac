@@ -63,6 +63,15 @@ literal, and a literal takes a narrower type from where it stands.
 - **A float literal is of the float type wanted of it**: `h: f16 = 0.5`,
   `a * 2.0` for an `a` of type `f32`.
 - **An int where a float is wanted becomes that float**: `x: float = 1`.
+- **Where a union is wanted, a literal is of the member that holds it.** An
+  int literal is an `int` where the union has `int`, else of its one sized
+  int: `level: u8 | None = 250` holds a `u8`, and `300` there is E1126. A
+  float literal is a `float` where the union has `float`, else of its one
+  narrower float. Where a union has two sized ints and no `int`, the literal
+  says neither: convert it by name, `u8(5)`.
+- **An int where a union's only numbers are floats becomes the float**:
+  `x: float | None = 1` holds `1.0`, as `x: float = 1` does. It becomes a
+  `complex` where that is the union's only number.
 
 A negative literal is the literal negated (`t: i8 = -128` fits). In a
 `match` pattern and in a mapping pattern's key, a number is written with its

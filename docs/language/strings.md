@@ -304,7 +304,13 @@ with entry {
     print(len(s), s[0], s[-1], s[0:5], s[7:], s[::-1]);
     print("ell" in s, "z" not in s, s + "!", "ab" * 3, "a" < "b");
     print(s.upper(), s.split(", "), "-".join(["a", "b"]), s.replace("l", "L"));
-    print(s.find("World"), s.startswith("He"), s.count("l"), "  pad ".strip(), "7".zfill(3));
+    print(
+        s.find("World"),
+        s.startswith("He"),
+        s.count("l"),
+        "  pad ".strip(),
+        "7".zfill(3),
+    );
     print(len("é"), len("é".encode()), ord("a"), chr(98));
 }
 ```
