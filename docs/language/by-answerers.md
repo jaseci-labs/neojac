@@ -297,7 +297,9 @@ obj Echo(ByStreams) {
         for w in words {
             yield ByEvent(kind=ByEventKind.TEXT, text=w.upper() + " ");
         }
-        yield ByEvent(kind=ByEventKind.USAGE, usage=ByUsage(requests=1, output_tokens=len(words)));
+        yield ByEvent(
+            kind=ByEventKind.USAGE, usage=ByUsage(requests=1, output_tokens=len(words))
+        );
         yield ByEvent(kind=ByEventKind.DONE, text=" ".join(words).upper());
     }
 }
@@ -348,7 +350,8 @@ whose model reads none returns `Reads()` and is never given a `MEDIA` part: a
 call whose arguments hold a file raises `ByError` before `ask`. `reads` is what
 version 2 of `llm`'s interface added, and a request's `model` what version 3
 did: a plugin asks the model a request names, and its own where it names
-none. A `MEDIA` part's
+none. Version 4 took out what only a coding agent has, which is an abstraction of
+its own ([`Agent`](agent.md#a-plugin-of-your-own)). A `MEDIA` part's
 `name` is the file's name in the arguments, which a `TEXT` part before it says
 too.
 
@@ -386,5 +389,6 @@ The text of a reply asked to fit a schema is the JSON value itself.
 
 - [By and sem](by-and-sem.md): what `by` does, tools, the events of a streamed call.
 - [Asking a model: `llm`](llm.md): the answerer neojac ships, and its plugins' settings.
+- [A coding agent's answer: `Agent`](agent.md): the answerer that does a whole task.
 - [Interfaces](interfaces.md): `By` is an interface.
 - [Plugins](../apps/plugins.md#what-a-plugin-imports): what a plugin imports.

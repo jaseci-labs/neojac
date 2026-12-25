@@ -24,6 +24,8 @@ impl project(
     zoom: f32,
     roll_x: f32,
     roll_y: f32,
+    pixel_width: f32,
+    pixel_height: f32,
 ) {
     x = dust[i, 0] * yaw_x - dust[i, 1] * yaw_y;
     z = dust[i, 1] * yaw_x + dust[i, 0] * yaw_y;
@@ -38,7 +40,9 @@ impl project(
         front, min(f32(1.0), max(f32(0.0), (distance2 - f32(0.079)) * f32(1200.0)))
     );
     scale = zoom * (f32(1.0) - z * f32(0.065));
-    pos[i, 0] = (x * roll_x - y * roll_y) * f32(0.5625) * scale;
+    pos[i, 0] = (x * roll_x - y * roll_y)
+        * (pixel_width / max(f32(0.000001), pixel_height))
+        * scale;
     pos[i, 1] = (y * roll_x + x * roll_y) * scale;
     pos[i, 2] = f32(0.0);
     pos[i, 3] = f32(1.0);
@@ -58,13 +62,18 @@ impl light(i: int, tint: tensor[f32, _, 4], color: tensor[f32, _, 4]) {
 }
 
 impl quad(
-    i: int, triangle: tensor[f32, _, 2], pos: tensor[f32, _, 4], uv: tensor[f32, _, 2]
+    i: int,
+    triangle: tensor[f32, _, 2],
+    pos: tensor[f32, _, 4],
+    uv: tensor[f32, _, 2],
+    pixel_width: f32,
+    pixel_height: f32,
 ) {
     pos[i, 0] = triangle[i, 0];
     pos[i, 1] = triangle[i, 1];
     pos[i, 2] = f32(0.0);
     pos[i, 3] = f32(1.0);
-    uv[i, 0] = triangle[i, 0] * f32(1.7777778);
+    uv[i, 0] = triangle[i, 0] * (pixel_height / max(f32(0.000001), pixel_width));
     uv[i, 1] = triangle[i, 1];
 }
 

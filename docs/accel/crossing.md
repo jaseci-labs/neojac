@@ -220,7 +220,8 @@ main.jac:13:5: error[E1541]: Racy conforms to Synchronized, but 'outside' needs 
 A value is sendable when it may be moved or serialized to another thread or
 space, and everything it reaches is its own. Sendable are:
 
-- shared values, except `Synchronized` objects,
+- shared values, except `Synchronized` objects, whose state stays in its process. A
+  `datetime.timezone` never changes, so it is sent like any other value,
 - the lists, dicts, sets, tuples and unions of sendable values,
 - an object, a node, an edge or a walker of a class of the program whose fields
   are all sendable. A class may hold itself among them:

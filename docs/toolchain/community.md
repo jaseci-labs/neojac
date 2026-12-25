@@ -97,8 +97,11 @@ Review downloaded code before building or running it.
 
 ## Share your work
 
-In Desktop, open **Repo → Share project**. The next share updates the same listing.
-Use a different listing slug only to start a separate project. Set your public name in
+In Desktop, open **Repo → Share project**. [Your agent can fill in the
+form](publish.md#fill-the-form-with-your-agent). Sharing runs in the background, so you can
+close the form while it does. The next share updates the same listing.
+Use a different listing slug to start a separate project, or to share a private project with
+others: a listing stays private or open as it was first shared. Set your public name in
 the developer dashboard. **Manage** lets you list a release publicly or make it unlisted
 without creating a version. Unlisted releases remain available to anyone with the link.
 

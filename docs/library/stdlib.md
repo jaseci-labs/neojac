@@ -27,7 +27,11 @@ with entry {
     heapq.heapify(tasks);
     print(heapq.heappop(tasks), heapq.nsmallest(2, [5, 1, 4, 2]));
     print(statistics.mean([1, 2, 3, 4]), statistics.median([4, 1, 3, 2]));
-    print(statistics.mean([1, 2, 3]), statistics.variance([1, 3]), statistics.mean([1.0, 3.0]));
+    print(
+        statistics.mean([1, 2, 3]),
+        statistics.variance([1, 3]),
+        statistics.mean([1.0, 3.0]),
+    );
     print(statistics.median_low([4, 1, 3, 2]), statistics.median_high([4, 1, 3, 2]));
     try {
         ipaddress.ip_network("10.0.0.1/24");
@@ -139,7 +143,11 @@ with entry {
     print(list(net.hosts()), ipaddress.ip_address("::1").is_loopback, net.supernet());
     u = uuid.uuid5(uuid.NAMESPACE_DNS, "example.org");
     print(u, u.version, uuid.UUID(bytes=u.bytes) == u);
-    print(calendar.monthrange(2024, 2)[1], calendar.isleap(2100), calendar.weekday(2026, 11, 13));
+    print(
+        calendar.monthrange(2024, 2)[1],
+        calendar.isleap(2100),
+        calendar.weekday(2026, 11, 13),
+    );
 }
 ```
 

@@ -77,6 +77,7 @@ with entry {
 | `webwindow.Window(url: str, title: str, width: int = 1100, height: int = 720, min_width: int = 480, min_height: int = 320, icon: str = "", titled_by_page: bool = False, page_bar: bool = False, name: str = "", menus: list[Menu] \| None = None, chosen: Callable[[Window, str], None] \| None = None, closing: Callable[[Window], bool] \| None = None, dropped: Callable[[Window, list[str]], None] \| None = None)` | A window that shows the page at `url`: its content is `width` by `height` points and no smaller than `min_width` by `min_height`. Nothing is shown until `open` |
 | `webwindow.run()` | Runs the desktop's loop, and returns once the last open window is closed, at once where none is open. Raises `OSError` where a window that was opened could then not show its page |
 | `webwindow.later(does: Callable[[], None])` | Asks the thread that runs the windows to call `does`, soon. It is what every other thread says to a window with |
+| `webwindow.turn()` | Does what `later` was asked for so far, on the thread that calls it. A program calls it while it is still getting ready and `run` has not begun, so that what other threads ask for does not wait |
 | `webwindow.quit()` | Closes every window, asking none of them, so that `run` returns |
 | `webwindow.choose_directory(prompt: str, over: Window \| None = None, start: str = "") -> str \| None` | Asks for a directory with the desktop's own chooser, under the line `prompt`, and gives its path, or `None` when the chooser is dismissed. A directory may be made in the chooser. With `over` the chooser belongs to that window. With `start` the chooser opens in that directory, or in the nearest directory above it that exists: what a field already holds, a `~` in it read as the home directory. Raises `OSError` as `open` does |
 | `webwindow.asked_to_open(heard: Callable[[list[str]], None] \| None = None) -> list[str]` | Gives the paths the system started the program to open, and has `heard` called with those it is asked to open while it runs ([What a program is asked to open](#what-a-program-is-asked-to-open)) |
@@ -95,6 +96,7 @@ A `Window`'s methods:
 | `retitle(title: str)` | Gives the window another title |
 | `tell(what: str, value: any = None)` | Tells the window's page: a `webwindow` event on the page's `window`, whose `detail` is `{what, value}`. `value` is anything `json.dumps` writes |
 | `set_menus(menus: list[Menu])` | Gives the window other menus, in place of the ones it has. Raises `ValueError` where they cannot be |
+| `picture(taken: Callable[[bytes, str], None])` | Has `taken` called on the windows' thread with what the window shows, as a PNG in the screen's own pixels, and `""`; or with no bytes and why there is no picture: the window is closed or minimized, the system gave none, or a tool shows the window |
 | `act(role: str)` | Does what an item with that role does |
 | `choose(item: Item)` | Does what choosing `item` from a menu does |
 | `drop(paths: list[str])` | Does what dropping those files and folders on the window does |
@@ -145,10 +147,13 @@ import time;
 import webwindow;
 import from webwindow { Window }
 
-def counts(window: Window) {
-    def told {
-        window.tell("tick", time.time());
-    }
+glob window = Window(url="http://127.0.0.1:8000/", title="Count");
+
+def told {
+    window.tell("tick", time.time());
+}
+
+def counts {
     for n in range(3) {
         time.sleep(1.0);
         webwindow.later(told);
@@ -157,12 +162,8 @@ def counts(window: Window) {
 }
 
 with entry {
-    window = Window(url="http://127.0.0.1:8000/", title="Count");
     window.open();
-    def works {
-        counts(window);
-    }
-    threading.Thread(target=works, daemon=True).start();
+    threading.Thread(target=counts, daemon=True).start();
     webwindow.run();
 }
 ```
@@ -511,6 +512,9 @@ On Linux and Windows:
 - The `quit` item's title is Quit on Linux and Exit on Windows, unless it is given one.
 - In full screen the menu bar is put away with the window's frame, and the items' keys go on
   working.
+
+A page that fills the screen (`element.requestFullscreen()`) does so on every platform. On Linux and
+Windows its window goes to full screen with it and back; on macOS the page gets a screen of its own.
 
 On Windows:
 

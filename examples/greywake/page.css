@@ -1,0 +1,4 @@
+html,body,#root {height:100%;margin:0;overflow:hidden}
+body {background:#070e13}
+canvas {cursor:grab}
+canvas:active {cursor:grabbing}

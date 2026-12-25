@@ -18,8 +18,12 @@ import string;
 import textwrap;
 
 with entry {
-    print(string.capwords("hello  world"), string.Formatter().format("{0}-{x}", 1, x=2));
-    print(string.Template("$who likes $what").substitute({"who": "Ada", "what": "graphs"}));
+    print(
+        string.capwords("hello  world"), string.Formatter().format("{0}-{x}", 1, x=2)
+    );
+    print(
+        string.Template("$who likes $what").substitute({"who": "Ada", "what": "graphs"})
+    );
     print(textwrap.shorten("The quick brown fox jumps over the lazy dog", width=20));
     w = textwrap.TextWrapper(width=12, initial_indent="* ", subsequent_indent="  ");
     print(w.fill("one two three four five"));
@@ -32,7 +36,9 @@ with entry {
         difflib.SequenceMatcher(None, "abcd", "bcde").ratio(),
     );
     print(
-        shlex.split("cp 'my file.txt' \"dest dir\""), shlex.quote("it's"), shlex.join(["a b", "c"])
+        shlex.split("cp 'my file.txt' \"dest dir\""),
+        shlex.quote("it's"),
+        shlex.join(["a b", "c"]),
     );
     pprint.pprint({"name": "y" * 20, "tags": ["a", "b"], "id": 7}, width=40);
     print(reprlib.repr(list(range(100))), reprlib.repr("x" * 50));
@@ -82,7 +88,9 @@ a
 import fnmatch;
 
 with entry {
-    print(fnmatch.fnmatch("data.CSV", "*.csv"), fnmatch.fnmatch("data.csv", "d?ta.[ct]sv"));
+    print(
+        fnmatch.fnmatch("data.CSV", "*.csv"), fnmatch.fnmatch("data.csv", "d?ta.[ct]sv")
+    );
     print(fnmatch.filter(["a.py", "b.txt", "c.py"], "*.py"), fnmatch.translate("*.py"));
 }
 ```
@@ -113,7 +121,9 @@ class Links(HTMLParser) {
 }
 
 with entry {
-    print(html.escape("<a href='x'>&</a>"), html.unescape("&lt;p&gt; &eacute; &#x263A;"));
+    print(
+        html.escape("<a href='x'>&</a>"), html.unescape("&lt;p&gt; &eacute; &#x263A;")
+    );
     print(html.entities.name2codepoint["eacute"], html.entities.html5["amp;"]);
     p = Links();
     p.feed("<p>See <a href=\"/one\">one</a> and <a class=x href='/two'>two</a>.</p>");

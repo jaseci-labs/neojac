@@ -1,40 +1,3 @@
-impl coast_height(x: float, z: float) -> float {
-    dx = x + 12.0;
-    dz = z - 3.0;
-    ridge = 5.0 - math.sqrt(0.23 * dx * dx + 0.28 * dz * dz);
-    bank = 0.46 * (-x - 14.0) - 0.006 * z * z;
-    far = 0.24 * (z - 46.0) + 5.0 * math.cos(x * 0.12 + 1.0) - 5.0;
-    cape = 0.44 * (x - 25.0) - 0.009 * (z - 23.0) * (z - 23.0);
-    rock = max(max(ridge, bank), max(far, cape));
-    height = min(4.15, ridge)
-        if ridge > 3.6
-        else rock
-            + 0.68 * math.sin(1.7 * x + 0.3 * z)
-            + 0.52 * math.sin(1.18 * z - 0.72 * x)
-            + 0.21 * math.cos(3.4 * x + z)
-            + 0.91 * math.sin(0.54 * x - 0.22 * z);
-    outer = max(0.0, abs(x) - 54.0, abs(z - 23.0) - 54.0);
-    if outer <= 0.0 {
-        return height;
-    }
-    height = max(-8.0, height - 0.031 * outer * outer);
-    if z > 65.0 {
-        for row in range(3) {
-            center = 100.0 + row * 60.0 + 6.0 * math.cos(x * 0.14);
-            summit = (10.0 + row * 7.0)
-                * (
-                    1.0
-                    + 0.45 * math.sin(0.058 * x + row)
-                    + 0.3 * math.cos(0.135 * x - 0.65 * row)
-                    + 0.15 * math.sin(0.6 * x + 4.0 * row)
-                );
-            ridge = summit - abs(z - center) * 0.8 - 0.5 * max(0.0, abs(x) - 190.0);
-            height = max(height, ridge);
-        }
-    }
-    return height;
-}
-
 impl grid_coordinate(index: int, core: int, step: float, growth: float) -> float {
     extra = max(0, abs(index) - core);
     curve = growth * extra * extra * extra;
@@ -184,11 +147,10 @@ impl signal(
     colors: tensor[f32, _, 4],
     bands: tensor[f32, _, 3],
     phase: f32,
-    cleared: f32,
 ) {
-    delta = bands[i, 0] - cleared;
-    active = saturate(f32(1) - abs(delta));
-    past = saturate(-delta);
+    ahead = bands[i, 0];
+    active = saturate(f32(1) - abs(ahead));
+    past = saturate(-ahead);
     stripe = bands[i, 2];
     wave = f32(0.5) + f32(0.5) * math.cos(f32(2) * bands[i, 1] - f32(3.8) * phase);
     pulse = active * wave * wave * wave;
@@ -367,214 +329,239 @@ impl model(name: str) -> Mesh {
     return mesh;
 }
 
-impl Flight.landscape(gpu: FramePlan, assets: str) {
+impl Flight.plant {
     self.groves = forest();
     self.woodland = stands(self.groves);
-    details: list[Detail] = [];
-    pack = MeshStream(assets, 16777216) if assets else None;
-    def part(name: str) -> Mesh {
-        source = "impl/beacon.boat.impl.jac"
-            if name == "Sailboat"
-            else "impl/beacon.mooring.impl.jac"
+    hierarchy = Hierarchy();
+    for (name, cell) in self.groves.items() {
+        hierarchy.leaf("Forest/" + name, cell.center(), cell.radius());
+    }
+    for (name, group) in self.woodland.items() {
+        hierarchy.combine(
+            name, ["Forest/" + cell.name for cell in group.groves], group.error()
+        );
+    }
+    self.canopy = hierarchy.plan();
+}
+
+impl Flight.model(name: str, pack: MeshStream | None) -> Mesh {
+    source = "impl/beacon.boat.impl.jac"
+        if name == "Sailboat"
+        else (
+            "impl/beacon.mooring.impl.jac"
                 if name == "Buoy"
-                else "impl/beacon.coast.impl.jac";
-        origin = "glTF · lighthouse.glb" if name == "Lighthouse" else "Generated";
-        bank = pack;
-        if bank is not None {
-            mesh = bank.load(name);
-            length = bank.compressed[name];
-            self.assets.append(
-                mesh_item(
-                    name,
-                    mesh,
-                    source,
-                    "Cooked glTF" if name == "Lighthouse" else "Cooked",
-                    length,
-                ),
-            );
-            return mesh;
-        }
+                else "impl/beacon.coast.impl.jac"
+        );
+    made = name == "Lighthouse";
+    if pack is None {
         mesh = model(name);
+        origin = "glTF · lighthouse.glb" if made else "Generated";
         self.assets.append(mesh_item(name, mesh, source, origin));
         return mesh;
     }
-    try {
-        mesh = part("Ocean");
-        rows = len(mesh.points) // 4;
-        mesh.extend(part("Headland"));
-        land_end = len(mesh.points) // 4;
-        mesh.extend(part("Lighthouse"));
-        cutter = part("Sailboat");
-        buoy = part("Buoy");
-        trees = Landscape(pack, TREE_RANGE, TREE_LEAD, "Forest")
-            if pack is not None
-            else None;
-        self.trees = trees;
-        for (name, cell) in self.groves.items() {
-            center = cell.center();
-            section = "Forest/" + name;
-            self.canopy.leaf(section, center, cell.radius());
-            source = "impl/beacon.coast.impl.jac";
-            if pack is not None and trees is not None {
-                far = pack.load(name + "-far");
-                packed = pack.compressed[name] + pack.compressed[name + "-far"];
-                (rows_high, indices_high) = pack.shapes[name];
-                details.append(trees.proxy(mesh, name, center, far));
-                info = mesh_item(
-                    name,
-                    far,
-                    source,
-                    "Cooked",
-                    packed,
-                    streamed=(rows_high, indices_high, pack.batches[name], TREE_RANGE),
-                );
-            } else {
-                near = cell.model(False);
-                far = cell.model(True);
-                indices_high = len(near.indices);
-                for span in mesh.levels(center, [(0.0, near), (TREE_RANGE, far)]) {
-                    span.group = section;
-                    details.append(span);
-                }
-                info = mesh_item(
-                    name, near, source, "Generated", alternatives=[(TREE_RANGE, far)]
-                );
-            }
-            info["kind"] = "Grove";
-            info["region"] = "Forest";
-            info["position"] = [center[0], center[1], center[2]];
-            info["behavior"] = f"{len(cell.trees)} pines. Both views select "
-                f"{indices_high // 3} triangles up close and {len(far.indices) // 3} "
-                f"at {TREE_RANGE} m and beyond.";
-            self.assets.append(info);
-        }
-        for (name, group) in self.woodland.items() {
-            self.canopy.combine(
-                name, ["Forest/" + cell.name for cell in group.groves], group.error()
-            );
-            first_index = len(mesh.indices);
-            proxy = pack.load(name) if pack is not None else group.model();
-            mesh.extend(proxy);
-            details.append(mesh.section(first_index, name));
-            card = mesh_item(
-                name,
-                proxy,
-                "impl/beacon.coast.impl.jac",
-                "Cooked" if pack is not None else "Generated",
-                pack.compressed[name] if pack is not None else 0,
-            );
-            card["kind"] = "Canopy";
-            card["region"] = "Forest";
-            card["behavior"] = f"Combines {len(group.groves)} groves within a "
-                f"{int(CANOPY_PIXELS)} pixel error budget. Frame to inspect the "
-                f"individual trees.";
-            self.assets.append(card);
-        }
-        if trees is not None {
-            details.extend(trees.reserve(mesh));
-        }
-    } except Exception {
-        if pack is not None {
-            pack.close();
-        }
-        raise;
-    }
-    first = len(mesh.points) // 4;
-    bands: list[f32] = [];
-    for (ordinal, gate) in enumerate(self.race.course) {
-        gate.build(mesh, ordinal, bands);
-    }
-    hoops = len(bands) // 3;
-    self.patrol.chart();
-    boat = skin(
-        "Windward", mesh, cutter, bands, self.patrol.palette(0.0), self.patrol.extent
+    mesh = pack.load(name);
+    self.assets.append(
+        mesh_item(
+            name,
+            mesh,
+            source,
+            "Cooked glTF" if made else "Cooked",
+            pack.pack.compressed[name],
+        ),
     );
-    self.patrol.sails = boat;
-    mooring = rigid("Mooring", mesh, buoy, bands, 24.0);
-    if self.duel is not None {
-        rival = glider();
-        self.rival_radius = max([
-            math.sqrt(sum([float(v) ** 2 for v in rival.points[i:i + 3]]))
-            for i in range(0, len(rival.points), 4)
-        ]);
-        start = len(mesh.indices);
-        opponent = rigid("Rival", mesh, rival, bands, 68.0);
-        details.append(mesh.section(start, "Rival"));
+    return mesh;
+}
+
+impl Flight.section(name: str) -> list[str] {
+    trees = self.trees;
+    if name in self.woodland {
+        return [name];
     }
-    bed_start = len(bands) // 3;
+    if trees is None {
+        return [f"Forest/{name}:0", f"Forest/{name}:1"];
+    }
+    return [trees.key(name)]
+        + ([trees.key(name, True)] if name in trees.resident else []);
+}
+
+impl Flight.groves_in(pack: MeshStream | None) {
+    objects = self.objects;
+    source = "impl/beacon.coast.impl.jac";
+    trees = Landscape(pack, TREE_RANGE, TREE_LEAD, "Forest")
+        if pack is not None
+        else None;
+    self.trees = trees;
+    for (name, cell) in self.groves.items() {
+        center = cell.center();
+        if pack is not None and trees is not None {
+            far = pack.load(name + "-far");
+            packed = pack.pack.compressed[name] + pack.pack.compressed[name + "-far"];
+            (rows, corners) = pack.pack.shapes[name];
+            trees.proxy(objects, name, center, far);
+            info = mesh_item(
+                name,
+                far,
+                source,
+                "Cooked",
+                packed,
+                streamed=(rows, corners, pack.pack.clusters[name], TREE_RANGE),
+            );
+        } else {
+            near = cell.model(False);
+            far = cell.model(True);
+            corners = len(near.indices);
+            objects.levels("Forest/" + name, center, [(0.0, near), (TREE_RANGE, far)]);
+            info = mesh_item(
+                name, near, source, "Generated", alternatives=[(TREE_RANGE, far)]
+            );
+        }
+        info["kind"] = "Grove";
+        info["region"] = "Forest";
+        info["position"] = [center[0], center[1], center[2]];
+        info["behavior"] = f"{len(cell.trees)} pines. Both views select {corners // 3} "
+            f"triangles up close and {len(far.indices) // 3} at {TREE_RANGE} m and "
+            f"beyond.";
+        self.assets.append(info);
+    }
+    if trees is not None {
+        trees.reserve(objects);
+    }
+}
+
+impl Flight.canopies(pack: MeshStream | None) {
+    for (name, group) in self.woodland.items() {
+        proxy = pack.load(name) if pack is not None else group.model();
+        self.objects.put(name, proxy);
+        card = mesh_item(
+            name,
+            proxy,
+            "impl/beacon.coast.impl.jac",
+            "Cooked" if pack is not None else "Generated",
+            pack.pack.compressed[name] if pack is not None else 0,
+        );
+        card["kind"] = "Canopy";
+        card["region"] = "Forest";
+        card["behavior"] = f"Combines {len(group.groves)} groves within a "
+            f"{int(CANOPY_PIXELS)} pixel error budget. Frame to inspect the individual "
+            f"trees.";
+        self.assets.append(card);
+    }
+}
+
+impl Flight.dye(shape: str, ahead: int) {
+    first = self.objects.shape(shape, build_hoop()).first();
+    bands = self.objects.attach([f32(v) for v in hoop_bands(ahead)]);
+    program = shader(
+        "compute",
+        kernel(signal).code("portable"),
+        [
+            Port("points", "storage", POINTS, first=first),
+            Port("colors", "storage", COLORS, first=first),
+            Port("bands", "storage", ATTRIBUTES, first=bands),
+        ],
+    );
+    self.modifiers.append((shape, HOOP_POINTS, program));
+}
+
+impl Flight.tide(sea: Mesh) {
+    rows = len(sea.points) // 4;
     stride = SEA_CELLS + 1;
     if rows != stride * stride {
         raise ValueError("Ocean grid dimensions differ from the cooked coast");
     }
     spacing = [
         max([
-            abs(mesh.points[4 * i] - mesh.points[4 * j])
+            abs(sea.points[4 * i] - sea.points[4 * j])
             for j in [max(0, i - 1), min(i + 1, SEA_CELLS)]
         ])
         for i in range(stride)
     ];
+    bed: list[f32] = [];
     for i in range(rows) {
-        x = float(mesh.points[4 * i]);
-        z = float(mesh.points[4 * i + 2]);
-        bands.extend([
+        x = float(sea.points[4 * i]);
+        z = float(sea.points[4 * i + 2]);
+        bed.extend([
             spacing[i % stride],
             spacing[i // stride],
             f32(coast_height(x, z)),
         ]);
     }
-    start_uv = len(bands) // 3;
-    bands.extend([f32(0)] * (3 * rows));
-    for i in range(rows, land_end) {
-        bands.extend([
-            mesh.points[i * 4] / f32(ROCK_SPAN) + f32(0.5),
-            mesh.points[i * 4 + 2] / f32(ROCK_SPAN) + f32(0.5),
-            f32(1),
-        ]);
-    }
-    bands.extend([f32(0)] * (3 * (len(mesh.points) // 4 - land_end)));
-    rock = VirtualTexture(
-        gpu, 10, ROCK_GRID, stone_tile(ROCK_GRID.levels() - 1, 0, 0), False
-    );
-    self.rocks = Clipmap(rock, stone_tile, 2);
-    lights = shader(
-        "compute",
-        kernel(signal).code("portable"),
-        [
-            Port("points", "storage", 0, first=first),
-            Port("colors", "storage", 2, first=first),
-            Port("bands", "storage", 3),
-            Port("phase", "uniform", 1),
-            Port("cleared", "uniform", 2),
-        ],
-    );
+    first = self.objects.shape("Ocean", sea, WAVE_TRAVEL).first();
+    self.objects.add("Ocean", "Ocean");
     waves = shader(
         "compute",
         kernel(swell).code("portable"),
         [
-            Port("points", "storage", 0),
-            Port("normals", "storage", 1),
-            Port("colors", "storage", 2),
-            Port("bed", "storage", 3, first=bed_start),
-            Port("phase", "uniform", 1),
+            Port("points", "storage", POINTS, first=first),
+            Port("normals", "storage", NORMALS, first=first),
+            Port("colors", "storage", COLORS, first=first),
+            Port("bed", "storage", ATTRIBUTES, first=self.objects.attach(bed)),
         ],
     );
-    modifiers = [
-        ("Swell", rows, waves, 0.232),
-        ("Signal bands", hoops, lights, 0.0),
-        boat.modifier,
-        mooring,
-    ];
-    if self.duel is not None {
-        modifiers.append(opponent);
+    self.modifiers.append(("Swell", rows, waves));
+}
+
+impl Flight.stock(assets: str) {
+    self.plant();
+    objects = self.objects;
+    pack = MeshStream(assets, 16777216) if assets else None;
+    try {
+        self.tide(self.model("Ocean", pack));
+        land = self.model("Headland", pack);
+        for i in range(0, len(land.points), 4) {
+            land.charts.extend([
+                land.points[i] / f32(ROCK_SPAN) + f32(0.5),
+                land.points[i + 2] / f32(ROCK_SPAN) + f32(0.5),
+                f32(1),
+            ]);
+        }
+        objects.put("Headland", land);
+        objects.put("Lighthouse", self.model("Lighthouse", pack));
+        cutter = self.model("Sailboat", pack);
+        objects.put("Mooring", self.model("Buoy", pack));
+        self.groves_in(pack);
+        self.canopies(pack);
+    } except Exception {
+        if pack is not None {
+            pack.close();
+        }
+        raise;
     }
+    for (shape, ahead) in [(HOOP_MESH, 1), (HOOP_NEXT, 0), (HOOP_PASSED, -1)] {
+        self.dye(shape, ahead);
+    }
+    self.yard.dress(objects);
+    self.patrol.chart();
+    objects.put("Windward", cutter);
+    self.patrol.bend(objects, 0.0);
+    if self.duel is not None {
+        rival = glider();
+        self.rival_radius = max([
+            math.sqrt(sum([float(v) ** 2 for v in rival.points[i:i + 3]]))
+            for i in range(0, len(rival.points), 4)
+        ]);
+        objects.put("Rival", rival);
+    }
+}
+
+impl Flight.install(gpu: FramePlan) {
+    rock = gpu.virtual_texture(
+        10, ROCK_GRID, stone_tile(ROCK_GRID.levels() - 1, 0, 0), False
+    );
+    self.rocks = Clipmap(rock, stone_tile, 2);
+    self.objects.light(
+        "Lantern", Lamp(-12.0, 14.73, -3.0, 6.0, 14.0, 6.72, 1.568, radius=1.1)
+    );
+    self.objects.light(
+        "Window",
+        Lamp(-9.15, 6.15, -3.46, 3.8, 2.5, 1.3, 0.425, radius=0.35, shadow=True),
+    );
     deferred(
         gpu,
-        mesh,
-        details=details,
-        modifiers=modifiers,
-        texture=SurfaceMap(start_uv, ROCK_GRID),
-        attributes=bands,
-        reflective_size=256,
+        self.objects,
+        modifiers=self.modifiers,
+        surface_pages=ROCK_GRID,
+        probes=Probes(spacing=2.0),
         shadow_page=1024,
         contact_length=0.6,
         reflection_length=90.0,
@@ -586,11 +573,6 @@ impl Flight.landscape(gpu: FramePlan, assets: str) {
             anisotropy=0.48,
         ),
         occlusion=DEPTH_CULLING,
-        lights=[
-            PointLight(-12.0, 14.73, -3.0, 6.0, 14.0, 6.72, 1.568, radius=1.1),
-            PointLight(
-                -9.15, 6.15, -3.46, 3.8, 2.5, 1.3, 0.425, radius=0.35, shadow_size=256
-            ),
-        ],
+        lamp_shadows=1,
     );
 }

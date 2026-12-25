@@ -30,8 +30,16 @@ obj Point3(Point) {
 with entry {
     p = Point(x=1, y=2);
     a: any = Point3(x=1);
-    print(type(p), type(p).__name__, type(a) is Point3, type(a) == Point, a.__class__.__name__);
-    print(isinstance(a, Point), issubclass(Point3, Point), callable(p.norm), callable(p));
+    print(
+        type(p),
+        type(p).__name__,
+        type(a) is Point3,
+        type(a) == Point,
+        a.__class__.__name__,
+    );
+    print(
+        isinstance(a, Point), issubclass(Point3, Point), callable(p.norm), callable(p)
+    );
     name = "y";
     setattr(p, name, 10);
     print(getattr(p, name), hasattr(a, "z"), hasattr(a, "w"), getattr(a, "w", -1));
@@ -186,7 +194,13 @@ with entry {
         print("type arg", kind(t).name);
     }
     print(describe[Author](), "|", same[int, int](), same[int, str](), zero_of[str]());
-    print([m.name for m in members(Color)], bits(u8), bits(f32), signed(u16), signed(float));
+    print(
+        [m.name for m in members(Color)],
+        bits(u8),
+        bits(f32),
+        signed(u16),
+        signed(float),
+    );
     print(family[Author](), "|", family[Post]());
 }
 ```

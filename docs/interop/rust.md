@@ -4,7 +4,7 @@ keywords: Rust, Rust toolchain, Rust target, wasm32-wasip1, Rust standard librar
 ---
 # Rust
 
-`neojac cargo`, `neojac rustc` and `neojac rustdoc` run Rust 1.99, for every target below, from
+`neojac cargo`, `neojac rustc` and `neojac rustdoc` run Rust 1.100, for every target below, from
 any machine neojac runs on, with nothing else installed. They are the same Rust that compiles a
 program's [Rust modules](rust-modules.md), and share one LLVM with neojac.
 
@@ -45,14 +45,13 @@ a large machine:
 neojac: compiling Rust's standard library for x86_64-unknown-linux-musl
 ```
 
-neojac fetches the source and keeps it and what it compiled in its
-[store](../toolchain/store.md); nothing is written beside neojac. Only that first build needs the
-network.
+neojac carries the source, so this needs no network, and keeps what it compiled in its
+[store](../toolchain/store.md); nothing is written beside neojac.
 What it compiled is kept by what it was made from: the library's source, the rustc that compiled
 it, and the arguments each of its crates was compiled with. A neojac that compiles the library the
 same way takes what is there, and one that compiles it another way compiles its own.
 `neojac rustc --print sysroot --target <target>` prints where a target's standard library is: the
-one neojac carries for its machine, written out in its store, the fetched one for any other.
+one neojac carries for its machine, written out in its store, the compiled one for any other.
 
 ## C and C++ in a crate's build
 
@@ -94,7 +93,8 @@ neojac build: a crate's build takes -o and --release, and '--target' is an optio
   cargo tells one build of the toolchain from another. `neojac-build:` names the build of rustc.
   `neojac-std:` names the standard libraries that rustc compiles against, as they are installed
   here. It accounts for the build plan saved with the standard library and the installed
-  library files. Rebuilding the Jac compiler alone or changing its executable name keeps
+  library files, by relative name and contents, independent of their timestamps.
+  Rebuilding the Jac compiler alone or changing its executable name keeps
   this identity. Cargo recompiles crates when either line changes.
 
 ## Differences from rustup's Rust

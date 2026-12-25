@@ -40,11 +40,7 @@ impl build(gpu: FramePlan) {
     dust = Port("dust", "storage");
     clip = Port("pos", "position");
     gpu.compute(
-        "Orbit",
-        COUNT,
-        shader(
-            "compute", kernel(orbit).code("portable"), [dust, Port("dt", "uniform", 1)]
-        ),
+        "Orbit", COUNT, shader("compute", kernel(orbit).code("portable"), [dust])
     );
     backdrop = shader(
         "vertex",
@@ -54,32 +50,11 @@ impl build(gpu: FramePlan) {
     sky = shader(
         "fragment",
         kernel(corona).code("portable"),
-        [
-            Port("uv", "input"),
-            Port("color", "color"),
-            Port("pitch_y", "uniform", 5),
-            Port("zoom", "uniform", 6),
-            Port("roll_x", "uniform", 7),
-            Port("roll_y", "uniform", 8),
-            Port("phase", "uniform", 9),
-        ],
+        [Port("uv", "input"), Port("color", "color")],
     );
     gpu.draw("Photon ring", 3, backdrop, sky, "triangles");
     particles = shader(
-        "vertex",
-        kernel(project).code("portable"),
-        [
-            dust,
-            clip,
-            Port("tint", "output"),
-            Port("yaw_x", "uniform", 2),
-            Port("yaw_y", "uniform", 3),
-            Port("pitch_x", "uniform", 4),
-            Port("pitch_y", "uniform", 5),
-            Port("zoom", "uniform", 6),
-            Port("roll_x", "uniform", 7),
-            Port("roll_y", "uniform", 8),
-        ],
+        "vertex", kernel(project).code("portable"), [dust, clip, Port("tint", "output")]
     );
     glow = shader(
         "fragment",

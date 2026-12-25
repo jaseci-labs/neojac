@@ -1,6 +1,6 @@
-"""Run the native Vulkan view of Perihelion."""
+"""Perihelion: a million grains of dust in orbit around a black hole."""
 import time;
-import from engine.studio { Inspector }
+import from jacgame.studio { Inspector }
 
 def run;
 

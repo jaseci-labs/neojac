@@ -78,7 +78,11 @@ class = "window_limits.limits.WindowLimits"
    `class` is `<plugin>.<module>.<Class>`: here `WindowLimits` of `limits.jac` in the package's
    directory. `interface_ver` is the version of the abstraction's interface you wrote the plugin
    for, as the abstraction's `jac.toml` gives it: 1 for `limits` and most others, 2 for `files` and
-   `schedule`, 3 for `llm`, 4 for `auth` and `transport` (`neojac docs plugins`). It is required.
+   `schedule`, 4 for `llm`, `auth` and `transport` (`neojac docs plugins`). It is required.
+
+   A plugin for a model fills `llm`, and defines `open`, `ask` and `reads` (`neojac docs
+   by-answerers`). One for a coding agent fills `agent` (`neojac docs agent`, "A plugin of your
+   own").
 
    A scheduler returns its timers from `timers(work)`. The listener runs them.
    A transport accepts an immutable request handler in `listen` so workers can
@@ -252,7 +256,7 @@ JAC_LIMITS=window_limits JAC_LIMITS_LONGEST_WAIT=5 ./main   # [0, 0, 5]
 
    In an app, the variable is given to the app's program the same way:
    `JAC_STORE=jsonstore dist/api-linux-x86_64`. Keep such a project beside the plugin as its
-   test: neojac's own are `tests/driver/apps.jac`'s, which run one service under both plugins of
+   test: neojac's own are `tests/integration/apps.jac`'s, which run one service under both plugins of
    every abstraction and compare what a client prints.
 
 5. **For `ui` or `bundler`, write a table and no class.** Nothing of such a plugin runs with the

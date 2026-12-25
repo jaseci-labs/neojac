@@ -1,6 +1,6 @@
 ---
 description: neojac code, a project worked on in a browser, or in a window of its own and as the app Neojac on macOS, Linux and Windows - its architecture as a picture that follows the project as it is edited, a module's code read by the language server, sessions of work with coding agents, the project's history, its repository with the pull requests, issues and workflow runs its host holds, its apps run where they can be seen, and neojac's documentation beside them, dark or light; a directory with no archwire.jac, opened as it is; the page served by another program, for someone else's browser, to one who drives and any number who watch; and a project recorded as files a page reads with no server.
-keywords: code, engine, Game Studio, Perihelion, Vulkan, FrameGraph, gameview, Playtest, Greywake, workbench, viewer, desktop, neojac desktop, open projects, close a project, switch project, sidebar, welcome, --welcome, first start, no project, clone a repository, open a folder, install progress, adding an agent, docs reader, dark theme, light theme, neojac_theme, --window, Neojac.app, app.log, NEOJAC_CODE_FOR, WSL, Windows Subsystem for Linux, WSL project, Open in WSL, wsl.localhost, NEOJAC_WSL_NEOJAC, coding agent, agent session, history slider, running app, empty project, blank project, new project, make this a repository, git init, Repo view, repository view, changes, branches, pull request, review, issues, Actions, workflow run, GitHub, sign in to GitHub, device code, oauthClientId, single sign-on, SSO, publish to GitHub, hosted, token, secret, origin, CORS, watcher, driver, gateway, recording, where.json
+keywords: code, JacGame Studio, Perihelion, FrameGraph, Playtest, Greywake, workbench, viewer, desktop, neojac desktop, open projects, close a project, switch project, sidebar, welcome, --welcome, first start, no project, clone a repository, open a folder, install progress, adding an agent, docs reader, dark theme, light theme, neojac_theme, --window, Neojac.app, app.log, NEOJAC_CODE_FOR, WSL, Windows Subsystem for Linux, WSL project, Open in WSL, wsl.localhost, NEOJAC_WSL_NEOJAC, coding agent, agent session, history slider, running app, empty project, blank project, new project, make this a repository, git init, Repo view, repository view, changes, branches, pull request, review, issues, Actions, workflow run, GitHub, sign in to GitHub, device code, oauthClientId, single sign-on, SSO, publish to GitHub, hosted, token, secret, origin, CORS, watcher, driver, gateway, recording, where.json
 ---
 # code
 
@@ -62,9 +62,9 @@ language is taken into a project by [`neojac absorb`](packages.md#taking-in-a-re
 **A project whose wiring has errors is opened too,** with each error drawn where it is, where
 [`neojac arch`](arch.md#the-whole-project-is-checked) refuses it.
 
-**The page goes from one project to another.** The pane of sessions lists the projects that are
-open, in the order they were opened: the one the page shows, with its sessions under it, and
-each other as a row.
+**The sessions pane lists open projects in the order they were opened.** When several
+projects are open, each expanded session list scrolls independently. In the desktop app,
+switching projects keeps your rows expanded or folded in that window.
 
 - **A project is open from when it is opened,** from a page or in
   [the app](#neojac-as-an-app), with the one the page showed then, **until it is closed** from
@@ -76,11 +76,12 @@ each other as a row.
   none serves, this `neojac code` starts another there, as you would by running it in that
   directory, and the page goes to it when it is up. What it started ends with it, however it
   ends.
-- **A row says what its project is doing:** `2 working` while its agents have turns running,
-  `needs you` when one of them waits for your answer, and otherwise when the project was opened
-  last. Unfolded, a session that is working or waiting is marked so. The page asks every four
+- **Other projects show their activity** with labels like `2 working` while their agents
+  have turns running or `needs you` when one waits for your answer.
+  Unfolded, a session that is working or waiting is marked so. The page asks every four
   seconds while it is visible, and its server asks each other open project's own `neojac code`.
-- **Open projects of one name say where each is,** under the name.
+- **Projects with the same name** show enough of each folder path to distinguish them.
+  Hover over a label to see the full path.
 - **A row's button closes its project,** shown when the pointer is on the row. The project
   leaves the list, and what it kept, its sessions and its files, stays with it. Where its agents
   are at work or its app is running, the button asks first and closes at a second click.
@@ -400,15 +401,18 @@ distribution first.
   Recent, where Windows' welcome lists it beside the projects on Windows.
 - **The app puts its own release for Linux into the distribution,** the first time a project
   or the welcome of that distribution is opened, and again once the app is a newer release.
-  It is the app's own version, so the two are never different releases. The app fetches
+  For a publicly readable release the app downloads
   `neojac-<version>-linux-<machine>.gz` from its release, checks it against the release's
   `.sha256`, and writes it to `~/.local/share/neojac/app/<version>/neojac` in the distribution
   (under `$XDG_DATA_HOME` where that is set), taking away the version it put there before.
+  For private or offline setup, put the matching Linux archive, checksum and release
+  manifest in a Windows directory. Set `NEOJAC_RELEASE_DIR` to that directory before
+  starting the Windows app. It uses the [same checks as a cross-build](build.md#--target-building-for-another-platform).
 - **Every window says how far that is,** under its bar, with a bar that fills: `Starting
   Ubuntu...`, `Fetching neojac <version> for Ubuntu: 120.0 of 310.4 MB`, then `Putting neojac
-  <version> into Ubuntu: ...`. It is fetched in parts, each tried again where the connection
-  fails, and kept in [the store](store.md) on Windows, so a second distribution, or the same
-  one again, is given it without a second fetch.
+  <version> into Ubuntu: ...`. Network downloads resume after an interrupted connection.
+  The Windows [store](store.md) keeps the verified command from either source, so
+  another distribution can use it offline.
 - **A project in a distribution is opened while you go on.** What asked for it is answered at
   once, and the window goes to the project when its server is up; `neojac code --window` run in
   such a folder prints `Neojac is opening it, in a distribution of the Windows Subsystem for
@@ -446,6 +450,7 @@ In neojac's configuration directory, beside the list of projects:
 | `app.lock` | A lock the app holds for as long as it runs, by which a second start knows one is running. It ends with the app however the app ended |
 | `app.json` | Where the app that is running is asked: an address on this machine and a key made at its start, readable by you alone |
 | `app.log` | What the app and its servers printed, of the app's last run |
+| `preferences.json` | Desktop settings shared across projects, including how Jac modules open |
 | `welcome/` | The directory [the welcome](#the-welcome-no-project) is served from. neojac keeps nothing in it |
 
 A Neojac whose windows a tool shows keeps its own three, named for the tool (`app-<port>.lock`,
@@ -518,9 +523,9 @@ opens [the welcome](#the-welcome-no-project) and no project.
 ## The picture and the code
 
 - **Click a box to select it.** The diagram highlights its direct dependencies and the boxes
-  that depend on it. Select a layer to read its description or a module to see its source.
+  that depend on it. Select a layer or module to read its description.
   Click another box to switch selections. Click the background or press Escape to clear the
-  highlights and close the source. The URL records the selection (`chosen=layer%3Acore`).
+  highlights and close the description. The URL records the selection (`chosen=layer%3Acore`).
   - **A double click on a layer or a module opens it:** the picture becomes the picture of what
     it holds. The line of crumbs at the top left of the picture, under its bar, says where it is,
     and each part of that line goes back.
@@ -532,13 +537,16 @@ opens [the welcome](#the-welcome-no-project) and no project.
   a pinch, or the wheel with Ctrl or Cmd held, zooms where the pointer is. At the lower right,
   `−` and `+` zoom, the percentage fits the picture so that it reads (a tall one to its width),
   and the frame beside it shows the whole picture however small. A double click on the background
-  fits it again. Until it is moved by hand, the picture stays fitted as the window, the panels
-  around it and the cards on it change.
+  fits it again. At maximum zoom, zoom in again over a box with an arrow to open it,
+  or select it and press the plus button. At minimum zoom, zoom out again to go up
+  one breadcrumb. Until you move the camera, the picture stays fitted as the window,
+  panels and cards change.
 - **One picture becomes the next.** A box that is in both moves to its new place and takes its
   new size and colors, a line that still joins the same two boxes is routed anew as they move,
   what is gone fades and what is new comes in last. A layer opened grows out of its box, and
-  going back folds it into that box again. A browser that asks for reduced motion is shown each
-  picture at once.
+  going back folds it into that box again. Filtering declarations or resizing the window
+  positions the nodes immediately. Turn on **Reduce motion** in Settings or in your system
+  preferences to skip transitions between pictures.
 - **A legend at the lower left says what the picture's marks mean:** the bar at a box's edge
   that tells a layer from a module, a space or an app, a dashed box, a box across the width, the
   chevron of a box that opens, a solid arrow and a dotted one, lines that join, the words beside
@@ -550,12 +558,10 @@ opens [the welcome](#the-welcome-no-project) and no project.
   it imports and which rules allow the import. Thicker arrows carry more distinct names.
   Click the arrow to list the names and read the rules. A shared line lists imports for
   all its branches. Press Escape or click elsewhere to dismiss the list.
-  - **Click an imported name** to open its declaration in the source panel without
-    leaving the diagram. If the project has no declaration for the name, as with an
-    external package, the panel opens the line that imports it.
-- **Find** looks up a layer, a module or a wired name as it is typed (`/` goes to it). A layer or
-  a module is opened; a name opens the module that provides it, with its code at the name's
-  declaration.
+  - **Click an imported name** to follow it to its declaration. For a Jac function with an
+    inline body, this opens the function graph. An external name can lead to its import.
+- **Find** looks up a layer, module or wired name as you type. Press `/` to focus it.
+  Opening a module shows its declarations. A name takes you to the provider.
 - **Layers and Spaces** switch the view, in a project of more than one space, and a project
   with profiles has a list of them.
 - **Layer summaries** appear in the diagram. Hover over a layer or focus it with the
@@ -565,33 +571,56 @@ opens [the welcome](#the-welcome-no-project) and no project.
   again. A layer that is chosen takes the card's place until nothing is chosen.
 - **Changes** always carries the lines added and removed since the revision it compares with,
   whatever is shown. Pressed, it marks [what has changed](arch.md#what-has-changed---diff) on the
-  picture. Hover over **Changes** to see the comparison point and file count. The code pane
-  shows the changes for the open module, layer or project.
-  - **The code is a diff:** the lines added in green, the lines removed in red where they stood,
-    and the unchanged code between changes folded to a line that a click opens (**Whole file**
-    shows it all).
-  - **The arrows above the code** (`p` and `n`) step through every change of what is open, on from one
-    file to the next; `[` and `]` step by file, and a list names the files by module. A module's
-    files come before those of the modules that take from it, so a change is read before what
-    depends on it. The count says where that is: `37 of 102 · file 3 of 9`.
-  - **The picture says what is being read:** the box that holds the file shown is outlined, and
-    opening a layer or a module in the picture narrows the code to its changes.
+  picture. Hover over **Changes** to see the comparison point and file count.
+  - Toggle **Changes** while exploring a Jac module or body to keep your place.
+    The same marks follow you from a module to a declaration and into a body.
+    An amber `~ +8 −2` means eight lines were added and two removed. A type’s totals
+    include its methods, even when their bodies live in annexes. Green marks new
+    code. Inside nodes, a green plus and a red minus identify added and removed lines.
+  - Click a card’s change count to jump to its first change, including changes in
+    implementation annexes. Use **Previous** and **Next** or press `p` and `n` to visit each change in the current project,
+    layer or module. Press `[` and `]` to move by file, or choose a file by module.
+    Files appear in dependency order. The counter shows your place in that order.
+  - For files such as `archwire.jac`, the source pane folds unchanged lines between
+    changes. Click a fold to open it or select **Whole file**.
   - The card of an arrow lists the names it gained and lost, and a click on an arrow that is new
     or changed shows its wire in `archwire.jac`.
 
   `neojac code --diff` opens the page with it on.
-- **Select or open a module to read its source.** Drag the left edge of the source panel to
-  resize it. Use the diagonal arrows beside `×` to expand the file across the diagram.
-  Click them again to restore the same file beside the diagram. The conversation stays in place.
-  On narrow screens the panel opens below the diagram. Click `×` to close it and
-  clear the selection. The panel stays closed when the diagram refreshes. Select a module
-  to reopen it. The browser’s Back button returns to the previous view.
-- **A name in the code is what the language server says of it.** Resting on a name shows what it
-  is. A click marks its other uses in the file; a click with Ctrl or Cmd held, or a double click, goes to its
-  definition, and from there to its declaration: on a function whose body is in an impl annex, it
-  goes back and forth between the declaration and the impl. The list at the right of the file's
-  name is its outline: what the file declares. Names are colored by what they are, and a diagnostic is underlined where it is. The code's text is selected by a drag and copied as any text is, without
-  its line numbers, and the click that ends a drag marks nothing.
+- **Settings → Code → Open Jac modules as** lets you choose **Program graph**
+  (the default) or **Source code**. The choice applies to the current file when you
+  close Settings and to modules you open later. Source code opens the original
+  source pane alongside the wiring diagram. In both Code and Files, the source pane
+  renders a scrolling window for large files. The language server still sees the
+  entire working Jac file. Switching to Swarm and back keeps your reading position
+  when the project is unchanged.
+- **Double-click a Jac module** or press Enter to open it in your preferred view.
+  In the program graph, each archetype’s node lists its fields. Its methods and abilities branch off as
+  separate nodes. Filter by name or signature to narrow the picture.
+  The toolbar stays in place as you explore. Use the breadcrumbs to return to an
+  enclosing type, module or layer. **Wires** shows the module and its dependencies.
+  Project search lists matching nodes in the current picture first. Choose a result
+  to select the node and bring it into view.
+- **Click once to select a node. Double-click or press Enter to open it.** Open an
+  archetype to focus on its members, or open a function, method or ability to see its body, including
+  an implementation in an annex. Read the highlighted statements from top to bottom.
+  A single click on a name selects its statement. The highlighted wires show where
+  control comes from and where it can go next. Selecting a declaration traces its
+  connection back to its parent, even when the parent is off screen.
+  Choose a label on a connecting line to emphasize that path. Use the minus button
+  to fold a region. **Body** and **Finally** appear side by side. The dashed
+  **Finally** connector marks cleanup that runs whenever the try statement exits,
+  including on an early return.
+  The graph shows the source structure. It does not trace an actual execution.
+- **Hover over a name** to inspect it. Double-click to see its declaration, with the
+  owning archetype in view. Ctrl-click or Cmd-click for its definition, or Alt-click
+  for implementations. Double-click `spawn` or `visit` for the
+  abilities that may fire. Right-click a name to find references or go to its type.
+  Drag to pan. The legend follows the current picture. Zoom, fit and background preferences
+  apply to declarations and bodies too. Back or Escape restores the
+  previous view, including its filter, zoom and folded regions.
+- **History** opens Jac declarations and bodies at the selected revision. Follow a
+  definition to see it in that revision. Use **Repo → Files** to read a whole file.
 - **The page follows the project.** It asks the server each second whether a file it read has
   changed, and the server reads the project again when one has.
 - **A wiring error is drawn where it is.** `neojac code` does not refuse a project with errors: it
@@ -600,11 +629,11 @@ opens [the welcome](#the-welcome-no-project) and no project.
   browser when neojac is built, and it is served from the same address as the picture, or by
   [its host](#hosted-for-someone-elses-browser).
 
-The code view is a client of [the language server](lsp.md): `neojac code` starts a `neojac lsp` of
-its own the first time code is shown, and relays between it and the page. So what a name is said
-to be is what an editor is told, and the first answer about a file waits for its program to be
-checked, which the code view says while it lasts (`checking main.jac...`). Opening a file
-starts document analysis. The first **Find references** request starts indexing the
+The program graph and file reader share [the language server](lsp.md) started by
+`neojac code`. Moving between declarations and bodies in the same program keeps its
+analysis active. You can follow a unique declaration and its `impl` in either direction
+while the program is being checked. A use inside a body can still wait for the
+compiler to resolve it. The first **Find references** request starts indexing the
 project's other programs. Other languages have syntax highlighting without Jac language
 services. Only files of the project and of neojac's runtime are shown.
 
@@ -615,83 +644,248 @@ The pressed button on the right of the top bar shows which workspace is open.
 | Button | Shows |
 |---|---|
 | **Code** | The picture with its code, and one session's conversation beside it. It is what the page opens on |
-| **Studio** | [Game Studio](#game-studio), when turned on in Settings |
+| **Studio** | [JacGame Studio](#jacgame-studio), in a project that uses JacGame |
 | **Swarm** | [The swarm](#the-swarm): the sessions' conversations side by side, in place of both |
 | **Repo** | [The repository](#the-repository): its changes, files, history and branches, and its host's pull requests, issues and runs, in place of both |
 | **Docs** | [The docs](#the-docs), in place of the picture |
 
-## Game Studio
+## JacGame Studio
 
-**Engine 0.5 Preview** supports native Vulkan games and WebGPU browser games.
-To try the same scene in both, open `examples/greywake` and switch between
-**beacon** for interactive flight and **passage** for the camera tour.
-The time trial runs as **greywake**. Each program runs only when you choose **Run**.
+A **JacGame** game is one program that runs in a Vulkan window and in a WebGPU page.
+To start your own, see [Making games](games.md). To see what it can do, open an example
+directory in Studio, select an app and choose **Run**.
+You can also run `neojac dev` followed by the app name in that directory.
 
-Choose **Settings → Workspaces → Game Studio**. **Studio** appears beside **Code**.
-To start here each time, choose **Studio** in **Open projects in**. Switching
-Game Studio off returns that choice to Code. Opening Studio leaves the decision to run
-a project to you.
+| Game | Directory | Native Vulkan app | Browser WebGPU app |
+|---|---|---|---|
+| Star Catch | `examples/starcatch` | `starcatch` | `starlight` |
+| Cube Shooter | `examples/cube_shooter` | `shooter` | `bullseye` |
+| Perihelion | `examples/perihelion` | `perihelion` | `observatory` |
+| Greywake time trial | `examples/greywake` | `launch` | `greywake` |
+| Beacon Sound | `examples/greywake` | `beacon` for interactive flight | `passage` for the camera tour and cockpit flight |
 
-For a native scene, open `examples/perihelion` and choose **Studio → Run**.
-Select **Orbit** in the outliner to inspect the compute dispatch. **Accretion disk**
-reads the same storage binding to draw the particles. **World** names the costliest
-GPU pass in the latest sample. Open **Builds** for frame history, the driver number
-and all GPU pass times in render order. The longest bar fills the track and is
-highlighted. A zero is a measured value. **No timestamp** means the device
-did not report a duration for that pass.
-Choose **Polar** to look down on the disk. In **Playtest**, pause and step once
-to advance the orbits by 1/60 second. This scene has no recorded timeline.
+Both apps of a game run the same program and import the same modules. The page adds
+[`jacgame.player`](games.md#in-a-page-jacgameplayer), which plays it.
 
-In `examples/greywake`, choose **Studio → beacon → Run** for the native
-[Beacon Sound flight](https://github.com/jaseci-labs/neojac/blob/main/examples/greywake/README.md#beacon-sound).
-Pick **Channel** and pause in **Playtest** to inspect a wave. Choose
-**Fly the channel** to run the pilot, then click a split in **Gameplay**
-to rewind the flight. Capture a take, change the camera and choose
-**Compare with current** to reproduce the recorded view offscreen. In **World**,
-select **Lighting** to follow its sampled textures back to **Surface**.
+For a small native game, start with [Hold the Light](#a-2d-canvas).
+For Rocket Arena, follow **Run it** in `examples/jaclang_org/README.md`
+and open **Tech demo** on the local site. For Vulkan, run
+`neojac dev rocket` in `examples/jaclang_org`.
 
-For the [Beacon Sound tour](https://github.com/jaseci-labs/neojac/blob/main/examples/greywake/README.md#beacon-sound-tour),
-choose **Studio → passage → Run**. The browser uses WebGPU to render
-the same coast and camera path. In **Sequence**, scrub to tick 420,
-inspect **Windward** and save a take. Move to the waterline at tick 120
-and compare the saved view. Saving or comparing an image accumulates
-four samples at a fixed camera pose, as in the native sequence export.
-While a take is open, the detail panel
-shows the selected object's saved properties. Choose **Return to live**
-to resume inspection at the waterline. Select **Mooring** at tick 45
-to inspect the buoy's velocity, spin and rotation. The native game runs
-the solver. The browser samples the recorded poses for the same ticks.
+**Studio** appears beside **Code** in a project that uses JacGame, as soon as a module
+imports it. **Settings → Workspaces → JacGame Studio** offers it in every project, or never.
+To start here each time, choose **Studio** in **Open projects in**: other projects open in
+Code. Opening Studio leaves the decision to run a project to you. When an agent you follow
+starts a game, Studio opens by itself.
 
-For the time trial, choose **Studio → greywake → Run**. It needs WebGPU and WebAssembly
-on localhost or HTTPS. If the desktop webview lacks WebGPU, open the address from
-`neojac code` in a WebGPU browser. **Builds** identifies the adapter and tells you when
-the device lacks timestamp queries.
-Wait for **North Reach** to appear. The player steers a launch through three buoys to
-the harbor. The same running app stays open across all six screens.
+The running game fills the window and everything else floats over it. You watch an agent
+work in the game itself, point at what you want changed, and decide what to keep.
 
-| Screen | What to try |
+| Where | What it does |
 |---|---|
-| World | Drag to orbit, scroll to zoom and click to pick. Choose a camera, show bounds or wireframe, save a view, or use **Frame** and **Isolate** on the selection. **Lock** keeps its details visible while you pick another object. |
-| Assets | Check mesh triangle counts, buffer sizes, surface properties and shared colors. Search project files and preview an image, audio clip or video the browser supports, up to 12 MiB. **Open file** takes you to Repo. |
-| Gameplay | Select a checkpoint, see the next objective, or click a crossing time to rewind. **Open rules** shows the source. |
-| Sequence | Play the camera move, scrub to a tick or step one frame. Select a track to inspect its subject. Choose Wingbeat to watch joint angles change. |
-| Playtest | Use **Play** and steer with WASD or the arrow keys. **Harbor approach** runs the pilot from the start. Replay a run or step through its inputs. Playing manually after rewinding replaces the rest of that run. |
-| Builds | Read local build status, draw counts and sampled frame intervals. The **Frame interval p95** and the graph use time between frames, including browser scheduling. **Completion p95**, when supplied, measures the time from starting work on a frame through notification that the GPU queue has finished it. The budget comes from the game's tick rate. Games with GPU timing support also report the 95th percentile of GPU render times. Open **CI runs** for the repository's workflow results. |
+| Top left | Stops or runs the app and shows what it prints. |
+| Top middle | **Direct** selects, moves and points at things. **Play** hands the keyboard, the mouse and the whole view to the game, and **Escape** comes back. The bars at the sides fade while you play: point at one to see it. |
+| Top right | **Follow agent**, the camera and overlays, the conversation, and the **Details** drawer. |
+| The prompt | Tells the agent what to change. It carries what you selected, the spot you clicked and the changes you made since it last spoke. |
+| The strip | One picture for each step of the scene, with **Undo**, **Redo**, a replay of the build and **Save**. |
+| The transport | Plays, scrubs and steps the recorded run or the camera sequence, and captures a take. |
 
-In Greywake, use **Physics** to see the collision shapes or **Streaming** to
-inspect terrain resolution as the camera moves. **Builds** lists the active
-bodies, terrain cells and replay checkpoints. Hold **W** from the start to hit
-the cargo. Click the contact time in Playtest to inspect the collision.
-Choose **Multiplayer** to host or join a local race. While the server controls
-the clock, you can inspect and capture. Leave the race to replay the take
-with the other boats.
+#### Watching an agent
 
-**Capture** keeps a take in this project page. Select it and click the image to mark a
-point. **Ask agent** or **Report moment** prepares an editable session draft with the
-frame, its selection, source, camera, events and measurements. A playtest report includes
-input changes through that tick. **New session** starts a separate conversation. Check
-the draft and send it when ready. Use **Swarm** to follow several sessions. Moving the
-camera yourself or choosing a control pauses automatic guidance for the current turn.
+An agent changes the [scene](#authoring-a-scene) of a running game one step at a time.
+For each step the camera flies to what it is changing, the object glows and carries the
+agent's tag, and a caption says what the step does and why. Its picture joins the strip.
+
+When the step changes an asset, Studio opens [that asset](#one-asset-by-itself): the material on its ball,
+the walk on its model, the sound's wave. The fields it changed glow. When the agent goes on to
+something in the world, so does the view.
+
+**Take over whenever you like.** Move the view, open something else or change a value, and following
+pauses while the agent goes on. A chip says where it is, **Agent is on** *hero walk*. **Rejoin** takes
+you there. A value you set while the agent works is yours for that turn: an edit of the agent's leaves it
+as you set it, and the agent is told so.
+
+Under the caption a small terminal shows what the agent is really running: each command and
+the last lines it printed, and each edit with some of the lines it changed. A command's output
+comes as it is printed when the agent's program sends it so, and when the command ends
+otherwise. The button in its corner folds it away, and it stays as you leave it.
+
+While a game is built for the first time, the view says **Building** and its name over a small
+terminal of its own: the `neojac dev` command, then each stage of the build with how long it has
+taken. It gives way to the game.
+
+An agent also writes the game's code: its models, components and rules. A bar runs across
+the top of Studio while that builds, and the world keeps running until the new build is
+ready. Studio then compares it with the one before. The camera visits what is new, a caption
+names it (**New: Windmill, Bridge**), and the strip gets a picture of it. A build or a saved file that
+changed an asset opens it (**Changed: fire**). The builds before
+it stay in the strip: choose one to fly to what it added. If a build fails, the last one that
+worked stays in view and goes on running, **Build failed** stands beside its name, and a card
+lists the errors: choose one to open its file at the line. A scene file the game cannot use is
+listed there too, and the scene before it stays in view. A game that draws a
+[`Level`](games.md#a-level-jacgamelevel) shows a change to its scene file as soon as the file is
+saved, with nothing to build. **Ask the agent to fix it** hands
+the failure to the agent when it is not already working.
+
+When the turn ends, a card names what changed. **Before** and **After** switch the world
+between the two. **Side by side** plays the same moments of both, of the world or of the asset that is open. **Keep** accepts the
+change and **Drop** returns the scene to where it was. Dropped steps stay in the strip,
+**set aside**, until you remove them.
+
+#### Pointing and changing things yourself
+
+These work in a game that has a scene and [says where its camera is](#studio-wire-contract).
+
+| To | Do this |
+|---|---|
+| Select | Click an object. Its name joins the prompt. **Shift**, **Ctrl** or **⌘** adds another, and a drag, a copy or a removal then takes them all. Lights, sounds and other things with no model show a small icon to click. |
+| Point at anything else | Click it. **This spot** joins the prompt, and the agent gets a picture with the place you clicked. |
+| Move, turn or size | Drag the object or a handle. From above an object slides over the ground. When you look nearly level it moves up, down and across. **W**, **E** and **R** choose the tool. Hold **Ctrl** or **⌘** to snap. |
+| Look around | Drag empty space to orbit, **Shift**-drag to pan, scroll to go nearer. Right-drag looks around, and with it held **W**, **A**, **S**, **D**, **Q** and **E** fly. |
+| Look at the selection | **F**, or double-click. |
+| Duplicate, remove or group | **Ctrl** or **⌘** + **D**, **Delete**, and + **G** to put what is selected under one new entity. The copies are what is selected after a duplicate. |
+| Undo, redo, save | **Ctrl** or **⌘** + **Z**, with **Shift** to redo, and + **S**. |
+| Write to the agent | **/** goes to the prompt. |
+
+A drag is one step in the strip. An edit shows at once and the run goes on from the moment
+it had reached: the game plays its recorded input again under the changed scene, between
+frames. Choose any step to show the scene as it was then. A
+change made from an earlier step starts a branch, and the steps you left are set aside.
+Nothing reaches the file until **Save**. When the game is built again, Studio makes the
+changes you have not saved on the new build too, each as its own step. If one no longer
+fits, because the object it changed is gone, a notice names it. Studio refuses to save when the file changed on
+disk after the game read it. Saving leaves the game running, with its history.
+
+A native game draws in Studio too, at the size of the view. Its own window stays out of the way
+until **Play**, which brings it to the front, and goes again when you come back.
+
+#### Details
+
+Press **I** or choose **Details** for the drawer. The world stays in view beside it.
+
+| Section | What it holds |
+|---|---|
+| Scene | The scene's entities under the name of its file, then the other objects the game lists. **Add…** puts a light, a sound, a decal, a sky, a terrain or one of the game's own components where the camera is looking. Select an entity to edit its name, placement and components, to add or remove a component, or to copy it, add a child or remove it. What is in a [placed scene](games.md#scenes-in-scenes) is listed while that or a part of it is selected, and [is changed there](#scenes-in-the-scene). With several selected, a field shows what they share and an edit changes them all. |
+| Assets | A picture of each asset of a [`Level`](games.md) under its kind, how many times the scene uses a model, and **New** on those the last build added or changed. Choose one to [open it by itself](#one-asset-by-itself), or drag it into the world. Then mesh triangle counts, buffer sizes, surface properties and shared colors, the GPU passes with their bindings, and the project's files. Preview an image, audio clip or video the browser supports, up to 12 MiB. **Open file** takes you to Repo. |
+| Play | The sequence's tracks, the events of the run, the next objective and your takes. Click a crossing time to rewind. **Open rules** shows the source. |
+| Build | Build status, draw counts, memory, frame intervals and GPU pass times. **Frame interval p95** and the graph use time between frames, including browser scheduling. The budget comes from the game's tick rate. **No timestamp** means the device did not report a duration for that pass, and a zero is a measured value. |
+
+A game without a scene keeps its own camera and controls, and the drawer inspects it.
+
+#### Assets and importing
+
+A [`Level`](games.md#assets) reads its models, materials, images and sounds from the project's assets
+folder. In **Assets**, choose **Import…**, or drop the files on the world.
+
+- **A model from another tool** is kept as you made it, and Studio writes a `.glb` of the same name
+  beside it. It reads `.fbx` and `.obj` itself. For a `.blend` it runs the Blender installed on this
+  machine, or the one the `BLENDER` environment variable names. Without Blender, export glTF there and import that.
+- **Save the model in its own tool and the game shows it,** with nothing to import again. Studio watches the model
+  files of the folder while the project is open. It does not watch the `.mtl` file or the images beside
+  a model, so save the model itself after you change those.
+- A `.glb` you replace with your own is left alone. A notice names images that were not found.
+- Commit both files. A build reads only the `.glb`, so a machine without Blender can build the game.
+
+**New material** makes one, and **New effect…** starts a stream of particles from fire, smoke, sparks and
+others. Drag a material onto an object to put it on, an image onto a field of a material, and a model, an
+effect, a sound or a scene into the world.
+
+What you make or change in an asset is one of the scene's steps, like any other: it has a picture in the
+strip, **Undo** takes it back, and **Save** writes it with the scene. The notice after a save names each file.
+
+#### One asset by itself
+
+Choose an asset in **Assets**, or **Open** beside a field that names one. It stands alone in the running
+game, drawn by the game's own renderer, and **Details** has its fields and where it is used. A change
+shows there and on everything that uses it. **Escape** goes back to the world. Drag to turn it, scroll
+to go nearer, and press **F** to fit it to the view.
+
+| Asset | What you see | What you can change |
+|---|---|---|
+| Material | It on a ball, a cube, a floor or one of the game's models | Its fields and images |
+| Model | It lit, or its triangles, its normals, a checkerboard or its skeleton, with a person of 1.78 metres to compare. Its clips play | Its [fitting](games.md#assets): size, turn, place, a material for each part and what is bumped into. **Make an act graph** starts its `.moves` |
+| Image | It flat, one channel of it, repeated, or its smaller copies | **Crop** and **Resize** it, keep it as PNG or as KTX2, and **Combine channels** of up to three images into a new one |
+| Moves | The acts as a graph while the model plays them, with a slider or a button for each value the rules would set | Drag from one act to another for a turn. Choose either for its fields, and blend clips along a value |
+| Effect | It running, slower if you like, or moved around to see its trail | Its fields. Draw size and alpha over a particle's life, and pick its colors |
+| Sound | Its wave. **Space** plays it, as near or as far as you stand | Drag its ends and its fades. **Trim silence** and **Level it** |
+| Sky | It around a model and three balls, or laid flat | Its brightness and where its sun is, on the `Sky` that shows it. **Match the sun to it** lights the game from the image's sun |
+| Scene | It alone, and its entities | [Everything in it](#scenes-in-the-scene) |
+| Font | Your text at the sizes a game writes | **Use it for the game's text** asks the agent. It names the letters it lacks |
+
+**Studio does not model, rig or paint textures.** **Open in Blender**, or in the tool the original came
+from, opens the file it was made with. What you save there shows here.
+
+The prompt carries the asset that is open. Click a spot on a model, a moment of a clip or an act, and the
+agent is told that too.
+
+#### Scenes in the scene
+
+**Make a scene of anything you want again.** Select an entity, and under **Reuse as** choose **Make
+scene**. It and what is under it become a scene file in the assets, and an `Instance` stands where they were.
+Place it again from **Assets**.
+
+Select a part of a placed scene and say **where a change goes**. **Every one** changes the scene's file, so
+every place it is in. **This one** keeps it with this copy. A field that a copy has of its own is marked:
+give its value to every one, or make it the same as the others again. **Unpack** makes a copy into plain
+entities that belong to no scene. Open the scene from **Assets** to work on it alone.
+
+#### Terrain
+
+**Add… → Terrain** makes flat ground 128 metres across. Select a terrain, in the list of the scene, and press **B**
+for its brushes. **Raise**, **Lower**, **Smooth**, **Flatten**, **Roughen**, **Terrace** and **Wear** shape
+it, and the paints lay the materials its fields name. **[** and **]** change how far the brush reaches. A
+stroke is one step.
+
+**Details** has what works on all of it at once:
+
+- **Shape all of it**: **Rain on** cuts valleys and leaves soil below, **Settle** lets what is too steep
+  slide down, and **Smooth** takes the edges off.
+- **Paint by its shape** lays a material on every slope or height between two values: rock on what is
+  steeper than 35°, snow above 80%.
+- **How the ground is shown** colors it by height, by slope or by what is painted.
+
+**Add… → Scatter** covers the ground around it with a model, such as grass, stones or trees.
+
+#### A sequence or a film
+
+Select an entity with a `Sequence` for its timeline. Drag along it to see the entity there while the
+game stands still, or choose **Play it here**. Move the entity and press **K** to key it at that second.
+Drag a key to another time, or choose it to say how it goes on from there or to remove it. The dotted line
+in the world is the path.
+
+**Add… → Film** makes a [film](games.md#films). Look at the world as the shot should, and choose **Shot
+from here**: it cuts at that time to a new camera that sees what you see. On a shot that begins at that
+time it aims its camera again. Drag a cut to move it. **Through cameras** shows the film as a player sees
+it. Add the entities that move in it as tracks, and key them there.
+
+#### What to try
+
+In `examples/greywake`, choose **Studio → beacon → Run** for the native Beacon Sound
+flight, or **passage** for the same coast in a WebGPU browser. Click a gate and drag it, or
+click the lighthouse and ask for something there. **Fly the channel** runs the pilot.
+Choose **Playtest** or **Sequence** in the transport to pick what it plays. In
+**passage**, press **Enter** to fly through the gates, **P** for the automatic pilot or
+**T** to return to the camera tour. Select **Mooring** in **Assets** at sequence tick 45
+to inspect the pass that moves the buoy.
+
+For the time trial, choose **Studio → greywake → Run**. It needs WebGPU
+on localhost or HTTPS. If the desktop webview lacks WebGPU, open the address from
+`neojac code` in a WebGPU browser. Wait for **North Reach** to appear. The overlay menu
+shows **Physics** for the collision shapes or **Streaming** for the terrain resolution.
+**Harbor approach** runs its pilot from the start. Playing manually after rewinding
+replaces the rest of that run. Choose **Multiplayer** to host or join a local race. While
+the server controls the clock, you can inspect and capture. Leave the race to replay the
+take with the other boats.
+
+In `examples/perihelion`, select **Orbit** in **Assets** to inspect the compute dispatch.
+**Accretion disk** reads the same storage binding to draw the particles. Pause and step
+once to advance the orbits by 1/60 second.
+
+#### Takes
+
+**Capture** keeps the frame as a take in this project page. Select it and click the image
+to mark a point. A request you send while a take is open carries its picture, selection,
+camera, events and measurements, with the input changes through that tick.
 
 Studio keeps the last eight takes in memory. Export a take before closing the page.
 Its JSON includes the image, scene data and any recorded inputs.
@@ -699,27 +893,162 @@ A camera sequence can be imported without player inputs. Games with
 input replay require one input per recorded tick. For an isolated change,
 use **Worktree** in a Git project, run the same game there and **Import take**. Choose
 **Compare with current** to replay the saved inputs at the original tick, camera and
-resolution. Drag the split across the two images. Choose **Request changes** to draft a message with both images, or **Keep
+resolution. Drag the split across the two images. Choose **Keep
 proposal** to save the reproduced frame as a new local take when the game
 supports it. Keeping a take leaves files and branches unchanged.
 Use **Changes** to review the files. Removing a take only removes its local snapshot.
 
+### Games are made with JacGame
+
+The agent that works in neojac's editor makes games and 3D worlds with JacGame, so that Studio can
+show them. Where the project imports another engine (`three`, Babylon, PlayCanvas, Phaser, A-Frame,
+Excalibur or Kaplay) from npm, or a package built on one (`@react-three/fiber`), the agent's
+`app` tool does not start it, and its `check` tool says to take the package out.
+
+- **It holds only for the editor's agent.** `neojac check`, `neojac build` and `neojac dev` accept
+  any package, and **Run** on the App card starts the app for you.
+- **A project that already had the engine is left alone:** one whose committed `jac.toml` lists it.
+- An engine that a page loads by a script's address, and not from npm, is not seen.
+
 ### Sharing Jac shaders between Vulkan and WebGPU
 
-Use `shader(stage, kernel(f).code("portable"), ports)` from `engine.shader`
+Use `shader(stage, kernel(f).code("portable"), ports)` from `jacgame.shader`
 to analyze the stage once. In a native build or asset cooker, call
 `program.wgsl()` for WGSL source or `program.binary()` for a SPIR-V module.
-Both have a `main` entry point. The shader interface in
-[Perihelion](https://github.com/jaseci-labs/neojac/blob/main/examples/perihelion/README.md)
-describes each port.
+Both have a `main` entry point. The shader interface section of
+`examples/perihelion/README.md` describes each port.
 
-Define scene setup against `engine.render.FramePlan`. Pass a `FrameGraph`
-for native rendering or a `WebGraph(width, height, depth=False)` to cook a
-browser scene on a little-endian build host. The latter needs no GPU.
-Call `pack()` after declaring the final draw. It returns a binary snapshot
-of the initial buffers, textures, page uploads, targets, indices, indirect
-draw records, programs and pass order. Per-frame uniform values are supplied
-by the player. Rebuild the pack after changing shaders or geometry.
+A portable kernel can use f32, `int` and bool values,
+[vectors](../accel/vectors.md) of them, plain structs and arrays, `if`, `elif`
+and `else`, conditional expressions, `and`, `or` and `not`, `for` loops over a
+`range`, `break` and `continue`. It can call helpers, which take and return any
+of these and may take the kernel's own tables and index. Tensor elements are
+f32. For example, this kernel adds a run of table rows until the total passes a
+limit:
+
+```jac
+import from accel { tensor }
+
+def reach(i: int, limit: f32, table: tensor[f32, _, 2], out: tensor[f32, _]) {
+    total = f32(0);
+    for k in range(8) {
+        total += table[i * 8 + k, 0];
+        if total > limit {
+            break;
+        }
+    }
+    out[i] = total;
+}
+```
+
+A row is a vector, and so is what a helper gives back. This kernel reads the
+planets that pull on a point through a helper that takes the whole table:
+
+```jac
+import from accel { tensor }
+
+struct Pull {
+    has strength: f32 = 1.0,
+        softness: f32 = 0.1;
+}
+
+def pulled(at: simd[f32, 4], planets: tensor[f32, _, 4], pull: Pull) -> simd[f32, 4] {
+    total = simd[f32, 4](0.0);
+    for k in range(8) {
+        planet = planets.vector(k, 0, 4);
+        away = planet - at;
+        away[3] = f32(0);
+        far = (away * away).sum() + pull.softness;
+        total += away * (planet[3] * pull.strength / max(f32(0.001), far));
+    }
+    return total;
+}
+
+def fall(i: int, pull: Pull, planets: tensor[f32, _, 4], points: tensor[f32, _, 4]) {
+    at = points.vector(i, 0, 4);
+    points.store(i, 0, at + pulled(at, planets, pull));
+}
+```
+
+`table.vector(row, first, N)` reads `N` columns of a row, and
+`out.store(i, first, v)` writes them. A vector, array or struct holds at most
+64 numbers, and an index into one is a constant or an `int` proven to be
+inside it. Vectors have their arithmetic, comparisons, `select`, reductions,
+`min`, `max`, `clamp`, `abs`, `sqrt`, rounding, `sin`, `cos`, `exp`, `log` and
+the methods that move lanes. `math.floor` and `math.ceil` give an `int`, so
+their value needs a proven range too.
+
+The ports say where a kernel's tables come from, by the names of its
+parameters and in any order. **A number that has no port is a uniform of its
+own name:** the frame supplies `strength` for `strength`, and `pull.strength`
+for the field of a struct `pull`. Give `Port("crop", "uniform", key="near_crop")`
+to read another value of the frame, or a `constant` port to fix the number in
+the shader. The stages of a pass share up to 31 uniforms, and one that no
+instruction reads takes no room.
+
+The plan itself supplies four uniforms to a draw. `pixel_width` and `pixel_height` are one pixel as a
+share of the target's width and height, and `point_width` and `point_height` are one point. They stay
+right when the plan [follows its window](#following-the-window), so take a picture's proportions from
+them (`pixel_width / max(f32(0.000001), pixel_height)`) and never from a number in the kernel. A
+frame that gives one of these names a value is refused.
+
+The CPU, Vulkan and WebGPU give the same result for a kernel or refuse it.
+What cannot be proven safe on a GPU is refused:
+
+| Rule | What to write |
+|---|---|
+| A loop's range has constant bounds and takes at most 65,536 steps. | `for k in range(8)` |
+| An `int` stays within 32 bits. | Count with a loop variable, or carry a running total as f32. |
+| `int(x)` of an f32 needs a proven range. | `int(min(f32(7), max(f32(0), x)))` |
+| `//` and `%` take a nonnegative int and a positive constant. | `i // 6` |
+| A column a kernel writes is a constant. | `out[i, 2] = value` |
+| A row read with a computed index is proven nonnegative. | `table[max(0, k - 1), 0]` |
+| A kernel writes only its own row. | `out[i] = value` |
+| A local is bound on every path before it is read. | Bind it before the `if`. |
+
+A pass refuses a computed row past the end of its storage. When a kernel does
+arithmetic on its index, the pass also limits how many rows it can run over,
+so that every int fits and every `f32(i)` is exact.
+
+In a fragment kernel, write colors, and read `fwidth` ports and virtual
+textures, outside every branch and loop. To sample in a loop, write both
+components of a `coordinates` output and read the texture in the same block.
+Such a sample reads mip level zero. To choose another, set `level` on the texture port to the
+name of a scalar `coordinates` output and write it in the same block. `math.log` finds the level from
+how many texels a pixel covers.
+
+The portable format starts with `jac.kernel.2` on its own line, then
+`rows N`, the most rows the kernel can run over. Each subsequent line is one
+instruction, numbered from zero. The leading `param NAME WIDTH` instructions
+have unique names. A vector or struct parameter is one `param` for each of its
+numbers, named `pull.strength` for a field and `v.0` for a lane. Width zero denotes
+an f32 scalar and widths 1 through 4 denote that many f32 lanes per row.
+Operands are the numbers of earlier instructions in the same block or one
+around it.
+
+| Instruction | Meaning |
+|---|---|
+| `read PARAM LANE`, `write PARAM LANE VALUE` | One lane of the kernel's own row. Parameters count from one, lanes from zero. |
+| `fetch PARAM LANE A B C ROW` | One lane of a computed row. For the index `i`, the row is at most `(A * i + B) // C`. |
+| `literal`, `int`, `bool`, `index` | A constant, or the kernel's index. |
+| `+`, `min`, `sqrt`, `floor`, `i+`, `imin`, `<`, `i<`, `and`, `f32`, `i32` | Arithmetic, comparisons and conversions. The `i` forms take ints. |
+| `select C A B` | `A` where `C` holds, otherwise `B`. |
+| `var KIND`, `set VAR VALUE`, `get VAR` | A local that a branch or a loop changes. |
+| `if C`, `else`, `loop START STOP STEP`, `break`, `continue`, `end` | Blocks. A `loop` is also its counter's value. |
+
+The engine rejects unknown revisions, duplicate names, invalid references and
+incompatible bindings before emitting either shader format.
+
+`FramePlan.upload` accepts complete rows in a flat `list[f32]` at storage
+slots 0 through 3. The renderer copies these four-byte elements into its own
+storage. Pass a second list as `more` to append its rows without joining the
+two first. A later upload to that slot must preserve the row count and width.
+A pass checks the shader's row width and accessed range against the allocation.
+A CPU or CUDA tensor pointer is not a graphics buffer handle. Copy device
+data to the host and supply the packed values to the renderer.
+
+Define scene setup against `jacgame.render.FramePlan` and pass it the program's
+`FrameGraph`, which draws with Vulkan on a desktop and with WebGPU in a page.
 
 To draw into separate layers of one texture, name each layer.
 `plan.target(["Left", "Right"], 4, ["rgba8"], 512, 512, depth=True)`
@@ -746,12 +1075,12 @@ vertical clip coordinate so the same scene stays upright on both devices.
 
 | Binding | WebGPU resource |
 |---|---|
-| 0–3 | Storage buffers of tightly packed rows. A compute stage can write a buffer and a later vertex stage can read it directly. |
-| 4–259 | Textures. A virtual texture uses a 2D array and the following slot for the page table. |
-| 260–515 | Sampler for texture binding plus 256. |
-| 516 | A 128-byte uniform buffer. Word zero is the unsigned row count. Each scalar port occupies its numbered word as a 32-bit float. |
+| 0–259 | Textures. A virtual texture uses a 2D array and the following slot for the page table. |
+| 260–519 | The sampler of texture binding minus 260. |
+| 520 | A 128-byte uniform buffer. Word zero is the unsigned row count. The uniforms follow in the order the pass's stages name them, each a word that holds a 32-bit float. |
+| 521 and up | Storage buffers of tightly packed rows. A compute stage can write a buffer and a later vertex stage can read it directly. |
 
-For a PNG or JPEG texture, import `decode` from `engine.image`.
+For a PNG or JPEG texture, import `decode` from `jacgame.image`.
 Call `picture = decode(source, budget=67108864)` on the file bytes in
 the native game or web build step, then `gpu.texture(4, picture)` on
 either frame plan. The budget covers the decoded RGBA8 payload, here
@@ -764,7 +1093,8 @@ to encode an sRGB preview.
 
 To sample several equal-sized images through one binding, pass a list
 of images to `gpu.texture`. Set `layer` on the texture port to the name
-of a scalar fragment input. Supply a constant integer index per triangle.
+of a scalar fragment input, or of a scalar `coordinates` output when the kernel computes it. Supply a
+whole number, the same across each triangle for an input.
 Both renderers generate mip levels separately for each layer.
 
 The graph can name 256 textures. Each fragment or compute stage can sample up to
@@ -776,6 +1106,11 @@ set zero for storage buffers. Set one holds just that pass’s sampled
 images, in first-use order starting at zero. Studio displays the graph
 IDs on both backends.
 
+When instance data spans multiple rows, use `stride` to set the distance
+between successive instances. For example,
+`Port("end", "instance", 0, first=1, stride=2)` reads the second endpoint
+of each line from rows 1, 3, 5 and so on. The default stride is one row.
+
 Bind a fixed scalar such as `reach: f32` with
 `Port("reach", "constant", values=[f32(0.6)])`. The value becomes part
 of the shader and consumes no uniform word. For a tensor constant,
@@ -786,8 +1121,8 @@ For a dependent texture read, give the Jac fragment or compute kernel a
 `tensor[f32, _, 2]` output such as `projected`. Bind that parameter with
 `Port("projected", "coordinates")` and bind the image with
 `Port("reflection", "texture", 20, uv="projected")`. Write both components
-of `projected[i]` once before the first read of `reflection[i]`. They can
-depend on any earlier sample. These coordinates stay inside the shader.
+of `projected[i]` once, in one block, before the first read of
+`reflection[i]` there. They can depend on any earlier sample. These coordinates stay inside the shader.
 
 To sample a volume, render equal-height slices from top to bottom in
 a 2D color target with `linear=True`. Bind the image with
@@ -811,31 +1146,81 @@ draw to the display.
 For repeated geometry, pass `instances=n` to `draw`. A vertex port with
 role `instance` reads one row per copy. A `storage` port reads one row
 per vertex. Both can share an allocation with the same row width and
-different `first` offsets. Direct draws may use indices. Visibility
-draws own the instance count and choose zero or one per batch.
+different `first` offsets. Direct draws may use indices.
 In Studio, select a draw to inspect the instance count and its bindings.
 
-To inspect a completed culling pass, call
-`graph.batch_counts("Camera visibility")` on a native frame graph or
-`await player.batch_counts("Camera visibility")` on WebGPU. Use the name
-of the compute pass. Each entry is the index count accepted by the GPU
-for that batch, zero when rejected. These counts precede section hiding
-and draw compaction. Read them when inspecting a frame. Reading back GPU
-commands every frame can stall playback. The requested memory counters
-cover the frame plan and exclude this temporary inspection readback.
+A kernel can also read a row it computes. Give the port `rows`, the number
+of rows it may reach, and bound the index in the kernel:
+`row = int(min(max(value, f32(0)), f32(8388607)))`. The shader clamps it to the
+last of the port's rows, on both targets.
+
+To let a compute pass decide how much a draw covers, take
+`row = gpu.amount(vertices)`, bind that row to the pass with
+`Port("amount", "amount", first=row)` and give the pass to `draw` as
+`amount=`. The kernel writes the number of instances. Read it back on the
+frame graph with `gpu.drawn(name)`, by the name of the draw. Reading back
+every frame can stall playback.
+
+### Placing objects
+
+`jacgame.objects.Objects` holds what the deferred renderer draws. A *shape*
+is a mesh stored once. An *object* draws a shape at a place, and any number
+of objects may draw the same one.
+
+```jac
+import from jacgame.mesh { Mesh, Material }
+import from jacgame.objects { Objects, Coat, placement }
+
+def quarry(count: int) -> Objects {
+    rock = Mesh();
+    rock.ball(0.0, 0.0, 0.0, 0.5, Material(0.4, 0.38, 0.35));
+    objects = Objects();
+    objects.shape("rock", rock);
+    for k in range(count) {
+        objects.add(
+            f"rock {k}",
+            "rock",
+            placement((float(k), 0.5, 0.0), (15.0 * k, 0.0, 0.0), (1.0, 1.0, 1.0)),
+        );
+    }
+    objects.paint("rock 0", Coat(0.8, 0.3, 0.1));
+    return objects;
+}
+```
+
+| Of an `Objects` | Does |
+|---|---|
+| `shape(name, mesh, travel=0.0)` | Stores a mesh. `travel` is how far a compute pass may move its vertices |
+| `add(key, shape, matrix, coat)` | Draws a shape. The matrix is three rows of four |
+| `put(key, mesh, matrix, coat)` | Both at once, for a mesh one object draws |
+| `move(key, matrix)`, `jump(key, matrix)` | Move an object, and move it with no motion blur or trail |
+| `paint(key, coat)`, `show(key, shown)`, `wear(key, shape)` | Tint it, hide it, or draw another shape in its place |
+| `remove(key)`, `drop(name)` | Stop drawing an object, and free a shape no object draws |
+| `reserve(vertices, clusters, objects, candidates)` | Keeps room for what comes later |
+
+Call `deferred(gpu, objects)` once, and `gpu.place(objects)` before each
+frame. Only the rows that changed are uploaded. When `objects.outgrown` is
+set, call `gpu.restart()` and declare the passes again with `deferred`. The window and the
+device stay, and so do the compiled shaders. A `Game` does all of this.
+
+Each frame, **Placed clusters** moves the bounds of every object's clusters
+to where the object is. A cluster is up to 64 triangles. Each view then
+tests the clusters, lists the ones it sees and draws them with one indirect
+draw. A cluster drawn by one object is a *candidate*, and a scene has at most
+2,097,152 of them.
 
 ### Culling hidden geometry
 
-Set `occlusion=True` in `deferred` to test opaque batches against a
+Set `occlusion=True` in `deferred` to test clusters against a
 hierarchical depth buffer. **Frustum visibility** selects candidates
 by distance, view and mesh detail. **Occluder depth** draws those candidates
-at the current pose, with the current jitter and hidden sections.
+at the current pose, with the current jitter.
 **Depth 2x** through **Depth 128x** repeatedly take the farthest depth in
 each 2 × 2 region. Odd edges retain the final row and column. An empty
 pixel contributes the far plane.
 
 **Camera visibility** tests the projected bounding sphere against four
-neighboring cells at each of three scales. A batch is rejected if the
+neighboring cells at each of three scales. A cluster is rejected if the
 cells cover its entire projected extent and even the farthest sample
 lies in front of the nearest point on the sphere, allowing for depth
 precision. Near-plane crossings, oversized bounds and uncertain coverage
@@ -843,165 +1228,305 @@ stay visible. Give moving geometry bounds that include its full travel.
 Shadow casters use independent views.
 
 This option reserves texture slots 67–74 and adds nine passes. Compare
-the two visibility counts and the combined GPU times for depth, culling
+the clusters the two draws cover and the combined GPU times for depth, culling
 and **Geometry** with the option off and on. For an open landscape the
 extra draw can cost more than the work it removes.
 
-### Dispatching a visibility kernel
-
-Dispatch enough workgroups to cover the rows, rounding up. The compute stage
-checks the last group against the count. A visibility kernel writes the instance
-count in the five-word indexed indirect draw record for each row.
-Create a batch set with `group = gpu.batches(bounds, sizes)` and pass it to
-`gpu.cull(name, group, program)` for each view. Views share the bounds,
-index range and named sections. Each has its own indirect command buffer,
-so a caster outside the camera can still cast a shadow. Streaming a section
-updates the shared bounds once and refreshes every view.
-
-### Playing a frame plan with WebGPU
+### Measuring a frame
 
 Run `neojac dev observatory` in Perihelion and open the local URL in a
-WebGPU browser. For Studio, run **observatory** and inspect the passes
-in **World**. In **Playtest**, pause, step one frame and try **Polar**.
-Open **Builds** to see the adapter, submitted draw calls, candidate
-triangles, buffers and frame time. GPU timing is optional. One measurement
+WebGPU browser, or `neojac dev perihelion` for its window. For Studio, run
+**observatory** and inspect the passes in **Assets**. In the transport,
+pause, step one frame and try **Polar**. Open **Build** to see the adapter,
+draw passes, candidate triangles, buffers and frame time. One measurement
 covers each compute dispatch or group of draws to a single render target.
+GPU times need a device with timestamp queries. A page's browser rounds them.
 
-**Requested GPU memory** totals the buffers and textures allocated by
-the frame plan. In **Builds**, check **Buffer bytes** for geometry,
-uniforms, culling scratch and timing readback. **Texture bytes** includes
-every mip level, array layer, depth attachment and history image.
-Vulkan and WebGPU share one depth attachment across passes of the same
-width and height. Each pass clears it, and its contents expire at the end
-of that pass. To sample depth later, write it to a color attachment.
-Shared attachments and buffers count once. This is the requested payload size.
-It excludes the browser canvas, driver overhead, alignment, shader code
-and other costs the browser manages. Actual device residency can differ.
+**Device allocations** totals the memory the frame graph has taken for
+geometry, uniforms, culling scratch, transfers and textures, with every mip
+level, array layer, depth attachment and history image. Passes of the same
+width and height share one depth attachment. Each pass clears it, and its
+contents expire at the end of that pass. To sample depth later, write it to
+a color attachment. The driver, the window's images and shader code are
+outside the total.
 
-On the **passage** tour, compare the frame interval, completion and GPU
-readings. If only the interval is high, check the display refresh rate and
-browser scheduling. Completion includes preparation, earlier work still
-in the queue and the browser’s callback delay. Display and compositor
-latency fall outside this measurement. GPU time adds the durations
-of measured passes. For frames with more than 2,048 timed passes,
-WebGPU combines results from multiple query sets in submission order.
-**Replay** starts a fresh sample window.
-Use `player.reset_timings()` to start a new GPU timing window in your
-own player. Late results from the previous window are discarded.
+If only the frame interval is high, check the display's refresh rate and,
+in a page, the browser's scheduling. **Pipeline setup** measures the time to
+prepare shader modules and pipelines when the graph is built. Two passes can
+share a pipeline if they use the same shaders and render state, even with
+different targets or uniform values.
 
-For a prerecorded sequence, create a `gameview.SequenceClock` with the
-starting tick. Pass the animation frame timestamp in milliseconds and
-the recording rate to `clock.position(now, fps)`. The first call sets the
-time origin. Later calls return a fractional position in ticks. Clamp
-it to the final tick. Start a new clock when resuming or seeking. Pass
-the fraction through to the renderer even when the timeline shows the
-same tick twice. Simulation still advances in fixed steps.
+A page draws with the adapter's own limits. A texture, storage buffer or
+dispatch beyond one raises a `RuntimeError` that names the limit, as Vulkan's
+does on a desktop.
 
-The **WebGPU limits** table in **Builds** compares the active **Device**
-with the **Adapter** ceiling reported by the browser. Check the texture
-edge and array layer limits before increasing atlas dimensions. The
-storage binding limit applies to one bound range. The buffer size limit
-applies to the whole allocation. The table shows exact bytes for limits
-that fall between whole MiB. Groups per axis limits a compute dispatch.
+### A 2D canvas
 
-**Pipeline setup** measures the time to prepare shader modules, pipelines
-and bindings when opening a frame plan. The module count covers distinct
-WGSL sources. Two passes can share a pipeline if they use the same shaders
-and render state, even with different targets or uniform values. The
-browser prepares independent pipelines concurrently before the first
-frame. Rebuild saved plans with `WebGraph.pack()` for the NJWB format.
-The packer stores identical binary chunks once and compresses the plan
-with DEFLATE. The browser needs `DecompressionStream`. The player checks
-the advertised size before allocating the output and verifies the length
-as it decodes. The default limit is 512 MiB of decoded plan data.
-Set `player.max_plan_bytes` before `open` to choose a different byte
-budget. Allow extra memory for the input, parsed objects and GPU resources.
+Build **Hold the Light** with an installed compiler and a Vulkan device.
+Keep the moving light inside the green bar for 60 consecutive ticks to
+score a point. A miss clears your progress toward the next point.
+Move the mouse to steer and press **Esc** to quit.
 
-To embed the player in a browser space, declare the `webgpu` package
-and import `WebGPU` from it. Serve `WebGraph.pack()` as a binary file.
-If the scene is the same for every visitor, serve it from a dedicated
-native space. Import `WebScene` from `webgpu.serving`. Keep one
-`glob scene: WebScene = WebScene(cook);` where `cook()` returns the
-packed bytes. Return `scene.serve()` from the endpoint. The first
-request builds the plan. Concurrent visitors wait for the same file
-and later requests reuse its URL. Restart the server to publish a new
-version. Use this for a server that keeps files for its entire run.
-A graph [sweep](../apps/files.md#when-a-file-goes) can delete a file
-that only a global holds. Keep personalized scenes out of a shared cache.
+Start in an empty directory. Save the project name in `jac.toml`.
 
-Pass a JSON-serializable dictionary to `pack(metadata=...)` for scene
-information such as track labels. Read it from `player.plan.metadata`
-after opening the plan.
-Construct `player = WebGPU(window, canvas)` and call `await player.open(data)`
-with the downloaded ArrayBuffer. The player sets the canvas resolution
-from the display target. Use CSS to fit the canvas to its container.
-Call `player.frame(values)` in the animation callback. Pass a set of
-section names as `hidden` to omit their indirect draws. The player
-records these draws as WebGPU render bundles at startup. Hiding a
-section skips its bundles in every pass, including shadow maps.
-The GPU selects visible clusters and detail levels. Within each section,
-a compute dispatch packs visible indices in their original order. Up to
-32 consecutive batches share one indirect draw. Views in separate render passes reuse the same temporary
-index and command buffers. Views drawn into one target need independent
-storage. Budget four bytes per candidate index and 20 bytes per group
-in each temporary buffer pair, plus eight bytes per group per view.
-**Pack** timings include index compaction before a render pass. **Draw calls** counts submitted
-groups, including empty groups. **Candidate triangles** describes the
-input before visibility testing. Use
-`player.tile(index, x, y, width, height, rgba, level, plane)` with an
-RGBA8 typed array to update a writable atlas before the next frame.
-Ordinary textures generate their mip chain at load time.
+```toml
+[project]
+name = "light"
+```
 
-To include a sequence, call `plan.keyframe(values, hidden)` for each
-tick before packing. Supply all shader parameters on each tick. To
-include a moving skeleton, call `skin.pose(plan, palette)` before
-each keyframe. Record the same storage ranges in the same order at
-every tick so the player can seek directly to any pose.
+In `archwire.jac`, give the native app a single entry module.
 
-Set `plan.linear_channels = {"eye_x", "eye_y", "eye_z"}` to interpolate
-the camera position. Set `plan.linear_slots = {3}` to blend the recorded
-storage updates to slot 3 component by component. Pick channels and
-slots that represent continuous values. Keep indices, flags and page
-addresses discrete. Packing rejects names and slots with no recorded
-values. Visibility, atlas pages and other discrete inputs use the
-nearest keyframe. Exact ticks always use the recorded data.
+<!-- example: not checked: an archwire is one file of a project, beside its jac.toml -->
+```jac
+graph layers {
+    main;
+}
 
-For animated texture atlases, issue `plan.tile(...)` or update the
-virtual texture before the keyframe. Each keyframe records changes to
-the atlas and page table. The player stores complete versions of changed
-regions, up to 128 × 128 texels each, and restores only regions that
-changed between samples. Seeking backward works even after reusing a
-physical page for another tile. Size the pool for the resident set at
-one time. The packed file still holds the changes for the whole clip.
+graph spaces {
+    space game: native { entry main; }
+    app light { run game; }
+}
+```
 
-In the browser, `player.length` counts keyframes. Use
-`(values, hidden) = player.sample(tick)` to apply storage and texture updates
-and get that tick’s parameters and hidden sections. Then call
-`player.frame(values, hidden, reset_history=cut)`. Set `cut` on a seek.
-A keyframe records the inputs you supplied. A simulation that advances
-its own GPU state still needs to replay from a known state.
+Save the game as `main.jac`.
 
-For a deferred camera, include `history.pattern(plan)` in the metadata
-when packing, where `history` is a native `Temporal`. In the browser
-construct a `webgpu.ViewHistory` with this pattern. Call
-`history.advance(values)` before each submitted draw to set the prior
-camera pose, jitter and retention. On a seek or cut call `history.reset()`
-before advancing and pass `reset_history=True` to the first frame.
-The previous view is the last one you drew, even between keyframes.
+```jac
+"""Follow the light for a full second to score."""
+import time;
+import from jacgame.canvas { Canvas }
+import from jacgame.draw { Layer }
+import from jacgame.play { Clock }
+import from jacgame.render { FrameGraph }
 
-Before allocating resources the player checks texture dimensions and
-array layers, buffer sizes, storage bindings and compute dispatch counts
-against the adapter. It requests the limits needed by the scene. If
-`open` fails, `player.unsupported` distinguishes a missing WebGPU adapter
-or insufficient limits from invalid scene data and shader errors. The
-limit error names the requested and available values.
+with entry:__main__ {
+    gpu = FrameGraph(640, 360, "Hold the Light");
+    try {
+        sky = Canvas(640, 360);
+        layer = Layer(capacity=64);
+        layer.install(gpu);
+        clock = Clock();
+        last = time.monotonic_ns();
+        (x, speed, held, score) = (320, 2, 0, 0);
+        while gpu.poll() and not gpu.key("Escape") {
+            now = time.monotonic_ns();
+            (mouse, _) = gpu.cursor();
+            bar = max(64.0, min(576.0, mouse * 640.0));
+            for tick in range(clock.advance(now - last)) {
+                x += speed;
+                if x <= 12 or x >= 628 {
+                    speed = -speed;
+                }
+                held = held + 1 if abs(x - bar) <= 64.0 else 0;
+                if held == 60 {
+                    score += 1;
+                    held = 0;
+                    gpu.title(f"Hold the Light   /   Score {score}");
+                }
+            }
+            last = now;
+            sky.reset();
+            sky.rect(0.0, 0.0, 640.0, 360.0, 0x10112aff);
+            sky.rect(bar - 64.0, 160.0, 128.0, 40.0, 0x207d6fff);
+            sky.circle(float(x), 180.0, 12.0, 0xffd761ff);
+            sky.rect(20.0, 320.0, held * 10.0, 8.0, 0x59fce2ff);
+            layer.submit(gpu, sky);
+            gpu.frame({});
+        }
+    } finally {
+        gpu.close();
+    }
+}
+```
 
-Use `player.stats()` for the rendering fields of a GameView snapshot.
-Supply frame history and frame time from your animation loop. Handle
-errors from opening the scene. A shader compilation failure names the pass,
-stage, line and column in the generated WGSL. Check `player.error` for device loss
-even while paused. Call `player.close()` when leaving a scene. Create
-a fresh player to reopen a scene. WebGPU requires HTTPS or localhost.
+Run `neojac build light --program --release -o light` and start
+`./light` (`light.exe` on Windows). The bar at the bottom fills as you
+track the light. The window title shows your score. The clock converts
+elapsed nanoseconds into 60 Hz simulation ticks. Frames can contain zero
+or several ticks. Only the simulation updates the score.
+
+Call `gpu.poll()` before reading input. `gpu.cursor()` returns both coordinates
+from one pointer sample. The top left of the game image is `(0.0, 0.0)` and
+the bottom right is `(1.0, 1.0)`. A pointer in the margins after a resize
+can fall outside that range. Hold the Light clamps the paddle to the play area.
+
+For a second game, open `examples/starcatch` and run `neojac dev starcatch`
+for Vulkan or `neojac dev starlight` for WebGPU. Move the mouse to catch
+the falling star. The first catch comes at tick 105. Each catch speeds
+up the next drop until the star moves nine pixels per tick. A miss resets
+the streak. Press **Esc** to close the desktop window.
+
+To measure 2D rendering, build with
+`neojac build starcatch --program --release -o starcatch` and run
+`./starcatch --benchmark`. The paddle follows the star for one simulation
+tick per frame. After 60 warmup frames the benchmark times 600 frames,
+including the final GPU wait. It renders offscreen, so the result excludes
+display refresh and presentation. Add `--hardware` to require a physical
+GPU and a mean frame time of at most 1/60 second.
+
+In a page you can also steer by touch. **Space** pauses or resumes
+and **R** starts over. In JacGame Studio choose **starlight** and **Run**.
+In the transport, pause and step to watch the paddle and falling star. Save
+a capture to inspect the 640 × 360 frame. Run `neojac test` in the example directory to check
+the first catch, miss and paddle limits.
+
+The example uses `Canvas` from `jacgame.canvas` to build triangles in logical
+pixels, starting at the top left. Positive Y goes down. Supply colors as
+`0xRRGGBBAA`, with `ff` for full opacity. Use `rect`, `circle`, `line` and
+`triangle` in drawing order. `save()` and `restore()` bracket a local
+`translate(x, y)`, `scale(sx, sy)` or clockwise `rotate(radians)`.
+`camera(x, y, zoom, radians)` replaces the transform and centers that world
+point.
+
+For a reusable outline, import `Path` from `jacgame.canvas`. Start at
+`path = Path(x, y)`, append straight segments with `path.line_to(x, y)`
+and cubic Bézier segments with `path.cubic_to(x1, y1, x2, y2, x, y)`.
+The first two pairs are control points. The last pair is the endpoint.
+The optional `tolerance` bounds the distance from the curve to its line
+segments in local coordinates and defaults to 0.25. Use a smaller value
+if the camera magnifies the path. `canvas.fill(path, color)` closes the
+outline and triangulates it once, reusing the triangles until the path
+changes. The outline can be concave and run in either direction. Use a
+single contour with positive area and no crossings or doubled-back edges.
+
+Use `clip(x, y, width, height)` to restrict later drawing to a rectangle
+in the current coordinate system. The clip stays fixed on the screen
+when the transform changes. Nested clips intersect, including those
+set under rotation or reflection. A collapsed rectangle clips everything.
+For a scrolling panel, call `save()`, clip to the panel, translate the
+content, draw it and call `restore()` to recover both the transform and
+the previous clip. `reset()` clears the geometry, clips and saved states
+and restores the identity transform.
+
+Install a `Layer` from `jacgame.draw` on the frame plan once. Its capacity
+counts triangles. A rectangle or thick line uses two, a circle uses one
+per segment. Clipping can split a triangle into several triangles. Allow
+for the resulting geometry in the layer capacity. Call
+`layer.submit(gpu, canvas)` before `gpu.frame({})` on
+each native frame, even when the canvas is empty. It uploads the active
+positions and colors and sets the draw count. The default layer uses
+storage slots 0 and 1, alpha blending and the display target. For a second
+layer use another name and `slot=2`. Draw to a named offscreen target with
+`target="map"` after allocating that target on the plan.
+
+To draw a sprite sheet, allocate the texture before installing the layer.
+For example, `plan.atlas(4, width, height, srgb=False, nearest=True)`
+and `plan.tile(4, 0, 0, width, height, rgba)` upload a pixel-art sheet
+without filtering across cell edges. Use `Layer(texture=4)` to draw
+from it. For a composited panel, use the texture slot of the offscreen
+target drawn by an earlier layer instead.
+
+Import `Sprite` from `jacgame.canvas`. A single `Sprite()` covers the
+whole image. For an eight-frame walk cycle on a four-column, two-row
+sheet, create `walk = Sprite(4, 2, frames=8, ticks=6)`. Call
+`canvas.sprite(walk, x, y, 32.0, 48.0, tick)` with the simulation tick.
+Cells start at zero and advance across rows from the top left. Choose a
+subsequence with `first` and `frames`. Set `loop=False` to stop on the
+last frame. `tint` multiplies RGBA. Primitives, labels and sprites share
+the same transform, clip and draw order.
+
+For a static layer on either backend, fill the canvas before installing
+it. Use `Layer(capacity=len(canvas.points) // 6, texture=4)` for a
+nonempty textured batch and `layer.install(plan, canvas)`. The initial
+geometry must fill the layer. Both kinds of layer use two storage slots.
+
+Use `pixel_font()` from `jacgame.font` for HUD labels in Latin letters, digits and
+basic punctuation. `font.draw(canvas, "SCORE 100", 8.0, 8.0, 0xffffffff, 2.0)`
+draws white letters at twice their original size. `font.measure(text, scale)`
+returns the width of the widest line and the total height. Both operations
+reject missing glyphs. To draw your own alphabet, give `BitmapFont` a mapping
+from characters to columns and a row count. Each column is a bit mask with
+the top pixel in bit zero. The default spacing adds one pixel between letters
+and two between lines.
+
+For a TrueType or OpenType font, make a `Typeface(data)` of the file's bytes. Give the layer a texture
+index, and call `face.install(plan, 4)` for it once. On each frame draw with
+`face.draw(canvas, "Score 100", 8.0, 8.0, 0xffffffff, 24.0)`, where 24 is the height of a line in
+pixels, then call `face.submit(gpu, 4)` before the frame. `face.measure(text, size)` is the width and
+height it takes. The [limits](games.md#text) are those of a game's text.
+
+### Dynamic boxes and lines
+
+Use a depth-enabled `FrameGraph` and install
+`Primitives(triangles=384, lines=128)` from `jacgame.draw`. A box uses
+12 triangles. A grid with 10 cells on either side of the origin uses 42
+line segments. The two draws share storage slots 0 and 1. You can install
+a canvas layer at slot 2 after them for a HUD.
+
+Build a `Geometry` from `jacgame.geometry` and call `reset()` each frame.
+`box(x, y, z, width, height, depth, color)` places its center at the given
+point. `grid(half, step, color)` draws in the XZ plane and `line` takes
+two XYZ endpoints and a color. The vertex shader clips each segment to
+the camera view and draws a one-pixel strip as two triangles. This keeps
+the width consistent across drivers, including when the grid extends
+behind the camera. Colors use the same RGBA order as the canvas.
+`pose(x, y, z, yaw, pitch)` sets the origin and axes for subsequent shapes.
+Angles are in radians. Use `identity()` to return to world coordinates.
+
+On the native player call `primitives.submit(gpu, geometry)`, submit any HUD,
+then call `gpu.frame(camera.projection(gpu.width, gpu.height))`. Use
+`Perspective` from `jacgame.camera`. The deferred renderer’s `Camera` adds
+exposure, bloom and detail settings to this projection. At zero yaw and
+pitch the camera looks along positive Z with positive Y up. Positive yaw
+turns toward positive X.
+
+For static geometry, call `primitives.install(plan, geometry)` with
+exactly the number of triangles and segments the batch holds. This stores
+the initial vertices in the plan so a grid need only be uploaded once.
+
+### Instanced boxes and HUD rectangles
+
+A game with many boxes can send one record per object. Install
+`Boxes(capacity, slot=2)` and `Rectangles(capacity, slot=3)` from
+`jacgame.draw` after a grid at slots 0 and 1. The boxes use depth testing.
+Rectangles draw in points from the top left, with alpha blending. Each batch
+stores a single template mesh after its instance records.
+
+Pass a flat `list[f32]` to each batch’s `submit(gpu, data)`. Use these
+rows in order, with color channels in the range 0 to 1.
+
+| Batch | First four values | Next four | Last four |
+| --- | --- | --- | --- |
+| Boxes | Center X, Y, Z, space | Width, height, depth, zero | Red, green, blue, alpha |
+| Rectangles | Left, top, width, height | Red, green, blue, alpha | — |
+
+To put text in a rectangle batch, import `RectBatch` from
+`jacgame.canvas`. Create `hud = RectBatch()` once, then call
+`hud.data.clear()` before drawing each frame. Both
+`hud.rect(x, y, width, height, color)` and
+`font.draw(hud, text, x, y, color, scale)` append instances.
+Submit `hud.data` to the `Rectangles` batch. Each vertical run in a
+glyph takes one instance.
+
+Use space 0 for world coordinates or 1 for camera coordinates. A weapon
+in camera space follows the viewer as they turn. An empty list hides
+the batch. In a browser, set the instance count with
+`gpu.set_draw_count("Boxes", 36, count)` or
+`gpu.set_draw_count("Rectangles", 6, count)`. For a nonempty batch,
+call `gpu.patch(slot, 0, data)` with the same rows before drawing the frame.
+
+### Following the window
+
+A plan is drawn at the size it was made with, and the picture is fitted into the window. Call
+`gpu.follow(dt)` once a frame, with the seconds since the last, to draw at the window's own size:
+
+```jac
+import from jacgame.render { FrameGraph }
+
+def play(gpu: FrameGraph, dt: float, values: dict[str, float]) {
+    gpu.follow(dt);
+    gpu.frame(values);
+}
+```
+
+It resizes the picture once the window has stood still for 0.15 seconds, and returns whether it did.
+Buffers and pipelines are kept, so a simulation goes on where it was. `gpu.share` is how many pixels a
+point has, at most the `density` given (2.0): lay an overlay out in `gpu.width / gpu.share` by
+`gpu.height / gpu.share` points, which is what the rows of `Rectangles` are in.
+
+`gpu.resize(width, height)` sets a size of your own the same way. Both are for a plan that draws to
+its display alone. One with targets of its own, as `deferred` has, is made again: `gpu.wanted(dt)`
+gives the size to make it at, or `None`, for `gpu.restart(width, height)` and the passes again. A
+`Game` does all of this itself.
 
 ### Connecting a native viewport
 
@@ -1009,18 +1534,48 @@ Install a Vulkan 1.1 driver with graphics and compute support. On macOS,
 install the [Vulkan SDK](https://vulkan.lunarg.com/sdk/home#mac) with
 the Vulkan loader and MoltenVK. Launch the game and Studio from an
 environment where the loader can find the MoltenVK driver. This also
-applies to offscreen captures. Browser games use WebGPU.
+applies to offscreen captures. In a page the same program draws with WebGPU.
 
-`engine.studio.Inspector(width, height, title)` opens a Vulkan window. Its
+`jacgame.studio.Inspector(width, height, title)` opens a window, or takes the page's canvas. Its
 `gpu` field is the frame graph. Give `Inspector.poll` the elapsed seconds,
 a callback returning a scene snapshot and a callback handling an operation
 and its argument. Call it on the window thread, once per frame after
 `gpu.poll()`. Leave the loop if either returns false. Close the inspector
 and the graph when the loop ends.
 
-For native input, import `ActionMap` from `engine.play` and bind GLFW
-key codes, standard gamepad buttons and stick axes. For example,
-`actions = ActionMap({32: "jump"}, {0: "jump"}, {0: ("left", "right")})`.
+While Studio is connected, `Inspector.stats()` reports the latest 120
+frame intervals in milliseconds. Its `gpu` entry reports the latest 120
+observed GPU durations. Each series includes `samples`, `history`,
+`frameIds`, `p50`, `p95`, `p99` and `max`. Percentiles use nearest rank.
+Pair each duration with its frame ID when combining snapshots. A gap
+in the IDs means a frame is missing from the sample. Two consecutive
+frames can have the same duration.
+
+For native measurements outside Studio, `gpu.timed_frame()` returns the
+most recently measured submission number and GPU milliseconds for
+uploads and passes. Submission numbers start at one. The result stays
+`(0, -1.0)` until a timestamp result is available. Reading it never waits
+for the GPU. The result can lag the submitted frame and excludes window
+presentation. Call `gpu.finish()` to wait for the last submission at the
+end of a run.
+
+The native window uses FIFO presentation by default. For a benchmark, pass
+`vsync=False` to `FrameGraph` to request immediate presentation. This can
+tear. If the surface lacks immediate mode, window creation reports the
+missing capability. Offscreen rendering has no presentation queue.
+
+Use `gpu.set_fullscreen(True)` for a standalone window and
+`gpu.set_fullscreen(False)` to return to its previous position and size.
+`gpu.lock_pointer(True)` captures the mouse for continuous aiming.
+Release it with `gpu.lock_pointer(False)`. Both calls return whether the
+request succeeded. A docked native window cannot switch to fullscreen.
+A page grants either only while it handles a key or a click, so ask on a press.
+Read `gpu.fullscreen()` and `gpu.pointer_locked()` for the current state.
+The browser can release either when the player presses Escape.
+
+For input, import `ActionMap` from `jacgame.play` and bind keys by the codes a
+browser gives them, standard gamepad buttons and stick axes. For example,
+`actions = ActionMap({"Space": "jump"}, {0: "jump"}, {0: ("left", "right")})`.
 Call `gpu.controls(actions)` once after polling. Use `actions.pressed("jump")`
 for a new press and `actions.axis("left", "right")` for signed travel.
 A stick's travel beyond `dead_zone` (default 0.18) scales to full range.
@@ -1034,19 +1589,19 @@ See `examples/greywake/beacon.jac` for flight bindings.
 
 A Studio launch connects the game over the app's local window channel. The desktop
 can embed the surface on X11 and Win32. A browser uses a separate native window
-on the machine running the game. Vulkan draws directly into the game surface.
+on the machine running the game, and Studio shows its picture while you direct it. Vulkan draws directly into the game surface.
 The viewer asks for serializable state and sends commands through the channel.
 Keep snapshots compact. Use `gpu.pipeline(task, file, behavior)` to expose a pass and its
 reflected bindings. The inspector adds frame and pass statistics. The device
 allocation count covers memory allocated by the graph, including transfer
 buffers. Driver and swapchain allocations are outside that count.
-For native games, **Builds** counts draw passes in the frame graph, bound
+**Build** counts draw passes in the frame graph, bound
 storage buffers and candidate triangles across all passes. The triangle
 count includes every detail level and shadow caster before GPU culling.
 It does not measure the triangles that reach the rasterizer.
 
-**Pipeline setup** on Vulkan sums time spent generating SPIR-V and
-preparing native pipelines. **Shader modules** counts distinct SPIR-V
+**Pipeline setup** sums the time spent generating shader code and
+preparing pipelines. **Shader modules** counts distinct
 programs. Compatible passes can reuse one pipeline across different
 resolutions. Each pass keeps its own resources and GPU time. Read these
 counts with `gpu.preparation()` after building the graph.
@@ -1057,11 +1612,12 @@ a PNG from the GPU without swapping the live display. Include the recorded
 inputs only on request. For comparison, replay them in an independent game
 state and render its camera at the requested tick.
 
-See [Perihelion](https://github.com/jaseci-labs/neojac/blob/main/examples/perihelion/README.md) for the native controls
-and shader interface. For a lit mesh, see `engine.deferred` in Greywake's
+See `examples/perihelion/README.md` for the native controls
+and shader interface. For a lit mesh, see `jacgame.deferred` in Greywake's
 `beacon.jac` and `impl/beacon.coast.impl.jac`. Supply positions, normals and
 linear base colors with `Mesh.vertex`, then connect indices with `Mesh.triangle`.
-Call `deferred(gpu, mesh)` once and pass `camera.parameters(gpu, sun)` to
+Draw one mesh with `deferred(gpu, single(mesh))`, with `single` from `jacgame.objects`,
+or [place many objects](#placing-objects). Pass `camera.parameters(gpu, sun)` to
 `gpu.frame` each frame. A camera at zero yaw looks along positive Z, with
 positive Y up. Angles are in radians. Geometry outside the sun's orthographic
 volume receives direct light without shadows.
@@ -1073,14 +1629,21 @@ corners of a triangle must select the same zero-based layer. Use -1 for
 plain vertex colors. The renderer multiplies the linear base color by
 the sampled RGB and treats the surface as opaque. Reflected sunlight
 uses the same material. `mesh.extend` rebases layers and shares repeated
-references to the same image. Use `SurfaceMap(first, pages)` to layer a repeating
-detail texture over the scene. Bind it at slot 10 and pass
-`attributes=` to `deferred`. Starting at triple `first`, supply one
-`(u, v, coverage)` per vertex. Set coverage to zero to leave an object
-unchanged. The detail map multiplies the surface color according to
-coverage and texture alpha. Omit `pages` for an ordinary texture or give
-the `PageGrid` of a virtual texture. Landscape paging accepts static
-vertex-colored parts and can use this scene-wide virtual mapping.
+references to the same image. To layer a repeating detail texture over a
+mesh, fill its flat `charts` list with one `(u, v, coverage)` triple per
+vertex and pass the `jacgame.streaming.PageGrid` of a virtual texture at
+slot 10 to `deferred` as `surface_pages=`. A coverage of zero leaves a
+vertex plain, and so does a mesh with no charts. The detail map multiplies
+the surface color according to coverage and texture alpha.
+
+Use `texture = gpu.virtual_texture(10, grid, root_tile, srgb=False)` to
+allocate the physical pages and their address table. The root tile covers
+the entire surface. Each RGBA8 tile includes a one-texel gutter on every
+side. To follow a camera, create a `jacgame.streaming.Clipmap` with the
+texture, a function that returns a tile for `(level, x, y)`, a radius and
+an upload budget. Call `clipmap.update(u, v)` each frame with the camera
+position in texture coordinates. Use `settle=True` for a still image or
+a seek to load every missing page before drawing.
 
 The **Atmosphere** pass computes a daylight sky in linear HDR. The
 lighting pass samples the same sky for distant haze and reflections.
@@ -1094,51 +1657,92 @@ distance increases. The sky uses single scattering for a ground-level observer.
 The light color and power remain art controls. For a metallic mirror
 test, start with low roughness, zero bloom and no local fog.
 
-For local lighting, pass a list of `PointLight` objects from
-`engine.deferred` when building the plan. For example,
-`deferred(gpu, mesh, lights=[PointLight(0.0, 2.0, 3.0, 6.0, 8.0, 3.0, 1.0)])`
-places a warm light at (0, 2, 3) with six world units of reach. The last
+For a sky from a photograph, read an HDR or EXR file with `panorama(data)` from `jacgame.image` and
+pass it as `deferred(gpu, objects, sky=...)`. It surrounds the scene, lights it and shows in
+reflections, in place of the computed sky. `turn` in radians and `strength` are arguments of
+`panorama`. In a `Level`, a `Sky` component does this.
+
+Lamps belong to the scene's objects. For example,
+`objects.light("porch", Lamp(0.0, 2.0, 3.0, 6.0, 8.0, 3.0, 1.0))` with `Lamp` from
+`jacgame.objects` places a warm light at (0, 2, 3) with six world units of reach. The last
 three values are linear red, green and blue intensities. Light falls off
 with the square of distance and fades to zero at the boundary. Set
-`radius` to limit intensity close to the source. Both backends include local
-light in direct shading, diffuse bounce and bloom.
+`radius` to limit intensity close to the source. Call `light` again with the same key to move or
+change the lamp and `dim` to remove it, then `gpu.place(objects)`. A scene holds up to 256 lamps.
+Set `outer` for a spotlight. It is the angle in radians between `aim`, the direction the light
+points, and the edge of its beam. The light starts to fade at `inner`.
 
-By default all point lights share one instanced draw. For a light that
-must cast shadows in every direction, set `shadow_size=256` on the
-`PointLight`. The size is the resolution of one square face, from 16
-to 4096 pixels. Set zero to disable shadows. Each shadowed lamp uses
-one visibility pass, six depth passes and one lighting draw. The frame
-graph grows as you add passes. Check the GPU time and texture memory
-cost of shadowed lamps in **Builds**. Each face keeps its own sampled map.
-Faces of the same size reuse depth-test storage. Casters within the first 0.1% of
+The renderer divides the view into 3,456 cells and lists the lamps that reach each one, so a pixel
+is only lit by the lamps near it. Both backends include lamps in direct shading, bounced light, bloom, fog and transparent surfaces. Select **Lamps** in Studio to inspect their pass and
+**Lamps in each cell** for the pass that sorts them.
+
+A lamp with `shadow=True` casts shadows in every direction while it is among the lamps that matter
+most to the camera, by reach over distance. `deferred` draws shadows for four lamps at a time.
+Change the number with `lamp_shadows`, up to 42, and the size of each square face with
+`lamp_shadow_size`, 256 pixels unless said. Each shadowed lamp costs one visibility pass and six
+depth passes, which are kept from frame to frame until the lamp or a caster near it changes. Check
+their GPU time and texture memory in **Build**. Casters within the first 0.1% of
 the light’s reach along a face axis are clipped. The maps store raw face
 depth. To avoid self-shadowing, surfaces offset the lookup along their
 normal according to slope and texel size. Mist uses the cell diagonal
 to smooth the transition across a shadow boundary. In Studio select
-**Lamp 1 visibility** to inspect culling and **Lamp 1 shadow +X** to
+**Lamp shadow 1 visibility** to inspect culling and **Lamp shadow 1 +X** to
 inspect the map looking along the positive X axis.
+
+A `Stamp` paints a surface onto whatever lies inside its box: a poster, a scorch mark, a road line.
+`objects.stamp("scorch", Stamp(surface, matrix))` projects the surface's color, finish, normal map and
+glow down the box's own Y axis. The box runs from -1 to 1 on each axis before `matrix`
+places it. `opacity` fades it, and `objects.lift` removes it. A decal marks solid surfaces that face
+its projection, before they are lit.
+
+An `Emitter` from `jacgame.particles` starts particles: smoke, sparks, rain. Give it a place with
+`objects.emit("fire", emitter, matrix)`. Particles start at the matrix's origin, or in a ball of
+`radius` around it, and leave along its Y axis within `spread` radians. `pull` adds to their speed each
+second and `drag` takes from it. A particle goes from `size` and `color` to `size * grow` and `tail`
+over its `life`. With `glow` above zero it adds light, which suits fire and sparks. Without, it is lit by
+the sun and the lamps and covers what is behind it by `alpha`, which suits smoke and dust. A `surface`
+gives it an image. With `columns` and `lines` the image is a sheet of frames played over its life. With
+`bounce` of zero or more, a particle stops at or bounces off the solid surfaces in the picture.
+
+Call `objects.drift(dt)` once a frame to let time pass, then `gpu.place(objects)`. The device moves the
+particles in **Particles moved**, which runs only in a frame that time passes in. An emitter with a `burst` and
+a `rate` of zero ends by itself. `objects.quench` ends any emitter at once. The first emitter of a scene, and one
+that needs more room than there is, plans the passes again and drops the particles in the air. To avoid that
+during play, call `objects.reserve(0, 0, 0, 0, particles=4096, emitters=16)` first.
+
+A `Surface` with `blended=True` is drawn as glass, after the solid scene is lit. Its `alpha` says how
+much of its own color covers what lies behind. Highlights and reflections of the sky stay
+bright on clear glass. Transparent surfaces need no sorting: overlapping layers are weighted by their
+distance from the camera, so the order of two layers close together is approximate. They cast no
+shadows. A surface with `cutoff` above zero drops the texels whose alpha is below it, in the picture
+and in every shadow map.
 
 The renderer retains visibility results and directional and local shadow
 maps while their inputs stay unchanged. It compares the uniform values
 each pass actually receives. A change to a culling parameter also
-refreshes each map that uses its draw list. Hiding a section or updating vertex rows
-refreshes the affected maps. Updating visibility bounds also reruns
-culling. If a simulation writes to the positions buffer, the renderer
-redraws the faces every frame. Hover over **Reused passes** in **Builds**
-for the names or select a pass in **World** to see **Last frame**.
+refreshes each map that uses its draw list. Moving, hiding, adding or removing an object
+reruns culling and refreshes the maps. Painting one does not. If a simulation writes to the positions buffer, the renderer
+redraws the faces every frame. Hover over **Reused passes** in **Build**
+for the names or select a pass in **Assets** to see **Last frame**.
 A reused pass has no new GPU timestamp.
 
-For temporal reconstruction, create one `Temporal()` from `engine.deferred`
+For temporal reconstruction, create one `Temporal()` from `jacgame.deferred`
 per view. Pass it as the third argument to `camera.parameters` once per
 submitted frame. Each call advances the subpixel sample and stores the
 camera pose and lens. Reset it on a cut or a seek.
 
 ```jac
-if cut {
-    history.reset();
+import from jacgame.render { FrameGraph }
+import from jacgame.camera { Sun }
+import from jacgame.deferred { Camera, Temporal }
+
+def draw(gpu: FrameGraph, camera: Camera, sun: Sun, history: Temporal, cut: bool) {
+    if cut {
+        history.reset();
+    }
+    values = camera.parameters(gpu, sun, history);
+    gpu.frame(values, reset_history=cut);
 }
-values = camera.parameters(gpu, sun, history);
-gpu.frame(values, reset_history=cut);
 ```
 
 With `deferred(gpu, mesh, render_scale=0.75)`, geometry and direct light
@@ -1146,8 +1750,8 @@ use 75 percent of the display width and height. The scale is fixed when
 building the plan and defaults to 1.0. **Previous positions** runs before
 position modifiers. **Geometry** projects the current and previous vertices
 into their respective views. Slot 8 carries motion in UV units, previous
-view depth and shadow visibility. **Diffuse bounce** reads previous HDR
-color and depth in slot 19 and reconstructs slot 9 at display resolution.
+view depth and shadow visibility. **Resolve** reads previous HDR
+color and depth in slot 19 and reconstructs slot 85 at display resolution.
 It checks visibility against nearby depths and clips old colors to the
 current neighborhood. Calling `camera.parameters` without a history gives
 a single unjittered view.
@@ -1166,7 +1770,7 @@ For a higher density near the viewer, pass `shadow_page=1024` to
 `deferred`. This replaces the inner map with a moving window over a
 16 × 16 grid, equivalent to 16,384 texels along each axis. Nine pages
 stay resident. Each has a one-texel border for filtering. The fine
-region spans one eighth of the sun volume's width. In **World**, inspect
+region spans one eighth of the sun volume's width. In **Assets**, inspect
 **Page 1 visibility** and **Shadow page 1**. These numbers identify
 physical layers. Moving the window by one cell replaces one row or
 column. Unchanged pages can be reused when the light, casters, detail
@@ -1174,7 +1778,7 @@ and visibility inputs are stable. Moving the sun or animating the shared
 positions invalidates the maps.
 
 Each page needs a visibility dispatch and a depth draw, adding 16 passes
-over the single inner map. Budget for the extra work in **Builds**.
+over the single inner map. Budget for the extra work in **Build**.
 The parameter is the interior size of a page, from 16 to 4096 texels.
 Use zero for the single inner map.
 
@@ -1188,7 +1792,7 @@ Use a short distance for fine details. Offscreen and hidden blockers are
 absent from this pass and long rays can miss thin objects.
 
 To light mist between the camera and the scene, import `Fog` from
-`engine.deferred` and pass `fog=Fog(distance=105.0, density=0.0038,
+`jacgame.deferred` and pass `fog=Fog(distance=105.0, density=0.0038,
 scale_height=5.5)` to `deferred`. The distance caps integration along each
 view ray in world units. Density is extinction per world unit up to
 `base_y` (zero by default). Above that height, density falls by a factor
@@ -1198,19 +1802,17 @@ Use 0 for isotropic scattering. The accepted range is −0.95 to 0.95.
 `Sun.haze` still mixes distant surfaces with the sky. Reduce it when
 adding mist or set it to zero to examine the volume alone.
 
-In **World**, inspect **Fog scattering** for sunlight filtered by the
-wide shadow map and ambient light estimated from the zenith.
-**Fog point lights** adds the unshadowed lamps in one instanced draw.
-**Fog lamp 1** and subsequent draws use each shadowed lamp’s six depth
-maps to estimate how much of a cell receives light. They add light
+In **Assets**, inspect **Fog scattering** for sunlight filtered by the
+wide shadow map, light from the sky and the probes, and the lamps
+that reach each cell. A shadowed lamp’s six depth
+maps say how much of a cell receives its light. Lamps add light
 without changing extinction. The camera grid has 64 depth slices spaced
 more closely near the eye. The volume models single scattering. **Fog integration 4**, **16** and **64** combine scattered light
 and opacity front to back. **Volumetric fog** samples the result at the
 visible surface or the end of the volume for the sky, before bloom and
 tone mapping. Thin shafts can be smaller than a grid cell.
 
-Budget five passes and texture slots 75–79, plus the local light draws
-in the first pass. At 1280 × 720, the four
+Budget five passes and texture slots 75–79. At 1280 × 720, the four
 80 × 45 × 64 grids and the full-size result use about 14.1 MiB together.
 Cells span 16 surface pixels per axis, coarsened as needed to keep the
 slice stack at most 8192 rows tall.
@@ -1220,84 +1822,90 @@ attachment. This keeps dark colors through the lighting pass, including
 emissive materials with color values below one 8-bit step. Budget 32 bytes
 per surface pixel for the four color attachments, plus depth.
 
-**Lighting** writes the directly shaded view plus the diffuse and emitted
-radiance and projected pixel area in slots 17 and 18. **Diffuse bounce**
-gathers light from eight surrounding patches using their surface normals
-and world positions. Its output in slot 9 feeds the optional fog pass
-or goes directly to the lens. This local
-screen-space effect misses offscreen sources and cannot resolve occluders
-between the sampled surfaces. Disable camera bloom to examine the light
-transferred between surfaces separately from the lens effect.
+Light from the sky and from other surfaces needs no setting to begin with. **Sky light** sums the sky
+once a frame, so shade takes the color of the sky at that hour and goes dark at night. For light that
+bounces, and for rooms that are dark because no sky reaches them, pass probes:
+
+<!-- example: not checked: these lines are in a game that has its `gpu` and `objects` -->
+```jac
+import from jacgame.probes { Probes }
+
+deferred(gpu, objects, probes=Probes(spacing=1.5))
+```
+
+Probes lie in three nested grids of 16 × 8 × 16 around the camera. `spacing` is the distance in world
+units between those of the finest grid, and each grid is three times as wide as the one before, so 1.5
+reaches 12, 36 and 108 units to each side. Pick a spacing a little under the size of a room's features.
+A wall thinner than a tenth of the spacing may let some light through. Levels use 1.5.
+
+Each frame an eighth of the probes send 64 rays each into the scene's triangles. **Probe rays** finds
+what each ray meets, **Probe hits** lights it with the sun or one of the lamps, with what the surface
+gives off and with the light the probes already hold, and **Probe shadows** traces back to that light.
+**Probe sight** keeps how far each probe sees in 64 directions, by which a surface leaves out the
+probes behind a wall. **Probe light** blends the result into the grid. A change of light shows at once
+and settles over about two seconds. **Light around** gathers the probes at half resolution for solid
+surfaces. Glass, smoke and mist read them directly.
+
+Objects take part with their coarsest level of detail and the average color of their textures. Skinned
+meshes, blended glass and foliage that is mostly holes receive bounced light but do not send any. The
+probes, their rays and the trees over the triangles use about 9 MB of buffers for a small scene. At
+1280 × 720 a scene of 5,000 moving spheres took 1.5 ms more on an Apple M5 Ultra.
 
 For reflections of visible objects, set `reflection_length` on `deferred`
 to a positive distance in world units. Zero leaves sky reflections alone.
 **Screen reflections** projects the reflected ray into the current view.
 It checks twelve positions along the ray and refines the first crossing
-five times. Hits replace the reflected sky contribution with light from
-the surface. Misses retain the sky. Thin objects may fall between samples.
+five times. Hits replace the reflection
+of the sky and the probes with light from the surface. Misses retain it. Thin objects may fall between samples.
 Hidden objects, offscreen geometry and reflections of reflections are
 outside the scope of this pass.
 
 Slot 66 holds the signed reflection adjustment and receiver depth in
 `rgba16f` at the surface resolution. At 1280 × 720 this costs about 7 MiB.
-**Diffuse bounce** filters the adjustment across nearby depths according
+**Resolve** filters the adjustment across nearby depths according
 to material roughness before temporal reconstruction. Use a smooth metallic
 plane with bloom off to check placement. Increase roughness to soften the
 reflected edge. Screen reflections fade out by roughness 0.52.
-
-To include nearby sunlit surfaces outside the camera view, set
-`reflective_size=256` in `deferred` (zero disables it). **Reflected
-sunlight** shares the wide shadow pass's visible batches. It records
-world position and area, normal and reflected sunlight in three
-`rgba16f` textures at slots 20–22. **World bounce** projects each
-visible point into that map and gathers eight nearby samples. This
-captures a local diffuse reflection even when the source is behind
-the camera. It misses surfaces hidden from the sun and may leak light
-through walls between samples. At 256 × 256 the map and depth buffer
-use 1.75 MiB. A larger map samples a smaller area around each point.
-Custom draws sharing a visibility pass must reuse the index range and
-the same named batch sections so streaming updates reach all draws.
 
 The deferred renderer filters linear HDR light at half, quarter, eighth
 and sixteenth resolution. `Camera.bloom` is the fraction of light spread
 by this filter before tone mapping. The default is 0.06. Set it to zero
 to inspect a material without light from adjacent pixels. The four
 intermediate targets occupy slots 13 through 16. Inspect their dimensions
-and texture offsets in **World**.
+and texture offsets in **Assets**.
 
-To animate vertices before drawing, pass a list of `(name, count, shader,
-max_displacement)` tuples as `modifiers`. Use a conservative world-space
-bound on the distance each vertex can move from the uploaded mesh. The GPU
-tests batches independently against the camera and the light. A bound that
-is too small can clip the motion or its shadow at the edge of the image.
+To animate vertices before drawing, pass a list of `(name, count, shader)`
+tuples as `modifiers`. State how far a vertex can move from the stored mesh
+as the shape's `travel`. A bound that is too small can clip the motion or its
+shadow at the edge of the image. Every object that draws the shape shows
+the same animation.
 
-In the deferred renderer, bindings 0, 1 and 2 contain the positions,
-normals and colors. If a modifier writes position coordinates, the second
-half of binding 0 stores the prior positions. Binding 3 is free for a modifier's own data.
-Use a storage port's `first` argument to update a section of the mesh.
-In Greywake, **Signal bands** uses a compact array of band attributes to
-update emission and color just for the checkpoint vertices.
+`shape.first()` is the row of the shape's first vertex. Bind `POINTS`,
+`NORMALS` and `COLORS` of `jacgame.objects` from that row to change its
+positions, normals and colors. If a modifier writes position coordinates,
+the renderer keeps the previous ones for motion vectors. For a modifier's own data, `first = objects.attach(rows)` stores
+rows of three numbers, which the kernel reads from `ATTRIBUTES` at `first`.
+In Greywake, **Next hoop** colors the hoop of the next gate this way.
 
 #### Cooking and loading meshes
 
-Call `engine.assets.partition(mesh)` on an individual opaque part to
-group nearby triangles into meshlets. It reorders the indices in place.
-Each meshlet has at most 64 vertices and 64 triangles. Vertex order,
+Call `jacgame.assets.partition(mesh)` on an individual opaque part to
+group nearby triangles into clusters. It reorders the indices in place.
+Each cluster has at most 64 vertices and 64 triangles. Vertex order,
 normals and materials stay intact, so a deformation kernel can keep
-using the same vertex IDs. Partition each level before assembling a
-scene or defining draw ranges. Keep the original ordering for surfaces
+using the same vertex IDs. Partition each level before adding it to the
+scene. Keep the original ordering for surfaces
 where triangle order matters, including intentional depth ties.
 
-`mesh.layout()` returns the number of indices in each draw batch. A
-meshlet feeds one indexed indirect command per view. Without partitioning,
-the renderer groups consecutive triangles in batches of up to 64.
-The camera and sun each test the bounds of every batch.
+`mesh.layout()` returns the number of indices in each cluster. Without
+partitioning, the renderer groups consecutive triangles in clusters of up
+to 64. The camera and sun each test the bounds of every cluster.
 
-Use `engine.assets.cook(path, meshes)` to write a ZIP of named meshes from
+Use `jacgame.assets.cook(path, meshes)` to write a ZIP of named meshes from
 a dictionary. Names accept letters A–Z and a–z, digits, dashes and underscores.
 Each independently compressed entry stores little-endian float32 position,
 normal and material data, losslessly delta-coded 32-bit indices and
-one byte per batch recording its triangle count. The pack accepts
+one byte per cluster recording its triangle count. The pack accepts
 up to 2³⁰ vertices per mesh. Cooking sorts names,
 uses fixed timestamps and replaces the previous pack only after a successful
 write. Build packs on a little-endian machine and load them on little-endian
@@ -1312,17 +1920,17 @@ synchronously and evicts the least recently used entries until it fits.
 The budget charges the larger of the inflated entry and the decoded
 payload, including the 40-byte header, 32 bytes per adaptive detail range,
 48 bytes per static vertex or 80 per skinned vertex, four bytes per index
-and one byte per batch. Skinned meshes add four unsigned 32-bit joint IDs
+and one byte per cluster. Skinned meshes add four unsigned 32-bit joint IDs
 and four normalized float32 weights to each vertex. A textured mesh adds
 12 bytes per vertex and four bytes per image pixel across all layers.
 It excludes decoder scratch space, runtime containers, caller references
 and GPU allocations. A single entry larger than the budget is rejected.
 Use `pack.release(name)` to drop a cached reference and `pack.close()` in
-a `finally` block to close the file and empty the cache. To assemble
+a `finally` block to empty the cache. To assemble
 a scene without changing the cached meshes, start with an empty `Mesh`
 and call `mesh.extend(part)` for each part. This rebases the triangle indices.
 
-For the Assets panel, add `engine.studio.mesh_item(name, mesh, source_file,
+For the Assets panel, add `jacgame.studio.mesh_item(name, mesh, source_file,
 "Cooked", pack.compressed[name])` to the snapshot items before combining
 parts. Give each item a unique name. The panel reports the vertex and
 triangle counts, index, vertex and decoded image cost, compressed payload,
@@ -1339,69 +1947,67 @@ subsequent snapshots.
 
 Use `partition(mesh, max_error=1.5)` on a static mesh to build adaptive
 geometry. The limit is in world units. The simplifier groups nearby
-meshlets, keeps patch borders fixed and estimates the error of progressively
+clusters, keeps patch borders fixed and estimates the error of progressively
 simpler triangle sets using positions, normals, UVs and material data. Levels
 reuse the same vertices. All their indices occupy memory. Use the default
-`max_error=0.0` to build meshlets at the original detail only.
+`max_error=0.0` to build clusters at the original detail only.
 
 Both shadow views and the camera choose detail independently for each
 patch using the same lens, distance to the patch bound and output height.
 `Camera.detail_pixels` defaults to one pixel. Reduce it for finer detail.
 The estimate describes the source geometry. Use a fixed topology for
-surfaces that deform independently of that shape. Assigning a named
-section or distance range to a mesh keeps its internal patch selection.
+surfaces that deform independently of that shape. An object with a range of
+distances keeps its internal patch selection.
 
-Rebuild cooked meshes for the NJMS version 5 layout. **Assets** reports
+Rebuild cooked meshes for the NJMS version 7 layout. **Assets** reports
 stored triangles and the counts at the two extremes of patch selection.
 The number actually visible also depends on the view and culling.
 
-For a group of objects with a common world-space pivot, provide meshes in
+For an object with several meshes, provide them in
 order of increasing camera distance. Start at zero. For example,
-`ranges = scene.levels(pivot, [(0.0, trees), (48.0, silhouettes)])`
-appends both meshes to `scene`. Use `ranges.extend(...)` for further
-groups, then pass `details=ranges` to `deferred`. Keep the original
-order of the index buffer. Each level starts its own draw batches.
-The camera and sun compute passes select the same level by squared
+`objects.levels("Grove", pivot, [(0.0, trees), (48.0, silhouettes)])`
+adds both and returns their keys, `Grove:0` and `Grove:1`.
+The camera and sun passes select the same level by squared
 camera distance. Exactly at 48 metres the second level takes over.
-The two views still test each batch against their own frustums.
+The two views still test each cluster against their own frustums.
 
 Both meshes are resident. Budget for their **combined** vertex and
 index buffers. For inspection, pass `trees` to `mesh_item` with
 `alternatives=[(48.0, silhouettes)]`. Assets lists the triangle count
 at each distance. Expand a shared color to find other items that use it.
 
-For a part that can disappear, save `first = len(mesh.indices)` before
-appending its triangles. Then add `mesh.section(first, "Rival")` to the
-detail ranges. Pass `hidden={"Rival"}` to `FrameGraph.frame` whenever
-the part should be absent. This skips its draws in both the camera and
-shadow passes. Its buffers stay allocated and compute passes still run.
+For a part that can disappear, call `objects.show(key, False)`. Every view
+leaves it out, and its room stays taken. `objects.remove(key)` gives the
+room back.
 
 #### Combining distant objects
 
-Use `engine.world.Hierarchy` when several sections can share a distant
-representation. Give each section a distinct name. Register the bounds
-of each fine section with `tree.leaf(name, center, radius)`, then group
-two or more roots with `tree.combine(name, children, error)`. Supply a
-draw section for each group containing its simplified geometry. You can
-group those sections again to form a larger district.
+Use `jacgame.world.Hierarchy` when several objects can share a distant
+representation. Give each one a distinct name. Register the bounds
+of each fine one with `tree.leaf(name, center, radius)`, then group
+two or more roots with `tree.combine(name, children, error)`. Add an
+object for each group with its simplified geometry. You can
+group those again to form a larger district.
 
 Choose a positive geometric error in world units that includes the error
-of every child. To choose the draw sections, use
-`hidden = tree.hidden(camera, gpu.height, pixels)`. The hierarchy
+of every child. Call `plan = tree.plan()` after grouping. The walker
+records each group before its children so a view can hide a whole branch
+in one pass. Each frame, use `hidden = plan.hidden(camera, gpu.height, pixels)`.
+The hierarchy
 estimates error in pixels from vertical field of view, frame height and
 distance to the nearest point of the group's bounding sphere. A smaller
-pixel budget retains finer geometry. Pass `hidden=hidden` to `gpu.frame`
-to apply the selection to both views. Children and parents never draw
+pixel budget retains finer geometry. Call
+`objects.show(name, name not in hidden)` for each name to apply the selection to every view. Children and parents never draw
 together. These grouped meshes stay in memory.
 
-When combining the result with `Landscape.update`, union the two sets
-of hidden sections. Pass `minimum=land.reach` to `tree.hidden` and enclose
+When combining the result with a `Landscape`, show or hide both
+`land.key(name)` and, once resident, `land.key(name, True)`. Pass `minimum=land.reach` to `plan.hidden` and enclose
 each streaming pivot in its leaf sphere so the combined mesh never takes
 over while a fine page can be active.
 
 #### Streaming a landscape
 
-Use `engine.assets.MeshStream(path, limit)` for background reads. Its
+Use `jacgame.assets.MeshStream(path, limit)` for background reads. Its
 worker owns the archive. `limit` uses the same byte accounting as `MeshPack`, including
 completed jobs until collection. `request(name)` queues a mesh once and
 returns false if the queue budget is full. Pass `max_jobs` to cap the
@@ -1412,27 +2018,26 @@ of four reads. `collect(name)` returns
 `None` while the read is pending. Use `load(name)` for synchronous
 startup loads and call `close()` on exit to join the worker.
 
-For a deferred scene, create an `engine.world.Landscape` with the stream,
+For a deferred scene, create a `jacgame.world.Landscape` with the stream,
 switch distance, prefetch distance beyond the switch and a unique prefix.
 For example, `Landscape(stream, 48.0, 3.0, "Forest")` sizes the pool at
 reservation. It projects each mesh's 51-metre prefetch radius onto the
 horizontal plane, rounds out to grid cells and counts overlapping page
 requests. This conservatively covers every camera position. The pool stays
 fixed during play. To impose a hard budget, pass `pages=(vertex_pages,
-index_pages)`. If the budget fills, farther meshes keep their proxies.
-Each vertex page holds 256 vertices.
-Each index page holds two batches, up to 384 indices per view.
-Reserve `(stream.batches[name] + 1) // 2` index pages per nearby mesh.
+clusters)`. If the budget fills, farther meshes keep their proxies.
+Each vertex page holds 64 vertices, and `stream.pack.clusters[name]` is the
+number of clusters of a mesh.
 For an inspection item with only the proxy loaded, pass
-`streamed=(vertex_count, index_count, batch_count, switch_distance)`
-to `mesh_item` with the fine mesh’s counts from `stream.shapes` and
-`stream.batches`. Studio shows triangle and batch counts at each distance.
+`streamed=(vertex_count, index_count, cluster_count, switch_distance)`
+to `mesh_item` with the fine mesh’s counts from `stream.pack.shapes` and
+`stream.pack.clusters`. Studio shows triangle and cluster counts at each distance.
 
-1. For each fine mesh in the pack, append the range returned by
-   `land.proxy(scene, name, center, distant_mesh)` to the detail list.
-2. Extend the list with `land.reserve(scene)` before calling `deferred`.
-3. Before each frame, call `hidden = land.update(gpu, camera)` and pass
-   `hidden=hidden` to `gpu.frame`. For a still image, use `settle=True`
+1. For each fine mesh in the pack, call
+   `land.proxy(objects, name, center, distant_mesh)`.
+2. Call `land.reserve(objects)` before `deferred`.
+3. Before each frame, call `land.update(objects, camera)` and then
+   `gpu.place(objects)`. For a still image, use `settle=True`
    on the update. Close the landscape in a `finally` block.
 
 A spatial grid finds nearby meshes. The nearest meshes that fit receive
@@ -1440,60 +2045,72 @@ pages first. Both views keep drawing the distant mesh until the fine
 mesh is available. The GPU then selects detail by distance. When the
 camera moves away the pages become available for reuse. Send
 `land.stats()` as `pages` in the inspection state to show the pool in
-**Builds**. The pool size covers vertex attributes and both index ranges.
+**Build**. The pool size covers vertex attributes, triangles and bounds.
 **Device allocations** also includes render targets, staging memory and
 other resources.
 
+For a draw that changes size, allocate enough storage for its largest
+frame and use that capacity in `draw`. Call `gpu.set_draw_count("sparks", n)`
+to draw the first `n` vertices of the named direct pass. For a direct
+indexed draw, `n` counts indices from the start of the pass's index range.
+For example, `gpu.set_draw_count("quads", 6)` draws one indexed quad
+using four shared vertices. A draw with an `amount` takes its count from the GPU.
+The count
+stays in effect until changed. Zero skips the draw and still clears its
+target. Set both counts with `gpu.set_draw_count("sparks", 6, instances=n)`
+to draw `n` copies of six vertices each. Omitting the instance count
+restores the declared instance capacity. For `topology="lines"`, each
+pair of vertices draws one independent, one-pixel line. Line counts must
+be even and triangle counts must be multiples of three vertices. Vulkan and
+WebGPU both check the count against the original capacity.
+
 For custom rendering, `gpu.patch(binding, first_row, values)` queues
-complete rows. `gpu.replace(section, indices, sizes, bounds)` replaces
-the indices and visibility batches in all draws with that named section.
-Use global vertex indices and supply each bounds field by shader port name.
-Replacements must fit the section. To draw a recycled page in a stable
-order, pass `source` with the section that holds its indices. Supply
-`indices=None` to reuse that page's existing index data with the same
-total count. The destination determines the draw order. Both sections
-must belong to the same visibility passes.
+complete rows.
 Transfers run before the next frame's
 passes. `gpu.uploads()` returns bytes and GPU milliseconds for the last
 completed frame. A negative time means no measurement is available.
 
 #### Hosting a native race
 
-[Beacon Sound](https://github.com/jaseci-labs/neojac/blob/main/examples/greywake/README.md#beacon-sound) shows how to
-run two clients against one headless server. The example uses trusted TCP
-peers. It has no authentication or encryption.
+Beacon Sound in `examples/greywake/README.md` shows how to
+run two clients against one headless server. A client is the game's program
+in a window or in a page, and both can be in one race. The example has no
+accounts, so run it among people you trust.
 
-Use `engine.network.Listener()` for a loopback server on an available
-port. Read `listener.port` and call `listener.accept()` each update until
-a channel arrives. The client calls `connect(address, port)` at startup.
+`jacgame.channel` carries messages over WebSocket. Use `Listener()` for a
+loopback server on an available port. Read `listener.port` and call
+`listener.accept()` each update until a channel arrives. Pages may join only
+from the origins you name, `Listener(port, address, origins=["https://play.example"])`,
+since a browser lets any page dial. The client calls
+`connect("ws://127.0.0.1:49070")` at startup, or `wss://` for a server behind
+TLS. A page can connect but cannot listen.
 After connection, `Channel.send(payload)` and `Channel.poll()` are
 nonblocking. Poll in every update to flush pending sends and read a list
-of complete byte messages. Each message carries 1 to 65,536 bytes. A
-four-byte big-endian length precedes the payload. A send queue over
+of complete byte messages. Each message carries 1 to 65,536 bytes. A send queue over
 256 KiB closes the connection. Check `closed` for a clean disconnect,
 handle connection errors and close channels and listeners on exit.
 
-Record predicted controls in an `engine.play.Tape`. Create a
+Record predicted controls in a `jacgame.play.Tape`. Create a
 `Prediction(tape)` and pass each contiguous block of server inputs to
 `commit(first, frames)`. Restore the matching authoritative state, seek
 to `prediction.confirmed` and simulate the remaining recorded inputs
 again. For remote movement, push increasing server ticks and equal-width
 numeric vectors into `Snapshots`. Sample a few ticks behind to interpolate.
-Studio shows the `network` clocks and peers in Playtest. Advertise the
+Studio shows the `network` clocks and peers in the Play details. Advertise the
 `leave` command to enable **Leave race**. On leave, close the channel
 and trim the recording to confirmed inputs before enabling Replay.
 
 #### Simulating rigid bodies
 
-Import `World` and `Shape` from `engine.dynamics` in the native simulation
-or the server that drives a WebGPU scene. Each world owns a Jolt physics
-system. Call it from one thread. Set `workers` to run solver jobs in parallel.
+Import `World` and `Shape` from `jacgame.dynamics`. The same simulation runs on
+the desktop, on a server and in the page, with the same results. Each world owns
+a Jolt physics system. Call it from one thread. Set `workers` to run solver jobs in parallel.
 Use metres, seconds, kilograms and radians. The default gravity points down
 along Y. Contact slop defaults to 0.002 metres.
 
 ```jac
-import from engine.animation { Transform }
-import from engine.dynamics { Shape, World }
+import from jacgame.animation { Transform }
+import from jacgame.dynamics { Shape, World }
 
 with entry {
     scene = World();
@@ -1506,23 +2123,41 @@ with entry {
 }
 ```
 
-A box takes half extents. A cylinder takes a radius and half height.
-A capsule takes its radius and the half height of
-the cylinder along Y. Positive mass creates a dynamic body. Set
+A shape is built once and may be shared by any number of bodies:
+
+| Shape | Is |
+|---|---|
+| `Shape.box(half_extents)` | A box |
+| `Shape.sphere(radius)` | A ball |
+| `Shape.capsule(radius, half_height)` | A cylinder along Y with round ends beyond its half height |
+| `Shape.cylinder(radius, half_height)` | A cylinder along Y |
+| `Shape.hull(points)` | The convex hull of points, given as one flat list of x, y and z |
+| `Shape.mesh(points, corners)` | Triangles, three indices each. For bodies that never move |
+| `Shape.heights(samples, width, depth)` | A square grid of heights, row after row along x, centred on the body. For bodies that never move |
+| `Shape.group(parts)` | Shapes each at a `Transform`, colliding as one body |
+
+`shape.faces()` gives a shape's triangles, nine numbers each, to draw or to
+measure. Positive mass creates a dynamic body. Set
 `continuous=True` on fast projectiles to sweep through the tick. Zero mass
 creates a fixed collider. For moving platforms use `kinematic=True` with
 zero mass and call `move(key, pose, dt)` before each tick. Set linear and
 angular velocity together with `velocity(key, linear, spin)`. Apply a force
 for one tick or an instantaneous impulse. The optional third argument to
-`force` and `impulse` is a world point. Omit it to act at the centre of mass.
+`force` and `impulse` is a world point. Omit it to act at the centre of mass. `torque` turns a body for one tick, and
+`place(key, pose)` puts it somewhere else at once.
+
+`damping=(linear, angular)` slows a body over time and `gravity` scales the
+world's pull on it. `slides` and `turns` name the axes a dynamic body may move
+along and turn about: `slides="xy", turns="z"` keeps it in a plane. A body with
+`sleeps=False` is simulated even when it is still.
 
 Run one `tick(dt)` per fixed clock step. Use `state(key)` to read the pose,
 velocity, spin and awake flag. For display between two ticks, sample
 `previous.blend(current, fraction)` with a fraction from 0 to 1. This
 interpolates rotation spherically and position, velocity and spin linearly.
 The awake flag comes from the nearer tick, choosing the later tick at
-the midpoint. Keep simulation on its fixed clock. Merge `pose.parameters(name)` into the
-frame for a rigid mesh. Attach `state(key).inspect()` as the item’s
+the midpoint. Keep simulation on its fixed clock. Draw a rigid mesh with
+`objects.move(name, pose.matrix())`. Attach `state(key).inspect()` as the item’s
 `motion` field to show the state in Studio. `remove(key)` retires that key for the rest of
 the world's lifetime. Size `capacity` for the peak concurrent body count.
 
@@ -1531,7 +2166,42 @@ includes a group bit from the other body. `ray(origin, delta, mask, ignore)`
 casts the segment from origin to origin + delta. Its mask selects groups
 directly. Optionally ignore one body by key. The result is the nearest hit
 with its body key, travel fraction, world position and surface normal, or
-`None`.
+`None`. `sweep(shape, pose, delta, mask, ignore)` moves a whole shape along
+that segment and answers the same way. `touching(shape, pose, mask)` lists the
+bodies a shape overlaps.
+
+A body added with `watch=True` reports its contacts. Read them with
+`contacts()` after a tick: each `Contact` has the two bodies' keys, whether it
+`began` or ended, and for one that began its position, its normal away from the
+body with the lower key and the speed the two came together at.
+`contact.other(key)` is the body that is not `key`. `sensor=True` makes a body
+that reports what enters it and stops nothing, for a goal or a trigger. Contacts
+come in the same order on every run.
+
+`save()` gives the whole state of the world as bytes: bodies, joints, contacts,
+characters and vehicles. `restore(state)` puts it back, and the simulation goes
+on from there exactly as it did the first time. That is how a replay seeks and
+how a networked game takes back a guess. The world must hold the same bodies and
+joints as when it was saved. Restore only states your own program saved.
+
+Joints hold a dynamic body to a place in the world, or to a second body with
+`other=another_key`. Points and axes are in world space, and the bodies stand as
+they should when the joint is made.
+
+| Joint | Leaves free |
+|---|---|
+| `weld(key)` | Nothing |
+| `pin(key, point)` | Turning about the point |
+| `hinge(key, point, axis, low, high)` | Turning about the axis, from `low` to `high` radians |
+| `slider(key, axis, low, high)` | Sliding along the axis, from `low` to `high` metres |
+| `socket(key, point, axis, swing, low, high)` | Swinging the axis within a cone and twisting about it, as a shoulder does |
+| `distance(key, point, target, maximum)` | Anything within a distance |
+
+`drive(joint, speed=…)` runs a hinge or slider as a motor, `drive(joint, to=…)`
+takes it to a place and `drive(joint, rotation=…)` turns a socket. `strength`
+limits the force, and `drive(joint)` lets go. `reading(joint)` is where a hinge
+or slider is. Two bodies a joint holds pass through each other unless
+`collide=True`.
 
 For a tether, call
 `joint = scene.distance(key, point, target, maximum)`. The attachment points
@@ -1548,126 +2218,167 @@ Set `ratio` to fluid density divided by body density, `linear` and
 `angular` for drag and `fluid_velocity` for the current. The method
 returns whether the solver applied a fluid impulse.
 
+#### Moving characters, vehicles and ragdolls
+
+`jacgame.movers` moves things that are more than a rigid body.
+
+A `Character` stands, climbs steps, slides along walls and rides what moves
+under it:
+
+```jac
+import from jacgame.animation { Transform }
+import from jacgame.dynamics { Shape, World }
+import from jacgame.movers { Character }
+
+with entry {
+    scene = World();
+    scene.add(Shape.box((10.0, 0.5, 10.0)), Transform(y=-0.5));
+    hero = Character(scene, Shape.capsule(0.3, 0.6), (0.0, 0.92, 0.0));
+    for tick in range(60) {
+        foot = hero.walk((2.0, 0.0, 0.0), 1.0 / 60);
+        scene.tick(1.0 / 60);
+    }
+    print(foot.ground, round(foot.position[0], 1));
+    scene.close();
+}
+```
+
+`walk(wish, dt, leap)` takes the velocity the character wants along the ground
+and an upward speed to jump with, applies gravity, and answers a `Footing`:
+position, velocity, the ground's normal, the body it stands on, and `ground`,
+which is `"ground"`, `"steep"` or `"air"`. Set `step` to the highest stair it
+climbs and `slope` to the steepest hill. `reshape(shape)` crouches and stands up
+again, and is `False` where there is no room.
+
+A `Vehicle(world, body, wheels)` puts wheels on a dynamic body whose front faces
++z. Each `Wheel` has its place on the body, its suspension's shortest and longest
+length, `steer` for how far it turns and `axle` for the driven axle it is on.
+Call `drive(gas, turn, brake, hand)` before each tick, a positive turn towards
++x, and draw the wheels where `wheels()` says.
+
+A `Ragdoll(world, rig, bones, pose)` gives the joints of a `Skeleton` bodies.
+Each `Bone` names its joint and has a length, a radius and a mass, and the bones
+are listed from the hips outwards. `follow(pose)` bends it towards a pose with
+motors, `limp()` lets it fall, and `pose(base)` reads it back as the place of its
+first bone and a pose to blend or draw.
+
 #### Moving a mesh along a route
 
-Use `engine.navigation.NavMesh(points, indices)` for a planar navigation
-surface. Give it finite (x, z) pairs and three indices per triangle.
-Adjacent triangles share vertex indices. Build the surface with clearance
-for the moving object's footprint. `route(start, goal)` searches connected
-faces and pulls a path through their shared edges. It returns an empty
-list for unreachable or off-mesh destinations. To close faces temporarily,
-pass `blocked=mesh.overlap(center, radius)`. The closure applies only to
-that query. Expand the radius by the moving object's clearance as needed.
+`jacgame.navigation` finds the route: see [Finding a way](games.md#finding-a-way). For a boat or a
+vehicle, make the `NavMesh` from the surface it moves on, with the radius of its footprint.
 
-In the deferred renderer, `rigid(name, mesh, part, attributes, travel)`
-appends a local-space part to the scene and returns a modifier. Give it
-a conservative upper bound on the translation length. It accounts for
-rotation separately. Pass the completed list to
-`deferred(gpu, mesh, attributes=attributes, modifiers=modifiers)`. Each frame, merge `Transform.parameters(name)` into the frame
-values. The transform uses a translation and an (x, y, z, w) quaternion.
+To draw the object, call `objects.move(name, pose.matrix())` each frame
+before `gpu.place(objects)`. A `Transform` is a translation and an
+(x, y, z, w) quaternion.
 `parent.compose(child)` places a child relative to its parent. Use
-`blend` to interpolate poses. Greywake uses this rigid path for the rival.
+`blend` to interpolate poses. Greywake moves the rival this way.
 
 #### Skeletal animation
 
-For a mesh with moving parts, create an `engine.animation.Skeleton`.
+For a mesh with moving parts, create a `jacgame.animation.Skeleton`.
 Each joint has a name, a parent index and a local bind transform.
 Use -1 for a root. Parents come first. Give `Mesh.bind` a list in vertex
 order with one to four (joint index, weight) pairs per vertex. The weights
 are normalized when bound and travel with the mesh through cooking.
 Use a fixed mesh topology.
 
-To bring in a rigged model, pass GLB or glTF 2.0 bytes to
-`engine.assets.import_actor`. For a glTF with sidecar buffers, supply a
-second argument mapping each buffer and image URI to its bytes. Choose a zero-based
-`skin` and `scene` to select a particular rig. By default you get the first
-skin in the document and the default scene. For static scenes use
-`engine.assets.import_gltf` to get a `Mesh`.
+#### Importing models
+
+A game reads glTF 2.0: a `.glb`, or a `.gltf` with its buffers and images
+beside it. `jacgame.assets.import_gltf` gives a still `Mesh` of a scene.
+`import_figure` gives a `Figure`: the mesh, its `rig` and its `clips`.
+For a file with sidecars, pass a second argument mapping each URI to its bytes.
+Choose a zero-based `scene`, or get the default one.
 
 ```jac
-with open("pilot.glb", "rb") as source {
-    pilot = import_actor(source.read());
+import from jacgame.assets { import_figure }
+import from jacgame.objects { Objects }
+
+def walk(objects: Objects, seconds: float) {
+    with open("pilot.glb", "rb") as source {
+        pilot = import_figure(source.read());
+    }
+    clip = pilot.clips["Walk"];
+    pose = pilot.rig.sample(clip, seconds);
+    objects.bend("Pilot", pilot.rig.palette(pose), clip.shape(seconds));
 }
-part = pilot.mesh;
-rig = pilot.rig;
-pose = rig.sample(pilot.clips["Walk"], seconds);
-palette = rig.palette(pose);
 ```
 
-Export opaque triangles with metallic-roughness factors, vertex colors
-and optional base color images. Both importers accept PNG and JPEG
-sidecars, base64 data URIs and typed buffer views. Use one resolution
-across the mesh, repeat wrapping, linear magnification and trilinear
-minification or leave the sampler unspecified. The importer applies
-`KHR_texture_transform` to the selected UV set. Use float32 or normalized
-unsigned 8-bit or 16-bit UVs. Leave emission off painted surfaces.
-Other material maps, Draco and morph targets are unsupported.
+Every node of the scene is a joint of the rig, so a clip that moves nodes
+plays as one that moves a skin does, and several skins share one rig. Moves,
+turns, scales and morph weights keep their linear, stepped or cubic keys. A
+vertex follows its strongest four joints. A material keeps its base color,
+normal, roughness and metal, occlusion and glow maps, its cutoff and its
+transparency. Images are PNG, JPEG or KTX2. Draco compression is refused.
+The `budget` argument, 256 MiB by default, limits the decoded numbers and
+images. Cooking the mesh keeps its images, weights and morph targets. Keep
+the rig and clips with the game.
 
-For rigs, bake scale into the mesh, leave the joint transforms
-rigid and limit each vertex to four influences. The importer maps joint indices
-into parent order, keeps helper ancestors and applies the file’s inverse
-bind matrices. Missing inverse binds are identities. Inspect `rig.names`
-and `pilot.clips` for the assigned names. Translation and rotation tracks
-retain linear, stepped or cubic spline interpolation. The `budget` argument
-defaults to 256 MiB of decoded numeric data including UVs and RGBA8
-pixels, counted once per referenced image. It excludes the source,
-parser and container overhead. Cooking `part` preserves images, UVs and skin weights.
-Keep the rig and clips available to the game separately.
+A model of another tool is turned into a `.glb` once, while the game is made.
+`jacgame.exchange.to_glb(path)` reads FBX and OBJ files itself. It opens a
+`.blend` with the Blender installed on the machine, or the one the `BLENDER`
+environment variable names. The result holds its images. `missing` names
+those that were not found beside the model.
+
+```jac
+import from jacgame.exchange { to_glb }
+
+def bring(path: str, out: str) {
+    made = to_glb(path);
+    for name in made.missing {
+        print(f"no image {name}");
+    }
+    with open(out, "wb") as f {
+        f.write(made.glb);
+    }
+}
+```
 
 For example, a hinge one unit above a base can swing a two-part mesh.
 
 ```jac
-rig = Skeleton([
-    ("Base", -1, Transform()),
-    ("Hinge", 0, Transform(0.0, 1.0, 0.0)),
-]);
-turn = Track(
-    [0.0, 1.0],
-    [Transform().rotation, Transform.euler(0.0, 0.0, 0.0, 0.7).rotation],
-    "rotation",
-);
-clip = Clip(1.0, rotations={"Hinge": turn});
-pose = rig.sample(clip, seconds, repeat=False);
-palette = rig.palette(rig.blend(rig.rest, pose, strength));
+import from jacgame.animation { Skeleton, Transform, Track, Clip }
+
+def swing(seconds: float, strength: float) {
+    rig = Skeleton([("Base", -1, Transform()), ("Hinge", 0, Transform(0.0, 1.0, 0.0))]);
+    turn = Track(
+        [0.0, 1.0],
+        [Transform().rotation, Transform.euler(0.0, 0.0, 0.0, 0.7).rotation],
+        "rotation",
+    );
+    clip = Clip(1.0, rotations={"Hinge": turn});
+    pose = rig.sample(clip, seconds, repeat=False);
+    palette = rig.palette(rig.blend(rig.rest, pose, strength));
+}
 ```
 
-`Clip` accepts translation and rotation tracks by joint name. A missing
+`Clip` accepts translation, rotation and scale tracks by joint name, and
+morph weight tracks by the target's name. A missing
 channel uses the local rest transform. Sample at the simulation time in seconds.
 Clips loop by default. Blend in local space with a strength from zero to
 one. Pass a world transform as the second argument to `rig.palette` to
 place the entire object.
 
-Call `arm = skin("Arm", mesh, part, attributes, rig.palette(rig.rest), travel)`
-from `engine.deferred` and pass `attributes=attributes` to `deferred`.
-The renderer uploads the triples and any mesh UVs together at binding 3.
-Include `arm.modifier` in the deferred modifiers. Bound the length of
-every joint translation after inverse bind and world placement with
-`travel`. The compute pass blends positions and normals before camera
-and shadow passes. It keeps the previous positions for motion vectors.
-
-On each native frame call `arm.pose(gpu, palette)`. In a WebGPU player,
-call `player.patch(3, first, data)` with the starting row `arm.first`
-from the build and a Float32Array. Write complete triples. Store each
-of the four matrix columns for every joint before starting the next
-column. Inspect **Windward** in Greywake to see the hull and two sails
-share a single dispatch.
+Add the shape with `objects.shape("arm", part, travel)` and an object of it
+with `objects.add("Arm", "arm", matrix)`, then call `objects.bend("Arm", palette, morphs)` on each frame that changes the
+pose. `morphs` maps the names in `part.morphs` to weights. `travel` bounds how
+far a vertex goes from its rest position. It is twice the mesh's radius
+unless given. One compute pass, **Figures**, bends every posed object before
+the camera and shadow passes, and keeps the previous positions for motion
+vectors. Objects with the same mesh each keep a pose of their own. In Greywake,
+**Windward** is a hull and two sails bent this way.
 
 To expose a pose in Studio, set the inspected item's `rig` field to the
-result of `engine.studio.joint_state(rig, pose, name, time, duration)`.
+result of `jacgame.studio.joint_state(rig, pose, name, time, duration)`.
 Use the same blended local pose and clip time as the displayed frame.
 The inspector shows the clip playhead in seconds, each joint’s parent,
 local XYZ position and axis-angle rotation in degrees. A single-axis
 rotation shows a signed angle. Other rotations show a unit axis followed
 by the angle.
 
-In a web game, send `rig` as an object with `clip`, `time`, `duration`
-and `joints`. In parent order, provide each joint’s `name`, `parent`
-(index or -1), `position` (three numbers) and `rotation` (a unit XYZW
-quaternion). Omit `rig` for objects without joints.
-
 #### Scrubbing a native sequence
 
-Create an `engine.animation.Track` with strictly increasing times and a list
+Create a `jacgame.animation.Track` with strictly increasing times and a list
 of equally sized vectors. For instance, `Track([0.0, 60.0], [[1.0], [0.0]],
 "linear").sample(15.0)` returns `[0.75]`. The default `cubic` mode uses
 neighboring keys and their timestamps to interpolate smoothly. Use `step`
@@ -1687,29 +2398,36 @@ scrubbing. When comparing a take, restore both the recorded simulation
 
 #### Playing spatial audio
 
-Import `Mixer` and `Sound` from `engine.audio`. Before opening the device,
+Import `Mixer` and `Sound` from `jacgame.audio`. Before opening the device,
 load mono samples in the range −1 to 1 with `mix.clip(samples, rate)` or use
-`mix.wave(data)` for WAV bytes. WAV channels are averaged to mono. For a
-standalone program, `embed` from `jaclang.comptime` puts the file in the build.
+`mix.load(data)` for the bytes of a WAV, FLAC, MP3 or Ogg Vorbis file. Channels
+are averaged to mono. For a standalone program, `embed` from `jaclang.comptime` puts the file in the build.
 
 ```jac
-mix = Mixer(voices=8);
-try {
-    bell = mix.wave(embed("sound/harbor.wav"));
-    if mix.listen() {
-        source = Sound(4.0, 2.0, 6.0, radius=3.0, gain=0.4, room=0.25);
-        mix.play(0, bell, source);
-        while gpu.poll() {
-            mix.x = camera.x;
-            mix.y = camera.y;
-            mix.z = camera.z;
-            mix.yaw = camera.yaw;
-            mix.place(0, source);
-            gpu.frame(camera.parameters(gpu, sun));
+import from jacgame.render { FrameGraph }
+import from jacgame.camera { Sun }
+import from jacgame.deferred { Camera }
+import from jacgame.audio { Mixer, Sound }
+
+def play(gpu: FrameGraph, camera: Camera, sun: Sun, data: bytes) {
+    mix = Mixer(voices=8);
+    try {
+        bell = mix.load(data);
+        if mix.listen() {
+            source = Sound(4.0, 2.0, 6.0, radius=3.0, gain=0.4, room=0.25);
+            mix.play(0, bell, source);
+            while gpu.poll() {
+                mix.x = camera.x;
+                mix.y = camera.y;
+                mix.z = camera.z;
+                mix.yaw = camera.yaw;
+                mix.place(0, source);
+                gpu.frame(camera.parameters(gpu, sun));
+            }
         }
+    } finally {
+        mix.close();
     }
-} finally {
-    mix.close();
 }
 ```
 
@@ -1726,57 +2444,291 @@ For offline review, leave the device closed. `mix.render(frames)` advances
 the same mixer and returns interleaved left and right f32 samples. Render
 regularly as you submit commands. The 4,096-event queue raises an error if full.
 
+### Authoring a scene
+
+Keep what people place in a data file and what it does in Jac. A `.scene` file lists
+entities in order. Each has an ID that never changes, a name, a parent, a place
+(`at` in metres, `turn` as yaw, pitch and roll in degrees, `size` as a scale) and
+its components. This is `lane.scene`:
+
+```toml
+format = 1
+
+[[entity]]
+id = "lane"
+name = "Practice lane"
+
+[[entity]]
+id = "lamp"
+name = "Harbor lamp"
+parent = "lane"
+at = [0.0, 3.0, 0.0]
+
+[entity.Lamp]
+power = 2.0
+sway = 0.5
+```
+
+A component is a node that extends `Component`. Its fields are what the file holds and
+what Studio shows, with each field's `sem` as its help. A field is a number, a
+Boolean, a string, a triple, a list of numbers, an `EntityRef`, or the name of an asset: a `MeshRef`, `MaterialRef`, `ImageRef`,
+`PanoramaRef`, `SoundRef`, `MovesRef` or `SceneRef`. Studio offers the names there are. For a triple that is a
+color, name it in `schema[Lamp](["glow"])`, and Studio shows a swatch.
+`Inspect` asks a component to check itself and `Step` advances it by one tick:
+
+```jac
+import from jacgame.scene { Component, Inspect, schema }
+import from jacgame.scenefile { open_scene }
+import from jacgame.layout { Layout }
+import from jacgame.behavior { Run, Step }
+import from jacgame.editor { Editor }
+
+node Lamp(Component) {
+    has power: float = 1.0,
+        sway: float = 0.0;
+
+    can verify with Inspect entry {
+        if self.power < 0.0 {
+            visitor.flag("Lamp.power", "cannot be negative");
+        }
+    }
+
+    can swing with Step entry {
+        lean = visitor.recall("lean", 0.0) + self.sway;
+        visitor.keep("lean", lean);
+        visitor.pose(visitor.entity.at, (0.0, 0.0, lean));
+    }
+}
+
+sem Lamp.power = "Light output in watts.";
+
+with entry {
+    scene = open_scene("lane.scene", [schema[Lamp]()]);
+    layout = Layout(scene);
+    run = Run(scene, layout);
+    run.step();
+    layout.update();
+    print(layout.matrix("lamp")[1]);
+    editor = Editor(scene, "lane.scene");
+    editor.command(
+        "edit",
+        {
+            "label": "Raise the lamp",
+            "items": [
+                {"op": "set", "entity": "lamp", "field": "at", "value": [0, 4, 0]},
+            ],
+        },
+    );
+    run.step();
+    layout.update();
+    print(layout.matrix("lamp")[7], scene.unsaved(), scene.undo());
+}
+```
+
+- Every change is an operation in `scene.edit`, or a Studio command through `Editor`.
+  Each has an exact inverse, so undoing a removal gives back the same file. An edit
+  made on an earlier revision starts a branch and keeps the one it leaves.
+- `Layout` composes the placements into a flat array and refreshes only what an edit or
+  the run moved. The frame loop reads that array and never walks the graph.
+- `Run` keeps what play changes apart from the authored scene. After an edit, call
+  `run.replay(frames, tick)` to see the same input against the new scene.
+- A file with an unknown component or field, or a value of the wrong form, is refused
+  with the entity and field named. `scene.problems()` lists what the components report.
+- Saving writes the whole file in one fixed form, so a comment in a file edited by hand
+  is lost at the first save. It writes the fields that differ from what the component declares, and a field
+  left out has the declared value.
+
+To draw the scene, give entities the `Model` component of `jacgame.cast`. Store each mesh a
+`Model` may name with `objects.shape(name, mesh)` and make a `Cast(scene, layout, objects)`. Each
+entity is then the object of its id. An entity with a `Light` is a lamp of its id, with `Particles` an
+emitter and with a `Decal` a stamp. Give `Cast` a `jacgame.library.Library(folder)` for the materials
+and models of an [assets folder](games.md#assets). `cast.stock()` gives the schemas of
+[every component of the engine](games.md#what-an-entity-can-be). After each edit call `cast.sync()`, and call
+`gpu.place(objects)` each frame. Add `cast.known` to the editor's checks to refuse an edit that
+names a mesh the build does not have.
+
+Beacon's `yard.jac` shows a scene in a game with its own frame loop. A `Level` does all of this for
+a `Game`.
+
 ### Connecting a game
 
-The app card runs ordinary apps too. Inspection needs a browser game that publishes
-its scene. The `gameview` library in `libraries/gameview` connects a game to the page
-that launched it. Add the library as a [path package](packages.md#jac-packages).
-See `examples/greywake/main.jac` and its implementation for the complete connection.
+The app card runs ordinary apps too. A `jacgame.game.Game` is connected to Studio already. A game
+with its own frame loop connects through `jacgame.studio.Inspector`, in a window and in a page
+([Connecting a native viewport](#connecting-a-native-viewport)). See `examples/perihelion/main.jac`
+and its implementation for a complete connection.
 
-1. Import `GameView` from `gameview`. Before loading the game, construct
-   `link = GameView(window, origin)` with the parent’s origin from the
-   referrer (empty when unavailable). Once ready, call
-   `link.listen(describe, command)` with the two callbacks. Call
-   `link.publish()` after local selection changes. The viewer also polls
-   while visible.
-2. Return plain, serializable values from `describe`. Include the game and world names,
-   items with stable ids, the selection, cameras, layers, supported commands, simulation
-   tick and rate, sequence length and tracks, events, objectives and frame statistics.
-   Keep asset paths relative to the project. Expose only data intended for inspection.
-3. Handle the advertised operations in `command`. Validate the arguments in the game.
+1. Give `Inspector.poll` a callback that returns a serializable snapshot. Include `name`, `world`,
+   `target`, `rules`, `mode`, `items`, `selection`, `layer`, `layers`, `commands`, `tick`, `fps`,
+   `time`, `recorded`, `length`, `tracks`, `events` and `stats`, which `Inspector.stats()` gives.
+   Even a fixed view needs a camera. For example, return `"camera": {"mode": "Canvas"}` and
+   `"cameras": ["Canvas"]`. Include position and orientation in the camera for 3D play.
+   Each item needs a unique nonempty string `id`, strings for `name`, `region`,
+   `kind`, `behavior` and `file`, a numeric `position` array, a `materials` array of
+   names and an integer `triangles` count. Set `selection` to an item id. Use
+   `gpu.pipeline(task, file, behavior)` for a pass. Keep asset paths
+   relative to the project. Expose only data intended for inspection.
+2. Handle the advertised operations in the second callback. Validate the arguments in the game.
    Capture a JPEG or PNG and the input log only on request. For comparison, render from the
-   supplied take and restore the live state. The host checks the source window,
-   origin, channel and message order. It matches a capture to the request that asked for it.
+   supplied take and restore the live state.
+3. Pass a third, `nudge`, in a game whose scene can be [dragged](#studio-wire-contract).
 
-For browser input, import `ActionMap` from `gameview`. Create a map such as
-`actions = ActionMap({"KeyW": "ahead", "ArrowUp": "ahead", "KeyS": "astern"})`.
-Pass both keydown and keyup events to `actions.key(event)` on the window.
-It returns the action name once per press, or an empty string. Keys
-released inside a text field still stop the action. Read
-`actions.axis("astern", "ahead")` at each simulation step for −1, 0 or 1.
-Call `actions.clear()` when the window loses focus.
+If the program stops with an exception, Studio shows **Game error**, stops sending scene commands
+and includes the message in what you send the agent and in `studio.failure`.
 
-Use `buttons=[(7, "ahead")]` and `sticks=[(0, "left", "right")]` in
-the same map to bind [standard gamepads](https://www.w3.org/TR/gamepad/#remapping).
-In the focused game, call `actions.poll(window.navigator.getGamepads())`
-once per frame when available. It returns newly pressed actions, releases
-disconnected devices and keeps a held input from restarting a paused game
-after `clear()`. Stick directions engage at 0.5 and release at 0.35.
-For touch controls, capture each pointer on press and pass its down, up,
-cancel and lost-capture events to `actions.pointer(event, "ahead")`.
-Each pointer releases independently. Record the resulting axes once per
-simulation tick so a replay works across devices.
+#### Studio wire contract
 
-If loading fails or the device is lost, call `link.fail(message)` with
-the diagnostic you want users to see. It works even before `listen`.
-Studio shows **Game error**, stops sending scene commands and includes
-the message in **Ask agent** and `studio.failure`. Restart the game with
-a new link to inspect it again.
+`jacgame.studio.Inspector` speaks this for a frame graph. For another host,
+`jacgame.wire.Wire` carries the messages, from Studio's socket on a desktop and
+from the page around a page's game, and `jacgame.studio.Viewport().read(wire.receive())`
+decodes them. Keep one decoder per connection. What follows is what they say.
+
+With `JAC_DEV_FRAMED=port:token`, a desktop game connects to
+loopback, send the token and a newline, then announce a surface with a
+newline-terminated JSON object such as
+`{"does":"viewport","viewport":1,"window":1,"docked":false}`. The window
+number is positive and unique within that connection. Studio addresses
+the window with `heard: "viewport"` and a JSON string in `said`. Each
+request line is at most 1 MiB, excluding the newline. Preserve a partial
+line until the next read. The decoder ignores incompatible requests and
+raises `ValueError` for oversized lines.
+
+The inner request has `gameview: 1` and a string `op`. For native
+`dock`, send the host, a Boolean `visible`, and `size` as integer pixel
+coordinates and extents `[x,y,width,height]`. A separate window uses
+`{"kind":"window","parent":0}`. Embedded `x11` and `win32` hosts use a
+positive parent handle. Each extent is at most 65535 and must be
+positive while visible. Placement works before inspection starts.
+
+All other requests carry a nonempty string `channel` and a positive,
+strictly increasing `request` within that channel. Start with `inspect`
+to bind the channel. Use `read` to refresh state. Browsers exchange the
+same objects directly with the parent window. Native games include
+the reply under `gameview` in another surface announcement. Example
+request and reply metadata follow. `have` is the `serial` of the last reply Studio took, or 0. A successful reply also includes
+the scene in `state`. The inspector describes the device under
+`state.stats.renderer`: `api`, `adapter`, `driver`, `software`, `bytes`
+allocated, `upload` in bytes and `transfer` in milliseconds for the last
+frame, `preparation`, the names of `reused` passes, and `passes` with each
+one's `name` and `ms`, negative where the device gave no time. Its `software`
+flag identifies a CPU renderer, which cannot demonstrate physical GPU coverage.
+A game that draws without a frame graph omits `renderer`.
+
+```json
+{"gameview":1,"op":"inspect","channel":"session","request":1,"have":0}
+{"gameview":1,"channel":"session","request":1,"serial":1}
+```
+
+Each reply advances `serial`. A browser game can publish a local change
+with request zero. Counters and input samples must be integers that
+JavaScript represents exactly. Studio ignores stale replies and replies
+for requests it has yet to send.
+
+A game with a scene file may answer with what changed in `state.scene` since the reply Studio
+has, as `Inspector` does, so that an edit of a large scene costs what it changed:
+`{"since": serial, "same": [...], "fresh": {...}, "rows": {...}}`. `same` names the fields that are
+as they were and `fresh` holds the new values of others. `rows` has `entities` and `places`, each as
+`{"gone": [ids], "put": [[id, row], ...]}`, where a row whose ID Studio has replaces it and
+another goes after the row with that `id`, or first for `""`. `{"all": [...]}` replaces them all. A game that
+no longer has that reply sends the whole scene.
+
+Optional records may be absent or JSON `null`. For example, a static mesh
+can omit `rig` or send `"rig":null`.
+
+For a scene item with material colors, `finishes` can describe each
+color in the same order. A flat finish needs only a `type`, such as
+`{"type":"Flat shaded"}`. For a physically based finish, send finite
+`roughness` and `metalness` values together to show both in Assets.
+
+* `capture` takes no argument. Return a JPEG or PNG data URL in
+  `state.capture`. When supporting `recording`, return `state.inputs`
+  with one integer per recorded tick. A cinematic without player
+  input can omit this track. Studio checks live captures and imported
+  takes before retaining them.
+* `recording` loads the input array. `compare` renders a saved camera at
+  `value.time` and `value.tick`, using `value.inputs` when present.
+  A tick may equal the log length. Return the rendered tick, image,
+  triangle count and target in `state.matched` as `tick`, `capture`,
+  `triangles` and `target`. A reply for another tick cannot replace
+  the comparison. The game still validates its own camera, input
+  encoding and scene constraints.
+
+* `edit`, `undo`, `redo`, `revision`, `drop`, `save` and `saved` edit the
+  scene in `state.scene`, which `jacgame.editor.Editor` writes. Pass each
+  to `Editor.command`, advertise `SCENE_COMMANDS` and return
+  `Editor.state()`. `edit` takes `{"label": ..., "items": [...]}` with the
+  operations `set`, `add`, `remove`, `copy`, `move`, `attach` and `detach`. A `set` with
+  an `axis` from 0 to 2 gives one number of a field of three and leaves the others. Its
+  optional `on` names the revision to start from, `join` merges a drag into one
+  revision and `why` is the reason Studio shows with it. A refused edit changes nothing and gives its reason in
+  `state.scene.refused`. With an assets folder, `new` makes a material or a terrain image, `pack` and
+  `unpack` turn an entity into a scene file and back, and `sculpt` is one touch of a terrain brush.
+  `reshape` works on a whole terrain: a `mode` of `rain`, `settle`, `smooth` or a paint, a `strength`, and for
+  a paint the slopes and heights it goes on, `steep` and `high`. `redraw` changes an image, named in
+  `entity` as `image:<name>`, by `crop`, `size` or `format`, and `weave` makes one, `name`, of a channel of
+  others: `red`, `green` and `blue` are each `{"image": ..., "channel": ...}`. An asset is edited as an entity,
+  `material:<name>` with part `Material`, and so `effect:`, `fitting:`, `mix:` and `moves:`. An operation on
+  what a placed scene holds changes the scene, or with `only` that copy alone. `reset` gives a field of a copy back
+  to its scene. An operation that makes no sense is refused like any other.
+  `save` adds `files` to the state until the next command, one for each file that changed: its `path`,
+  with its new `text` and the text it replaces in `was`, or for an image its `data` in base 64, and the
+  SHA-256 digests `mark` and `was`. Studio writes them and answers with `saved` and the revision number.
+  Give `Editor` a `Layout` so `places` says where each entity stands, as a
+  row-major 3 × 4 matrix, and give it `shells`, the outline points of each mesh by
+  name, from `jacgame.layout.shell`. Studio picks and outlines objects with them. Each line
+  of `history` lists the entities its step `touched`.
+
+* `nudge` shows a drag while it lasts. Its value is `{"entity": id, "field": "at" | "turn" |
+  "size", "value": [x, y, z]}`. Draw the entity there, and what it carries with it, without
+  editing the scene, and answer `{"moved": [{"id": ..., "matrix": ...}]}` in place of a
+  state, with the matrices in the form of `places`. Studio sends one after another while the
+  pointer moves and a single `edit` when it is let go. `jacgame.game.Game` answers it. A game that does not advertise `nudge` gets each move as an `edit` that
+  joins the one before.
+
+* `models` takes no argument. Return `state.models`, one record for each asset the game
+  can show: its `name`, its `kind`, a `mark` that changes when it does, and a `picture` as a PNG or JPEG
+  data URL. A model's has its `triangles` too. A component field of the form `mesh` that names
+  one shows it. `jacgame.portrait` makes the records, and a `Level` gives them all while `neojac dev` runs it.
+  `state.sketched` is false while some have no picture yet: Studio asks again.
+
+* `cue` takes an `entity` with a `Sequence` or `Shots`, `at`, the second to show it at, `rate`, how fast it
+  goes on from there, and `through`, whether to see a film through its cameras. Or it takes nothing,
+  which lets it go. Return where that is in `state.scene.cue`.
+
+* `bench` shows one asset by itself, by its `kind` and `name`, or with no value goes back to the
+  world. The other fields say how, and those left out stay as they are: `look`, `body`, `clip`, `at`,
+  `playing`, `pace`, `values`, `channel` and the rest of `jacgame.bench.View`. `again` starts it from its
+  beginning, and with `steps` it goes on that many frames of 1/60 second and holds, so two versions of it can be
+  pictured at the same moment. `state.scene.bench` says what is shown and `state.scene.subject` what it is made of.
+
+* `chart` colors terrains by `height`, `slope` or `paint`, or with an empty string draws them as they are.
+
+* `mirror` takes the pixels Studio shows a native game at, `[width, height]`. The game draws at that size
+  and sends its next new frame by itself, as `mirror` with a JPEG data URL and the `sight` it was drawn with.
+  With no value it draws at its window's size again.
+
+* `hud` takes whether the game's own text and panels are to show. Studio hides them in
+  **Direct**, where its own controls are, and shows them in **Play** and when it closes.
+
+* `view` takes the camera. Its value is `{"eye": ..., "glide": seconds}`, where `eye`
+  has `x`, `y`, `z`, `yaw`, `pitch` and `fov`. Without `eye` the game gets its camera
+  back. It gets no reply. Report the camera each frame was drawn with in `state.sight`: the
+  same fields with `near` and `aspect`. `jacgame.camera.Viewfinder` does both.
+  `Inspector.finder` holds one and handles `view`. Studio offers **Direct** only to a game that reports `sight` and has a
+  scene.
+
+#### What an agent sees of a game
 
 An agent can use the viewer's `discover` and `observe` operations to read the available
-controls and `studio.snapshot`. With Follow enabled, `studio.screen` changes screens,
-`studio.inspect` selects or frames an object, changes camera or runs a scenario, and
-`studio.seek` positions the simulation or sequence. The raw image and input log stay
+controls and what the game says of itself: `studio.game` has its mode, goal, commands and
+frame times, and `studio.scene` its entities, component fields, models and last steps. With Follow enabled, `studio.screen` opens a
+section of the drawer, `studio.inspect` selects or frames an object, changes camera or
+runs a scenario, and `studio.seek` positions the simulation or sequence. In a game with a
+scene, `studio.look` flies to an entity, `studio.asset` opens an asset by itself, `studio.edit` sends one undoable step of
+operations on the IDs and fields in `studio.scene` with a `label` and a `why` the
+person reads as it happens,
+`studio.history` undoes, redoes or shows a revision, and `studio.save` writes the file.
+`studio.take` keeps the current frame, then compares it with the edited scene at the same
+tick, so the person sees both images side by side. The raw image and input log stay
 out of the observation.
 
 ## Project terminals
@@ -1794,8 +2746,14 @@ in view. Press the shortcut again to hide it and return to the prompt.
 - Select terminal text and choose **Add to prompt** to put it in the current draft.
   Check it for secrets before you send it. The terminal doesn't send its contents
   to the agent automatically.
+- Under each command, the conversation shows the last lines it printed: up to six while it
+  runs, three once it has ended. Unfold the command for all of it.
 - Choose **View command output** on a command in the conversation to read the
   agent's output in a separate tab. Opening that tab never runs the command.
+
+A terminal shows UTF-8 text. Where your environment sets none of `LC_ALL`, `LC_CTYPE` and
+`LANG`, as in an app opened from the Dock or a menu, the shell starts with
+`LC_CTYPE=C.UTF-8`. An app that you run from the App card gets the same.
 
 Terminals belong to the open project. Switching conversations keeps the same
 shells. Switching projects takes you to that project's shells. Ending the
@@ -1933,7 +2891,7 @@ load their highlighting from the app. Unknown formats open as plain text.
   **Find references**. The first search waits for the project index. Results include
   declarations and are grouped by file. Select a line and column to read that use.
   The list stays open as you move between files. Press **Escape** or click **×** to
-  close it. Commit snapshots and files above 2,500 rows have no live language services.
+  close it. Commit snapshots have no live language services.
 - **Move between views**. Choose **••• → Show in architecture** for a Jac file with
   a place in the diagram. The folder button in **Code** reveals the file in **Files**.
   A file link in a conversation step opens the file at the line the step names.
@@ -2042,7 +3000,7 @@ default), **Light** or **System** to follow your device. Under **Palette**, choo
 for black and gray or **Blue tint** for cooler shades. Neutral is the default. Changing the
 theme keeps your palette.
 
-Both choices take effect immediately. The desktop stores settings, including Game Studio
+Both choices take effect immediately. The desktop stores settings, including JacGame Studio
 and the initial workspace, in `preferences.json` in its configuration directory.
 In a browser the page saves the theme and palette for a year in the cookies
 `neojac_theme` and `neojac_palette`. If the host names a `site` in
@@ -2164,8 +3122,8 @@ below the picture.
     additional directories, neojac includes its store when it opens or resumes a session.
     This lets commands take the store lock and reuse builds in a sandbox that allows writes
     to workspace directories. The agent still controls its permissions. If you set
-    `NEOJAC_STORE_DIR`, use a dedicated directory because the agent can have access to the
-    whole directory.
+    `NEOJAC_STORE_DIR`, use a dedicated directory because each session can access the active
+    versioned store inside it. Sibling directories stay outside that grant.
   - **The picture shows where the others are.** The box the shown session's agent is in is
     outlined as below; a box another session's agent is working in has a dotted outline.
   - **The sessions share the project's files,** and each agent is told when another is at work.
@@ -2284,7 +3242,7 @@ An operation marked with `--yes` in the CLI needs `yes: true`.
 | `find` | Where a layer, a module or a wired name is: what it is, the module that provides it, its file |
 | `changes` | What has changed since a revision (`base`, or where the branch left the main branch): the modules and layers, and each file with its module and its lines |
 | `port_preview` | The [port](port.md) plan, unresolved sites and diagnostics for one or more project paths, without writing drafts or replacing the sources |
-| `check` | What `neojac check` prints for the project, and the status it ended with |
+| `check` | What `neojac check` prints for the project, and the status it ended with. In a project that has [just taken in another game engine](#games-are-made-with-jacgame) it says that too |
 | `symbols` | Declarations in a Jac file, with locations, access modifiers, decorators, field types and signatures |
 | `docs` | A page or section (`apps/server#who-is-calling`), what defines a word, or the list of pages |
 
@@ -2308,12 +3266,14 @@ In `neojac code`, the agent also has the following tools for the current session
 
 | Tool | Does |
 |---|---|
-| `discover` | Lists the viewer commands, their arguments, required fields and current availability |
-| `observe` | Reads the active view, selection, visible boxes with dependency counts, camera, source location, history, activity, panels and repository state |
+| `discover` | Lists the viewer commands, their arguments, required fields and current availability, with `why` where one is not to be had |
+| `look` | Shows the agent the picture the person sees: `of` `app` (unless it says otherwise) is the running app as it is drawn now, `neojac` the whole window. In a plain browser, which gives no picture of itself, it is the app's largest canvas |
+| `page` | Reads and works the running app's page, the one on show, by `do`. `outline` lists what is on it, each control with a mark that the others take as `on`; `console` and `errors` are what it said and what failed; `wait` waits for a text or an element. `click`, `dblclick`, `drag`, `fill`, `type`, `press`, `hold`, `scroll`, `eval` and `reload` act on it. `of` `neojac` does the same for neojac's own page, within the panels that are the agent's to work |
+| `observe` | Reads the active view, selection, visible boxes with dependency counts, camera, source location, history, activity, panels, the App card, Studio with what it says is wrong, and repository state |
 | `act` | Runs a named `command` with an `args` object. The viewer reports `applied` with its state, `paused` if following has stopped, or an error |
 | `wait` | Waits up to 20 seconds for the top-level fields in `until` to match the observed state |
 | `ask` | Presents a `question` with up to twelve optional `choices`. You can edit a suggested answer, write your own or skip the question |
-| `app` | Runs the project's apps in the page's [App card](#running-an-app), by `do`: `list` says the apps, what each shows and which is running; `start` runs one (`app`, `args`), waits until it is built and up and says how that went with what it printed; `stop` ends it; `output` is what it has printed; `calls` lists what of it can be called from outside; `call` calls one (`name`, and `given`, its arguments as a JSON object) and gives the status and the answer |
+| `app` | Runs the project's apps in the page's [App card](#running-an-app), by `do`: `list` says the apps, what each shows and which is running; `start` runs one (`app`, `args`), waits until it is built and up and says how that went with what it printed; `stop` ends it; `output` is what it has printed; `calls` lists what of it can be called from outside; `call` calls one (`name`, and `given`, its arguments as a JSON object) and gives the status and the answer. `start` refuses a project that has [just taken in another game engine](#games-are-made-with-jacgame) |
 | `repo` | Reads [the repository](#the-repository) and its host as the Repo view shows them, with neojac's sign-in, by `ask`: `state`, `log`, `commit`, `diff`, `branches`, and of the host `about`, `found`, `pull`, `pull_files`, `issue`, `workflows`, `runs`, `run` and `job_log`, a job's log up to its first error. With `do`, it acts on the host: a pull request opened, edited, made ready, updated, reviewed, commented on or merged, a thread answered or resolved, reviewers asked, an issue opened or edited, a run or a job run again, a run cancelled, a workflow started. `given` holds what either takes, as a JSON object |
 
 For example, ask the agent to take you to the most recently started workflow still running.
@@ -2322,6 +3282,14 @@ then call `act` with `{"command":"repo.open_run","args":{"run":123}}` for run 12
 For a closer look at dependencies, it can open a layer with `architecture.open`, read the
 boxes with `observe`, and pass their ids to `architecture.frame` in `boxes`.
 
+- **Looking never takes over.** `look`, and the reading half of `page`, work whether or not the
+  page follows the agent. What acts on a page needs **Follow**, and gives way for five seconds
+  after you touch the app yourself.
+- **The agent works your panels, not your decisions.** In neojac's own page it can use the
+  picture, the code, the docs, Studio and the App card. The conversation, the permissions,
+  Settings, Agents and publishing are yours: it is told so, and asks you. It never reads a
+  password field.
+- **Answering a question goes back to following,** since you are with the agent again.
 - **Questions are separate from permission requests.** A suggested answer fills the text box.
   **Send answer** sends the text to the waiting agent. **Skip** sends no text. Ending the turn
   closes outstanding questions, which otherwise expire after fifteen minutes.
@@ -2363,9 +3331,8 @@ the picture and, when asked for, a list on the picture.
   picture's lower left, and puts it away again, as the `×` at the list's head does. The list is
   the history from its newest step down: what is not yet committed first, then each commit with
   the start of its hash and how long ago it was made, an agent's turns in the accent color, and
-  where the branch began. A click on a step goes to it, and its changes are the code in the card
-  at the right; a click on the step that is shown leaves the history. The list and the code are
-  shown and put away each by itself.
+  where the branch began. Click a step to review its changes in the picture.
+  The list stays open as you explore. Click the selected step again to leave the history.
 
 - **The slider, and the arrows beside it, go to a step.** Each step is a dot on the slider, an
   agent's turns in the accent color. The picture is then the project's architecture as it stood
@@ -2388,7 +3355,9 @@ other it lists each app with what it shows:
 | runs a native, node or cpython space with no `entry`, or serves a wasm space | **Calls** | Every function and walker a caller may call, each with a form |
 | runs a hermes space (a phone app) | **Phone** | The app as a page, at a phone's size, where its bundler serves it to a browser too ([below](#a-phone-app)) |
 
-**Run** runs `neojac dev <app>` at a free port, on a terminal of its own, and the card follows it:
+**Run** starts `neojac dev <app>` on a terminal of its own. By default a native web server
+asks the operating system for a port when it starts. The preview uses the address the server
+bound, including after a rebuild. Use `--app-listen` to select a fixed port. The card follows the app.
 
 - **Its state is beside its name:** building, starting, running, the build failed, how the
   program ended. A line runs under the card's head while it builds.
@@ -2615,7 +3584,7 @@ The page's server is the server of neojac's own app, and what the page asks of i
 functions, as any app's page calls its server ([Crossings](../apps/crossings.md)):
 
 ```text
-POST <server>/__jac/call/neojac/compiler.tools.answers/<function>
+POST <server>/__jac/call/neojac/neojac.tools.answers/<function>
 Authorization: Bearer <the key, or a token>
 Content-Type: application/json
 
@@ -2635,7 +3604,7 @@ A caller with no key or token, or one that is refused what it asks, is answered 
 | `picture(focus, view, profile, diff, base, at)` | The picture with layer summaries, contents, project name and stamp |
 | `source(file, line, diff, base, at)` | A file's lines |
 | `find(q)` | What a word names |
-| `stamp(client)` | The number that changes when the project's files do |
+| `stamp(client)` | The picture version, updated when project files, the Git branch or HEAD change. Reading history leaves it unchanged. |
 | `docs_nav()`, `docs_page(page)`, `docs_find(q)` | [The docs](#the-docs): their map, a page, a search |
 | `turns(said, reads)` | One message of the [turns protocol](turns.md), as text: with `reads` true a method that changes nothing, which one who watches may ask; without it, any |
 | `lsp_taken(client)`, `lsp_send(client, said)` | The language server's messages for a client of it, and one sent to it |

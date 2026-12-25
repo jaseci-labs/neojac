@@ -1,7 +1,18 @@
-impl Flight.valid(frames: any) -> bool {
-    return isinstance(frames, list)
-        and len(frames) <= self.race.tape.capacity
-        and all([isinstance(v, int) and 0 <= v < 27 for v in frames]);
+impl Flight.postinit {
+    self.race = AirRace(self.yard.course());
+    self.buoy = Mooring(self.yard.marker(), self.yard.rope());
+}
+
+impl Flight.arrange {
+    self.yard.refresh();
+    self.race.reroute(self.yard.course());
+    place = self.yard.marker();
+    rope = self.yard.rope();
+    if self.buoy.place != place or self.buoy.rope != rope {
+        self.buoy = Mooring(place, rope);
+    }
+    self.audio.reset();
+    self.follow();
 }
 
 impl Flight.load(frames: any, tick: int) {
@@ -63,7 +74,8 @@ impl Flight.commands -> list[str] {
         "camera",
         "pose",
     ]
-        + (["step"] if self.race.can_advance() else []);
+        + (["step"] if self.race.can_advance() else [])
+        + SCENE_COMMANDS;
 }
 
 impl Flight.command(op: str, value: any) {
@@ -77,6 +89,12 @@ impl Flight.command(op: str, value: any) {
     {
         self.history.reset();
     }
+    if op in SCENE_COMMANDS {
+        if self.yard.editor.command(op, value) {
+            self.arrange();
+        }
+        return;
+    }
     duel = self.duel;
     if op == "leave" and duel is not None {
         duel.close();
@@ -85,11 +103,11 @@ impl Flight.command(op: str, value: any) {
         self.load(self.race.tape.frames[:tick], tick);
     } elif op == "capture" {
         self.take = True;
-    } elif op == "recording" and self.valid(value) {
+    } elif op == "recording" and self.race.valid(value) {
         self.load(value, 0);
     } elif op == "compare"
         and isinstance(value, dict)
-        and self.valid(value.get("inputs"))
+        and self.race.valid(value.get("inputs"))
         and isinstance(value.get("tick"), int)
         and 0 <= int(value["tick"]) <= len(value["inputs"])
         and valid_camera(value.get("camera"))
@@ -175,10 +193,11 @@ impl Flight.command(op: str, value: any) {
                     else "Approach"
             );
         if op == "frame" {
-            if self.selected in ["Mooring", "Buoy"] {
+            if self.selected in ["Mooring", "Buoy", self.yard.moored()] {
                 self.mode = "Free";
+                (x, _, z) = self.buoy.place;
                 self.camera = Camera(
-                    1.18, 1.07, -24.05, yaw=-0.26, pitch=0.05, fov=1.0
+                    x + 0.48, 1.07, z - 4.05, yaw=-0.26, pitch=0.05, fov=1.0
                 );
                 return;
             }
@@ -208,9 +227,17 @@ impl Flight.command(op: str, value: any) {
                 return;
             }
             for gate in self.race.course {
-                if self.selected == gate.name {
+                if self.selected == gate.id {
                     self.mode = "Free";
-                    self.camera = Camera(gate.x, gate.y, gate.z - 7.0);
+                    (nx, ny, nz) = gate.facing;
+                    back = 7.0 * gate.radius / HOOP_RADIUS;
+                    self.camera = Camera(
+                        gate.x - back * nx,
+                        gate.y - back * ny,
+                        gate.z - back * nz,
+                        yaw=math.atan2(nx, nz),
+                        pitch=math.asin(max(-1.0, min(1.0, ny))),
+                    );
                     return;
                 }
             }
@@ -241,10 +268,11 @@ impl Flight.thrust -> int {
     if self.mode != "Cockpit" {
         return 13;
     }
-    return 13
-        + round(self.controls.axis("left", "right"))
-        + 3 * round(self.controls.axis("descend", "climb"))
-        + 9 * round(self.controls.axis("reverse", "forward"));
+    return thrust_frame(
+        round(self.controls.axis("left", "right")),
+        round(self.controls.axis("descend", "climb")),
+        round(self.controls.axis("reverse", "forward")),
+    );
 }
 
 impl Flight.update(gpu: FrameGraph, ns: int) {
@@ -297,8 +325,8 @@ impl Flight.update(gpu: FrameGraph, ns: int) {
     if duel is not None {
         role = f"P{duel.lane}   •   " if duel.lane else "";
         title = f"Greywake   •   {role}{duel.phase}   •   {duel.target(race)}   •   "
-            f"Rival {len(duel.rival.hits)}/4   •   {duel.latency} ms   •   L Leave "
-            f"race";
+            f"Rival {len(duel.rival.hits)}/{len(race.course)}   •   {duel.latency} "
+            f"ms   •   L Leave race";
     }
     if title != self.last_title {
         gpu.title(title);
@@ -356,7 +384,7 @@ impl Flight.chime(previous: int) {
                 gain=0.27,
                 radius=3.0,
                 room=0.32,
-                pitch=[1.0, 1.25, 1.5, 2.0][i],
+                pitch=gate.pitch,
             );
             if i >= previous {
                 self.audio.play(i, self.bell, source);
@@ -369,8 +397,8 @@ impl Flight.chime(previous: int) {
 
 impl Flight.follow {
     if self.mode == "Cockpit" {
-        b = self.race.ship;
-        self.camera = Camera(b.x, b.y, b.z, pitch=-0.045, fov=1.13);
+        eye = self.race.cockpit();
+        self.camera = Camera(eye.x, eye.y, eye.z, pitch=eye.pitch, fov=eye.fov);
     } elif self.mode == "Cutter" {
         vessel = self.patrol.pose(self.position() / self.race.clock.hz);
         m = vessel.matrix();
@@ -385,68 +413,90 @@ impl Flight.follow {
 }
 
 impl Flight.omitted(height: int) -> set[str] {
-    return self.canopy.hidden(
-        self.camera, height, CANOPY_PIXELS, TREE_RANGE + TREE_LEAD
+    hidden = self.canopy.hidden(
+        self.eye(), height, CANOPY_PIXELS, TREE_RANGE + TREE_LEAD
     );
+    return {name.removeprefix("Forest/") for name in hidden};
 }
 
 impl Flight.animate(gpu: FramePlan) -> dict[str, float] {
     elapsed = self.position() / self.race.clock.hz;
-    self.sun.azimuth = 0.42 + 0.26 * math.sin(elapsed * 0.07);
-    values: dict[str, float] = {};
-    values["phase"] = elapsed;
-    values["cleared"] = float(len(self.race.hits));
+    self.yard.light(len(self.race.hits));
     motion = self.buoy.sample(self.position(), self.race.clock.hz);
-    values.update(motion.pose.parameters("Mooring"));
-    sails = self.patrol.sails;
-    if sails is None {
-        raise RuntimeError("expected a rigged cutter before drawing");
-    }
-    sails.pose(gpu, self.patrol.palette(elapsed));
-    return values;
+    self.objects.move("Mooring", motion.pose.matrix());
+    self.patrol.bend(self.objects, elapsed);
+    return {"phase": elapsed};
+}
+
+impl Flight.eye -> Camera {
+    c = self.camera;
+    seen = self.finder.look(c, 0.0);
+    return Camera(
+        seen.x,
+        seen.y,
+        seen.z,
+        seen.yaw,
+        seen.pitch,
+        seen.fov,
+        c.near,
+        c.far,
+        c.exposure,
+        c.bloom,
+        c.detail_pixels,
+    );
 }
 
 impl Flight.draw(gpu: FrameGraph, present: bool = True) {
-    values = self.animate(gpu);
-    duel = self.duel;
-    trees = self.trees;
-    hidden: set[str] = trees.update(gpu, self.camera, not present or not gpu.frames)
-        if trees is not None
-        else set();
-    self.focus_rock(not present or not gpu.frames);
-    hidden.update(self.omitted(gpu.height));
+    eye = self.eye();
+    (duel, objects, trees) = (self.duel, self.objects, self.trees);
+    settle = not present or not gpu.frames;
+    if trees is not None {
+        trees.update(objects, eye, settle);
+    }
+    hidden = self.omitted(gpu.height);
+    for name in list(self.groves) + list(self.woodland) {
+        for key in self.section(name) {
+            objects.show(key, name not in hidden);
+        }
+    }
     if self.rival_radius > 0.0 {
         rival = duel.pose() if duel is not None else Transform();
-        if duel is None or not duel.visible(self.camera, rival, self.rival_radius) {
-            hidden.add("Rival");
-        }
-        values.update(rival.parameters("Rival"));
+        objects.move("Rival", rival.matrix());
+        objects.show(
+            "Rival", duel is not None and duel.visible(eye, rival, self.rival_radius)
+        );
     }
+    if objects.outgrown {
+        gpu.restart();
+        self.install(gpu);
+        self.history.reset();
+    }
+    values = self.animate(gpu);
+    self.focus_rock(settle);
     if not present {
         self.history.reset();
     }
     for sample in range(1 if present else STILL_SAMPLES) {
-        values.update(self.camera.parameters(gpu, self.sun, self.history));
-        gpu.frame(
-            values,
-            present=present,
-            hidden=hidden,
-            reset_history=self.history.sample == 1,
+        values.update(
+            eye.parameters(
+                gpu, daylight(self.position() / self.race.clock.hz), self.history
+            ),
         );
+        gpu.place(objects);
+        gpu.frame(values, present=present, reset_history=self.history.sample == 1);
     }
 }
 
 impl Flight.directions -> dict[str, str] {
     notes = {
-        "Mooring": "A tether holds the channel marker while the water lifts its "
-            "submerged hull. The solver samples the same twelve waves as the sea "
-            "surface.",
-        "Rival": "An interpolated opponent from the authoritative server flight.",
         "Swell": "Twelve waves break along the shore and filter to the local mesh "
             "spacing on the GPU.",
-        "Signal bands": "Cyan light sweeps around the next hoop. Amber lies ahead and "
-            "green marks completed gates.",
-        "Windward": f"A sailing cutter follows a {round(self.patrol.total, 1)} m route "
+        HOOP_MESH: "Amber bands mark the hoops that lie ahead.",
+        HOOP_NEXT: "Cyan light sweeps around the next hoop.",
+        HOOP_PASSED: "Green bands mark the gates already cleared.",
+        "Placed clusters": "Move the bounds of each object's clusters to where the "
+            "object is. Every view tests the same bounds.",
+        "Figures": f"A sailing cutter follows a {round(self.patrol.total, 1)} m route "
             f"through {self.patrol.faces} navigable triangles. The hull follows the "
             f"waves. Three joints trim the main and jib while keeping the sails "
             f"attached to the mast.",
@@ -455,33 +505,35 @@ impl Flight.directions -> dict[str, str] {
             f"both views.",
         "Sun visibility": "The shadow volume selects casters independently of the "
             "camera.",
-        "Reflected sunlight": "Capture world positions, normals and reflected energy "
-            "from the sun’s view.",
-        "World bounce": "Gather reflected sunlight from nearby surfaces, including "
-            "sources outside the camera view.",
+        "Sky light": "Sum the sky's light from every direction.",
+        "Probe rays": "Send 64 rays from each of 768 probes, an eighth of them, into "
+            "the triangles of the coast.",
+        "Probe hits": "Light what each ray meets with the sun or a lamp, and with the "
+            "light the probes already hold.",
+        "Probe shadows": "Trace from each lit point back to its light.",
+        "Probe sight": "Keep how far each probe sees in 64 directions, so that light "
+            "stays on its side of a wall.",
+        "Probe light": "Blend the rays into the light and the openness of each probe.",
         "Contact shadows": "Trace a short ray toward the sun for fine shading at the "
             "feet of visible objects.",
         "Sun shadows": "Depth from the moving sun over the headland.",
-        "Previous positions": "Save vertex positions before waves, light bands and "
-            "boats move.",
         "Geometry": "Project each surface in both camera poses to find motion and "
             "previous depth.",
         "Screen reflections": "Trace up to 90 m against visible surfaces. Check the "
             "water below the lighthouse and cutter. Misses retain the sky.",
-        "Diffuse bounce": "Gather light from nearby surfaces. Reproject previous HDR "
-            "color along the motion vectors and reject hidden surfaces.",
-        "Point lights": "Warm light spills out onto the lantern gallery.",
-        "Lamp 1 visibility": "Cull casters around the keeper’s door for all six "
+        "Resolve": "Add the screen reflections. Reproject previous HDR color along the "
+            "motion vectors and reject hidden surfaces.",
+        "Lamps": "Warm light spills out onto the lantern gallery. The porch light "
+            "tests each surface against the nearest blocker in the direction from the "
+            "door.",
+        "Lamps in each cell": "Find which of the two lamps reach each cell of the view.",
+        "Lamp shadow 1 visibility": "Cull casters around the keeper’s door for all six "
             "directions.",
-        "Lamp 1": "The porch light tests each surface against the nearest blocker in "
-            "the direction from the door.",
         "Atmosphere": "Integrate molecular and aerosol scattering by view elevation "
             "and angle from the sun. Water reflects the same sky.",
         "Fog scattering": "Sunlight and sky enter a layer of mist over the water. The "
-            "sun map shadows the mist behind cliffs and the lighthouse.",
-        "Fog point lights": "The beacon lights the mist within six metres of the "
-            "lantern.",
-        "Fog lamp 1": "The keeper’s porch light reaches the mist where the six lamp "
+            "sun map shadows the mist behind cliffs and the lighthouse. The beacon "
+            "lights it within six metres of the lantern, and the porch light where its "
             "shadow maps show a clear path.",
         "Volumetric fog": "Follow each view ray to the visible surface or 105 m. "
             "Compare the mist at water level with the view from the lantern.",
@@ -496,7 +548,7 @@ impl Flight.directions -> dict[str, str] {
             "16,384 virtual sun map. The window follows the camera.";
     }
     for axis in ["+X", "-X", "+Y", "-Y", "+Z", "-Z"] {
-        notes[f"Lamp 1 shadow {axis}"] = f"Record the depth of surfaces seen from the "
+        notes[f"Lamp shadow 1 {axis}"] = f"Record the depth of surfaces seen from the "
             f"porch light facing {axis}.";
     }
     if DEPTH_CULLING {
@@ -523,16 +575,16 @@ impl Flight.directions -> dict[str, str] {
     return notes;
 }
 
-impl Flight.source(name: str) -> str {
-    if name == "Mooring" {
-        return "impl/beacon.mooring.impl.jac";
-    }
-    if name == "Windward" {
-        return "impl/beacon.boat.impl.jac";
-    }
-    return "impl/beacon.duel.impl.jac"
-        if name == "Rival"
-        else "impl/beacon.coast.impl.jac";
+impl Flight.direction(notes: dict[str, str], task: str) -> str {
+    (name, _, step) = task.partition(": ");
+    steps = {
+        "previous positions": "Keep the last vertex positions for motion vectors.",
+        "leaves": "Count the visible clusters in groups of 128.",
+        "branches": "Add the counts up 128 groups at a time.",
+        "amount": "Write how many clusters the indirect draw covers.",
+        "list": "List the visible clusters in order.",
+    };
+    return f"{notes[name]} {steps[step]}" if step else notes[name];
 }
 
 impl Flight.state(view: Inspector) -> dict[str, any] {
@@ -541,7 +593,9 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         "name": "Greywake",
         "world": "Beacon Sound",
         "items": [
-            view.gpu.pipeline(task, self.source(task.name), notes[task.name])
+            view.gpu.pipeline(
+                task, "impl/beacon.coast.impl.jac", self.direction(notes, task.name)
+            )
             for task in view.gpu.passes
         ]
             + [gate.item() for gate in self.race.course]
@@ -572,6 +626,7 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         "target": self.race.objective(),
         "rules": "impl/beacon.impl.jac",
         "selection": self.selected,
+        "scene": self.yard.editor.state(),
     };
     patrol = self.patrol;
     seconds = self.position() / self.race.clock.hz;
@@ -584,7 +639,7 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
     );
     items: list[dict[str, any]] = packet["items"];
     for item in items {
-        if item["id"] in ["Mooring", "Buoy"] {
+        if item["id"] == "Buoy" {
             item["motion"] = self.buoy.sample(
                 self.position(), self.race.clock.hz
             ).inspect();
@@ -596,8 +651,9 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
     trees = self.trees;
     duel = self.duel;
     if duel is not None {
-        packet["network"] = duel.info();
+        packet["network"] = duel.info(self.race);
         packet["tracks"] = [];
+        packet.pop("scene");
         packet["cameras"] = [
             "Free",
             "Approach",
@@ -619,25 +675,30 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
     self.comparison = None;
     if request is not None and request["size"] == [view.gpu.width, view.gpu.height] {
         other = Flight(
+            yard=self.yard,
             patrol=self.patrol,
-            buoy=self.buoy,
             rival_radius=self.rival_radius,
             trees=self.trees,
             rocks=self.rocks,
             canopy=self.canopy,
+            groves=self.groves,
+            woodland=self.woodland,
+            objects=self.objects,
         );
+        other.buoy = self.buoy;
         other.load(request["inputs"], int(request["tick"]));
         other.tour.origin = float(request["camera"]["sequence"]);
         other.command("pose", request["camera"]);
         other.draw(view.gpu, present=False);
         self.history.reset();
         packet["matched"] = {
+            "tick": other.race.tape.tick,
             "capture": view.image(),
             "triangles": view.stats()["triangles"],
             "target": other.race.objective(),
         };
         if trees is not None {
-            trees.update(view.gpu, self.camera, True);
+            trees.update(self.objects, self.eye(), True);
         }
         self.focus_rock(True);
     }
@@ -653,7 +714,7 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
         } elif name in self.woodland {
             item["residency"] = "Individual groves" if name in hidden else "Combined";
         } elif name in self.groves {
-            if "Forest/" + name in hidden {
+            if name in hidden {
                 item["residency"] = "In canopy";
             } elif trees is not None {
                 item["residency"] = "Resident"
@@ -669,9 +730,13 @@ impl Flight.state(view: Inspector) -> dict[str, any] {
 
 impl Flight.pose -> dict[str, any] {
     label = self.mode;
+    c = self.camera;
+    if self.finder.engaged() {
+        c = self.eye();
+        label = "Free";
+    }
     if label in ["Approach", "Beacon", "Channel"] {
         original = preset(label);
-        c = self.camera;
         if c.x != original.x
             or c.y != original.y
             or c.z != original.z
@@ -685,13 +750,13 @@ impl Flight.pose -> dict[str, any] {
     return {
         "mode": label,
         "sequence": self.tour.position(self.race.clock.hz),
-        "x": self.camera.x,
-        "y": self.camera.y,
-        "z": self.camera.z,
-        "yaw": self.camera.yaw,
-        "pitch": self.camera.pitch,
+        "x": c.x,
+        "y": c.y,
+        "z": c.z,
+        "yaw": c.yaw,
+        "pitch": c.pitch,
         "roll": 0.0,
-        "zoom": 1.0 / self.camera.fov,
+        "zoom": 1.0 / c.fov,
     };
 }
 
@@ -719,10 +784,16 @@ impl options(args: list[str]) -> Options {
         help="host a two-player race without a window",
     );
     action.add_argument(
-        "--join", nargs=2, metavar=("ADDRESS", "PORT"), help="join a two-player race"
+        "--join", metavar="URL", help="join a two-player race at a ws:// address"
     );
     parser.add_argument(
         "--pilot", action="store_true", help="fly the joined course automatically"
+    );
+    parser.add_argument(
+        "--width", type=int, default=1280, help="render width in pixels"
+    );
+    parser.add_argument(
+        "--height", type=int, default=720, help="render height in pixels"
     );
     parser.add_argument("--assets", metavar="PACK", help="load the cooked meshes");
     parser.add_argument(
@@ -736,30 +807,38 @@ impl options(args: list[str]) -> Options {
         parser.error("expected a nonempty path");
     }
     result = Options(
+        width=int(flags.width),
+        height=int(flags.height),
         assets=str(flags.assets or ""),
         mute=bool(flags.mute),
         cook_path=str(flags.cook or ""),
         capture=str(flags.capture or ""),
     );
+    if not 1 <= result.width <= 2147483647 or not 1 <= result.height <= 2147483647 {
+        parser.error("expected positive 32-bit dimensions");
+    }
     if flags.pilot and flags.join is None {
         parser.error("--pilot requires --join");
     }
-    if flags.host is not None or flags.join is not None {
-        result.server = flags.host is not None;
+    if flags.join is not None {
+        result.join = str(flags.join);
         result.pilot = bool(flags.pilot);
-        endpoint: any = flags.host if result.server else flags.join;
-        result.address = str(endpoint[0]);
+        if not result.join.startswith(("ws://", "wss://")) {
+            parser.error("expected a race address such as ws://127.0.0.1:49060");
+        }
+    }
+    if flags.host is not None {
+        endpoint: any = flags.host;
+        result.host = str(endpoint[0]);
         try {
             result.port = int(endpoint[1]);
         } except (OverflowError, ValueError) {
             parser.error("expected an integer port");
         }
-        if not result.address
-            or not (0 if result.server else 1) <= result.port <= 65535
-        {
+        if not result.host or not 0 <= result.port <= 65535 {
             parser.error("expected an address and a valid port");
         }
-        if result.server and result.assets {
+        if result.assets {
             parser.error("the race server does not load meshes");
         }
     }
@@ -786,10 +865,11 @@ impl options(args: list[str]) -> Options {
 }
 
 impl export_frames(flags: Options) {
-    gpu = FrameGraph(1280, 720);
+    gpu = FrameGraph(flags.width, flags.height);
     flight = Flight();
     try {
-        flight.landscape(gpu, flags.assets);
+        flight.stock(flags.assets);
+        flight.install(gpu);
         if flags.sequence {
             prefix = flags.sequence;
             for tick in range(flags.first, flags.last_tick + 1, flags.stride) {
@@ -807,13 +887,9 @@ impl export_frames(flags: Options) {
                 flight.command("camera", name);
                 flight.draw(gpu, present=False);
                 if DEPTH_CULLING {
-                    candidates = gpu.batch_counts("Frustum visibility");
-                    accepted = gpu.batch_counts("Camera visibility");
-                    before = sum([1 for n in candidates if n]);
-                    after = sum([1 for n in accepted if n]);
                     print(
-                        f"{name} batches {before} to {after}, triangles "
-                        f"{sum(candidates) // 3} to {sum(accepted) // 3}",
+                        f"{name} clusters {gpu.drawn("Occluder depth")} to "
+                        f"{gpu.drawn("Geometry")}",
                     );
                 }
                 with open(path + name + ".png", "wb") as out {
@@ -833,8 +909,8 @@ impl export_frames(flags: Options) {
 
 impl run {
     flags = options(sys.argv[1:]);
-    if flags.server {
-        host(flags.address, flags.port);
+    if flags.host {
+        host(flags.host, flags.port);
         return;
     }
     if flags.cook_path {
@@ -846,21 +922,22 @@ impl run {
         return;
     }
     view = Inspector(
-        1280,
-        720,
+        flags.width,
+        flags.height,
         "Greywake   •   Drag to look    WASD Fly    Q E Height    Space Pause    R "
         "Reset",
     );
     gpu = view.gpu;
-    flight = Flight();
+    flight = Flight(finder=view.finder);
     try {
-        if flags.address {
+        if flags.join {
             flight.duel = Duel(Prediction(flight.race.tape), flags.pilot);
             flight.mode = "Cockpit";
             flight.race.mode = "Lobby";
             flight.follow();
         }
-        flight.landscape(gpu, flags.assets);
+        flight.stock(flags.assets);
+        flight.install(gpu);
         def state -> dict[str, any] {
             return flight.state(view);
         }
@@ -868,7 +945,7 @@ impl run {
             flight.command(op, value);
         }
         if not flags.mute {
-            flight.bell = flight.audio.wave(BELL);
+            flight.bell = flight.audio.load(BELL);
             if not flight.audio.listen() {
                 print(
                     "Audio device unavailable. Checkpoint sounds disabled.",
@@ -878,16 +955,17 @@ impl run {
         }
         duel = flight.duel;
         if duel is not None {
-            duel.wire = connect(flags.address, flags.port);
+            duel.wire = connect(flags.join);
             duel.heard = time.monotonic_ns();
         }
         last = time.perf_counter_ns();
-        while gpu.poll() and not gpu.key(256) {
+        while gpu.poll() and not gpu.key("Escape") {
             now = time.perf_counter_ns();
             if not view.poll((now - last) / 1000000000, state, command) {
                 break;
             }
             flight.update(gpu, now - last);
+            flight.finder.look(flight.camera, (now - last) / 1000000000);
             last = now;
             flight.draw(gpu);
         }

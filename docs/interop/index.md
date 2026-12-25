@@ -26,7 +26,8 @@ What C memory a program handles (`ptr[T]`, views, `pin`, `addressof`) is in
 ## How the languages meet
 
 - **C, C++ and Rust compile into the program.** Their calls are direct calls with the platform's C
-  ABI, and with `--release` the optimizer inlines across Jac, C and Rust. The C types a call
+  ABI, and with `--release` the optimizer can inline across them
+  ([how far](../toolchain/build.md#--release)). The C types a call
   takes are the same for all three: the table is in [C libraries](c-libraries.md#types-in-a-declaration).
 - **Python and JavaScript run in the program's process.** The program links CPython, or Node, and
   starts it the first time it imports a module of that language. Their values are objects Jac
@@ -43,7 +44,7 @@ What C memory a program handles (`ptr[T]`, views, `pin`, `addressof`) is in
 | Command | What it is | Page |
 |---|---|---|
 | `neojac cc`, `neojac c++` | Clang and LLD, for every target from any machine | [C and C++](c-and-cpp.md) |
-| `neojac cargo`, `rustc`, `rustdoc` | Rust 1.99 | [Rust](rust.md) |
+| `neojac cargo`, `rustc`, `rustdoc` | Rust 1.100 | [Rust](rust.md) |
 | `neojac python` | CPython 3.15 | [Python](python.md#the-interpreter) |
 | `neojac install`, `neojac remove` | A project's packages, as `jac.toml` lists them and `jac.lock` pins them: PyPI's in `.jac/venv`, npm's in each tree's directory | [Packages](../toolchain/packages.md) |
 | `neojac absorb` | Takes a repository's manifests into `jac.toml` and `jac.lock`, and, where it has no `archwire.jac`, writes one: its wires and its spaces, each module a box of its own until its layers are drawn | [Packages](../toolchain/packages.md#taking-in-a-repository-neojac-absorb) |

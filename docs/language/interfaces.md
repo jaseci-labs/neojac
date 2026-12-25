@@ -149,7 +149,8 @@ the interfaces it extends give, and an error in it is reported there. It is
 compiled for each conformer that takes it, so its calls are the conformer's
 own. A conformer may give its own method in a default's place, in its body
 or in an [impl](#conforming-apart-from-the-type), and reach the default by
-`super`; a subclass of a conformer takes what its base took. A default is
+`super`; a subclass of a conformer takes what its base took, and may
+override it as any method of its base. A default is
 reached as any method is: `x.told()`, through a bound, through `dyn`, and as
 `Measured.told(x)`.
 
@@ -658,6 +659,52 @@ with entry {
 ```output
 151.0 [150.0, 150.0] ['a!', 'a!']
 ['b!', 'c'] ['#7', 'x'] [150.0, 2.5]
+```
+
+The parameter may have a bound of its own, `obj Shelving[T: Titled]`. The
+argument must conform to it wherever the interface is written (E1283), and a
+default uses what the bound gives:
+
+```jac
+obj Titled {
+    def title -> str abst;
+}
+
+obj Shelving[T: Titled] {
+    def every -> list[T] abst;
+
+    def titles -> list[str] {
+        return [x.title() for x in self.every()];
+    }
+}
+
+obj Booklet(Titled) {
+    has name: str;
+
+    def title -> str {
+        return self.name;
+    }
+}
+
+obj Crate[T: Titled](Shelving[T]) {
+    has kept: list[T];
+
+    def every -> list[T] {
+        return self.kept;
+    }
+}
+
+def shown(s: dyn Shelving[Booklet]) -> list[str] {
+    return s.titles();
+}
+
+with entry {
+    print(shown(Crate[Booklet](kept=[Booklet(name="one"), Booklet(name="two")])));
+}
+```
+
+```output
+['one', 'two']
 ```
 
 A concrete type can implement a static interface for a family of inputs.

@@ -128,8 +128,10 @@ A struct is a value its place holds, not a reference, so `own`, `lin` and
   only reads takes a borrow (`&T`) instead.
 - **A builtin that only reads borrows**: `hay.find("x")`, a slice,
   `hay.startswith(...)` and `len` leave an `own str` usable.
-- **A function value may consume its argument**: `Callable[[own Buffer],
-  int]`.
+- **A call through `Callable[[own Buffer], int]` consumes its argument.**
+  The same rule applies to an inferred function value or lambda. The
+  consuming mode is part of the signature. Assigning a function that takes
+  an `own Buffer` to a `Callable[[Buffer], int]` or the reverse is E1001.
 - **A method may consume its receiver**: `def into_total(self: own
   Counter)`. Its other methods are called through a borrow.
 - **A walker owner is consumed by `spawn`**, which gives it back:

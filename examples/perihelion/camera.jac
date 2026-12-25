@@ -18,7 +18,7 @@ obj Camera {
         tick: int = 0;
     def command(op: str, value: any);
     def snapshot(items: list[any]) -> dict[str, any];
-    def update(keys: set[int], drag: bool, x: float, y: float, elapsed: float);
+    def update(keys: set[str], drag: bool, x: float, y: float, elapsed: float);
     def parameters(dt: float) -> dict[str, float];
 }
 

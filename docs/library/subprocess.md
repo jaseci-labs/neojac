@@ -17,7 +17,9 @@ with entry {
     cp = subprocess.run(["echo", "hello"], capture_output=True, text=True);
     out: str = cp.stdout;
     print(cp.args, cp.returncode, repr(out));
-    raw: bytes = subprocess.run(["printf", "%s-%s", "a", "b"], capture_output=True).stdout;
+    raw: bytes = subprocess.run(
+        ["printf", "%s-%s", "a", "b"], capture_output=True
+    ).stdout;
     print(raw);
     fed = subprocess.run(["cat"], input="one\ntwo\n", capture_output=True, text=True);
     lines: str = fed.stdout;
@@ -102,12 +104,19 @@ import subprocess;
 with entry {
     r = subprocess.run(["echo", "héllo"], capture_output=True, encoding="utf-8");
     print(repr(r.stdout), r.returncode);
-    print(subprocess.getoutput("echo out; echo err 1>&2"), subprocess.getstatusoutput("exit 3"));
-    p = subprocess.Popen(["cat"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True);
+    print(
+        subprocess.getoutput("echo out; echo err 1>&2"),
+        subprocess.getstatusoutput("exit 3"),
+    );
+    p = subprocess.Popen(
+        ["cat"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True
+    );
     (out, err) = p.communicate("to cat\n");
     print(repr(out), err, p.returncode);
     p2 = subprocess.Popen(
-        ["sh", "-c", "read x; echo got $x"], stdin=subprocess.PIPE, stdout=subprocess.PIPE
+        ["sh", "-c", "read x; echo got $x"],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
     );
     p2.stdin.write(b"line\n");
     p2.stdin.close();
@@ -134,7 +143,9 @@ import subprocess;
 
 with entry {
     try {
-        subprocess.run(["sh", "-c", "echo oops >&2; exit 2"], check=True, capture_output=True);
+        subprocess.run(
+            ["sh", "-c", "echo oops >&2; exit 2"], check=True, capture_output=True
+        );
     } except subprocess.CalledProcessError as e {
         print(e.returncode, e.cmd, e.stderr);
         print(e);

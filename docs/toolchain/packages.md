@@ -93,6 +93,158 @@ numpy = ">=2"
 - **`shapes.area` is `area.jac` in the library's directory,** and `import shapes;` its
   `__init__.jac`. Inside the library, its modules import each other as a project's do: by the
   wires of the library's own `archwire.jac`.
+- **A native package defines an explicit API.** For example, in the `shapes` library,
+  `graph spaces { space surface: native { area; } package geometry = surface; }`
+  makes `area.jac` an API module. A native client declares `shapes` under `[packages]`
+  and writes `import from shapes.area { square as area }` for a function declared
+  `def:pub square(n: int) -> int;`. The product name `geometry` selects what to build.
+  The library's project name `shapes` identifies its modules everywhere.
+  Run `neojac check --space surface` to check that package with its native
+  calling convention. A project-wide `neojac check` includes the native
+  packages even when the project has no apps.
+  List API modules by name. The library can wire in other modules to implement
+  them. Those modules stay private (E2393). API modules publish `:pub` declarations
+  and explicit [re-exports](../language/modules.md#include-and-a-re-export).
+  For example, `include { offset as zero }` publishes the alias `zero` while the
+  untagged original `offset` stays private (E1145 for a named import). Clients
+  cannot import modules in an unexported space (E2344).
+  On native hosts, importing any API module selects the whole product, including its other
+  API modules and their wired dependencies. The space lists one or more modules
+  explicitly, without an entry, wildcard or tree (E2394). Each native space
+  belongs to at most one product (E2395), and so does each module: a project's
+  own apps and other packages use a package through its API modules (E2393). A relative import must resolve to the copy declared in `[packages]`
+  (E2219, E2220).
+- **Share source with other hosts.** In the library’s [native space](../apps/archwire.md#native-libraries),
+  mark a group of modules with `portable`, for example `portable area | volume;`.
+  A browser importing `shapes.area` compiles the Jac implementation and the
+  private modules it needs, without loading unrelated API modules. The same
+  public declarations and re-exports are visible. Every dependency must work
+  on the client’s host. An import of a native-only API reports E2344, even
+  from another portable module. Use the source library for these clients.
+  A detached native distribution contains the interface and compiled code.
+- **Choose the same target for producer and client.** For example, use
+  `neojac build geometry --target linux-aarch64 --explain` and
+  `neojac build main.jac --target linux-aarch64 -o app`. The compiler
+  rejects a detached package built for another platform (E2396). Native
+  packages support `macos-aarch64`, `macos-x86_64`, `linux-aarch64`,
+  `linux-x86_64` and `windows-x86_64`. WASI and UEFI require whole-program
+  compilation and cannot produce separate native packages (E5090).
+- **Choose the distribution root.** `neojac build geometry -o ../artifacts`
+  writes `../artifacts/geometry-<platform>/`. Without `-o` the root is `dist/`.
+  Name one or more native packages together to place them under the same root.
+  Built source dependencies sit beside them as `<project>.<product>-<platform>/`.
+  Build apps and Python wheels separately when choosing a native package root.
+- **Distribute the entire product directory.** The archive and interface belong
+  with the module declarations, wiring and manifests. Every client links the
+  archive, with `--release` or without. A client built with `--lib` can
+  use the same package to expose its own public functions to a C host. Packages
+  record whether their code is position-independent. The compiler generates
+  position-independent Jac objects and compiles hosted C and C++ inputs with
+  `-fPIC`. A shared library rejects a package without
+  position-independent code (E2396). `neojac build main.jac --emit-ir program.ll`
+  writes the client's own code and declares what it calls of the package.
+  Keep the compiler ABI, target and build settings
+  consistent across the build. A missing or damaged file stops the import (E2396).
+- **Portable shaders can call packaged helpers.** A module function such as
+  `jacgame.shader.saturate(x: f32) -> f32` can be specialized by
+  [a portable kernel](code.md#sharing-jac-shaders-between-vulkan-and-webgpu)
+  in a client. A native package retains the bodies of exported module functions
+  with only `f32` arguments and an `f32` result, including the helpers of that
+  form they call. A private helper retained for specialization stays private.
+  The client checks the computation in the calling kernel's context.
+- **Compile-time `embed()` inputs travel with the product.** Building a native
+  package records the bytes read by each module under `embedded/`. Detached
+  clients use those verified bytes when evaluating declarations. A file next to
+  the installed module cannot override a producer input. Rebuild the package
+  after changing an input. If a specialization requests a path the producer
+  never evaluated, the compiler reports E2396.
+- **A Jac package can use a C interface backed by C or C++.** Wire the module
+  to the Jac code that uses it. The distribution holds typed declarations,
+  forward declaration origins and bindings, plus the static archives the C
+  module names, under `native/`. Clients need no producer headers or sources.
+  The objects of its C and C++ sources, those of an `inline = true` module
+  included, are in the package archive. The linker
+  selects the members needed by the client. An initializer
+  in an unreferenced object does not run. If startup depends on a particular
+  object, call an initialization function it defines.
+  The distribution records system libraries and frameworks. It stores each
+  distinct static archive once by digest and preserves the distinction
+  between `archives` and `whole_archives` and each module’s export policy.
+  The compiler verifies the target, builder, bytes and link settings before
+  use. Prebuilt archives do not certify position independence, so packages
+  containing them cannot enter a shared library. C++ header APIs, separate
+  shared libraries, thin archives and custom linker flags are outside this
+  format.
+- **Build and use the Jac runtime.** Run `neojac build libjacrt` in
+  `rt/libjacrt`. Copy the whole `dist/libjacrt-<platform>` directory beside
+  your application as `../installed`. Add `jacrt = { path = "../installed" }`
+  under `[packages]` and import the services you use.
+
+  <!-- example: project main.jac -->
+  ```jac
+  """Read the runtime revision and a node identity."""
+  import from jacrt.api { abi_revision, graph_identity, collect_cycles }
+
+  node Visit {}
+
+  with entry {
+      item = Visit();
+      print(abi_revision(), graph_identity(item));
+      collect_cycles();
+  }
+  ```
+
+  `abi_revision()` reports the runtime layout revision. `graph_identity(item)`
+  returns the same identifier as `jid(item)`. `collect_cycles()` requests
+  collection of unreachable reference cycles.
+
+  The producer's `[project]` sets `runtime = "libjacrt"` to include the
+  compiler-selected runtime module group in the named native product. Only
+  one product can supply this group to a program. The consumer still needs
+  the compiler's runtime declarations. It checks the ABI, module membership
+  and exact input identities before reusing the runtime. The application
+  supplies its own entry point and descriptors for its classes and graph.
+- **Use JacGame independently.** In the `jacgame` project run
+  `neojac build libjacgame`. Move its entire `dist/libjacgame-<platform>`
+  directory to a sibling of the game project, for example `../installed`.
+  Declare `jacgame = { path = "../installed" }` under `[packages]`. Import
+  game APIs such as `import from jacgame.dynamics { World, Shape }` and
+  `import from jacgame.play { Clock, Tape }`. The same product supports
+  `jacgame.studio` for games that opt into
+  [inspection](code.md#studio-wire-contract). A game runs independently of
+  the editor and Desktop. The package includes the required static inputs
+  for its platform. JacGame builds its window, asset and audio backends
+  directly from the sources shipped with the engine.
+- **Building a native package builds its source dependencies.** If `view.panel`
+  imports `shapes.geometry`, declare the `shapes` source directory in `view` under
+  `[packages]`. Run `neojac build panel` in `view`. The build writes
+  `dist/panel-<platform>` and `dist/shapes.geometry-<platform>` there, leaving the
+  `shapes` checkout untouched. A dependency already supplied as a distribution
+  is verified and reused in place.
+  Each distribution records the exact results it imports. The build stores its
+  files by content and places each source dependency before its consumer.
+  A repeat build can skip analysis when its inputs, installed files and store
+  records still match. A changed input or damaged output sends the affected
+  package back through the build graph. Asking for `--explain` walks that graph
+  so the report shows where each result came from.
+  With `--explain`, the `package` line identifies the archive action and the
+  `distribution` line reports whether the build wrote files in the output
+  directory. The `content` line reports whether the store supplied the files
+  for that manifest digest. Each `requires` line names a direct dependency and
+  its exact manifest digest. For example, deleting `area.jac` from the output
+  of `shapes.geometry` causes the next build to restore it from the store.
+  The unchanged `view.panel` stays in place.
+  Building several packages together records a separate store root for each
+  product. Replacing one package allows collection of its superseded inputs
+  while shared dependencies remain available to the others.
+- **A built native package records the exact products it uses.** A client of the
+  built `panel` selects both directories under `[packages]`, as `view` and `shapes`.
+  Move them independently. The package records each direct dependency's project,
+  product, version and manifest digest. Producer paths stay local. A different
+  build of the same version cannot replace the recorded result (E2396).
+  A source client can use multiple products of one project. Each detached
+  dependency selects one product per project. A conflicting selection or a
+  cycle between distributions prevents publication (E2396).
 - **A module imports the libraries its own package declares.** `shapes` uses `units`, so `shapes`
   declares it. A module of the project that imports `units` is E2219 until the project declares it
   too: what a dependency brought is not the project's to use by accident.
@@ -694,6 +846,9 @@ pyproject.toml: pytest tests --import-mode=append
   space's program for this platform never loads `_plan9`, so this platform's wheel holds no code
   of it and is tagged for its platform (`Root-Is-Purelib: false`); the wheel built for the
   platform whose program loads it holds it. Each build uses its own program to select modules.
+  A constant `comptime if False` skips that import on every platform. A module listed in
+  `files` remains available to Python callers when its only importer uses that constant guard.
+  This also applies to type-checking imports translated into constant guards by `neojac port`.
 - **`tag` is recorded where the build names one the interpreter would not**: `cp38-abi3`, for
   extension modules built against CPython's stable ABI.
 - **`[test.pypi."<directory>"]` is the project's own suite**: `command`, run by `neojac test`
@@ -733,7 +888,7 @@ pyproject.toml: pytest tests --import-mode=append
   is told not to put it first either: `--import-mode=append`, or `importlib`.
 - **A suite that fails fails the run**, with its own output as it printed it.
 - **The project's wheel is a package of the archwire**: a `cpython` space that holds the project
-  by its directory, and `package <name> { ship <space>; }`. `neojac absorb --record` writes both,
+  by its directory, and `package <name> = <space>;`. `neojac absorb --record` writes both,
   named for the project, and `neojac build` packs the built directory into `dist/`
   ([archwire](../apps/archwire.md#packages)).
 
@@ -1106,7 +1261,7 @@ recorded
   point missing from `[project]` prevents recording the wheel table.
   Every Python project with a build is recorded, one with no native code too.
 - **The project's space and its package are declared in `archwire.jac`**, once its wheel is
-  recorded: `space <name>: cpython { "<directory>"; }` and `package <name> { ship <name>; }`,
+  recorded: `space <name>: cpython { "<directory>"; }` and `package <name> = <name>;`,
   named for the project, in the `graph spaces` block that is there or in a new one. A project a
   space already holds, and a name a space, an app or a package already has, are left alone.
 - **A build that finds everything already made runs no compiler**, so the record is kept from
