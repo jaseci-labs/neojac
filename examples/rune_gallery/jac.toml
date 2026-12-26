@@ -1,0 +1,15 @@
+[project]
+name = "rune_gallery"
+
+[packages]
+rune_api = { path = "../../libraries/rune_api" }
+rune = { path = "../../abstractions/ui/rune" }
+
+[spaces.basics.ui]
+plugin = "rune"
+
+[spaces.forms.ui]
+plugin = "rune"
+
+[spaces.views.ui]
+plugin = "rune"
